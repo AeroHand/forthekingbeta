@@ -1968,6 +1968,9 @@ end
 function Reroll(index, keys)
     local pid = keys.PlayerID
     local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
+    if not PlayerPosition or not PlayerS[PlayerPosition] or not PlayerS[PlayerPosition].buildtype then
+        return
+    end
     --重选全部技能
     local BUILD_Q = PlayerS[PlayerPosition].buildtype["Q"] --获取Q旧编号
     local BUILD_W = PlayerS[PlayerPosition].buildtype["W"] --获取W旧编号

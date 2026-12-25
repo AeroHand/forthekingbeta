@@ -30,7 +30,7 @@ function X_active(player,number)
 }
 function Enter_active(player)
 {
-	if (! Players.IsValidPlayerID(player))
+	if (Enter || ! Players.IsValidPlayerID(player))
 	{
 		return;
 	}

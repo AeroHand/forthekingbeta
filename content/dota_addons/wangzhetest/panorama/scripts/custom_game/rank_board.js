@@ -11,38 +11,8 @@ function OnClickRankboardButton()
 }
 function RefreshRankboard()
 {
-	$.AsyncWebRequest( 'http://www.dota2rpg.com/game_wz1/wz_get_ladderpoints_top.php', 
-	{
-		type: 'GET',
-		complete: function(a)
-		{
-			var tt = a.responseText;
-			tt = tt.substr(0,tt.length-1);
-
-			var aa = JSON.parse(tt);
-			if (aa.err == 1300)
-			{
-			}
-			else
-			{
-				var local_steam_id = Game.GetLocalPlayerInfo();
-				$.Msg(local_steam_id);
-				for (var i in aa)
-				{
-					if (aa[i].playerid)
-					{
-						var PlayerPanel = PlayerPanels[i-1];
-						PlayerPanel.FindChildTraverse("Player_rank").text = i;
-						PlayerPanel.FindChildTraverse("Player_image").steamid = aa[i].playerid;
-						PlayerPanel.FindChildTraverse("Player_name").steamid = aa[i].playerid;
-						PlayerPanel.FindChildTraverse("Player_score").text = aa[i].points;
-						PlayerPanel.FindChildTraverse("Player_game_tms").text = aa[i].gametimes;
-						PlayerPanel.FindChildTraverse("Player_win_rate").text = (aa[i].wintimes/aa[i].gametimes*100).toFixed(0) + "%";
-					}
-				}
-			}
-		}
-	});
+	// $.AsyncWebRequest was removed in modern Dota 2 Panorama and the legacy dota2rpg.com endpoint is offline.
+	return;
 }
 (function()
 {
