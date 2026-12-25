@@ -15,19 +15,11 @@
 		"MaxLevel"						"2"
 		"ItemPurchasable"				"0"
 		"OnSpellStart"
-		{ 
-			"ReplaceUnit"
+		{
+			"RunScript"
 			{
-				"UnitName"		"npc_dummy_build_base"
-				"Target"		"CASTER"
-				"OnSpawn"
-				{
-					"RunScript"
-					{
-						"ScriptFile"	"scripts/vscripts/building.lua"
-						"Function"		"SaleBuild"
-					}
-				}
+				"ScriptFile"	"scripts/vscripts/building.lua"
+				"Function"		"SaleBuild"
 			}
 		}
 

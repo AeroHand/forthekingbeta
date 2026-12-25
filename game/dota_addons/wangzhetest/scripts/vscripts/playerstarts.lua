@@ -345,7 +345,11 @@ function playerstarts:init(hero) --英雄登场之后准备开始运行的函数
 
 
             playerstarts:RollBuilds(buildbase) -- （地基单位；重选哪种兵种,nil为全选；是否reroll）
-            hero:FindAbilityByName("legion_rerollbuilds"):ApplyDataDrivenModifier(hero, buildbase, "modifier_rerollbuilds", {Duration = 35})
+            if GameRules:State_Get() >= DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
+                buildbase:SetBaseManaRegen(20)
+            else
+                hero:FindAbilityByName("legion_rerollbuilds"):ApplyDataDrivenModifier(hero, buildbase, "modifier_rerollbuilds", {Duration = 35})
+            end
 
 
         end

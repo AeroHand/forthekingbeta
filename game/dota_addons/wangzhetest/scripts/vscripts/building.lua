@@ -662,39 +662,41 @@ end
 
 function SaleBuild(keys)
 	local sale_build = keys.caster
-	local buildbase = keys.target
-	local pid = buildbase:GetPlayerOwnerID()
+	if not IsValidEntity(sale_build) or sale_build._selling then
+		return
+	end
+	sale_build._selling = true
+	local pid = sale_build:GetPlayerOwnerID()
+	local team = sale_build:GetTeamNumber()
 	local player = PlayerResource:GetPlayer(pid)  --sale_build.Player
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
 	local player_money = PlayerResource:GetGold(pid)
-	local p = buildbase:GetAbsOrigin()
-	local sale_money = sale_build:GetContext("Sale")
-	local food = sale_build:GetContext("Food")
-	local score = sale_build:GetContext("Score")
----------------------邪法的系统处理---------------------	
-	if sale_build:GetUnitName()  == "npc_unit_Q3_2z" then
+	local p = sale_build:GetAbsOrigin()
+	local sale_money = sale_build:GetContext("Sale") or 0
+	local food = sale_build:GetContext("Food") or 0
+	local score = sale_build:GetContext("Score") or 0
+---------------------邪法的系统处理---------------------
+	if sale_build:GetUnitName() == "npc_unit_Q3_2z" then
 		PlayerS[PlayerPosition].hex_Q3 = false
 	end
 ---------------------创建新的建筑---------------------
-	for i=0,5,1 do
-		if buildbase:GetItemInSlot(i) then
-			buildbase:RemoveItem(buildbase:GetItemInSlot(i))
-		end
-	end
-	--buildbase.Player = player
-	buildbase:SetControllableByPlayer(pid, true) 
-	local min = GetGroundPosition(p,buildbase)
-	buildbase:SetOrigin(Vector(p.x,p.y,min.z+ 25.15))
+	local buildbase = UnitManager:CreateUnitByName("npc_dummy_build_base", p, false, pid, team)
+	buildbase:SetControllableByPlayer(pid, true)
+	local min = GetGroundPosition(p, buildbase)
+	buildbase:SetOrigin(Vector(p.x, p.y, min.z + 25.15))
 	buildbase:SetContextNum("Score", 0, 0)
 	buildbase:SetContextNum("Sale", 0, 0)
 	buildbase:SetContextNum("Food", 0, 0)
 	buildbase:SetBaseManaRegen(20)
+	table.insert(PlayerS[PlayerPosition].Build, buildbase)
 	playerstarts:RollBuilds(buildbase) --重设技能
 ---------------------退还金钱--------------------------------
-	PlayerResource:SetGold(pid,player_money+sale_money, false)
+	PlayerResource:SetGold(pid, player_money + sale_money, false)
 ---------------------金钱特效--------------------------------
-	PopupGoldGain(buildbase,math.floor(sale_money))
-	EmitSoundOnClient("General.CoinsBig",player)
+	PopupGoldGain(buildbase, math.floor(sale_money))
+	if player then
+		EmitSoundOnClient("General.CoinsBig", player)
+	end
 ---------------------退还人口--------------------------------
 	PlayerS[PlayerPosition].CurFood = PlayerS[PlayerPosition].CurFood - food
 ---------------------退还兵力--------------------------------
@@ -703,8 +705,15 @@ function SaleBuild(keys)
 		GameRules.RightScore = GameRules.RightScore - score
 	else
 		GameRules.LeftScore = GameRules.LeftScore - score
-		-- print(GameRules.LeftScore)
 	end
+---------------------延迟移除旧建筑（避免物品OnSpellStart期间释放自身）---------------------
+	sale_build:AddNoDraw()
+	GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("remove_sold_build"), function()
+		if IsValidEntity(sale_build) then
+			UTIL_Remove(sale_build)
+		end
+		return nil
+	end, 0.03)
 end
 
 
