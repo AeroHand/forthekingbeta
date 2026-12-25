@@ -252,6 +252,18 @@
 		"Ability6" "legion_gushou"
 		"Ability7" ""
 		"Ability8" ""
+		"Ability9" ""
+		"Ability10" ""
+		"Ability11" ""
+		"Ability12" ""
+		"Ability13" ""
+		"Ability14" ""
+		"Ability15" ""
+		"Ability16" ""
+		"Ability17" ""
+		"Facets"
+		{
+		}
 		//"Ability8"	"build_base"
    		"StatusHealth"              "20000"       // 基础生命值
 		"StatusMana"                "5000"         // 基础魔法值
@@ -285,6 +297,18 @@
 		"Ability6" "legion_gushou"
 		"Ability7" ""
 		"Ability8" ""
+		"Ability9" ""
+		"Ability10" ""
+		"Ability11" ""
+		"Ability12" ""
+		"Ability13" ""
+		"Ability14" ""
+		"Ability15" ""
+		"Ability16" ""
+		"Ability17" ""
+		"Facets"
+		{
+		}
 		//"Ability8"	"build_base"
 	   	"StatusHealth"              "20000"       // 基础生命值
 		"StatusMana"                "5000"         // 基础魔法值
@@ -318,6 +342,18 @@
 		"Ability6" "legion_gushou"
 		"Ability7" ""
 		"Ability8" ""
+		"Ability9" ""
+		"Ability10" ""
+		"Ability11" ""
+		"Ability12" ""
+		"Ability13" ""
+		"Ability14" ""
+		"Ability15" ""
+		"Ability16" ""
+		"Ability17" ""
+		"Facets"
+		{
+		}
 	 	//"Ability8"	"build_base"
    		"StatusHealth"              "20000"       // 基础生命值
 		"StatusMana"                "5000"         // 基础魔法值

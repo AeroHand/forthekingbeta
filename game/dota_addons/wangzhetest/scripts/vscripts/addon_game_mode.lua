@@ -18,6 +18,7 @@ _G.WinnerTeam = DOTA_TEAM_GOODGUYS
 _G.Match_id = 0
 _G.Vesion = "v1.11"
 _G.PlayerCount = 0
+local ENABLE_LEGACY_RANK_HTTP = false
 wushuang = require("md5")
 json = require("dkjson")
 
@@ -1861,8 +1862,30 @@ function CbtfGameMode:InitGameMode()
     --GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("RoundThinker"), "RoundThinker", 0.1)
     GameRules:SetUseUniversalShopMode(true)
     SendToServerConsole("dota_max_physical_items_purchase_limit 9999")
-    --隐藏原有面板
-    GameRules:GetGameModeEntity():SetHUDVisible(12, false) --推荐物品栏
+    --现代 Dota 2 环境与 HUD 适配
+    local gameMode = GameRules:GetGameModeEntity()
+    GameRules:SetHeroRespawnEnabled(false)
+    GameRules:SetHeroSelectPenaltyTime(0)
+    GameRules:SetStrategyTime(0)
+    GameRules:SetShowcaseTime(0)
+    GameRules:SetFirstBloodActive(false)
+    GameRules:SetHideKillMessageHeaders(true)
+    GameRules:SetUseBaseGoldBountyOnHeroes(false)
+    GameRules:SetCustomGameSetupAutoLaunchDelay(_G.test_mode and 1 or (IsInToolsMode() and 3 or 10))
+    GameRules:EnableCustomGameSetupAutoLaunch(true)
+
+    if gameMode.SetSelectionGoldPenaltyEnabled then gameMode:SetSelectionGoldPenaltyEnabled(false) end
+    if gameMode.SetRecommendedItemsDisabled then gameMode:SetRecommendedItemsDisabled(true) end
+    if gameMode.SetStickyItemDisabled then gameMode:SetStickyItemDisabled(true) end
+    if gameMode.SetStashPurchasingDisabled then gameMode:SetStashPurchasingDisabled(true) end
+    if gameMode.SetLoseGoldOnDeath then gameMode:SetLoseGoldOnDeath(false) end
+    if gameMode.SetBuybackEnabled then gameMode:SetBuybackEnabled(false) end
+    if gameMode.SetFreeCourierModeEnabled then gameMode:SetFreeCourierModeEnabled(false) end
+    if gameMode.SetGiveFreeTPOnDeath then gameMode:SetGiveFreeTPOnDeath(false) end
+    if gameMode.SetAllowNeutralItemDrops then gameMode:SetAllowNeutralItemDrops(false) end
+    if gameMode.SetNeutralStashEnabled then gameMode:SetNeutralStashEnabled(false) end
+    if gameMode.SetNeutralItemHideUndiscoveredEnabled then gameMode:SetNeutralItemHideUndiscoveredEnabled(true) end
+    if gameMode.SetTPScrollSlotItemOverride then gameMode:SetTPScrollSlotItemOverride("") end
     Convars:SetInt("dota_render_crop_height", 0)
     Convars:SetInt("dota_render_y_inset", 0)
     -- Convars:GetBool("sv_cheats")
@@ -2079,6 +2102,9 @@ function GetPlayerLevelAndAppellation(score, rank, per)
     return level, appellation
 end
 function GetPlayerRankState(index, keys)
+    if not ENABLE_LEGACY_RANK_HTTP then
+        return
+    end
     local pid = keys.PlayerID
     local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
     if not PlayerPosition or not PlayerS[PlayerPosition] or not keys.steamid then
@@ -2211,7 +2237,7 @@ function ComputeAndSendPlayerStates()
             end
             rank_add_score[i] =
                 rank_basic_score_s + rank_extra_score + math.abs(rank_extra_score) * rank_level_coefficient
-            if PlayerS[i].steamid then
+            if ENABLE_LEGACY_RANK_HTTP and PlayerS[i].steamid then
                 local match_id = _G.Match_id .. string.sub(tostring(PlayerS[i].steamid), -10, -1)
                 -- print("match_id: "..match_id)
                 local url = "http://www.dota2rpg.com/game_wz1/wz_set_ladderpoints.php?"
@@ -2905,7 +2931,20 @@ local function EnsureCommanderHeroAsync(pid, playerPos)
     if not playerPos or not PlayerS[playerPos] then
         return
     end
-    if IsValidEntity(PlayerS[playerPos].Hero) or PlayerS[playerPos]._creatingHero then
+    local player = PlayerResource:GetPlayer(pid)
+    local assigned = PlayerResource:GetSelectedHeroEntity(pid) or (player and player:GetAssignedHero())
+    if IsValidEntity(assigned) then
+        PlayerS[playerPos].Hero = assigned
+        assigned:SetControllableByPlayer(pid, true)
+        return
+    end
+    if PlayerResource:HasSelectedHero(pid) or PlayerS[playerPos]._creatingHero then
+        return
+    end
+    if GameRules:State_Get() < DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
+        if player then
+            player:MakeRandomHeroSelection()
+        end
         return
     end
     PlayerS[playerPos]._creatingHero = true
@@ -2916,9 +2955,20 @@ local function EnsureCommanderHeroAsync(pid, playerPos)
             if PlayerS[playerPos] then
                 PlayerS[playerPos]._creatingHero = false
             end
-            local player = PlayerResource:GetPlayer(pid)
-            if player and PlayerS[playerPos] and not IsValidEntity(PlayerS[playerPos].Hero) then
-                PlayerS[playerPos].Hero = CreateHeroForPlayer(heroName, player)
+            local p = PlayerResource:GetPlayer(pid)
+            local existing = PlayerResource:GetSelectedHeroEntity(pid) or (p and p:GetAssignedHero())
+            if IsValidEntity(existing) then
+                if PlayerS[playerPos] then
+                    PlayerS[playerPos].Hero = existing
+                    existing:SetControllableByPlayer(pid, true)
+                end
+                return
+            end
+            if PlayerResource:HasSelectedHero(pid) then
+                return
+            end
+            if p and PlayerS[playerPos] and not IsValidEntity(PlayerS[playerPos].Hero) then
+                PlayerS[playerPos].Hero = CreateHeroForPlayer(heroName, p)
                 if IsValidEntity(PlayerS[playerPos].Hero) then
                     PlayerS[playerPos].Hero:SetControllableByPlayer(pid, true)
                 end
@@ -2968,8 +3018,27 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
         --总兵力默认
         GameRules.LeftScore = 0
         GameRules.RightScore = 0
+    elseif newState == DOTA_GAMERULES_STATE_STRATEGY_TIME then
+        for _, i in pairs(AllPlayers) do
+            local pid = PlayerS[i].playerid
+            if not PlayerResource:HasSelectedHero(pid) then
+                local player = PlayerResource:GetPlayer(pid)
+                if player then
+                    player:MakeRandomHeroSelection()
+                end
+            end
+        end
     elseif newState == DOTA_GAMERULES_STATE_PRE_GAME then
         --游戏准备
+        for _, i in pairs(AllPlayers) do
+            local pid = PlayerS[i].playerid
+            if not PlayerResource:HasSelectedHero(pid) then
+                local player = PlayerResource:GetPlayer(pid)
+                if player then
+                    player:MakeRandomHeroSelection()
+                end
+            end
+        end
         --GameRules:SendCustomMessage("#ConfirmList", -1, 0)
         playerstarts:playertable()
     elseif newState == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
@@ -3085,7 +3154,7 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
                             for _, PlayerPosition in pairs(AllPlayers) do
                                 local pid = PlayerCalc:GetPlayerIDByPosition(PlayerPosition)
                                 if PlayerResource:GetConnectionState(pid) == DOTA_CONNECTION_STATE_ABANDONED then
-                                    if GetRound == 10 then
+                                    if GetRound() < 10 then
                                         _G.Rank_mode = false
                                     end
                                 else
@@ -3139,6 +3208,9 @@ CustomMessage = false
 --触发事件 单位重生和创建
 function CbtfGameMode:OnNPCSpawned(keys)
     local trigger_unit = EntIndexToHScript(keys.entindex)
+    if not trigger_unit or not IsValidEntity(trigger_unit) then
+        return
+    end
     local trigger_unit_team_number = trigger_unit:GetTeamNumber()
     --设置新生单位的朝向
     if trigger_unit_team_number == DOTA_TEAM_GOODGUYS then
@@ -3156,8 +3228,24 @@ function CbtfGameMode:OnNPCSpawned(keys)
         local pid = trigger_unit:GetPlayerOwnerID()
         print("testpid" .. pid)
         local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
+        if not PlayerPosition or not PlayerS[PlayerPosition] then
+            return
+        end
+        if IsValidEntity(PlayerS[PlayerPosition].Hero) and PlayerS[PlayerPosition].Hero ~= trigger_unit then
+            UTIL_Remove(trigger_unit)
+            return
+        end
+        if trigger_unit._commanderInited then
+            return
+        end
+        trigger_unit._commanderInited = true
         -- print("The player ID of that hero is " .. tostring(pid))
         PlayerS[PlayerPosition].Hero = trigger_unit
+
+        local tp = trigger_unit:GetItemInSlot(15)
+        if tp then
+            UTIL_Remove(tp)
+        end
 
         if not CustomMessage then
             CustomMessage = true
@@ -3171,7 +3259,13 @@ function CbtfGameMode:OnNPCSpawned(keys)
         GameRules:GetGameModeEntity():SetContextThink(
             DoUniqueString("telepor_later"),
             function()
-                FindClearSpaceForUnit(trigger_unit, PlayerS[PlayerPosition].StartPoint, true)
+                if IsValidEntity(trigger_unit) then
+                    local lateTp = trigger_unit:GetItemInSlot(15)
+                    if lateTp then
+                        UTIL_Remove(lateTp)
+                    end
+                    FindClearSpaceForUnit(trigger_unit, PlayerS[PlayerPosition].StartPoint, true)
+                end
             end,
             0.1
         )
@@ -3200,8 +3294,13 @@ function CbtfGameMode:OnNPCSpawned(keys)
         for i = trigger_unit:GetAbilityCount() - 1, 0, -1 do
             local ability = trigger_unit:GetAbilityByIndex(i)
             if ability ~= nil then
-                if string.find(ability:GetAbilityName(), "special_bonus_") then
-                    trigger_unit:RemoveAbility(ability:GetAbilityName())
+                local abName = ability:GetAbilityName()
+                if
+                    string.find(abName, "special_bonus_") or
+                        (abName ~= "fakabing" and not string.find(abName, "^tunbing_") and
+                            not string.find(abName, "^legion_"))
+                 then
+                    trigger_unit:RemoveAbility(abName)
                 else
                     ability:SetLevel(1)
                 end
