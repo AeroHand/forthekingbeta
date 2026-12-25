@@ -1,0 +1,1848 @@
+"DOTAAbilities"
+{
+"build_base"  //碌脴禄霉碌脛禄霉卤戮录录脛脺
+{
+	"BaseClass"			"ability_datadriven"
+	"AbilityBehavior"	"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+
+	"Modifiers"
+	{
+		"modifier_majia"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			//"StatusEffectName"     "particles/status_fx/status_effect_medusa_stone_gaze.vpcf"
+			"StatusEffectName"     "particles/status_fx/status_effect_guardian_angel.vpcf"
+			"StatusEffectPriority" "10"//脤脴脨搂脫脜脧脠录露
+			"States"
+			{
+				"MODIFIER_STATE_NO_HEALTH_BAR"			"MODIFIER_STATE_VALUE_ENABLED" //脪镁虏脴脩陋脤玫
+				"MODIFIER_STATE_MAGIC_IMMUNE"			"MODIFIER_STATE_VALUE_ENABLED" //脛搂路篓脙芒脪脽
+				"MODIFIER_STATE_ATTACK_IMMUNE"			"MODIFIER_STATE_VALUE_ENABLED" //鹿楼禄梅脙芒脪脽
+				//"MODIFIER_STATE_UNSELECTABLE"			"MODIFIER_STATE_VALUE_ENABLED" //虏禄驴脡脩隆脭帽
+				//"MODIFIER_STATE_NO_UNIT_COLLISION"	"MODIFIER_STATE_VALUE_ENABLED" //脦脼脜枚脳虏
+				"MODIFIER_STATE_NOT_ON_MINIMAP"			"MODIFIER_STATE_VALUE_ENABLED"//虏禄脭脷脨隆碌脴脥录脧脭脢戮
+			}
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"		"50"
+				"MODIFIER_PROPERTY_MIN_HEALTH"  "1"
+			}
+		}
+		"modifier_buildbase_partic"
+		{
+			"IsHidden"			"1"
+			"Passive"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"States"
+			{
+				"MODIFIER_STATE_FROZEN"		"MODIFIER_STATE_VALUE_ENABLED"//露炉脳梅戮虏脰鹿
+			}
+		}
+	}
+}
+
+"majia"
+{
+	"BaseClass"			"ability_datadriven"
+	"AbilityBehavior"	"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+
+
+	"Modifiers"
+	{
+		"modifier_majia"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"States"
+			{
+				"MODIFIER_STATE_NO_HEALTH_BAR"			"MODIFIER_STATE_VALUE_ENABLED" //脪镁虏脴脩陋脤玫
+				"MODIFIER_STATE_MAGIC_IMMUNE"			"MODIFIER_STATE_VALUE_ENABLED" //脛搂路篓脙芒脪脽
+				"MODIFIER_STATE_ATTACK_IMMUNE"			"MODIFIER_STATE_VALUE_ENABLED" //鹿楼禄梅脙芒脪脽
+				"MODIFIER_STATE_UNSELECTABLE"			"MODIFIER_STATE_VALUE_ENABLED" //虏禄驴脡脩隆脭帽
+				"MODIFIER_STATE_NO_UNIT_COLLISION"		"MODIFIER_STATE_VALUE_ENABLED" //脦脼脜枚脳虏
+				"MODIFIER_STATE_INVISIBLE"				"MODIFIER_STATE_VALUE_DISABLED"//脪镁脡铆
+				"MODIFIER_STATE_NOT_ON_MINIMAP"			"MODIFIER_STATE_VALUE_ENABLED"//虏禄脭脷脨隆碌脴脥录脧脭脢戮
+			}
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"		"50"
+				"MODIFIER_PROPERTY_MIN_HEALTH"  "1"
+			}
+		}
+	}
+}
+
+"kexuanmajia"
+{
+	"BaseClass"			"ability_datadriven"
+	"AbilityBehavior"	"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+
+
+	"Modifiers"
+	{
+		"modifier_kexuanmajia"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"States"
+			{
+				"MODIFIER_STATE_NO_HEALTH_BAR"			"MODIFIER_STATE_VALUE_ENABLED" //脪镁虏脴脩陋脤玫
+				"MODIFIER_STATE_MAGIC_IMMUNE"			"MODIFIER_STATE_VALUE_ENABLED" //脛搂路篓脙芒脪脽
+				"MODIFIER_STATE_ATTACK_IMMUNE"			"MODIFIER_STATE_VALUE_ENABLED" //鹿楼禄梅脙芒脪脽
+				//"MODIFIER_STATE_UNSELECTABLE"			"MODIFIER_STATE_VALUE_ENABLED" //虏禄驴脡脩隆脭帽
+				"MODIFIER_STATE_ROOTED"					"MODIFIER_STATE_VALUE_ENABLED" //虏禄驴脡脪脝露炉
+				"MODIFIER_STATE_INVISIBLE"				"MODIFIER_STATE_VALUE_ENABLED" //脪镁脡铆
+				"MODIFIER_STATE_NO_UNIT_COLLISION"		"MODIFIER_STATE_VALUE_ENABLED" //脦脼脜枚脳虏
+				"MODIFIER_STATE_NOT_ON_MINIMAP"			"MODIFIER_STATE_VALUE_ENABLED"//虏禄脭脷脨隆碌脴脥录脧脭脢戮
+				"MODIFIER_STATE_DISARMED"				"MODIFIER_STATE_VALUE_ENABLED"//虏禄脛脺鹿楼禄梅
+			}
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"		"50"
+				"MODIFIER_PROPERTY_MIN_HEALTH"  "1"
+			}
+		}
+	}
+}
+
+"wupengzhuang"  
+{
+	"BaseClass"			"ability_datadriven"
+	"AbilityBehavior"	"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+
+	"Modifiers"
+	{
+		"modifier_majia"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"States"
+			{
+				"MODIFIER_STATE_NO_UNIT_COLLISION"  "MODIFIER_STATE_VALUE_ENABLED" //脦脼脜枚脳虏
+			}
+		}
+	}
+}
+
+"portal"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityCastRange"		"1000"
+	"AbilityTextureName"	"skywrath_mage_ancient_seal"
+	"precache"
+	{
+		"particle"		"particles/econ/courier/courier_golden_roshan/golden_roshan_ambient.vpcf"
+	}
+
+	"Modifiers"
+	{
+		"modifier_portal_partic"
+		{
+			"IsHidden"			"1"
+			"Passive"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/econ/courier/courier_golden_roshan/golden_roshan_ambient.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"CASTER"
+				}
+			}
+		}
+		"modifier_jidiguanghuang"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"Aura"				"modifier_jidiguanghuang_buff"
+			"Aura_Radius"		"1000"
+			"Aura_Types"		"DOTA_UNIT_TARGET_CREEP"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+		}
+		"modifier_jidiguanghuang_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"		"3"
+				"MODIFIER_PROPERTY_PREATTACK_BONUS_DAMAGE"		"3"
+			}
+		}
+	}
+}
+
+"effect_build_left"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"precache"
+	{
+		"particle"		"particles/effect_build_left.vpcf"
+	}
+
+	"Modifiers"
+	{
+		"modifier_farmer_partic"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			//"OnCreated"
+			//{
+				//"AttachEffect"
+				//{
+					//"EffectName"		"particles/effect_build_left.vpcf"
+					//"EffectAttachType"	"follow_origin"
+					//"Target"			"CASTER"
+					//"ControlPoints"
+					//{
+						//"00"                        "0 0 0"
+					//}
+
+				//}
+			//}
+		}
+	}
+}
+
+"effect_build_right"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"precache"
+	{
+		"particle"		"particles/effect_build_right.vpcf"
+	}
+
+	"Modifiers"
+	{
+		"modifier_farmer_partic"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			//"OnCreated"
+			//{
+				//"AttachEffect"
+				//{
+					//"EffectName"                "particles/effect_build_right.vpcf"
+					//"EffectAttachType"          "follow_origin"
+					//"Target"                    "CASTER"
+					//"ControlPoints"
+					//{
+						//"00"                        "0 0 0"
+					//}
+
+				//}
+			//}
+		}
+	}
+}
+
+"ability_farmer"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityCastRange"		"1000"
+	"precache"
+	{
+		"particle"		"particles/farmer/farmer.vpcf"
+	}
+
+	"Modifiers"
+	{
+		"modifier_farmer_partic"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/farmer/farmer.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"CASTER"
+					"ControlPoints"
+					{
+						"00"		"0 0 0"
+					}
+				}
+			}
+		}            
+	}
+}
+
+"AandD"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+
+	"MaxLevel"				"1"
+
+	"Modifiers"
+	{
+		"modifier_common_dont_touch_me"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackFailed"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/GONGFANG/AandDsystem.lua"
+					"Function"		"AttackFailed"
+				}
+			}
+		}
+	}
+}
+
+"AL"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"chaos_knight_chaos_bolt"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"03" //露脭脟谩录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DW"			"110"
+		}
+		"02" //露脭脰脨录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DS"			"110"
+		}
+		"01" //露脭脰脴录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DZ"			"110"
+		}
+		"04" //露脭鲁脟录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DC"			"110"
+		}
+		"05" //露脭脦脼录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DB"			"110"
+		}
+		"06" //露脭脫垄脨脹录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DH"			"110"
+		}
+	}
+}
+
+"AB"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"necronomicon_warrior_mana_burn"
+	"MaxLevel"				"1"
+  
+	"AbilitySpecial"
+	{
+		"01" //露脭脰脨录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DS"			"130"
+		}
+		"05" //露脭脦脼录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DB"			"100"
+		}
+		"04" //露脭鲁脟录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DC"			"90"
+		}
+		"02" //露脭脰脴录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DZ"			"90"
+		}
+		"06" //露脭脫垄脨脹录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DH"			"85"
+		}
+		"03" //露脭脟谩录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DW"			"80"
+		}
+	}
+}
+
+"AM"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"ghost_frost_attack"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"01" //露脭脰脴录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DZ"			"130"
+		}
+		"03" //露脭脟谩录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DW"			"110"
+		}
+		"05" //露脭脦脼录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DB"			"100"
+		}
+		"06" //露脭脫垄脨脹录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DH"			"85"
+		}
+		"02" //露脭脰脨录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DS"			"80"
+		}
+		"04" //露脭鲁脟录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DC"			"70"
+		}
+	}
+}
+
+"AP"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"drow_ranger_marksmanship"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"03" //露脭脟谩录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DW"			"130"
+		}
+		"02" //露脭脰脨录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DS"			"100"
+		}
+		"05" //露脭脦脼录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DB"			"100"
+		}
+		"06" //露脭脫垄脨脹录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DH"			"85"
+		}
+		"04" //露脭鲁脟录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DC"			"80"
+		}
+		"01" //露脭脰脴录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DZ"			"80"
+		}
+	}
+}
+
+"AS"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"invoker_chaos_meteor"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"04" //露脭鲁脟录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DC"			"130"
+		}
+		"05" //露脭脦脼录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DB"			"100"
+		}
+		"01" //露脭脰脴录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DZ"			"90"
+		}
+		"02" //露脭脰脨录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DS"			"90"
+		}
+		"06" //露脭脫垄脨脹录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DH"			"85"
+		}
+		"03" //露脭脟谩录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DW"			"80"
+		}
+	}
+}
+
+"AH"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"oracle_purifying_flames"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"01" //露脭脰脴录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DZ"			"100"
+		}
+		"02" //露脭脰脨录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DS"			"100"
+		}
+		"03" //露脭脟谩录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DW"			"100"
+		}
+		"04" //露脭鲁脟录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DC"			"100"
+		}
+		"05" //露脭脦脼录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DB"			"100"
+		}
+		"06" //露脭脫垄脨脹录脳
+		{
+			"var_type"		"FIELD_INTEGER"
+			"DH"			"100"
+		}
+	}
+}
+
+"DZ"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		    "custom/DZ"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"04" //露脭麓漏麓脤
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AP"			"80"
+		}
+		"02" //露脭脝脮脥篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AB"			"90"
+		}
+		"05" //露脭鹿楼鲁脟
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AS"			"90"
+		}
+		"06" //露脭脡帽脢楼鹿楼
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AH"			"100"
+		}
+		"01" //露脭禄矛脗脪
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AL"			"110"
+		}
+		"03" //露脭脛搂路篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AM"			"130"
+		}
+	}
+}
+
+"DS"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		    "custom/DS"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"03" //露脭脛搂路篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AM"			"80"
+		}
+		"05" //露脭鹿楼鲁脟
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AS"			"90"
+		}
+		"04" //露脭麓漏麓脤
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AP"			"100"
+		}
+		"06" //露脭脡帽脢楼鹿楼
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AH"			"100"
+		}
+		"01" //露脭禄矛脗脪
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AL"			"110"
+		}
+		"02" //露脭脝脮脥篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AB"			"130"
+		}
+	}
+}
+
+"DW"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		    "custom/DW"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"02" //露脭脝脮脥篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AB"			"80"
+		}
+		"05" //露脭鹿楼鲁脟
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AS"			"80"
+		}
+		"06" //露脭脡帽脢楼鹿楼
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AH"			"100"
+		}
+		"03" //露脭脛搂路篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AM"			"110"
+		}
+		"01" //露脭禄矛脗脪
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AL"			"110"
+		}
+		"04" //露脭麓漏麓脤
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AP"			"130"
+		}
+	}
+}
+
+"DC"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"tiny_craggy_exterior"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"03" //露脭脛搂路篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AM"			"70"
+		}
+		"04" //露脭麓漏麓脤
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AP"			"80"
+		}
+		"02" //露脭脝脮脥篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AB"			"90"
+		}
+		"06" //露脭脡帽脢楼鹿楼
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AH"			"100"
+		}
+		"01" //露脭禄矛脗脪
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AL"			"110"
+		}
+		"05" //露脭鹿楼鲁脟
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AS"			"130"
+		}
+	}
+}
+
+"DB"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		    "custom/DB"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"01" //露脭禄矛脗脪
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AL"			"110"
+		}
+		"02" //露脭脝脮脥篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AB"			"100"
+		}
+		"03" //露脭脛搂路篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AM"			"100"
+		}
+		"04" //露脭麓漏麓脤
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AP"			"100"
+		}
+		"05" //露脭鹿楼鲁脟
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AS"			"100"
+		}
+		"06" //露脭脡帽脢楼鹿楼
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AH"			"100"
+		}
+	}
+}
+
+"DH"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"	"omniknight_repel"
+	"MaxLevel"				"1"
+
+	"AbilitySpecial"
+	{
+		"02" //露脭脝脮脥篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AB"			"85"
+		}
+		"03" //露脭脛搂路篓
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AM"			"85"
+		}
+		"04" //露脭麓漏麓脤
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AP"			"85"
+		}
+		"05" //露脭鹿楼鲁脟
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AS"			"85"
+		}
+		"06" //露脭脡帽脢楼鹿楼
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AH"			"100"
+		}
+		"01" //露脭禄矛脗脪
+		{
+			"var_type"		"FIELD_INTEGER"
+			"AL"			"110"
+		}
+	}
+}
+
+"techlevel_1"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityTextureName"	"custom/techlevel_1"
+	"AbilityChannelTime"	"32"
+	"AbilityCooldown"		"32"
+	"AbilityGoldCost"		"550"
+	"AbilityManaCost"		"550"
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"UpTechLevelStart1"
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"RunScript"
+		{
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"UpTechLevelSuccess1"
+		}
+	}
+	"OnChannelInterrupted"
+	{
+		"RunScript"
+		{
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"UpTechLevelCancel1"
+		}
+	}
+}
+
+"techlevel_2"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityTextureName"	"custom/techlevel_2"
+	"AbilityChannelTime"	"32"
+	"AbilityCooldown"		"32"
+	"AbilityGoldCost"		"1700"
+	"AbilityManaCost"		"1700"
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"UpTechLevelStart2"
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"RunScript"
+		{
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"UpTechLevelSuccess2"
+		}
+	}
+	"OnChannelInterrupted"
+	{
+		"RunScript"
+		{
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"UpTechLevelCancel2"
+		}
+	}
+}
+
+"Up_Food1"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/up_food"
+	"AbilityChannelTime" "1 3 5 7 9 11 13"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "Z"//驴矛陆脻录眉
+	"MaxLevel"                  "7"
+	"AbilityGoldCost"         "30 35 40 45 50 55 60" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"         "60 70 80 90 100 110 120" //禄篓路脩脛戮虏脛
+	"AbilityCooldown"		"1 3 5 7 9 11 13"
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodStart"
+		}
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodSuccess"
+		"upfoodcount"                   "8"
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodCancel"
+	  }
+	}
+
+			   "AbilitySpecial"
+				{
+
+						"01" //陆冒脟庐脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"money"                        "30 35 40 45 50 55 60"
+						}
+
+						"02" //脣庐戮搂脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"lumber"                        "60 70 80 90 100 110 120"
+						}
+						"03"//脭枚录脫脠脣驴脷
+						{
+								"var_type"                "FIELD_INTEGER"
+								"upfoodcount"                   "8 8 8 8 8 8 8"
+						}
+						"99"
+						{
+							"var_type"	"FIELD_INTEGER"
+							"GoldCost"	"30 35 40 45 50 55 60"
+						}
+
+				}
+
+}
+
+"Up_Food2"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/up_food"
+	"AbilityChannelTime" "15 17 19 21 23 24 24"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "Z"//驴矛陆脻录眉
+	"MaxLevel"                  "7"
+	"AbilityGoldCost"         "65 70 75 80 85 90 95" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"         "130 140 150 160 170 180 190" //禄篓路脩脛戮虏脛
+	"AbilityCooldown" "15 17 19 21 23 24 24"
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodStart"
+		}
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodSuccess"
+		"upfoodcount"                   "16"//脭枚录脫脠脣驴脷
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodCancel"
+	  }
+	}
+
+			   "AbilitySpecial"
+				{
+						"99"
+						{
+							"var_type"	"FIELD_INTEGER"
+							"GoldCost"	"65 70 75 80 85 90 95"
+						}
+
+						"01" //陆冒脟庐脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"money"                        "65 70 75 80 85 90 95"
+						}
+
+						"02" //脣庐戮搂脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"lumber"                        "130 140 150 160 170 180 190"
+						}
+						"03"//脭枚录脫脠脣驴脷
+						{
+								"var_type"                "FIELD_INTEGER"
+								"upfoodcount"                   "16"
+						}
+
+				}
+
+}
+
+"Up_Food3"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/up_food"
+	"AbilityChannelTime" "36"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "Z"//驴矛陆脻录眉
+	"MaxLevel"                  "7"
+	"AbilityGoldCost"         "100 105 110 115 120 125 130" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"         "200 210 220 230 240 250 260" //禄篓路脩脛戮虏脛
+	"AbilityCooldown" "36"
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodStart"
+		}
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodSuccess"
+		"upfoodcount"                   "24"//脭枚录脫脠脣驴脷
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFoodCancel"
+	  }
+	}
+
+			   "AbilitySpecial"
+				{
+						"99"
+						{
+							"var_type"	"FIELD_INTEGER"
+							"GoldCost"	"100 105 110 115 120 125 130"
+						}
+
+						"01" //陆冒脟庐脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"money"                        "100 105 110 115 120 125 130"
+						}
+
+						"02" //脣庐戮搂脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"lumber"                        "200 210 220 230 240 250 260"
+						}
+						"03"//脭枚录脫脠脣驴脷
+						{
+								"var_type"                "FIELD_INTEGER"
+								"upfoodcount"                   "24"
+						}
+
+				}
+
+}
+
+"Up_Tech1"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/lumber_tech"
+	"AbilityChannelTime" "38 38 47 47 56"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "T"//驴矛陆脻录眉
+	"MaxLevel"                  "9"
+	"AbilityGoldCost"         "100 150 200 250 300" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"         "100 110 120 130 140" //禄篓路脩脛戮虏脛
+	"AbilityCooldown" "38 38 47 47 56"
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechStart"
+		}
+	}
+
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechCancel"
+	  }
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechSuccess"
+		}
+	}
+				   "AbilitySpecial"
+				{
+						"99"
+						{
+							"var_type"	"FIELD_INTEGER"
+							"GoldCost"	"100 150 200 250 300"
+						}
+
+						"01" //陆冒脟庐脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"money"                        "100 150 200 250 300"
+						}
+
+						"02" //脣庐戮搂脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"lumber"                        "100 110 120 130 140"
+						}
+
+				}
+
+}
+
+"Up_Tech2"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/lumber_tech"
+	"AbilityChannelTime" "56 56 65 65"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "T"//驴矛陆脻录眉
+	"MaxLevel"                  "9"
+	"AbilityGoldCost"         "300 350 400 450" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"         "140 150 160 170" //禄篓路脩脛戮虏脛
+	"AbilityCooldown" "56 56 65 65"
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechStart"
+		}
+	}
+
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechCancel"
+	  }
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechSuccess"
+		}
+	}
+				   "AbilitySpecial"
+				{
+						"99"
+						{
+							"var_type"	"FIELD_INTEGER"
+							"GoldCost"	"300 350 400 450"
+						}
+
+						"01" //陆冒脟庐脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"money"                        "300 350 400 450"
+						}
+
+						"02" //脣庐戮搂脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"lumber"                        "140 150 160 170"
+						}
+
+				}
+
+}
+
+"Up_Tech3"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/lumber_tech"
+	"AbilityChannelTime" "65 65 70 70 75 75 80 80 85"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "T"//驴矛陆脻录眉
+	"MaxLevel"                  "9"
+	"AbilityGoldCost"         "450 500 550 600 650 700 750 800 850" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"         "170 180 190 200 210 220 230 240 250" //禄篓路脩脛戮虏脛
+	"AbilityCooldown" "65 65 70 70 75 75 80 80 85"
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechStart"
+		}
+	}
+
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechCancel"
+	  }
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpTechSuccess"
+		}
+	}
+				   "AbilitySpecial"
+				{
+						"99"
+						{
+							"var_type"	"FIELD_INTEGER"
+							"GoldCost"	"450 500 550 600 650 700 750 800 850"
+						}
+
+						"01" //陆冒脟庐脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"money"                        "450 500 550 600 650 700 750 800 850"
+						}
+
+						"02" //脣庐戮搂脧没潞脛
+						{
+								"var_type"                "FIELD_INTEGER"
+								"lumber"                        "170 180 190 200 210 220 230 240 250"
+						}
+
+				}
+
+}
+
+"Up_Farmer"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/lumber_farmer"
+	"AbilityChannelTime" "38" //15脙毛
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "W"//驴矛陆脻录眉
+	"MaxLevel"                  "7"
+	"AbilityGoldCost"         "70 70 70 70 70 70 70" //禄篓路脩陆冒脟庐
+	"AbilityCooldown" "38"
+
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFarmerStart"
+		}
+	}
+
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFarmerCancel"
+	  }
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "UpFarmerSuccess"
+		}
+	}
+
+	   "AbilitySpecial"
+	{
+			"99"
+			{
+				"var_type"	"FIELD_INTEGER"
+				"GoldCost"	"80 80 80 80 80 80 80"
+			}
+
+			"01" //陆冒脟庐脧没潞脛
+			{
+					"var_type"                "FIELD_INTEGER"
+					"money"                        "80 80 80 80 80 80 80"
+			}
+	}
+}
+
+"fakabing"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityUnitTargetTeam" "DOTA_UNIT_TARGET_TEAM_BOTH"
+	"AbilityTextureName" "legion_commander_press_the_attack"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	//脢漏路篓戮脿脌毛拢卢脤卯脨麓脦陋0戮脥麓煤卤铆脠芦脥录脜露
+	"AbilityCastRange"          "0"
+	"AbilityCooldown"       "76"
+	 "MaxLevel"          "1" 
+	//AOE脰赂脢戮脝梅
+	"AOERadius"                 "200"
+
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Target"          "POINT"
+		"Function"        "fangkabing"
+
+		}
+	}
+
+}
+
+"ability_dummy"
+	{
+		"BaseClass"				"ability_datadriven"
+		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+		"Modifiers"
+		{
+			//卤锚录脟Modifier
+			"label_SummonUnit"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_W5_10"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_D6_00"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_F1_00"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_F2_00"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_F3_00"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_F5_00"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_F6_00"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_F8_00"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_F8_10a"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_G4_11"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_R1_10"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			"label_jn_hire_12c"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+			}
+			//脤脴脢芒录录脛脺Modifier
+			"npc_unit_F4_1a_BZ_death"
+			{
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"Attributes"		"MODIFIER_ATTRIBUTE_PERMANENT | MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE"
+				"OnDeath"
+				{
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"npc_unit_F4_10_PZ_death"
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"npc_unit_F4_1a_BZ_death"
+						"Target"		"TARGET"
+					}
+				}
+			}
+			"npc_unit_F4_1a_BZ_spawn"
+			{
+				"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"OnCreated"
+				{
+					"SpawnUnit"
+					{
+						"UnitName"		"npc_unit_F4_1a_BZ"
+						"Target"		"CASTER"
+						"Duration"		"20"
+						"UnitCount"		"1"
+						"UnitLimit"		"0"
+						"GrantsGold"	"0"
+						"GrantsXP"		"0"
+						"SpawnRadius"	"25"
+						"OnSpawn"
+						{
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"Spawn"
+							}
+							//"FireSound"
+							//{
+								//"EffectName"	"DOTA_Item.Necronomicon.Activate"
+								//"Target"		"TARGET"
+							//}
+							"ApplyModifier"
+							{
+								"ModifierName"	"npc_unit_F4_1a_BZ_death"
+								"Target"		"TARGET"
+							}
+						}
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"npc_unit_F4_1a_BZ_spawn"
+						"Target"		"TARGET"
+					}
+				}
+			}
+			"npc_unit_F4_1a_BZ_spawn_1"
+			{
+				"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"OnCreated"
+				{
+					"SpawnUnit"
+					{
+						"UnitName"		"npc_unit_F4_1a_BZ"
+						"Target"		"CASTER"
+						"Duration"		"23"
+						"UnitCount"		"1"
+						"UnitLimit"		"0"
+						"GrantsGold"	"0"
+						"GrantsXP"		"0"
+						"SpawnRadius"	"25"
+						"OnSpawn"
+						{
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"Spawn"
+							}
+							// "FireSound"
+							// {
+							// 	"EffectName"	"DOTA_Item.Necronomicon.Activate"
+							// 	"Target"		"TARGET"
+							// }
+							"ApplyModifier"
+							{
+								"ModifierName"	"npc_unit_F4_1a_BZ_death"
+								"Target"		"TARGET"
+							}
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"AddHealth"
+								"TargetUnit"	"TARGET"
+								"ExtraHealth"	"30"
+							}
+							"FireEffect"
+							{
+								"EffectName"		"particles/items_fx/necronomicon_spawn.vpcf"
+								"EffectAttachType"	"follow_origin"
+								"Target"			"TARGET"
+							}
+						}
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"npc_unit_F4_1a_BZ_spawn"
+						"Target"		"TARGET"
+					}
+				}
+			}
+			"npc_unit_F4_1a_BZ_spawn_2"
+			{
+				"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"OnCreated"
+				{
+					"SpawnUnit"
+					{
+						"UnitName"		"npc_unit_F4_1a_BZ"
+						"Target"		"CASTER"
+						"Duration"		"26"
+						"UnitCount"		"1"
+						"UnitLimit"		"0"
+						"GrantsGold"	"0"
+						"GrantsXP"		"0"
+						"SpawnRadius"	"25"
+						"OnSpawn"
+						{
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"Spawn"
+							}
+							"ApplyModifier"
+							{
+								"ModifierName"	"npc_unit_F4_1a_BZ_death"
+								"Target"		"TARGET"
+							}
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"AddHealth"
+								"TargetUnit"	"TARGET"
+								"ExtraHealth"	"60"
+							}
+							"FireEffect"
+							{
+								"EffectName"		"particles/items_fx/necronomicon_spawn.vpcf"
+								"EffectAttachType"	"follow_origin"
+								"Target"			"TARGET"
+							}
+						}
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"npc_unit_F4_1a_BZ_spawn"
+						"Target"		"TARGET"
+					}
+				}
+			}
+			"npc_unit_F4_1a_BZ_spawn_3"
+			{
+				"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"OnCreated"
+				{
+					"SpawnUnit"
+					{
+						"UnitName"		"npc_unit_F4_1a_BZ"
+						"Target"		"CASTER"
+						"Duration"		"29"
+						"UnitCount"		"1"
+						"UnitLimit"		"0"
+						"GrantsGold"	"0"
+						"GrantsXP"		"0"
+						"SpawnRadius"	"25"
+						"OnSpawn"
+						{
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"Spawn"
+							}
+							// "FireSound"
+							// {
+							// 	"EffectName"	"DOTA_Item.Necronomicon.Activate"
+							// 	"Target"		"TARGET"
+							// }
+							"ApplyModifier"
+							{
+								"ModifierName"	"npc_unit_F4_1a_BZ_death"
+								"Target"		"TARGET"
+							}
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"AddHealth"
+								"TargetUnit"	"TARGET"
+								"ExtraHealth"	"90"
+							}
+							"FireEffect"
+							{
+								"EffectName"		"particles/items_fx/necronomicon_spawn.vpcf"
+								"EffectAttachType"	"follow_origin"
+								"Target"			"TARGET"
+							}
+						}
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"npc_unit_F4_1a_BZ_spawn"
+						"Target"		"TARGET"
+					}
+				}
+			}
+			"npc_unit_F4_1a_BZ_spawn_4"
+			{
+				"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"OnCreated"
+				{
+					"SpawnUnit"
+					{
+						"UnitName"		"npc_unit_F4_1a_BZ"
+						"Target"		"CASTER"
+						"Duration"		"32"
+						"UnitCount"		"1"
+						"UnitLimit"		"0"
+						"GrantsGold"	"0"
+						"GrantsXP"		"0"
+						"SpawnRadius"	"25"
+						"OnSpawn"
+						{
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"Spawn"
+							}
+							// "FireSound"
+							// {
+							// 	"EffectName"	"DOTA_Item.Necronomicon.Activate"
+							// 	"Target"		"TARGET"
+							// }
+							"ApplyModifier"
+							{
+								"ModifierName"	"npc_unit_F4_1a_BZ_death"
+								"Target"		"TARGET"
+							}
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"AddHealth"
+								"TargetUnit"	"TARGET"
+								"ExtraHealth"	"120"
+							}
+							"FireEffect"
+							{
+								"EffectName"		"particles/items_fx/necronomicon_spawn.vpcf"
+								"EffectAttachType"	"follow_origin"
+								"Target"			"TARGET"
+							}
+						}
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"npc_unit_F4_1a_BZ_spawn"
+						"Target"		"TARGET"
+					}
+				}
+			}
+		}
+	}
+
+"ability_nocollision"
+	{
+		"BaseClass"					"ability_datadriven"
+		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+		"MaxLevel"					"1"
+		"Modifiers"
+		{
+			"modifier_ability_nocollision"
+			{
+				"Passive"			"1"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"States"
+				{
+					"MODIFIER_STATE_NO_UNIT_COLLISION"		"MODIFIER_STATE_VALUE_ENABLED"
+				}
+			}
+		}
+	}
+
+"buff_register"
+	{
+		"BaseClass"                     "ability_datadriven"
+		"AbilityBehavior"               "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+
+		"MaxLevel"                      "1"
+
+		"Modifiers"
+		{
+			"modifier_Q1_20_attack_speed"
+			{
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"      "8"
+				}
+			}
+
+			"modifier_Q1_20_criticle"
+			{
+			
+			}
+
+
+			"modifier_Q1_21_active"
+			{
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_PREATTACK_BONUS_DAMAGE"              "50"
+					"MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"                "30"
+					"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"               "30"
+				}
+			}
+
+			"modifier_Q4_10_attack_speed"
+			{
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"      "25"
+				}
+			}
+
+			"modifier_Q4_20_attack_speed"
+			{
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"      "35"
+				}
+			}
+
+		}
+	}
+}

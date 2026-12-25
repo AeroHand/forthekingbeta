@@ -1,0 +1,3244 @@
+"DOTAAbilities"
+{
+"jn_X1_00a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
+	"AbilityTextureName"		"custom/jn_X1_00a"
+	"AbilityCooldown"			"15"
+	"AbilityManaCost"			"60"
+	"AbilityCastRange"			"%radius"
+	"AbilityCastPoint"			"0.3"
+	"AbilityCastAnimation"		"ACT_DOTA_CAST_ABILITY_1"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"damage"				"170"
+		}
+		"02"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"slowattackspeed"		"-1"
+		}
+		"03"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"slowmovespeed"			"-1"
+		}
+		"04"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"radius"				"520"
+		}
+		"05"
+		{
+			"var_type"				"FIELD_FLOAT"
+			"duration"				"3"
+		}
+	}
+	"OnSpellStart"
+	{
+		"ActOnTargets"
+		{
+			"Target"
+			{
+				"Center"	"CASTER"
+				"Radius"	"%radius"
+				"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+				"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			}
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"SpellDamage"
+					"Target"		"TARGET"
+					"Damage"		"%damage"
+				}
+				"RemoveModifier"
+				{
+					"ModifierName"	"modifier_jn_X1_00a_buff"
+					"Target"		"TARGET"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X1_00a_buff"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+			}
+		}
+		"FireEffect"
+		{
+			"EffectName"        "particles/econ/items/brewmaster/brewmaster_offhand_elixir/brewmaster_thunder_clap_elixir.vpcf"
+			"EffectAttachType"  "follow_origin"
+			"Target"            "CASTER"
+			"ControlPoints"
+			{
+				"01"	"%radius %radius %radius"
+			}
+		}
+		"FireSound"
+		{
+			"EffectName"	"n_creep_Thunderlizard_Big.Stomp"
+			"Target"		"CASTER"
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"AttackOrder"
+			"TargetUnit"	"CASTER"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X1_00a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X1_00a"
+				}
+			}
+		}
+		"modifier_jn_X1_00a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"EffectName"		"particles/units/heroes/hero_brewmaster/brewmaster_thunder_clap_debuff.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%slowattackspeed"
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%slowmovespeed" 
+			}
+		}
+	}
+}
+
+"jn_X1_00b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X1_00b"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"chance"			"15"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"damage"			"60"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"stuntime"			"1"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X1_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"Random"
+				{
+					"Chance"			"%chance"
+					"OnSuccess"
+					{
+						"RunScript"
+						{
+							"ScriptFile"	"scripts/vscripts/abilities.lua"
+							"Function"		"SpellDamage"
+							"Target"		"TARGET"
+							"Damage"		"%damage"
+						}
+						"ApplyModifier"
+						{
+							"ModifierName"	"modifier_jn_X1_00b_buff"
+							"Target"
+							{
+								"Center"	"TARGET"
+								"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+								"Types"		"DOTA_UNIT_TARGET_BASIC"
+							}
+							"Duration"		"%stuntime"
+						}
+						"FireSound"
+						{
+							"EffectName"	"Hero_Slardar.Bash"
+							"Target" 		"TARGET"
+						}
+					}
+				}
+			}
+		}
+		"modifier_jn_X1_00b_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"1"
+			"EffectName"		"particles/generic_gameplay/generic_stunned.vpcf"
+			"EffectAttachType"	"follow_overhead"
+			"OverrideAnimation"	"ACT_DOTA_DISABLED"
+			"States"
+			{
+				"MODIFIER_STATE_STUNNED"		"MODIFIER_STATE_VALUE_ENABLED"
+			}
+		}
+	}
+}
+
+"jn_X1_10a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
+	"AbilityTextureName"		"custom/jn_X1_10a"
+	"AbilityCooldown"			"15"
+	"AbilityManaCost"			"60"
+	"AbilityCastRange"			"%radius"
+	"AbilityCastPoint"			"0.3"
+	"AbilityCastAnimation"		"ACT_DOTA_CAST_ABILITY_1"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"damage"				"280"
+		}
+		"02"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"slowattackspeed"		"-1"
+		}
+		"03"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"slowmovespeed"			"-1"
+		}
+		"04"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"radius"				"520"
+		}
+		"05"
+		{
+			"var_type"				"FIELD_FLOAT"
+			"duration"				"3"
+		}
+	}
+	"OnSpellStart"
+	{
+		"ActOnTargets"
+		{
+			"Target"
+			{
+				"Center"	"CASTER"
+				"Radius"	"%radius"
+				"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+				"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			}
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"SpellDamage"
+					"Target"		"TARGET"
+					"Damage"		"%damage"
+				}
+				"RemoveModifier"
+				{
+					"ModifierName"	"modifier_jn_X1_10a_buff"
+					"Target"		"TARGET"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X1_10a_buff"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+			}
+		}
+		"FireEffect"
+		{
+			"EffectName"        "particles/econ/items/brewmaster/brewmaster_offhand_elixir/brewmaster_thunder_clap_elixir.vpcf"
+			"EffectAttachType"  "follow_origin"
+			"Target"            "CASTER"
+			"ControlPoints"
+			{
+				"01"	"%radius %radius %radius"
+			}
+		}
+		"FireSound"
+		{
+			"EffectName"	"n_creep_Thunderlizard_Big.Stomp"
+			"Target"		"CASTER"
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"AttackOrder"
+			"TargetUnit"	"CASTER"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X1_10a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X1_00a"
+				}
+			}
+		}
+		"modifier_jn_X1_10a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"EffectName"		"particles/units/heroes/hero_brewmaster/brewmaster_thunder_clap_debuff.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%slowattackspeed"
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%slowmovespeed" 
+			}
+		}
+	}
+}
+
+"jn_X1_10b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X1_10b"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"chance"			"15"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"damage"			"100"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"stuntime"			"1"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X1_10b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"Random"
+				{
+					"Chance"			"%chance"
+					"OnSuccess"
+					{
+						"RunScript"
+						{
+							"ScriptFile"	"scripts/vscripts/abilities.lua"
+							"Function"		"SpellDamage"
+							"Target"		"TARGET"
+							"Damage"		"%damage"
+						}
+						"ApplyModifier"
+						{
+							"ModifierName"	"modifier_jn_X1_10b_buff"
+							"Target"
+							{
+								"Center"	"TARGET"
+								"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+								"Types"		"DOTA_UNIT_TARGET_BASIC"
+							}
+							"Duration"		"%stuntime"
+						}
+						"FireSound"
+						{
+							"EffectName"	"Hero_Slardar.Bash"
+							"Target" 		"TARGET"
+						}
+					}
+				}
+			}
+		}
+		"modifier_jn_X1_10b_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"1"
+			"EffectName"		"particles/generic_gameplay/generic_stunned.vpcf"
+			"EffectAttachType"	"follow_overhead"
+			"OverrideAnimation"	"ACT_DOTA_DISABLED"
+			"States"
+			{
+				"MODIFIER_STATE_STUNNED"		"MODIFIER_STATE_VALUE_ENABLED"
+			}
+		}
+	}
+}
+
+"jn_X1_10c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X1_10c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"attackdamagepercent""16"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X1_10c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X1_10c_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X1_10c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_DAMAGEOUTGOING_PERCENTAGE"	"%attackdamagepercent"
+			}
+		}
+	}
+}
+
+"jn_X2_00a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X2_00a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"healthregen"		"10"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"movespeed"			"10"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X2_00a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X2_00a_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X2_00a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"		"%healthregen"
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%movespeed"
+			}
+		}
+	}
+}
+
+"jn_X2_00b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING"
+	"AbilityTextureName"		"custom/jn_X2_00b"
+	"AbilityManaCost"			"60"
+	"AbilityCooldown"			"7"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"		"FIELD_INTEGER"
+			"heal"			"490"
+		}
+	}
+	"OnSpellStart"
+	{
+		"Heal"
+		{
+			"Target"        "CASTER"
+			"HealAmount"	"%heal"
+		}
+		"FireEffect"
+		{
+			"EffectName"		"particles/units/heroes/hero_oracle/oracle_false_promise_heal.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"Target"			"CASTER"
+		}
+		"FireSound"
+		{
+			"EffectName"	"Hero_Oracle.FalsePromise.Healed"
+			"Target"		"CASTER"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X2_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnCreated"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"HealthChangeEvent"
+					"Value"			"50"
+					"IsPercent"		"1"
+					"Action1"		""
+					"Action2"		"jn_X2_00b"
+				}
+			}
+			"OnHealReceived"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"HealthChangeEvent"
+					"Value"			"50"
+					"IsPercent"		"1"
+					"Action1"		""
+					"Action2"		"jn_X2_00b"
+				}
+			}
+			"OnTakeDamage"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"HealthChangeEvent"
+					"Value"			"50"
+					"IsPercent"		"1"
+					"Action1"		""
+					"Action2"		"jn_X2_00b"
+				}
+			}
+		}
+	}
+}
+
+"jn_X2_00c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X2_00c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"damagepersecond"	"15"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"slowattackspeed"	"-15"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"slowmovespeed"		"-15"
+		}
+		"04"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration1"			"3"
+		}
+		"05"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration2"			"0.1"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X2_00c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X2_00c_buff"
+					"Target"
+					{
+						"Center"	"TARGET"
+						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+						"Types"		"DOTA_UNIT_TARGET_HERO"
+					}
+					"Duration"		"%duration2"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X2_00c_buff"
+					"Target"
+					{
+						"Center"	"TARGET"
+						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+						"Types"		"DOTA_UNIT_TARGET_BASIC"
+					}
+					"Duration"		"%duration1"
+				}
+			}
+		}
+		"modifier_jn_X2_00c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"EffectName"		"particles/units/heroes/hero_viper/viper_viper_strike_debuff.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"ThinkInterval"		"1.0"
+			"OnIntervalThink"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"SpellDamage"
+					"Target"		"TARGET"
+					"Damage"		"%damagepersecond"
+				}
+			}
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%slowattackspeed"
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%slowmovespeed" 
+			}
+		}
+	}
+}
+
+"jn_X2_10a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X2_10a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"healthregen"		"18"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"movespeed"			"20"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X2_10a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X2_10a_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X2_10a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"		"%healthregen"
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%movespeed"
+			}
+		}
+	}
+}
+
+"jn_X2_10b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING"
+	"AbilityTextureName"		"custom/jn_X2_10b"
+	"AbilityManaCost"			"60"
+	"AbilityCooldown"			"7"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"		"FIELD_INTEGER"
+			"heal"			"980"
+		}
+	}
+	"OnSpellStart"
+	{
+		"Heal"
+		{
+			"Target"        "CASTER"
+			"HealAmount"	"%heal"
+		}
+		"FireEffect"
+		{
+			"EffectName"		"particles/units/heroes/hero_oracle/oracle_false_promise_heal.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"Target"			"CASTER"
+		}
+		"FireSound"
+		{
+			"EffectName"	"Hero_Oracle.FalsePromise.Healed"
+			"Target"		"CASTER"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X2_10b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnCreated"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"HealthChangeEvent"
+					"Value"			"50"
+					"IsPercent"		"1"
+					"Action1"		""
+					"Action2"		"jn_X2_00b"
+				}
+			}
+			"OnHealReceived"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"HealthChangeEvent"
+					"Value"			"50"
+					"IsPercent"		"1"
+					"Action1"		""
+					"Action2"		"jn_X2_00b"
+				}
+			}
+			"OnTakeDamage"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"HealthChangeEvent"
+					"Value"			"50"
+					"IsPercent"		"1"
+					"Action1"		""
+					"Action2"		"jn_X2_00b"
+				}
+			}
+		}
+	}
+}
+
+"jn_X2_10c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X2_10c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"damagepersecond"	"30"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"slowattackspeed"	"-30"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"slowmovespeed"		"-30"
+		}
+		"04"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration1"			"3"
+		}
+		"05"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration2"			"0.1"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X2_10c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X2_10c_buff"
+					"Target"
+					{
+						"Center"	"TARGET"
+						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+						"Types"		"DOTA_UNIT_TARGET_HERO"
+					}
+					"Duration"		"%duration2"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X2_10c_buff"
+					"Target"
+					{
+						"Center"	"TARGET"
+						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+						"Types"		"DOTA_UNIT_TARGET_BASIC"
+					}
+					"Duration"		"%duration1"
+				}
+			}
+		}
+		"modifier_jn_X2_10c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"EffectName"		"particles/units/heroes/hero_viper/viper_viper_strike_debuff.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"ThinkInterval"		"1.0"
+			"OnIntervalThink"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"SpellDamage"
+					"Target"		"TARGET"
+					"Damage"		"%damagepersecond"
+				}
+			}
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%slowattackspeed"
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%slowmovespeed" 
+			}
+		}
+	}
+}
+
+"jn_X3_00a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X3_00a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"		"FIELD_INTEGER"
+			"evasion"		"35"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X3_00a"
+		{
+			"AllowIllusionDuplicate"	"1"
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_EVASION_CONSTANT"	"%evasion"
+			}
+		}
+	}
+}
+
+"jn_X3_00b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X3_00b"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"damagepersecond"	"12"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"400"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X3_00b"
+		{
+			"AllowIllusionDuplicate"	"1"
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X3_00b_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""0"
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_ember_spirit/ember_spirit_flameguard.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"EffectRadius"		"%radius"
+					"ControlPointEntities"
+					{
+						"TARGET"	"attach_origin"
+						"TARGET"	"attach_origin"
+					}
+				}
+			}
+		}
+		"modifier_jn_X3_00b_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"ThinkInterval"		"1.0"
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_ember_spirit/emberspirit_flame_shield_aoe_impact.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"ControlPointEntities"
+					{
+						"TARGET"	"attach_hitloc"
+						"CASTER"	"attach_hitloc"
+					}
+				}
+			}
+			"OnIntervalThink"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"SpellDamage"
+					"Target"		"TARGET"
+					"Damage"		"%damagepersecond"
+				}
+			}
+		}
+	}
+}
+
+"jn_X3_00c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
+	"AbilityTextureName"		"custom/jn_X3_00c"
+	"AbilityCooldown"			"20"
+	"AbilityManaCost"			"60"
+	"AbilityCastPoint"			"0.3"
+	"AbilityCastAnimation"		"ACT_DOTA_CAST_ABILITY_1"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"                  "FIELD_INTEGER"
+			"outgoing_damage"           "-50"
+		}
+		"02"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"outgoing_damage_tooltip"	"50"
+		}
+		"03"
+		{
+			"var_type"                  "FIELD_INTEGER"
+			"incoming_damage"           "100"
+		}
+		"04"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"incoming_damage_tooltip"	"200"
+		}
+		"05"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"duration"					"15"
+		}
+		"06"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"invuln_duration"			"0.3"
+		}
+	}
+	"OnSpellStart"
+	{
+		"ApplyModifier"
+		{
+			"ModifierName"	"modifier_jn_X3_00c_buff"
+			"Target"		"CASTER"
+			"Duration"		"%invuln_duration"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X3_00c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X3_00c"
+					"Mode"			"1"
+				}
+			}
+		}
+		"modifier_jn_X3_00c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_chaos_knight/chaos_knight_phantasm.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"CASTER"
+				}
+				"FireSound"
+				{
+					"EffectName"	"Hero_ChaosKnight.Phantasm"
+					"Target"		"CASTER"
+				}
+			}
+			"OnDestroy"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X3_00c"
+					"Mode"			"2"
+				}
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"TARGET"
+				}
+			}
+			"States"
+			{
+				"MODIFIER_STATE_INVULNERABLE"			"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_LOW_ATTACK_PRIORITY"	"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_NO_HEALTH_BAR"			"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_UNSELECTABLE"			"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_STUNNED"				"MODIFIER_STATE_VALUE_ENABLED"
+			}
+		}
+	}
+}
+
+"jn_X3_10a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X3_10a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"		"FIELD_INTEGER"
+			"evasion"		"35"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X3_10a"
+		{
+			"AllowIllusionDuplicate"	"1"
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_EVASION_CONSTANT"	"%evasion"
+			}
+		}
+	}
+}
+
+"jn_X3_10b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X3_10b"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"damagepersecond"	"12"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"600"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X3_10b"
+		{
+			"AllowIllusionDuplicate"	"1"
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X3_10b_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""0"
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_ember_spirit/ember_spirit_flameguard.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"EffectRadius"		"%radius"
+					"ControlPointEntities"
+					{
+						"TARGET"	"attach_origin"
+						"TARGET"	"attach_origin"
+					}
+				}
+			}
+		}
+		"modifier_jn_X3_10b_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"ThinkInterval"		"1.0"
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_ember_spirit/emberspirit_flame_shield_aoe_impact.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"ControlPointEntities"
+					{
+						"TARGET"	"attach_hitloc"
+						"CASTER"	"attach_hitloc"
+					}
+				}
+			}
+			"OnIntervalThink"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"SpellDamage"
+					"Target"		"TARGET"
+					"Damage"		"%damagepersecond"
+				}
+			}
+		}
+	}
+}
+
+"jn_X3_10c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
+	"AbilityTextureName"		"custom/jn_X3_10c"
+	"AbilityCooldown"			"20"
+	"AbilityManaCost"			"60"
+	"AbilityCastPoint"			"0.3"
+	"AbilityCastAnimation"		"ACT_DOTA_CAST_ABILITY_1"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"                  "FIELD_INTEGER"
+			"outgoing_damage"           "-50"
+		}
+		"02"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"outgoing_damage_tooltip"	"50"
+		}
+		"03"
+		{
+			"var_type"                  "FIELD_INTEGER"
+			"incoming_damage"           "100"
+		}
+		"04"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"incoming_damage_tooltip"	"200"
+		}
+		"05"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"duration"					"15"
+		}
+		"06"
+		{
+			"var_type"					"FIELD_FLOAT"
+			"invuln_duration"			"0.3"
+		}
+	}
+	"OnSpellStart"
+	{
+		"ApplyModifier"
+		{
+			"ModifierName"	"modifier_jn_X3_10c_buff"
+			"Target"		"CASTER"
+			"Duration"		"%invuln_duration"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X3_10c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X3_10c"
+					"Mode"			"1"
+				}
+			}
+		}
+		"modifier_jn_X3_10c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_chaos_knight/chaos_knight_phantasm.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"CASTER"
+				}
+				"FireSound"
+				{
+					"EffectName"	"Hero_ChaosKnight.Phantasm"
+					"Target"		"CASTER"
+				}
+			}
+			"OnDestroy"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X3_10c"
+					"Mode"			"2"
+				}
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"TARGET"
+				}
+			}
+			"States"
+			{
+				"MODIFIER_STATE_INVULNERABLE"			"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_LOW_ATTACK_PRIORITY"	"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_NO_HEALTH_BAR"			"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_UNSELECTABLE"			"MODIFIER_STATE_VALUE_ENABLED"
+				"MODIFIER_STATE_STUNNED"				"MODIFIER_STATE_VALUE_ENABLED"
+			}
+		}
+	}
+}
+
+"jn_X3_10d"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X3_10d"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"attackdamagepercent""30"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"1000"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X3_10d"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X3_10d_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_RANGED_ONLY"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X3_10d_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_DAMAGEOUTGOING_PERCENTAGE"		"%attackdamagepercent"
+			}
+		}
+	}
+}
+
+"jn_X4_00a"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X4_00a"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"30"
+	"AbilityManaCost"				"60"
+	"AbilityCastRange"				"650"
+	"AbilityCastPoint"				"0.3"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"heal"				"300"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"healreduce"		"20"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"count"				"4"
+		}
+		"04"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"500"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_X4_00a_heal"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X4_00a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X4_00a"
+				}
+			}
+		}
+	}
+}
+
+"jn_X4_00b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X4_00b"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"count"				"3"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"reducedamage"		"40"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"450"
+		}
+	}
+	"OnProjectileHitUnit"
+	{
+		"DeleteOnHit"	"1"
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X4_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X4_00b"
+					"Damage"		"%attack_damage"
+					"EffectName"	"particles/units/heroes/hero_furion/furion_base_attack.vpcf"
+				}
+			}
+		}
+	}
+}
+
+"jn_X4_10a"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X4_10a"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"18"
+	"AbilityManaCost"				"60"
+	"AbilityCastRange"				"650"
+	"AbilityCastPoint"				"0.3"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"heal"				"400"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"healreduce"		"20"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"count"				"6"
+		}
+		"04"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"500"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_X4_00a_heal"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X4_10a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X4_00a"
+				}
+			}
+		}
+	}
+}
+
+"jn_X4_10b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X4_10b"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"count"				"5"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"reducedamage"		"40"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"450"
+		}
+	}
+	"OnProjectileHitUnit"
+	{
+		"DeleteOnHit"	"1"
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X4_10b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X4_00b"
+					"Damage"		"%attack_damage"
+					"EffectName"	"particles/units/heroes/hero_furion/furion_base_attack.vpcf"
+				}
+			}
+		}
+	}
+}
+
+"jn_X4_10c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X4_10c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"attackspeed"		"15"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"movespeed"			"15"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X4_10c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X4_10c_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X4_10c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%attackspeed"
+			    "MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%movespeed" 
+			}
+		}
+	}
+}
+
+"jn_X5_00a"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X5_00a"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"15"
+	"AbilityManaCost"				"60"
+	"AbilityCastRange"				"650"
+	"AbilityCastPoint"				"0.3"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damage"			"275"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"count"				"3"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"800"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+		"FireSound"
+		{
+			"EffectName"	"Hero_DragonKnight.BreathFire"
+			"Target"		"TARGET"
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_X5_00a"
+			"Mode"			"2"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X5_00a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X5_00a"
+					"Mode"			"1"
+				}
+			}
+		}
+	}
+}
+
+"jn_X5_00b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X5_00b"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"chance"			"20"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damage"			"300"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration"			"1"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X5_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"Random"
+				{
+					"Chance"			"%chance"
+					"OnSuccess"
+					{
+						"ApplyModifier"
+						{
+							"ModifierName"	"modifier_jn_X5_00b_buff"
+							"Target"
+							{
+								"Center"	"TARGET"
+								"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+								"Types"		"DOTA_UNIT_TARGET_BASIC"
+							}
+							"Duration"		"%duration"
+						}
+					}
+				}
+			}
+		}
+		"modifier_jn_X5_00b_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"EffectName"		"particles/units/heroes/hero_oracle/oracle_fortune_purge.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"OnCreated"
+			{
+				"FireSound"
+				{
+					"EffectName"	"Hero_Oracle.FortunesEnd.Target"
+					"Target"		"TARGET"
+				}
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X5_00b"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X5_00b_buff_slow"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X5_00b_buff_slow"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X5_00b_buff_slow"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X5_00b_buff_slow"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X5_00b_buff_slow"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+			}
+		}
+		"modifier_jn_X5_00b_buff_slow"
+		{
+			"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"-120"
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"-40"
+			}
+		}
+	}
+}
+
+"jn_X5_00c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X5_00c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"absorb"			"320"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X5_00c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnCreated"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X5_00c"
+					"ModifierName"	"modifier_jn_X5_00c_buff"
+				}
+			}
+		}
+		"modifier_jn_X5_00c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_ember_spirit/ember_spirit_flameguard_column.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"ControlPointEntities"
+					{
+						"TARGET"	""
+						"TARGET"	""
+					}
+				}
+			}
+		}
+	}
+}
+
+"jn_X5_10a"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X5_10a"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"15"
+	"AbilityManaCost"				"60"
+	"AbilityCastRange"				"650"
+	"AbilityCastPoint"				"0.3"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damage"			"275"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"count"				"5"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"800"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+		"FireSound"
+		{
+			"EffectName"	"Hero_DragonKnight.BreathFire"
+			"Target"		"TARGET"
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_X5_00a"
+			"Mode"			"2"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X5_10a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X5_00a"
+					"Mode"			"1"
+				}
+			}
+		}
+	}
+}
+
+"jn_X5_10c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X5_10c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"absorb"			"320"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X5_10c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnCreated"
+			{
+				"DelayedAction"
+				{
+					"Delay"		"0.1"
+					"Action"
+					{
+						"ActOnTargets"
+						{
+							"Target"
+							{
+								"Center"	"TARGET"
+								"Radius"	"%radius"
+								"Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+								"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+								"Flags"		"DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE"
+							}
+							"Action"
+							{
+								"RunScript"
+								{
+									"ScriptFile"	"scripts/vscripts/abilities.lua"
+									"Function"		"jn_X5_10c"
+									"ModifierName"	"modifier_jn_X5_10c_buff"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		"modifier_jn_X5_10c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_ember_spirit/ember_spirit_flameguard_column.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"ControlPointEntities"
+					{
+						"TARGET"	""
+						"TARGET"	""
+					}
+				}
+			}
+		}
+	}
+}
+
+"jn_X6_00a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X6_00a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"armor"				"3"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X6_00a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X6_00a_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X6_00a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+			    "MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"	"%armor" 
+			}
+		}
+	}
+}
+
+"jn_X6_00b"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X6_00b"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"15"
+	"AbilityManaCost"				"60"
+	"AbilityCastRange"				"%radius"
+	"AbilityCastPoint"				"0"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damage"			"12"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"maxcount"			"5"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"1000"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+		"ApplyModifier"
+		{
+			"ModifierName"	"modifier_jn_X6_00b_buff"
+			"Target" 		"CASTER"
+			"Duration"		"%maxcount"
+		}
+		"FireSound"
+		{
+			"EffectName"	"Hero_Venomancer.PoisonNova"
+			"Target"		"TARGET"
+		}
+	}
+	"OnProjectileHitUnit"
+	{
+		"DeleteOnHit"	"1"
+		"FireSound"
+		{
+			"EffectName"	"Hero_Venomancer.PoisonNovaImpact"
+			"Target"		"TARGET"
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"SpellDamage"
+			"Target"		"TARGET"
+			"Damage"		"%damage"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X6_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X6_00b"
+				}
+			}
+		}
+		"modifier_jn_X6_00b_buff"
+		{
+			"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"ThinkInterval"		"0.1"
+			"OnIntervalThink"
+			{
+				"TrackingProjectile"
+				{
+					"Target"
+					{
+						"Center"	"TARGET"
+						"Radius"	"%radius"
+						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+						"Types"		"DOTA_UNIT_TARGET_BASIC"
+						"MaxTargets""1"
+						"Random"	"1"
+					}
+					"EffectName"		"particles/units/heroes/hero_viper/viper_poison_attack.vpcf"
+					"Dodgeable"			"1"
+					"ProvidesVision"	"0"
+					"MoveSpeed"			"1200"
+					"SourceAttachment"	"DOTA_PROJECTILE_ATTACHMENT_ATTACK_1"
+				}
+			}
+		}
+	}
+}
+
+"jn_X6_00c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X6_00c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"slowattackspeed"	"-15"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"slowmovespeed"		"-30"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration"			"3"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X6_00c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_jn_X6_00c_buff"
+					"Target"		"TARGET"
+					"Duration"		"%duration"
+				}
+			}
+		}
+		"modifier_jn_X6_00c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"EffectName"		"particles/units/heroes/hero_viper/viper_viper_strike_debuff.vpcf"
+			"EffectAttachType"	"follow_origin"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%slowattackspeed"
+			    "MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%slowmovespeed" 
+			}
+		}
+	}
+}
+
+"jn_X6_10a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X6_10a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"armor"				"6"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X6_10a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X6_10a_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X6_10a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+			    "MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"	"%armor" 
+			}
+		}
+	}
+}
+
+"jn_X6_10b"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X6_10b"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"15"
+	"AbilityManaCost"				"60"
+	"AbilityCastRange"				"%radius"
+	"AbilityCastPoint"				"0"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damage"			"24"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"maxcount"			"10"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"1000"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+		"ApplyModifier"
+		{
+			"ModifierName"	"modifier_jn_X6_10b_buff"
+			"Target" 		"CASTER"
+			"Duration"		"%maxcount"
+		}
+		"FireSound"
+		{
+			"EffectName"	"Hero_Venomancer.PoisonNova"
+			"Target"		"TARGET"
+		}
+	}
+	"OnProjectileHitUnit"
+	{
+		"DeleteOnHit"	"1"
+		"FireSound"
+		{
+			"EffectName"	"Hero_Venomancer.PoisonNovaImpact"
+			"Target"		"TARGET"
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"SpellDamage"
+			"Target"		"TARGET"
+			"Damage"		"%damage"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X6_10b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X6_00b"
+				}
+			}
+		}
+		"modifier_jn_X6_10b_buff"
+		{
+			"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"ThinkInterval"		"0.1"
+			"OnIntervalThink"
+			{
+				"TrackingProjectile"
+				{
+					"Target"
+					{
+						"Center"	"TARGET"
+						"Radius"	"%radius"
+						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+						"Types"		"DOTA_UNIT_TARGET_BASIC"
+						"MaxTargets""1"
+						"Random"	"1"
+					}
+					"EffectName"		"particles/units/heroes/hero_viper/viper_poison_attack.vpcf"
+					"Dodgeable"			"1"
+					"ProvidesVision"	"0"
+					"MoveSpeed"			"1200"
+					"SourceAttachment"	"DOTA_PROJECTILE_ATTACHMENT_ATTACK_1"
+				}
+			}
+		}
+	}
+}
+
+"jn_X6_10c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X6_10c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"block"				"10"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"healthregen"		"30"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X6_10c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+			    "MODIFIER_PROPERTY_PHYSICAL_CONSTANT_BLOCK"	"%block" 
+				"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"	"%healthregen"
+			}
+		}
+	}
+}
+
+"jn_X7_00a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X7_00a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damagepercent"		"-10"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"300"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X7_00a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X7_00a_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""0"
+		}
+		"modifier_jn_X7_00a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+			    "MODIFIER_PROPERTY_DAMAGEOUTGOING_PERCENTAGE"	"%damagepercent" 
+			}
+		}
+	}
+}
+
+"jn_X7_00b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X7_00b"
+	"AbilityManaCost"			"60"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"cleave_chance"		"10"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"400"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X7_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"Random"
+				{
+					"Chance"			"%cleave_chance"
+					"OnSuccess"
+					{
+						"CleaveAttack"
+						{
+							"CleavePercent"			"100"
+							"CleaveRadius"			"%radius"
+							"CleaveEffect"			"particles/items_fx/battlefury_cleave.vpcf"
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+"jn_X7_10a"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X7_10a"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damagepercent"		"-15"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"300"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X7_10a"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X7_10a_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""0"
+		}
+		"modifier_jn_X7_10a_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+			    "MODIFIER_PROPERTY_DAMAGEOUTGOING_PERCENTAGE"	"%damagepercent" 
+			}
+		}
+	}
+}
+
+"jn_X7_10b"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X7_10b"
+	"AbilityManaCost"			"60"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"cleave_chance"		"15"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"400"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X7_10b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackLanded"
+			{
+				"Random"
+				{
+					"Chance"			"%cleave_chance"
+					"OnSuccess"
+					{
+						"CleaveAttack"
+						{
+							"CleavePercent"			"100"
+							"CleaveRadius"			"%radius"
+							"CleaveEffect"			"particles/items_fx/battlefury_cleave.vpcf"
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+"jn_X7_10c"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+	"AbilityTextureName"		"custom/jn_X7_10c"
+	"MaxLevel"					"1"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"crit"				"200"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"crit_chance"		"15"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"700"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_jn_X7_10c"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_jn_X7_10c_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_MELEE_ONLY"
+			"Aura_ApplyToCaster""1"
+		}
+		"modifier_jn_X7_10c_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"Random"
+				{
+					"Chance"			"%crit_chance"
+					"OnSuccess"
+					{
+						"ApplyModifier"
+						{
+							"ModifierName"	"modifier_jn_X7_10c_crit"
+							"Target"		"ATTACKER"
+						}
+					}
+					"OnFailure"
+					{
+						"RemoveModifier"
+						{
+							"ModifierName"	"modifier_jn_X7_10c_crit"
+							"Target"		"ATTACKER"
+						}
+					}
+				}
+			}
+			"OnDestroy"
+			{
+				"RemoveModifier"
+				{
+					"ModifierName"	"modifier_jn_X7_10c_crit"
+					"Target"		"TARGET"
+				}
+			}
+		}
+		"modifier_jn_X7_10c_crit"
+		{
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_PREATTACK_CRITICALSTRIKE"	"%crit"
+			}
+		}
+	}
+}
+
+"jn_X8_00a"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X8_00b"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"40"
+	"AbilityManaCost"				"30"
+	"AbilityCastRange"				"%radius"
+	"AbilityCastPoint"				"0"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damage"			"12"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"maxcount"			"1"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"300"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+
+		"FireSound"
+		{
+			"EffectName"	"Hero_DoomBringer.DevourCast"
+			"Target"		"TARGET"
+		}
+		"FireEffect"
+		{
+			"EffectName"        "particles/units/heroes/hero_doom_bringer/doom_bringer_devour.vpcf"
+			"EffectAttachType"  "follow_origin"
+			
+			"ControlPointEntities"
+			{
+				"TARGET"	"attach_origin"
+				"CASTER"	"attach_origin"
+			}
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"Devour"
+		}
+	}
+	
+	"Modifiers"
+	{
+		"modifier_jn_X8_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X8_00b"
+				}
+			}
+		}
+		
+	}
+}
+
+"jn_X8_10a"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		    "custom/jn_X8_10b"
+	"MaxLevel"						"1"
+	"AbilityCooldown"				"20"
+	"AbilityManaCost"				"10"
+	"AbilityCastRange"				"%radius"
+	"AbilityCastPoint"				"0"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"damage"			"12"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"maxcount"			"1"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"radius"			"300"
+		}
+	}
+	"OnAbilityPhaseStart"
+	{
+		"DelayedAction"
+		{
+			"Delay"		"%AbilityCastPoint"
+			"Action"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"AttackOrder"
+					"TargetUnit"	"CASTER"
+				}
+			}
+		}
+	}
+	"OnSpellStart"
+	{
+
+		"FireSound"
+		{
+			"EffectName"	"Hero_DoomBringer.DevourCast"
+			"Target"		"TARGET"
+		}
+		"FireEffect"
+		{
+			"EffectName"        "particles/units/heroes/hero_doom_bringer/doom_bringer_devour.vpcf"
+			"EffectAttachType"  "follow_origin"
+			
+			"ControlPointEntities"
+			{
+				"TARGET"	"attach_origin"
+				"CASTER"	"attach_origin"
+			}
+		}
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"Devour"
+		}
+	}
+	
+	"Modifiers"
+	{
+		"modifier_jn_X8_00b"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"OnAttackStart"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X8_00b"
+				}
+			}
+		}
+		
+	}
+}
+}

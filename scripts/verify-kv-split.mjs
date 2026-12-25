@@ -1,0 +1,274 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const NPC_REL = "game/dota_addons/wangzhetest/scripts/npc";
+
+const TARGETS = [
+  { file: "npc_units_custom.txt", rootKey: "DOTAUnits", expectDatadriven: 0 },
+  { file: "npc_abilities_custom.txt", rootKey: "DOTAAbilities", expectDatadriven: 478 },
+  { file: "npc_items_custom.txt", rootKey: "DOTAAbilities", expectDatadriven: 0 },
+];
+
+function tokenizeKV(text, sourceLabel) {
+  const tokens = [];
+  let i = 0;
+  let line = 1;
+  const len = text.length;
+
+  while (i < len) {
+    const ch = text[i];
+    if (ch === "\n") {
+      line++;
+      i++;
+      continue;
+    }
+    if (ch === " " || ch === "\t" || ch === "\r" || ch === "\ufeff") {
+      i++;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "/") {
+      while (i < len && text[i] !== "\n") i++;
+      continue;
+    }
+    if (ch === "{" || ch === "}") {
+      tokens.push({ type: ch, value: ch, line });
+      i++;
+      continue;
+    }
+    if (ch === "#" && text.startsWith("#base", i) && /\s/.test(text[i + 5] ?? "")) {
+      const start = i;
+      while (i < len && text[i] !== "\n") i++;
+      const raw = text.slice(start, i).trim();
+      const m = raw.match(/^#base\s+(?:"([^"]+)"|(\S+))$/);
+      if (!m) {
+        throw new Error(`Invalid #base directive at ${sourceLabel}:${line}: ${raw}`);
+      }
+      tokens.push({ type: "base", value: m[1] ?? m[2], line });
+      continue;
+    }
+    if (ch === '"') {
+      const startLine = line;
+      i++;
+      let val = "";
+      while (i < len) {
+        const c = text[i];
+        if (c === "\\" && i + 1 < len && (text[i + 1] === '"' || text[i + 1] === "\\")) {
+          val += c + text[i + 1];
+          i += 2;
+          continue;
+        }
+        if (c === '"') {
+          i++;
+          break;
+        }
+        if (c === "\n") line++;
+        val += c;
+        i++;
+      }
+      tokens.push({ type: "str", value: val, line: startLine });
+      continue;
+    }
+    const start = i;
+    while (i < len && !" \t\r\n{}\"/".includes(text[i])) i++;
+    if (i === start) {
+      throw new Error(`Unexpected character ${JSON.stringify(ch)} at ${sourceLabel}:${line}`);
+    }
+    tokens.push({ type: "str", value: text.slice(start, i), line });
+  }
+  return tokens;
+}
+
+function parseBlock(tokens, state, sourceLabel) {
+  const entries = [];
+  while (state.idx < tokens.length && tokens[state.idx].type !== "}") {
+    const keyTok = tokens[state.idx++];
+    if (keyTok.type !== "str") {
+      throw new Error(`Expected key at ${sourceLabel}:${keyTok.line}, got ${keyTok.type}`);
+    }
+    const valTok = tokens[state.idx++];
+    if (!valTok) {
+      throw new Error(`Unexpected EOF after key ${JSON.stringify(keyTok.value)} at ${sourceLabel}:${keyTok.line}`);
+    }
+    if (valTok.type === "str") {
+      entries.push([keyTok.value, valTok.value]);
+    } else if (valTok.type === "{") {
+      const child = parseBlock(tokens, state, sourceLabel);
+      entries.push([keyTok.value, child]);
+    } else {
+      throw new Error(`Expected value or '{' after key ${JSON.stringify(keyTok.value)} at ${sourceLabel}:${valTok.line}`);
+    }
+  }
+  if (state.idx >= tokens.length || tokens[state.idx].type !== "}") {
+    throw new Error(`Unclosed '{' in ${sourceLabel}`);
+  }
+  state.idx++;
+  return entries;
+}
+
+function parseKVDocument(text, sourceLabel, expectedRoot) {
+  const tokens = tokenizeKV(text, sourceLabel);
+  const state = { idx: 0 };
+  const bases = [];
+  while (state.idx < tokens.length && tokens[state.idx].type === "base") {
+    bases.push(tokens[state.idx++].value);
+  }
+  const rootTok = tokens[state.idx++];
+  if (!rootTok || rootTok.type !== "str") {
+    throw new Error(`Missing root key in ${sourceLabel}`);
+  }
+  if (rootTok.value !== expectedRoot) {
+    throw new Error(`Expected root key ${expectedRoot} in ${sourceLabel}, got ${rootTok.value}`);
+  }
+  const openTok = tokens[state.idx++];
+  if (!openTok || openTok.type !== "{") {
+    throw new Error(`Expected '{' after root key in ${sourceLabel}`);
+  }
+  const entries = parseBlock(tokens, state, sourceLabel);
+  if (state.idx !== tokens.length) {
+    throw new Error(`Unexpected trailing tokens at ${sourceLabel}:${tokens[state.idx].line}`);
+  }
+  return { bases, rootKey: rootTok.value, entries };
+}
+
+function loadWithBases(relPosixPath, expectedRoot, readText, seen = new Set(), stack = []) {
+  const normalized = path.posix.normalize(relPosixPath);
+  if (stack.includes(normalized)) {
+    throw new Error(`Cyclic #base detected: ${[...stack, normalized].join(" -> ")}`);
+  }
+  if (seen.has(normalized)) {
+    return { entries: [], fileCount: 0 };
+  }
+  seen.add(normalized);
+  const text = readText(normalized);
+  const doc = parseKVDocument(text, normalized, expectedRoot);
+  const dir = path.posix.dirname(normalized);
+  const merged = [];
+  let fileCount = 1;
+
+  for (const base of doc.bases) {
+    const baseRel = path.posix.normalize(path.posix.join(dir, base.replace(/\\/g, "/")));
+    const sub = loadWithBases(baseRel, expectedRoot, readText, seen, [...stack, normalized]);
+    merged.push(...sub.entries);
+    fileCount += sub.fileCount;
+  }
+  merged.push(...doc.entries);
+  return { entries: merged, fileCount, rootBases: doc.bases };
+}
+
+function readHeadText(relPosixPath) {
+  const buf = execFileSync("git", ["show", `HEAD:${relPosixPath}`], {
+    cwd: REPO_ROOT,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (buf.includes(0)) throw new Error(`NUL byte in HEAD:${relPosixPath}`);
+  return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+}
+
+function readDiskText(relPosixPath) {
+  const fullPath = path.join(REPO_ROOT, relPosixPath);
+  const buf = fs.readFileSync(fullPath);
+  if (buf.includes(0)) throw new Error(`NUL byte in ${relPosixPath}`);
+  return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+}
+
+function groupByKey(entries) {
+  const map = new Map();
+  for (const [k, v] of entries) {
+    let arr = map.get(k);
+    if (!arr) {
+      arr = [];
+      map.set(k, arr);
+    }
+    arr.push(v);
+  }
+  return map;
+}
+
+function countDatadriven(entries) {
+  let count = 0;
+  for (const [, val] of entries) {
+    if (Array.isArray(val)) {
+      if (val.some(([k, v]) => k === "BaseClass" && v === "ability_datadriven")) {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
+function compareNode(a, b, keyPath) {
+  if (typeof a === "string" && typeof b === "string") {
+    if (a !== b) {
+      return `Value mismatch at ${keyPath}: HEAD=${JSON.stringify(a)} vs WORK=${JSON.stringify(b)}`;
+    }
+    return null;
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) {
+      return `Entry count mismatch at ${keyPath}: HEAD=${a.length} vs WORK=${b.length}`;
+    }
+    for (let i = 0; i < a.length; i++) {
+      if (a[i][0] !== b[i][0]) {
+        return `Key order/name mismatch at ${keyPath}[${i}]: HEAD=${JSON.stringify(a[i][0])} vs WORK=${JSON.stringify(b[i][0])}`;
+      }
+      const err = compareNode(a[i][1], b[i][1], `${keyPath}.${a[i][0]}[${i}]`);
+      if (err) return err;
+    }
+    return null;
+  }
+  return `Type mismatch at ${keyPath}: HEAD=${typeof a} vs WORK=${typeof b}`;
+}
+
+let allOk = true;
+for (const target of TARGETS) {
+  const relPath = `${NPC_REL}/${target.file}`;
+  const head = loadWithBases(relPath, target.rootKey, readHeadText);
+  const work = loadWithBases(relPath, target.rootKey, readDiskText);
+
+  const headMap = groupByKey(head.entries);
+  const workMap = groupByKey(work.entries);
+
+  const missing = [...headMap.keys()].filter((k) => !workMap.has(k));
+  const extra = [...workMap.keys()].filter((k) => !headMap.has(k));
+  const diffs = [];
+
+  for (const [k, headVals] of headMap) {
+    if (!workMap.has(k)) continue;
+    const workVals = workMap.get(k);
+    if (headVals.length !== workVals.length) {
+      diffs.push(`Occurrence count mismatch for ${k}: HEAD=${headVals.length} vs WORK=${workVals.length}`);
+      continue;
+    }
+    for (let i = 0; i < headVals.length; i++) {
+      const err = compareNode(headVals[i], workVals[i], `${k}#${i}`);
+      if (err) diffs.push(err);
+    }
+  }
+
+  const headDD = countDatadriven(head.entries);
+  const workDD = countDatadriven(work.entries);
+  const ddOk = headDD === workDD && workDD === target.expectDatadriven;
+  const ok = missing.length === 0 && extra.length === 0 && diffs.length === 0 && ddOk;
+
+  if (!ok) allOk = false;
+
+  console.log(
+    `${ok ? "PASS" : "FAIL"} ${target.file}: root=${target.rootKey}, ` +
+      `files=${head.fileCount}->${work.fileCount}, ` +
+      `entries=${head.entries.length}/${work.entries.length}, ` +
+      `unique=${headMap.size}/${workMap.size}, ` +
+      `datadriven=${headDD}/${workDD}`
+  );
+  if (missing.length) console.log(`  missing (${missing.length}): ${missing.slice(0, 20).join(", ")}`);
+  if (extra.length) console.log(`  extra (${extra.length}): ${extra.slice(0, 20).join(", ")}`);
+  if (diffs.length) {
+    for (const d of diffs.slice(0, 20)) console.log(`  diff: ${d}`);
+  }
+  if (!ddOk) console.log(`  datadriven mismatch: expected ${target.expectDatadriven}, HEAD=${headDD}, WORK=${workDD}`);
+}
+
+if (!allOk) process.exit(1);
+console.log("All KV split equivalence checks passed (100% key-set, multiplicity, order, and value match).");

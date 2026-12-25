@@ -1,0 +1,106 @@
+"DOTAAbilities"
+{
+"item_Sale_Build"
+	{
+		"ID"							"23000"
+		"BaseClass"						"item_datadriven"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
+		"AbilityManaCost"				"0"
+		"AbilityTextureName"			"custom/Sale_Build"
+		"AbilityCastAnimation"			"ACT_DOTA_IDLE"
+		"ItemShareability"				"ITEM_FULLY_SHAREABLE"
+		"ItemDroppable"					"0"
+		"ItemSellable"					"0"
+		"MaxLevel"						"2"
+		"ItemPurchasable"				"0"
+		"OnSpellStart"
+		{
+			"RunScript"
+			{
+				"ScriptFile"	"scripts/vscripts/building.lua"
+				"Function"		"SaleBuild"
+			}
+		}
+
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"backmoney"			"100 50"
+			}
+		}
+	}
+
+"item_score_1"
+	{
+		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+		"ID"					"23001"
+		"BaseClass"				"item_datadriven"//datadriven类
+		"ItemCost"				"0"//价格
+		"ItemDroppable"			"0"//不可丢弃
+		"ItemPurchasable"				"0"//不可购买
+		"ItemSellable"				"0"
+		"AbilityTextureName"		"custom/score_1"//参见名字
+	}
+
+"item_score_2"
+	{
+		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+		"ID"					"23002"
+		"BaseClass"				"item_datadriven"//datadriven类
+		"ItemCost"				"0"//价格
+		"ItemDroppable"			"0"//不可丢弃
+		"ItemPurchasable"				"0"//不可购买
+		"ItemSellable"				"0"
+		"AbilityTextureName"		"custom/score_2"//参见名字
+	}
+
+"item_score_3"
+	{
+		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+		"ID"					"23003"
+		"BaseClass"				"item_datadriven"//datadriven类
+		"ItemCost"				"0"//价格
+		"ItemPurchasable"				"0"//不可购买		
+		"ItemDroppable"			"0"//不可丢弃
+		"ItemSellable"				"0"
+		"AbilityTextureName"		"custom/score_3"//参见名字        
+	}
+
+"item_score_4"
+	{
+		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+		"ID"					"23004"
+		"BaseClass"				"item_datadriven"//datadriven类
+		"ItemCost"				"0"//价格
+		"ItemPurchasable"				"0"//不可购买		
+		"ItemDroppable"			"0"//不可丢弃
+		"ItemSellable"				"0"
+		"AbilityTextureName"		"custom/score_4"//参见名字        
+	}
+
+"item_score_5"
+	{
+		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+		"ID"					"23005"
+		"BaseClass"				"item_datadriven"//datadriven类
+		"ItemCost"				"0"//价格
+		"ItemPurchasable"				"0"//不可购买		
+		"ItemDroppable"			"0"//不可丢弃
+		"ItemSellable"				"0"
+		"AbilityTextureName"		"custom/score_5"//参见名字        
+	}
+
+"item_score_6"
+	{
+		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
+		"ID"					"23006"
+		"BaseClass"				"item_datadriven"//datadriven类
+		"ItemCost"				"0"//价格
+		"ItemPurchasable"				"0"//不可购买		
+		"ItemDroppable"			"0"//不可丢弃
+		"ItemSellable"				"0"
+		"AbilityTextureName"		"custom/score_6"//参见名字        
+	}
+}

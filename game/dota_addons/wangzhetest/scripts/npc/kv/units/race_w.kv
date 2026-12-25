@@ -1,0 +1,3220 @@
+"DOTAUnits"
+{
+"npc_unit_W1_00_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     //单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/sniper/sniper.vmdl"   // 模型
+	"ModelScale"                 "0.5"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程
+	"AttackDamageMin"           "18"                         // 最小伤害
+	"AttackDamageMax"           "24"                         // 最大伤害
+	"AttackRate"                "1.5"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_sniper/sniper_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"AttackRange"               "620"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "520"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Sniper"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_sniper.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.3"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "285"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "282"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "283"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "284"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "281"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W1_10_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/sniper/sniper.vmdl"   // 模型
+	"ModelScale"                 "0.55"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程
+	"AttackDamageMin"           "28"                        // 最小伤害
+	"AttackDamageMax"           "34"                         // 最大伤害
+	"AttackRate"                "0.9"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_sniper/sniper_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"AttackRange"               "620"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "3"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "520"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Sniper"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_sniper.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""         // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.3"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "4698"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "4699"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "4700"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "4701"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "4793"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W1_11_SW"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/techies/techies.vmdl"   // 模型
+	"ModelScale"                "0.3"
+	//"BuildScale"                "0.5" //自定义建筑模型尺寸
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程
+	"AttackDamageMin"           "101"                         // 最小伤害
+	"AttackDamageMax"           "104"                         // 最大伤害
+	"AttackRate"                "3.5"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_techies/techies_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "660"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "360"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Techies"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_techies.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.7"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "487"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "489"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "490"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "492"  
+					}
+					"Wearable5"
+					{
+						"ItemDef"           "491"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W1_20_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/sniper/sniper.vmdl"   // 模型
+	"ModelScale"                 "0.6"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程
+	"AttackDamageMin"           "48"                         // 最小伤害
+	"AttackDamageMax"           "54"                         // 最大伤害
+	"AttackRate"                "0.77"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_sniper/sniper_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"AttackRange"               "620"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "5"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "6"         // 最小金钱奖励
+	"BountyGoldMax"             "6"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "520"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Sniper"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_sniper.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""         // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.3"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "6215"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "6328"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "6329"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "6330"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "6331"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W1_21_SW"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/techies/techies.vmdl"   // 模型
+	"ModelScale"                 "0.3"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程
+	"AttackDamageMin"           "202"                         // 最小伤害
+	"AttackDamageMax"           "208"                         // 最大伤害
+	"AttackRate"                "3.5"                       // 攻击间隔
+	"ProjectileModel"           "particles/econ/items/techies/techies_arcana/techies_base_attack_arcana.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "660"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "6"         // 最小金钱奖励
+	"BountyGoldMax"             "6"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "660"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Techies"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_techies.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.7"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "6879"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "6911"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "7009"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "7011"  
+					}
+
+				}
+	}
+
+
+}
+
+"npc_unit_W2_00_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/huskar/huskar.vmdl"   // 模型
+		"ModelScale"                 "0.5"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "23"                         // 最小伤害
+	"AttackDamageMax"           "27"                         // 最大伤害
+	"AttackRate"                "2.31"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_huskar/huskar_base_attack.vpcf" // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "450"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "350"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Huskar"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_huskar.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "268"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "269"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "270"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "271"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "272"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W2_10_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/huskar/huskar.vmdl"   // 模型
+	"ModelScale"                 "0.6"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "33"                         // 最小伤害
+	"AttackDamageMax"           "37"                         // 最大伤害
+	"AttackRate"                "1.8"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_huskar/huskar_base_attack.vpcf" // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "450"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "2"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "420"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Huskar"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_huskar.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "4906"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "4907"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "4908"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "4909"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "4910"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W2_20_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/huskar/huskar.vmdl"   // 模型
+		"ModelScale"                 "0.65"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "53"                         // 最小伤害
+	"AttackDamageMax"           "57"                         // 最大伤害
+	"AttackRate"                "1.3"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_huskar/huskar_base_attack.vpcf" // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "450"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "5"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "6"         // 最小金钱奖励
+	"BountyGoldMax"             "6"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "490"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Huskar"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_huskar.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "4299"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "4300"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "4301"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "4748"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "4749"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W3_00_PW"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/clinkz/clinkz.vmdl"   // 模型
+		"ModelScale"                 "0.6"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "6"                         // 最小伤害
+	"AttackDamageMax"           "6"                         // 最大伤害
+	"AttackRate"                "0.36"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_clinkz/clinkz_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"AttackRange"               "420"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "180"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Clinkz"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_clinkz.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "56"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "57"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "58"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "59"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "60"  
+					}
+					"Wearable6"
+					{
+						"ItemDef"           "61"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W3_10_PW"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/clinkz/clinkz.vmdl"   // 模型
+		"ModelScale"                 "0.65"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "10"                         // 最小伤害
+	"AttackDamageMax"           "15"                         // 最大伤害
+	"AttackRate"                "0.30"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_clinkz/clinkz_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"AttackRange"               "420"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "300"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "2"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Clinkz"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_clinkz.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "56"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "4741"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "4742"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "4971"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "4972"  
+					}
+					"Wearable6"
+					{
+						"ItemDef"           "4973"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W3_20_PW"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/clinkz/clinkz.vmdl"   // 模型
+		"ModelScale"                 "0.7"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "15"                         // 最小伤害
+	"AttackDamageMax"           "30"                         // 最大伤害
+	"AttackRate"                "0.24"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_clinkz/clinkz_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"AttackRange"               "420"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "420"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "5"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_Clinkz"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_clinkz.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "56"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "5151"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "5152"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "5153"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "5154"  
+					}
+					"Wearable6"
+					{
+						"ItemDef"           "5155"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W4_00_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/lanaya/lanaya.vmdl"   // 模型
+		"ModelScale"                 "0.6"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "23"                         // 最小伤害
+	"AttackDamageMax"           "27"                         // 最大伤害
+	"AttackRate"                "1.8"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_templar_assassin/templar_assassin_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "420"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "340"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_TemplarAssassin"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_templar_assassin.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "173"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "174"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "175"  
+					}
+					
+				}
+	}
+
+
+}
+
+"npc_unit_W4_10_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/lanaya/lanaya.vmdl"   // 模型
+		"ModelScale"                 "0.65"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "43"                         // 最小伤害
+	"AttackDamageMax"           "47"                         // 最大伤害
+	"AttackRate"                "1.8"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_templar_assassin/templar_assassin_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "420"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "490"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_TemplarAssassin"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_templar_assassin.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "4695"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "4696"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "4697"  
+					}
+				   
+				}
+	}
+
+
+}
+
+"npc_unit_W4_20_PS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/lanaya/lanaya.vmdl"   // 模型
+		"ModelScale"                 "0.7"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "83"                         // 最小伤害
+	"AttackDamageMax"           "87"                         // 最大伤害
+	"AttackRate"                "1.8"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_templar_assassin/templar_assassin_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "420"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "0"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "6"         // 最小金钱奖励
+	"BountyGoldMax"             "6"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "640"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_TemplarAssassin"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_templar_assassin.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "4668"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "4669"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "4670"  
+					}
+					
+				}
+	}
+
+
+}
+
+"npc_unit_W5_00_BS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/shadowshaman/shadowshaman.vmdl"   // 模型
+		"ModelScale"                 "0.57"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "18"                         // 最小伤害
+	"AttackDamageMax"           "21"                         // 最大伤害
+	"AttackRate"                "1.5"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_shadowshaman/shadowshaman_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "600"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "1"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "275"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_ShadowShaman"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_shadowshaman.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "251"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "6197"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "6198"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "6206"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "6309"  
+					}
+					"Wearable6"
+					{
+						"ItemDef"           "6310"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W5_10_BS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/shadowshaman/shadowshaman.vmdl"   // 模型
+		"ModelScale"                 "0.6"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "38"                         // 最小伤害
+	"AttackDamageMax"           "41"                         // 最大伤害
+	"AttackRate"                "1.4"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_shadowshaman/shadowshaman_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "600"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "1"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "475"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_ShadowShaman"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_shadowshaman.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "251"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "4412"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "4416"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "4417"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "4419"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W5_20_BS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/shadowshaman/shadowshaman.vmdl"   // 模型
+		"ModelScale"                 "0.7"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "58"                         // 最小伤害
+	"AttackDamageMax"           "61"                         // 最大伤害
+	"AttackRate"                "1.3"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_shadowshaman/shadowshaman_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "600"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "1"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "6"         // 最小金钱奖励
+	"BountyGoldMax"             "6"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "675"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1.8"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_ShadowShaman"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_shadowshaman.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "251"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "6814"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "6816"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "6817"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "6818"  
+					}
+					"Wearable6"
+					{
+						"ItemDef"           "6819"  
+					}
+				}
+		"DefaultState"       "Invade"
+		"States"
+		{
+			"Invade"
+			{
+				"Name"          "Invade"
+				"Aggression"    "100.0"//进攻
+				"Avoidance"     "0.0"//逃跑
+				"Support"       "0.0"//防御
+				"RoamDistance"  "0.0"
+			}
+		}
+		"OffensiveAbilities"
+		{
+			"Ability1"               
+			{
+				"Name"                "enigma_demonic_conversion"
+				//"AOE"                "0"
+				"Radius"             "600"
+				"MinimumTargets"     "1"
+
+			}               
+		}
+	}
+	
+}
+
+"npc_unit_W5_21_BS"
+
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/shadowshaman/shadowshaman.vmdl"   // 模型
+		"ModelScale"                 "0.8"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 "NO_ATTACK"无  "MELEE_ATTACK" 近战 "RANGED_ATTACK" 远程 射程大于120都算远程
+	"AttackDamageMin"           "78"                         // 最小伤害
+	"AttackDamageMax"           "81"                         // 最大伤害
+	"AttackRate"                "1.2"                       // 攻击间隔
+	"ProjectileModel"           "particles/units/heroes/hero_shadowshaman/shadowshaman_base_attack.vpcf"                          // 投射物，填写特效路径，只有投射物特效才行
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"AttackRange"               "600"                       // 攻击范围
+	// Armor
+	//----------------------------------------------------------------
+	"ArmorPhysical"             "1"         // 基础护甲
+	"MagicalResistance"         "0"         // 基础魔抗
+	// 打死这个单位所获得的奖励
+	//----------------------------------------------------------------
+	"BountyGoldMin"             "8"         // 最小金钱奖励
+	"BountyGoldMax"             "8"         // 最大金钱奖励
+	// Status
+	//----------------------------------------------------------------
+	"StatusHealth"              "875"       // 基础生命值
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"StatusManaRegen"           "1.8"         // 魔法恢复速度
+
+	"SoundSet"		"Hero_ShadowShaman"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_shadowshaman.vsndevts"
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1300"                       // 警戒范围
+
+
+ 
+	"BountyXP"                  "0"         // 经验奖励
+
+ 
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+ 
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1300"       // 白天视野范围
+	"VisionNighttimeRange"      "1300"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+
+	"Creature"
+	{
+		 "AttachWearables"   
+				{
+					"Wearable1"
+					{
+						"ItemDef"           "251"  
+					}
+					"Wearable2"
+					{
+						"ItemDef"           "5501"  
+					}
+					"Wearable3"
+					{
+						"ItemDef"           "5500"  
+					}
+					"Wearable4"
+					{
+						"ItemDef"           "5503"  
+					}
+
+					"Wearable5"
+					{
+						"ItemDef"           "5504"  
+					}
+					"Wearable6"
+					{
+						"ItemDef"           "5548"  
+					}
+				}
+	}
+
+
+}
+
+"npc_unit_W6_00_PS"//诡秘刺客
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/phantom_assassin/phantom_assassin.vmdl"   // 模型
+	"ModelScale"                "0.7"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 
+	"ProjectileModel"           "particles/units/heroes/hero_phantom_assassin/phantom_assassin_stifling_dagger.vpcf"                          // 投射物	
+	"AttackRange"               "500"                       // 攻击范围
+	"AttackRate"                "1.5"                       // 攻击间隔
+	"AttackDamageMin"           "16"                         // 最小伤害
+	"AttackDamageMax"           "18"                         // 最大伤害
+	"ArmorPhysical"             "0"         // 基础护甲
+	"StatusHealth"              "310"       // 基础生命值
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	"StatusManaRegen"           "0"         // 魔法恢复速度
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"SoundSet"		"Hero_DrowRanger"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_drowranger.vsndevts"
+
+
+	// Armor
+	//----------------------------------------------------------------
+	"MagicalResistance"         "0"         // 基础魔抗
+	//----------------------------------------------------------------
+	// Status
+	//----------------------------------------------------------------
+
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1000"                       // 警戒范围
+	"BountyXP"                  "0"         // 经验奖励
+
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1100"       // 白天视野范围
+	"VisionNighttimeRange"      "1100"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+	"Creature"
+		{
+			 "AttachWearables"   
+					{
+						"Wearable1"
+						{
+							"ItemDef"           "7114"  
+						}
+						"Wearable2"
+						{
+							"ItemDef"           "7115"  
+						}
+						"Wearable3"
+						{
+							"ItemDef"           "7116"  
+						}
+						"Wearable4"
+						{
+							"ItemDef"           "7117"  
+						}
+
+						"Wearable5"
+						{
+							"ItemDef"           "7113"  
+						}
+					}
+		}
+}
+
+"npc_unit_W6_10_PS"//封喉之影
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/phantom_assassin/phantom_assassin.vmdl"   // 模型
+	"ModelScale"                "0.8"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 
+	"ProjectileModel"           "particles/units/heroes/hero_phantom_assassin/phantom_assassin_stifling_dagger.vpcf"                          // 投射物	
+	"AttackRange"               "500"                       // 攻击范围
+	"AttackRate"                "1.35"                       // 攻击间隔
+	"AttackDamageMin"           "32"                         // 最小伤害
+	"AttackDamageMax"           "36"                         // 最大伤害
+	"ArmorPhysical"             "1"         // 基础护甲
+	"StatusHealth"              "420"       // 基础生命值
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	"StatusManaRegen"           "3"         // 魔法恢复速度
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"SoundSet"		"Hero_DrowRanger"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_drowranger.vsndevts"
+
+
+	// Armor
+	//----------------------------------------------------------------
+	"MagicalResistance"         "0"         // 基础魔抗
+	//----------------------------------------------------------------
+	// Status
+	//----------------------------------------------------------------
+
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1000"                       // 警戒范围
+	"BountyXP"                  "0"         // 经验奖励
+
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1100"       // 白天视野范围
+	"VisionNighttimeRange"      "1100"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+	"Creature"
+		{
+			 "AttachWearables"   
+					{
+						"Wearable1"
+						{
+							"ItemDef"           "5354"  
+						}
+						"Wearable2"
+						{
+							"ItemDef"           "5352"  
+						}
+						"Wearable3"
+						{
+							"ItemDef"           "5353"  
+						}
+						"Wearable4"
+						{
+							"ItemDef"           "5350"  
+						}
+
+						"Wearable5"
+						{
+							"ItemDef"           "5351"  
+						}
+					}
+		}
+}
+
+"npc_unit_W6_20_PS"//寒光死神
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/phantom_assassin/phantom_assassin.vmdl"   // 模型
+	"ModelScale"                "0.9"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 
+	"ProjectileModel"           "particles/units/heroes/hero_phantom_assassin/phantom_assassin_stifling_dagger.vpcf"                          // 投射物	
+	"AttackRange"               "500"                       // 攻击范围
+	"AttackRate"                "1.10"                       // 攻击间隔
+	"AttackDamageMin"           "64"                         // 最小伤害
+	"AttackDamageMax"           "72"                         // 最大伤害
+	"ArmorPhysical"             "3"         // 基础护甲
+	"StatusHealth"              "530"       // 基础生命值
+	"BountyGoldMin"             "6"         // 最小金钱奖励
+	"BountyGoldMax"             "6"         // 最大金钱奖励
+	"StatusManaRegen"           "5"         // 魔法恢复速度
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"SoundSet"		"Hero_DrowRanger"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_drowranger.vsndevts"
+
+
+	// Armor
+	//----------------------------------------------------------------
+	"MagicalResistance"         "0"         // 基础魔抗
+	//----------------------------------------------------------------
+	// Status
+	//----------------------------------------------------------------
+
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1000"                       // 警戒范围
+	"BountyXP"                  "0"         // 经验奖励
+
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1100"       // 白天视野范围
+	"VisionNighttimeRange"      "1100"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+	"Creature"
+		{
+			 "AttachWearables"   
+					{
+						"Wearable1"
+						{
+							"ItemDef"           "8138"  
+						}
+						"Wearable2"
+						{
+							"ItemDef"           "8139"  
+						}
+						"Wearable3"
+						{
+							"ItemDef"           "8140"  
+						}
+						"Wearable4"
+						{
+							"ItemDef"           "8137"  
+						}
+
+						"Wearable5"
+						{
+							"ItemDef"           "8136"  
+						}
+					}
+		}
+}
+
+"npc_unit_W6_21_BS"//地狱之使
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/phantom_assassin/phantom_assassin.vmdl"   // 模型
+	"ModelScale"                "1.1"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_MELEE_ATTACK"   //攻击类型 
+	"AttackRange"               "128"                       // 攻击范围
+	"AttackRate"                "1"                       // 攻击间隔
+	"AttackDamageMin"           "71"                         // 最小伤害
+	"AttackDamageMax"           "74"                         // 最大伤害
+	"ArmorPhysical"             "15"         // 基础护甲
+	"StatusHealth"              "985"       // 基础生命值
+	"BountyGoldMin"             "8"         // 最小金钱奖励
+	"BountyGoldMax"             "8"         // 最大金钱奖励
+	"StatusManaRegen"           "0"         // 魔法恢复速度
+	"ProjectileSpeed"           "1300"                       // 投射速率
+	"SoundSet"		"Hero_PhantomAssassin"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_phantom_assassin.vsndevts"
+
+
+	// Armor
+	//----------------------------------------------------------------
+	"MagicalResistance"         "0"         // 基础魔抗
+	//----------------------------------------------------------------
+	// Status
+	//----------------------------------------------------------------
+
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1000"                       // 警戒范围
+	"BountyXP"                  "0"         // 经验奖励
+
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1100"       // 白天视野范围
+	"VisionNighttimeRange"      "1100"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+	"Creature"
+		{
+			 "AttachWearables"   
+					{
+						"Wearable1"
+						{
+							"ItemDef"           "8015"  
+						}
+						"Wearable2"
+						{
+							"ItemDef"           "8012"  
+						}
+						"Wearable3"
+						{
+							"ItemDef"           "8014"  
+						}
+						"Wearable4"
+						{
+							"ItemDef"           "8013"  
+						}
+
+						"Wearable5"
+						{
+							"ItemDef"           "7247"  
+						}
+					}
+		}
+}
+
+"npc_unit_W7_00_BS"//森林精灵
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/enchantress/enchantress.vmdl"   // 模型
+	"ModelScale"                "0.7"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 
+	"ProjectileModel"           "particles/units/heroes/hero_enchantress/enchantress_base_attack.vpcf"                          // 投射物	
+	"AttackRange"               "410"                       // 攻击范围
+	"AttackRate"                "1.8"                       // 攻击间隔
+	"AttackDamageMin"           "21"                         // 最小伤害
+	"AttackDamageMax"           "36"                         // 最大伤害
+	"ArmorPhysical"             "1"         // 基础护甲
+	"StatusHealth"              "470"       // 基础生命值
+	"BountyGoldMin"             "2"         // 最小金钱奖励
+	"BountyGoldMax"             "2"         // 最大金钱奖励
+	"StatusManaRegen"           "0"         // 魔法恢复速度
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"SoundSet"		"Hero_DrowRanger"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_drowranger.vsndevts"
+
+
+	// Armor
+	//----------------------------------------------------------------
+	"MagicalResistance"         "0"         // 基础魔抗
+	//----------------------------------------------------------------
+	// Status
+	//----------------------------------------------------------------
+
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1000"                       // 警戒范围
+	"BountyXP"                  "0"         // 经验奖励
+
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1100"       // 白天视野范围
+	"VisionNighttimeRange"      "1100"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+	"Creature"
+		{
+			 "AttachWearables"   
+					{
+						"Wearable1"
+						{
+							"ItemDef"           "290"  
+						}
+						"Wearable2"
+						{
+							"ItemDef"           "288"  
+						}
+						"Wearable3"
+						{
+							"ItemDef"           "289"  
+						}
+						"Wearable4"
+						{
+							"ItemDef"           "287"  
+						}
+
+						"Wearable5"
+						{
+							"ItemDef"           "290"  
+						}
+					}
+		}
+}
+
+"npc_unit_W7_10_BS"//魅彩魔女
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/enchantress/enchantress.vmdl"   // 模型
+	"ModelScale"                "0.85"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 
+	"ProjectileModel"           "particles/units/heroes/hero_enchantress/enchantress_impetus.vpcf"                          // 投射物	
+	"AttackRange"               "410"                       // 攻击范围
+	"AttackRate"                "1.8"                       // 攻击间隔
+	"AttackDamageMin"           "44"                         // 最小伤害
+	"AttackDamageMax"           "66"                         // 最大伤害
+	"ArmorPhysical"             "1"         // 基础护甲
+	"StatusHealth"              "670"       // 基础生命值
+	"BountyGoldMin"             "4"         // 最小金钱奖励
+	"BountyGoldMax"             "4"         // 最大金钱奖励
+	"StatusManaRegen"           "0"         // 魔法恢复速度
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"SoundSet"		"Hero_Enchantress"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_enchantress.vsndevts"
+
+
+	// Armor
+	//----------------------------------------------------------------
+	"MagicalResistance"         "0"         // 基础魔抗
+	//----------------------------------------------------------------
+	// Status
+	//----------------------------------------------------------------
+
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1000"                       // 警戒范围
+	"BountyXP"                  "0"         // 经验奖励
+
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1100"       // 白天视野范围
+	"VisionNighttimeRange"      "1100"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+	"Creature"
+		{
+			 "AttachWearables"   
+					{
+						"Wearable1"
+						{
+							"ItemDef"           "4785"  
+						}
+						"Wearable2"
+						{
+							"ItemDef"           "4786"  
+						}
+						"Wearable3"
+						{
+							"ItemDef"           "4787"  
+						}
+						"Wearable4"
+						{
+							"ItemDef"           "4678"  
+						}
+
+						"Wearable5"
+						{
+							"ItemDef"           "4676"  
+						}
+					}
+		}
+}
+
+"npc_unit_W7_20_BS"//初春女神
+{
+	"BaseClass"                 "npc_dota_creature"     // 单位继承的类，这个类有很多，一般我们用npc_dota_creature
+	"Model"                     "models/heroes/enchantress/enchantress.vmdl"   // 模型
+	"ModelScale"                "0.95"
+	"AttackCapabilities"        "DOTA_UNIT_CAP_RANGED_ATTACK"   //攻击类型 
+	"ProjectileModel"           "particles/units/heroes/hero_enchantress/enchantress_impetus.vpcf"                          // 投射物	
+	"AttackRange"               "410"                       // 攻击范围
+	"AttackRate"                "1.5"                       // 攻击间隔
+	"AttackDamageMin"           "61"                         // 最小伤害
+	"AttackDamageMax"           "96"                         // 最大伤害
+	"ArmorPhysical"             "1"         // 基础护甲
+	"StatusHealth"              "940"       // 基础生命值
+	"BountyGoldMin"             "6"         // 最小金钱奖励
+	"BountyGoldMax"             "6"         // 最大金钱奖励
+	"StatusManaRegen"           "0"         // 魔法恢复速度
+	"ProjectileSpeed"           "900"                       // 投射速率
+	"SoundSet"		"Hero_Enchantress"
+	"GameSoundsFile"		"soundevents/game_sounds_heroes/game_sounds_enchantress.vsndevts"
+
+
+	// Armor
+	//----------------------------------------------------------------
+	"MagicalResistance"         "0"         // 基础魔抗
+	//----------------------------------------------------------------
+	// Status
+	//----------------------------------------------------------------
+
+	"StatusHealthRegen"         "0.25"         // 生命恢复速度
+	"StatusMana"                "60"         // 基础魔法值
+	"Level"                     "1"                 // 单位等级
+	"IsAncient"                 "0"                 // 是否是远古生物，0代表不是
+	"IsNeutralUnitType"         "0"                 // 是否是中立单位
+	"SelectOnSpawn"             "0"                 // 创建出来之后是否立即选择
+	"CanBeDominated"            "1"                 // 可否被支配
+	"IgnoreAddSummonedToSelection" "0"              // 是否忽略左上角图标
+	"AutoAttacksByDefault"      "1"                 // 是否自动攻击
+	 
+	//Ability
+	//----------------------------------------------------------------
+
+	"Ability1"                  ""          // 技能 1. 无目标
+	"Ability2"                  ""          // 技能 2. 点目标
+	"Ability3"                  ""          // 技能 3.
+	"Ability4"                  ""          // 技能 4.
+	"Ability5"                  ""          // 技能 5.
+	"Ability6"                  ""          // 技能 6
+	"Ability7"                  ""          // 技能 7 -最高就显示6个技能，后面添加的技能将不显示
+	"Ability8"                  "AandD"          // 技能 8 -最高就显示6个技能，后面添加的技能将不显示
+	"AbilityLayout"             "4"          // 技能槽数量，最低4个，最高为6个，技能不多默认即可
+ 
+	// Attack
+	//----------------------------------------------------------------
+
+	"AttackAnimationPoint"      "0.5"                      // 攻击前摇
+	"AttackAcquisitionRange"    "1000"                       // 警戒范围
+	"BountyXP"                  "0"         // 经验奖励
+
+	// Bounds
+	//----------------------------------------------------------------
+	"BoundsHullName"            "DOTA_HULL_SIZE_HERO"   // 碰撞类型
+	"RingRadius"                "50"                    // 选择圈范围
+	"HealthBarOffset"           "-1"                    // 血条偏移量(Z轴)
+
+	// Movement
+	//----------------------------------------------------------------
+	"MovementCapabilities"      "DOTA_UNIT_CAP_MOVE_GROUND"   // 移动类型
+	"MovementSpeed"             "300"                       // 移动速度
+	"MovementTurnRate"          "0.5"                       // 转身速度
+	"HasAggressiveStance"       "0"                         // 
+	"FollowRange"               "100"                       // 最低跟随范围
+ 
+
+	"StatusStartingMana"        "-1"        // 创建出来就是满血
+ 
+	// Team
+	//----------------------------------------------------------------
+	"TeamName"                  "DOTA_TEAM_NEUTRALS"                // 所属队伍，关系不大
+	"CombatClassAttack"         "DOTA_COMBAT_CLASS_ATTACK_HERO"     // 攻击的伤害类型
+	"CombatClassDefend"         "DOTA_COMBAT_CLASS_DEFEND_HERO"     // 护甲类型
+	"UnitRelationshipClass"     "DOTA_NPC_UNIT_RELATIONSHIP_TYPE_DEFAULT"   //单位关系类
+	 
+	// Vision
+	//----------------------------------------------------------------
+	"VisionDaytimeRange"        "1100"       // 白天视野范围
+	"VisionNighttimeRange"      "1100"       // 夜晚视野范围
+	 
+	// Bots
+	//----------------------------------------------------------------
+	"AttackDesire"              "1.0"       // 攻击欲望，AI的
+ 
+	//Inventory
+	"HasInventory"              "0"         // 是否有物品栏
+	//"vscripts"                    "WorldBoss_WuLuo.lua"
+	"Creature"
+		{
+			 "AttachWearables"   
+					{
+						"Wearable1"
+						{
+							"ItemDef"           "5021"  
+						}
+						"Wearable2"
+						{
+							"ItemDef"           "5024"  
+						}
+						"Wearable3"
+						{
+							"ItemDef"           "5022"  
+						}
+						"Wearable4"
+						{
+							"ItemDef"           "5023"  
+						}
+
+						"Wearable5"
+						{
+							"ItemDef"           "5025"  
+						}
+					}
+		}
+}
+}

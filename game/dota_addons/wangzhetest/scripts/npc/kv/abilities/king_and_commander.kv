@@ -1,0 +1,1955 @@
+"DOTAAbilities"
+{
+"jn_king_10"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"vengefulspirit_wave_of_terror"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_POINT"
+		"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+		"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+		"AbilityUnitDamageType"			"DAMAGE_TYPE_MAGICAL"
+		"AbilityCooldown"				"12"
+		"AbilityManaCost"				"160"
+		"AbilityDamage"					"225"
+		"AbilityCastRange"				"%range"
+		"AbilityCastPoint"				"0.3"
+		"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_2"
+		"HotKeyOverride"				"W"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"range"				"1200"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"350"
+			}
+			"03"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"projectile_speed"	"1100"
+			}
+		}
+		"OnSpellStart"
+		{
+			"LinearProjectile"
+			{
+				"Target"			"POINT"
+				"EffectName"		"particles/units/heroes/hero_vengeful/vengeful_wave_of_terror_orig.vpcf"
+				"MoveSpeed"			"%projectile_speed"
+				"StartRadius"		"%radius"
+				"StartPosition"		"attach_origin"
+				"EndRadius"			"%radius"
+				"HasFrontalCone"	"0"
+				"FixedDistance"		"%range"
+				"TargetTeams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+				"TargetTypes"		"DOTA_UNIT_TARGET_BASIC | DOTA_UNIT_TARGET_HERO"
+				"TargetFlags"		"DOTA_UNIT_TARGET_FLAG_NONE"						
+				"ProvidesVision"	"0"
+			}
+			"FireSound"
+			{
+				"EffectName"	"Hero_Magnataur.ShockWave.Cast"
+				"Target"		"CASTER"
+			}
+		}
+		"OnProjectileHitUnit"
+		{
+			"DeleteOnHit"	"0"
+			"RunScript"
+			{
+				"ScriptFile"	"scripts/vscripts/abilities.lua"
+				"Function"		"SpellDamage"
+				"Target"		"TARGET"
+				"Damage"		"%AbilityDamage"
+			}
+			"FireEffect"
+			{
+				"EffectName"		"particles/units/heroes/hero_vengeful/vengeful_wave_of_terror_recipient.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"Target"			"TARGET"
+			}
+		}
+	}
+
+"jn_king_40"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"oracle_purifying_flames"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_AURA | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+		"AbilityCastRange"				"%radius"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"attackspeed"		"15"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"1200"
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_jn_king_40"
+			{
+				"Passive"			"1"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"IsBuff"			"0"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Aura"				"modifier_jn_king_40_buff"
+				"Aura_Radius"		"%radius"
+				"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+				"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+				"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+				"Aura_ApplyToCaster""1"
+			}
+			"modifier_jn_king_40_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%attackspeed"
+				}
+			}
+		}
+	}
+
+"jn_king_50"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"centaur_great_fortitude"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING" 
+		"AbilityCooldown"				"60"
+		"AbilityManaCost"				"200"
+		"AbilityCastPoint"				"0.3"
+		"HotKeyOverride"				"E"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"attackspeed"		"70"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"lifesteal"			"15"
+			}
+			"03"
+			{
+				"var_type"			"FIELD_FLOAT"
+				"duration"			"7"
+			}
+		}
+		"OnSpellStart"
+		{
+			"FireSound"
+			{
+				"EffectName"	"DOTA_Item.Satanic.Activate"
+				"Target"		"CASTER"
+			}
+			"RemoveModifier"
+			{
+				"ModifierName"	"modifier_jn_king_50_buff"
+				"Target"		"CASTER"
+			}
+			"ApplyModifier"
+			{
+				"ModifierName"	"modifier_jn_king_50_buff"
+				"Target" 		"CASTER"
+				"Duration"		"%duration"
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_jn_king_50_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"1"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"EffectName"		"particles/units/heroes/hero_ursa/ursa_enrage_buff.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"StatusEffectName"		"particles/units/heroes/hero_ursa/ursa_enrage_hero_effect.vpcf"
+				"StatusEffectPriority"	"10"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%attackspeed"
+				}
+			}
+		}
+	}
+
+"jn_king_60"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"beastmaster_inner_beast"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_AURA | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+		"AbilityCastRange"				"%radius"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"attackdamagepercent""15"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"1200"
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_jn_king_60"
+			{
+				"Passive"			"1"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"IsBuff"			"0"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Aura"				"modifier_jn_king_60_buff"
+				"Aura_Radius"		"%radius"
+				"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+				"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+				"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+				"Aura_ApplyToCaster""1"
+			}
+			"modifier_jn_king_60_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_DAMAGEOUTGOING_PERCENTAGE"	"%attackdamagepercent"
+				}
+			}
+		}
+	}
+
+"jn_king_20_left"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"chen_hand_of_god"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_AURA | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+		"AbilityCastRange"				"%radius"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"armor"				"10"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"1200"
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_jn_king_20_left"
+			{
+				"Passive"			"1"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"IsBuff"			"0"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Aura"				"modifier_jn_king_20_left_buff"
+				"Aura_Radius"		"%radius"
+				"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+				"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+				"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+				"Aura_ApplyToCaster""1"
+			}
+			"modifier_jn_king_20_left_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"EffectName"		"particles/items2_fx/rod_of_atos.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"	"%armor"
+				}
+			}
+		}
+	}
+
+"jn_king_30_left"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"elder_titan_echo_stomp"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
+		"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+		"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+		"AbilityUnitDamageType"			"DAMAGE_TYPE_MAGICAL"
+		"AbilityCooldown"				"30"
+		"AbilityManaCost"				"180"
+		"AbilityCastRange"				"%radius"
+		"AbilityCastPoint"				"0.3"
+		"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_5"
+		"HotKeyOverride"				"E"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"damage"			"250"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"slowattackspeed"	"-50"
+			}
+			"03"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"slowmovespeed"		"-50"
+			}
+			"04"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"600"
+			}
+			"05"
+			{
+				"var_type"			"FIELD_FLOAT"
+				"duration"			"5"
+			}
+		}
+		"OnSpellStart"
+		{
+			"FireSound"
+			{
+				"EffectName"	"Hero_ElderTitan.EchoStomp"
+				"Target"		"CASTER"
+			}
+			"FireEffect"
+			{
+				"EffectName"		"particles/units/heroes/hero_elder_titan/elder_titan_echo_stomp_physical.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"Target"			"CASTER"
+				"ControlPoints"
+				{
+					"01"	"%radius 0 0"
+				}
+			}
+			"ActOnTargets"
+			{
+				"Target"
+				{
+					"Center"	"CASTER"
+					"Radius"	"%radius"
+					"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+					"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+				}
+				"Action"
+				{
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"SpellDamage"
+						"Target"		"TARGET"
+						"Damage"		"%damage"
+					}
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"jn_king_30_effect"
+						"EffectName"	"particles/units/heroes/hero_elder_titan/elder_titan_echo_stomp_impact_physical.vpcf"
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"modifier_jn_king_30_buff"
+						"Target"		"TARGET"
+					}
+					"ApplyModifier"
+					{
+						"ModifierName"	"modifier_jn_king_30_buff"
+						"Target"		"TARGET"
+						"Duration"		"%duration"
+					}
+				}
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_jn_king_30_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"1"
+				"IsBuff"			"0"
+				"IsDebuff"			"1"
+				"IsStunDebuff"		"0"
+				"EffectName"		"particles/units/heroes/hero_invoker/invoker_deafening_blast_debuff_echo.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%slowattackspeed"
+					"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%slowmovespeed"
+				}
+			}
+		}
+	}
+
+"jn_king_70_left"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"greevil_laguna_blade"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET" 
+		"AbilityCooldown"				"120"
+		"AbilityManaCost"				"220"
+		"AbilityCastRange"				"%radius"
+		"AbilityCastPoint"				"0.7"
+		"HotKeyOverride"				"E"
+		"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_3"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"maxcount"			"10"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"1200"
+			}
+		}
+		"OnSpellStart"
+		{
+			"FireSound"
+			{
+				"EffectName"	"Ability.LagunaBlade"
+				"Target"		"CASTER"
+			}
+			"ActOnTargets"
+			{
+				"Target"
+				{
+					"Center"	"CASTER"
+					"Radius"	"%radius"
+					"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+					"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+					"MaxTargets""%maxcount"
+					"Random"	"1"
+				}
+				"Action"
+				{
+					"FireEffect"
+					{
+						"EffectName"		"particles/units/heroes/hero_lina/lina_spell_laguna_blade.vpcf"
+						"EffectAttachType"	"follow_origin"
+						"Target"			"CASTER"
+						"ControlPointEntities"
+						{
+							"CASTER"	"attach_attack1"
+							"TARGET"	"attach_hitloc"
+						}
+					}
+					"FireSound"
+					{
+						"EffectName"	"Ability.LagunaBladeImpact"
+						"Target"		"TARGET"
+					}
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"jn_king_70"
+					}
+				}
+			}
+		}
+	}
+
+"spilt_left"
+	{
+		"BaseClass" "ability_datadriven"
+		"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_HIDDEN | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+		"MaxLevel" "1"
+		"AbilityTextureName" "chen_holy_persuasion"
+
+		"precache" //禄潞麓忙脤脴脨搂
+		{
+			"particle"		"particles/econ/items/keeper_of_the_light/kotl_weapon_arcane_staff/keeper_base_attack_arcane_staff.vpcf"
+		}
+		"OnProjectileHitUnit"
+		{
+			"RunScript"
+			{
+				"ScriptFile"                            "scripts/vscripts/GONGFANG/AandDsystem.lua"
+				"Target"                                "TARGET"
+				"Function"                              "DuoChongGongJiDamage"
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_duo_chong_gong_ji_left"
+			{
+				"Passive"			"1"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"OnAttacked"
+				{
+					"RunScript"
+					{
+						"ScriptFile"		"scripts/vscripts/GONGFANG/AandDsystem.lua"
+						"Function"			"FangZhiFaDai"
+					}
+				}
+				"OnAttack"
+				{
+					"RunScript"
+					{
+						"ScriptFile"        "scripts/vscripts/GONGFANG/AandDsystem.lua"
+						"Target"            "TARGET"
+						"Function"          "DuoChongGongJi"
+						"attack_effect"     "particles/econ/items/keeper_of_the_light/kotl_weapon_arcane_staff/keeper_base_attack_arcane_staff.vpcf"
+						"attack_count"      "%attack_count"
+					}
+				}
+				"Properties" //BUFF
+				{
+					"MODIFIER_PROPERTY_PHYSICAL_CONSTANT_BLOCK"            "5" //赂帽碌虏脡脣潞娄
+					"MODIFIER_PROPERTY_EVASION_CONSTANT"            "10" //脡脕卤脺
+				}
+				"States"
+				{
+					"MODIFIER_STATE_ROOTED"		"MODIFIER_STATE_VALUE_ENABLED"
+				}
+			}
+		}
+		"AbilitySpecial"
+		{
+			"01" //录媒碌脛脢媒脕驴拢卢虏禄掳眉脌篓卤禄鹿楼禄梅碌脛碌楼脦禄
+			{
+				"var_type"                  "FIELD_INTEGER"
+				"attack_count"              "2"
+			}
+		}
+	}
+
+"jn_king_20_right"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"abaddon_borrowed_time_alliance"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_AURA | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+		"AbilityCastRange"				"%radius"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"armor"				"10"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"1200"
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_jn_king_20_right"
+			{
+				"Passive"			"1"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"IsBuff"			"0"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Aura"				"modifier_jn_king_20_right_buff"
+				"Aura_Radius"		"%radius"
+				"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+				"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+				"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+				"Aura_ApplyToCaster""1"
+			}
+			"modifier_jn_king_20_right_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"EffectName"		"particles/units/heroes/hero_abaddon/abaddon_frost_slow.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"	"%armor"
+				}
+			}
+		}
+	}
+
+"jn_king_30_right"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"elder_titan_echo_stomp"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
+		"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_ENEMY"
+		"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+		"AbilityUnitDamageType"			"DAMAGE_TYPE_MAGICAL"
+		"AbilityCooldown"				"30"
+		"AbilityManaCost"				"180"
+		"AbilityCastRange"				"%radius"
+		"AbilityCastPoint"				"0.3"
+		"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_2"
+		"HotKeyOverride"				"E"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"damage"			"250"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"slowattackspeed"	"-50"
+			}
+			"03"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"slowmovespeed"		"-50"
+			}
+			"04"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"600"
+			}
+			"05"
+			{
+				"var_type"			"FIELD_FLOAT"
+				"duration"			"5"
+			}
+		}
+		"OnSpellStart"
+		{
+			"FireSound"
+			{
+				"EffectName"	"Hero_ElderTitan.EchoStomp"
+				"Target"		"CASTER"
+			}
+			"FireEffect"
+			{
+				"EffectName"		"particles/units/heroes/hero_elder_titan/elder_titan_echo_stomp_magical.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"Target"			"CASTER"
+				"ControlPoints"
+				{
+					"01"	"%radius 0 0"
+				}
+			}
+			"ActOnTargets"
+			{
+				"Target"
+				{
+					"Center"	"CASTER"
+					"Radius"	"%radius"
+					"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+					"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+				}
+				"Action"
+				{
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"SpellDamage"
+						"Target"		"TARGET"
+						"Damage"		"%damage"
+					}
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"jn_king_30_effect"
+						"EffectName"	"particles/units/heroes/hero_elder_titan/elder_titan_echo_stomp_impact_magical.vpcf"
+					}
+					"RemoveModifier"
+					{
+						"ModifierName"	"modifier_jn_king_30_buff"
+						"Target"		"TARGET"
+					}
+					"ApplyModifier"
+					{
+						"ModifierName"	"modifier_jn_king_30_buff"
+						"Target"		"TARGET"
+						"Duration"		"%duration"
+					}
+				}
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_jn_king_30_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"1"
+				"IsBuff"			"0"
+				"IsDebuff"			"1"
+				"IsStunDebuff"		"0"
+				"EffectName"		"particles/units/heroes/hero_invoker/invoker_deafening_blast_debuff_echo.vpcf"
+				"EffectAttachType"	"follow_origin"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%slowattackspeed"
+					"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%slowmovespeed"
+				}
+			}
+		}
+	}
+
+"jn_king_70_right"
+	{
+		"BaseClass"						"ability_datadriven"
+		"AbilityTextureName"			"abaddon_death_coil"
+		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET" 
+		"AbilityCooldown"				"80"
+		"AbilityManaCost"				"120"
+		"AbilityCastRange"				"%radius"
+		"AbilityCastPoint"				"0.7"
+		"HotKeyOverride"				"E"
+		"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_1"
+		"AbilitySpecial"
+		{
+			"01"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"maxcount"			"10"
+			}
+			"02"
+			{
+				"var_type"			"FIELD_INTEGER"
+				"radius"			"1200"
+			}
+		}
+		"OnSpellStart"
+		{
+			"FireSound"
+			{
+				"EffectName"	"Hero_Abaddon.DeathCoil.Cast"
+				"Target"		"CASTER"
+			}
+			"ActOnTargets"
+			{
+				"Target"
+				{
+					"Center"	"CASTER"
+					"Radius"	"%radius"
+					"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+					"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+					"MaxTargets""%maxcount"
+					"Random"	"1"
+				}
+				"Action"
+				{
+					"FireEffect"
+					{
+						"EffectName"		"particles/units/heroes/hero_abaddon/abaddon_death_coil.vpcf"
+						"EffectAttachType"	"follow_origin"
+						"Target"			"CASTER"
+						"ControlPointEntities"
+						{
+							"CASTER"	"attach_attack1"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+							"TARGET"	"attach_hitloc"
+						}
+					}
+					"FireSound"
+					{
+						"EffectName"	"Hero_Abaddon.DeathCoil.Target"
+						"Target"		"TARGET"
+					}
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"jn_king_70"
+					}
+				}
+			}
+		}
+	}
+
+"spilt_right"
+	{
+		"BaseClass" "ability_datadriven"
+		"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_HIDDEN | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+		"MaxLevel" "1"
+		"AbilityTextureName" "abaddon_frostmourne_alliance"
+		"precache" //禄潞麓忙脤脴脨搂
+		{
+			"particle"           "particles/units/heroes/hero_nevermore/nevermore_base_attack.vpcf"
+		}
+		"OnProjectileHitUnit"
+		{
+			"RunScript"
+			{
+				"ScriptFile"                            "scripts/vscripts/GONGFANG/AandDsystem.lua"
+				"Target"                                "TARGET"
+				"Function"                              "DuoChongGongJiDamage"
+			}
+		}
+		"Modifiers"
+		{
+			"modifier_duo_chong_gong_ji_right"
+			{
+				"Passive"			"1"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"OnAttacked"
+				{
+					"RunScript"
+					{
+						"ScriptFile"		"scripts/vscripts/GONGFANG/AandDsystem.lua"
+						"Function"			"FangZhiFaDai"
+					}
+				}
+				"OnAttack"
+				{
+					"RunScript"
+					{
+						"ScriptFile"        "scripts/vscripts/GONGFANG/AandDsystem.lua"
+						"Target"            "TARGET"
+						"Function"          "DuoChongGongJi"
+						"attack_effect"     "particles/units/heroes/hero_nevermore/nevermore_base_attack.vpcf"
+						"attack_count"      "%attack_count"
+					}
+				}
+				"Properties" //BUFF
+				{
+					"MODIFIER_PROPERTY_PHYSICAL_CONSTANT_BLOCK"            "5" //赂帽碌虏脡脣潞娄
+					"MODIFIER_PROPERTY_EVASION_CONSTANT"            "10" //脡脕卤脺
+				}
+				"States"
+				{
+					"MODIFIER_STATE_ROOTED"		"MODIFIER_STATE_VALUE_ENABLED"
+				}
+			}
+		}
+		"AbilitySpecial"
+		{
+			"01" //录媒碌脛脢媒脕驴拢卢虏禄掳眉脌篓卤禄鹿楼禄梅碌脛碌楼脦禄
+			{
+				"var_type"                  "FIELD_INTEGER"
+				"attack_count"              "2"
+			}
+		}
+	}
+
+"BossLevelup"
+	{
+		"BaseClass"			"ability_datadriven"
+		"AbilityBehavior"	"DOTA_ABILITY_BEHAVIOR_HIDDEN | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+		"AbilityTextureName""custom/BossLevelup"
+		"MaxLevel"			"1"
+		"Modifiers"
+		{
+			"modifier_BossLevelup_aura"
+			{
+				"Passive"			"1"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"IsBuff"			"0"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Aura"				"modifier_BossLevelup_aura_effect"
+				"Aura_Radius"		"99999"
+				"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+				"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+				"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+				"Aura_ApplyToCaster""1"
+			}
+			"modifier_BossLevelup_aura_effect"
+			{
+				"Passive"			"0"
+				"IsHidden"			"1"
+				"IsPurgable"		"0"
+				"IsBuff"			"0"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"OnCreated"
+				{
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/crystalshop.lua"
+						"Function"		"FilterUnit"
+					}
+				}
+			}
+			"modifier_BossLevelup_aura_buff"
+			{
+				"Passive"			"0"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"ThinkInterval"		"1"
+				"OnIntervalThink"
+				{
+					"RunScript"
+					{
+						"ScriptFile"	"scripts/vscripts/crystalshop.lua"
+						"Function"		"UpdateModifier"
+					}
+				}
+			}
+		}
+	}
+
+"tunbing_chongfeng"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityTextureName"		"centaur_stampede"   
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_AOE"  
+	"AbilityUnitTargetType"		"DOTA_UNIT_TARGET_BASIC"
+	"AbilityUnitTargetTeam"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetFlags"	"DOTA_UNIT_TARGET_FLAG_NOT_MAGIC_IMMUNE_ALLIES"
+	"AbilityCastPoint"			"0"
+	"AbilityCastRange"			"%radius"  
+	"AbilityCastAnimation"		"ACT_DOTA_CAST_ABILITY"
+	"AbilityCooldown"			"60"  
+	"AbilitySharedCooldown"		"tunbingzhidao" 
+	"AbilityManaCost"			"0" 
+	"AbilityDuration"			"5.0"  
+	"MaxLevel"					"1"
+	"HotKeyOverride"			"E"
+
+	"OnSpellStart"
+	{
+		"ApplyModifier"
+		{
+			"Target" 
+			{
+				"Center"	"CASTER"
+				"Radius"	"%radius"
+				"Types"		"DOTA_UNIT_TARGET_BASIC"
+				"Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+				"Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			}
+			"ModifierName"		"modifier_chongfeng"
+		}
+		"FireSound"
+		{
+			"EffectName"		"Hero_LegionCommander.PressTheAttack"
+			"Target"			"CASTER"
+		}
+		"FireSound"
+		{
+			"EffectName"		"legion_commander_legcom_presstheattack_06"
+			"Target"			"CASTER"
+		}
+	}
+
+	"Modifiers"
+	{
+		"modifier_hero_hidden"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"States"
+			{
+				//"MODIFIER_STATE_NO_HEALTH_BAR"		"MODIFIER_STATE_VALUE_ENABLED" //脪镁虏脴脩陋脤玫
+				"MODIFIER_STATE_MAGIC_IMMUNE"		"MODIFIER_STATE_VALUE_ENABLED" //脛搂路篓脙芒脪脽
+				"MODIFIER_STATE_ATTACK_IMMUNE"		"MODIFIER_STATE_VALUE_ENABLED" //鹿楼禄梅脙芒脪脽
+				"MODIFIER_STATE_NO_UNIT_COLLISION"	"MODIFIER_STATE_VALUE_ENABLED" //脦脼脜枚脳虏
+				"MODIFIER_STATE_FLYING_FOR_PATHING_PURPOSES_ONLY"	"MODIFIER_STATE_VALUE_ENABLED"
+			}
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_HEALTH_REGEN_CONSTANT"		"50"
+				"MODIFIER_PROPERTY_MIN_HEALTH"  "1"
+			}
+		}
+		"modifier_chongfeng"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Duration"			"%AbilityDuration"
+			"EffectName"		"particles/generic_gameplay/rune_haste_owner.vpcf"
+			"EffectAttachType"	"follow_origin"
+
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"		"%bonus_movespeed_pct"
+			}
+		}
+	}
+
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"bonus_movespeed_pct"	"50"
+		}
+		"02"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"radius"				"1300"
+		}
+	}
+}
+
+"tunbing_daiming"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityTextureName"		"omniknight_degen_aura"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_AOE"
+	"AbilityUnitTargetType"		"DOTA_UNIT_TARGET_BASIC"
+	"AbilityUnitTargetTeam"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetFlags"	"DOTA_UNIT_TARGET_FLAG_NOT_MAGIC_IMMUNE_ALLIES"
+	"AbilityCastPoint"			"0"
+	"AbilityCastRange"			"%radius"
+	"AbilityCastAnimation"		"ACT_DOTA_CAST_ABILITY"
+	"AbilityCooldown"			"60"
+	"AbilitySharedCooldown"		"tunbingzhidao" //鹿虏脧铆CD
+	"AbilityManaCost"			"0"
+	"AbilityDuration"			"5.0"
+	"MaxLevel"					"1"
+	"HotKeyOverride"			"W"
+
+	"OnSpellStart"
+	{
+		"ApplyModifier"
+		{
+			"Target" 
+			{
+				"Center"	"CASTER"
+				"Radius"	"%radius"
+				"Types"		"DOTA_UNIT_TARGET_BASIC"
+				"Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+				"Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			}
+			"ModifierName"		"modifier_daiming"
+		}
+		"FireSound"
+		{
+			"EffectName"		"Hero_LegionCommander.Duel.Cast"
+			"Target"			"CASTER"
+		}
+		"FireSound"
+		{
+			"EffectName"		"legion_commander_legcom_notyet_07"
+			"Target"			"CASTER"
+		}
+	}
+
+	"Modifiers"
+	{
+		"modifier_daiming"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Duration"		"%AbilityDuration"
+
+			"States"
+			{
+				"MODIFIER_STATE_ROOTED"		"MODIFIER_STATE_VALUE_ENABLED"
+			}
+		}
+	}
+
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"bonus_movespeed"		"-300"
+		}
+		"02"
+		{
+			"var_type"				"FIELD_INTEGER"
+			"radius"				"1300"
+		}
+	}
+}
+
+"legion_zhenya"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityUnitTargetTeam"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+	"AbilityUnitTargetType"		"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		"legion_commander_duel_alt1"
+	"HotKeyOverride"			"F"//驴矛陆脻录眉
+	"AbilityCastRange"			"600"
+	"AbilityCooldown"			"0"
+	"MaxLevel"					"1"
+	//AOE脰赂脢戮脝梅
+	"AOERadius"					"600"
+
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Target"			"POINT"
+			"Function"			"zhenya"
+		}
+	}
+
+}
+
+"legion_nice"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityUnitTargetTeam"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetType"		"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		"alchemist_goblins_greed"
+	"AbilityChannelTime"		"3"
+	"HotKeyOverride"			"D"//驴矛陆脻录眉
+	"AbilityCastRange"			"6000"
+	"MaxLevel"					"1" 
+
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"NiCeStart"
+		}
+		"ApplyModifier"
+		{
+			"ModifierName"	"modifier_nice_buff"
+			"Target"		"TARGET"
+		}
+	}
+
+	"OnChannelSucceeded"
+	{ 
+
+		"RunScript"
+		{ 
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"NiCeSuccess"
+		}
+
+	}
+
+	"OnChannelFinish"
+	{
+		"RemoveModifier"
+		{
+			"ModifierName"	"modifier_nice_buff"
+			"Target"		"TARGET"
+		}
+	}
+
+	"Modifiers"
+	{
+
+		"modifier_nice_buff"
+		{
+			"Attributes"	"MODIFIER_ATTRIBUTE_MULTIPLE"
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"States"
+			{
+				"MODIFIER_STATE_STUNNED"		"MODIFIER_STATE_VALUE_ENABLED"
+			}
+
+		}
+	}
+
+}
+
+"legion_rerollbuilds"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityTextureName"		    "custom/reroll"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityChannelTime"			"5"
+	"AbilityCooldown"				"5"
+	"AbilityManaCost"				"0 50 100 200 300 400 500"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_1"
+
+	//脳卯麓贸碌脠录露
+	"MaxLevel"						"7"
+	"HotKeyOverride"				"D"
+
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"ReRollBuildsStart"
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"ReRollBuilds"
+		}
+	}
+	"OnChannelInterrupted"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"ReRollCancel"
+		}
+	}
+
+	"AbilitySpecial"
+	{
+		"01" //脣庐戮搂脧没潞脛
+		{
+			"var_type"				"FIELD_INTEGER"
+			"lumber"				"0 50 100 200 300 400 500"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_rerollbuilds"
+		{
+			"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
+			"Passive"			"0"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"States"
+			{
+				"MODIFIER_STATE_STUNNED"		"MODIFIER_STATE_VALUE_ENABLED"
+			}
+		}
+	}
+}
+
+"legion_gushou"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityTextureName"			"skeleton_king_reincarnation"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_BASIC"
+	"AbilityChannelTime"			"2"
+	"AbilityCooldown"				"2"
+	"AbilityCastAnimation"			"ACT_DOTA_CAST_ABILITY_1"
+	"MaxLevel"						"1"
+	"HotKeyOverride"				"R"
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"gushouStart"
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"gushou"
+		}
+	}
+	"OnChannelInterrupted"
+	{
+		"RunScript"
+		{ 
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"gushouCancel"
+		}
+	}
+}
+
+"gushou_ability_1"
+{
+	"BaseClass"						"ability_datadriven"
+	"AbilityTextureName"			"omniknight_repel"
+	"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_AURA"
+	"AbilityUnitTargetTeam"			"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetType"			"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+	"AbilityCastRange"				"%radius"
+
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"armor"				"3"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"1300"
+		}
+	}
+
+	"Modifiers"
+	{
+		"modifier_gushou_ability_1"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Aura"				"modifier_gushou_ability_1_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""0"
+		}
+		"modifier_gushou_ability_1_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"		"%armor"
+			}
+		}
+	}
+
+}
+
+"HolyLight"
+	{
+		"BaseClass"                     "ability_datadriven"
+		"AbilityBehavior"               "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+		"IsHidden"                "1"
+		"AbilityTextureName"	"oracle_fortunes_end"
+		"Modifiers"
+		{
+			"modifier_never_dead"
+			{
+				"Passive"			"1"
+				"IsHidden"			"0"
+				"IsPurgable"		"0"
+				"IsBuff"			"1"
+				"IsDebuff"			"0"
+				"IsStunDebuff"		"0"
+				"Properties"
+				{
+					"MODIFIER_PROPERTY_MIN_HEALTH"  "1"
+				}
+				"OnCreated"     //麓麓陆篓脢卤脡猫脰脙4虏茫
+				{
+					"RunScript" 
+					{
+						"ScriptFile"    "scripts/vscripts/UNITS/king.lua"
+						"Function"      "Ability_holylight_Created" 
+						"ability"       "HolyLight"
+					}
+				}
+				"OnTakeDamage"   
+				{
+					"RunScript" 
+					{
+						"ScriptFile"    "scripts/vscripts/UNITS/king.lua"
+						"Function"      "Ability_holylight" 
+						"ability"       "HolyLight"
+					}
+				}
+			}
+		}
+	}
+
+"jn_hwd_shanbi"
+{
+
+	"BaseClass"                 "ability_datadriven"
+	"AbilityBehavior"           "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN"
+	"MaxLevel"                  "1"
+	"Modifiers"
+	{
+		"modifier_jn_hwd_shanbi"
+		{
+			"Passive"			"1"
+			"IsHidden"			"1"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_EVASION_CONSTANT"		"10"
+			}
+		}
+	}
+}
+
+"banner_remana"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityManaCost"		"0"
+	"AbilityTextureName"		    "custom/banner_remana"
+	"AbilityChannelTime"	"38" //38脙毛
+	"AbilityType"			"DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"		"Q"//驴矛陆脻录眉
+	"MaxLevel"				"1"
+	"AbilityGoldCost"		"0" //禄篓路脩陆冒脟庐
+	"AbilityCooldown"		"38"
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"crycost"			"30"
+		}
+	}
+	"OnSpellStart"
+	{
+		"RunScript"
+		{ 
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"bannaer_remanaStart"
+			"cost"		"%crycost"
+		}
+	}
+
+	"OnChannelInterrupted"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"bannaer_remanaCancel"
+			"cost"		"%crycost"
+		}
+	}
+
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"bannaer_remanaSuccess"
+			"cost"		"%crycost"
+		}
+	}
+
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"		"FIELD_INTEGER"
+			"GoldCost"		"70"
+		}
+	}
+}
+
+"banner_haste"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityTextureName"		    "custom/banner_haste"
+	"AbilityCooldown"		"10"
+	"AbilityManaCost"		"10"
+	"AbilityCastRange"		"0"
+	"HotKeyOverride"		"W"
+	"AOERadius"				"%radius"
+
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"movespeed"			"30"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"1200"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration"			"10"
+		}
+	}
+	"OnSpellStart"
+	{
+		"CreateThinker"
+		{
+			"ModifierName"	"modifier_banner_haste_thinker"
+			"Target" 		"POINT"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_banner_haste_thinker"
+		{
+			"Duration"			"%duration"
+			"Aura"				"modifier_banner_haste_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_BOTH"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""0"
+			"OnCreated"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"banner_haste"
+					"Mode"			"1"
+				}
+				"FireSound"
+				{
+					"EffectName"	"Hero_Invoker.Alacrity"
+					"Target"		"TARGET"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_phased"
+					"Target"		"TARGET"
+				}
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_invoker/invoker_alacrity_buff.vpcf"
+					"EffectAttachType"	"follow_overhead"
+					"Target"			"TARGET"
+				}
+				"AttachEffect"
+				{
+					"EffectName"		"particles/banner_circle.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"ControlPoints"
+					{
+						"01"	"%radius 0 0"
+					}
+				}
+			}
+			"OnDestroy"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"banner_haste"
+					"Mode"			"2"
+				}
+			}
+		}
+		"modifier_banner_haste_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"Properties"
+			{
+			    "MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%movespeed"
+			}
+		}
+	}
+}
+
+"banner_slow"
+{
+	"BaseClass"				"ability_datadriven"
+	"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityTextureName"		    "custom/banner_slow"
+	"AbilityCooldown"		"10"
+	"AbilityManaCost"		"10"
+	"AbilityCastRange"		"0"
+	"HotKeyOverride"		"E"
+	"AOERadius"				"%radius"
+
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"movespeed"			"-30"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"1200"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration"			"10"
+		}
+	}
+	"OnSpellStart"
+	{
+		"CreateThinker"
+		{
+			"ModifierName"	"modifier_banner_slow_thinker"
+			"Target" 		"POINT"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_banner_slow_thinker"
+		{
+			"Duration"			"%duration"
+			"Aura"				"modifier_banner_slow_buff"
+			"Aura_Radius"		"%radius"
+			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_BOTH"
+			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
+			"Aura_ApplyToCaster""0"
+			"OnCreated"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"banner_haste"
+					"Mode"			"1"
+				}
+				"FireSound"
+				{
+					"EffectName"	"Hero_Ancient_Apparition.ColdFeetCast"
+					"Target"		"TARGET"
+				}
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_phased"
+					"Target"		"TARGET"
+				}
+				"AttachEffect"
+				{
+					"EffectName"		"particles/wyvern_winters_curse_buff.vpcf"
+					"EffectAttachType"	"follow_overhead"
+					"Target"			"TARGET"
+				}
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_ancient_apparition/ancient_apparition_ice_blast_debuff.vpcf"
+					"EffectAttachType"	"follow_overhead"
+					"Target"			"TARGET"
+				}
+				"AttachEffect"
+				{
+					"EffectName"		"particles/banner_circle.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+					"ControlPoints"
+					{
+						"01"	"%radius 0 0"
+					}
+				}
+			}
+			"OnDestroy"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"banner_haste"
+					"Mode"			"2"
+				}
+			}
+		}
+		"modifier_banner_slow_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"0"
+			"IsBuff"			"0"
+			"IsDebuff"			"1"
+			"IsStunDebuff"		"0"
+
+			"Properties"
+			{
+			    "MODIFIER_PROPERTY_MOVESPEED_BONUS_PERCENTAGE"	"%movespeed"
+			}
+		}
+	}
+}
+
+"banner_lvlup"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityManaCost" "0"
+	"AbilityTextureName" "custom/banner_lvlup"
+	"AbilityChannelTime" "2"
+	"AbilityType" "DOTA_ABILITY_TYPE_BASIC"
+	"HotKeyOverride"    "Z"//驴矛陆脻录眉
+	"MaxLevel"                  "1"
+	"AbilityGoldCost"         "200" //禄篓路脩陆冒脟庐
+	"AbilityCooldown"		"2"
+	"OnChannelSucceeded"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "banner_lvlupSuccess"
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "banner_lvlupCancel"
+	  }
+	}
+
+   "AbilitySpecial"
+	{
+
+			"01" //陆冒脟庐脧没潞脛
+			{
+					"var_type"                "FIELD_INTEGER"
+					"cost"                        "200"
+			}
+			"99"
+			{
+				"var_type"	"FIELD_INTEGER"
+				"GoldCost"	"200"
+			}
+
+	}
+
+}
+
+"legion_liejiu"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityUnitTargetTeam"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetType"		"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		"brewmaster_drunken_haze"
+	"HotKeyOverride"			"F"//驴矛陆脻录眉
+	"AbilityCastRange"			"1000"
+	"AbilityCooldown"			"0"
+	"MaxLevel"					"1"
+	//AOE脰赂脢戮脝梅
+
+	"AoERadius"					"%radius"
+
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"reducedamagepercent""-60"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"700"
+		}
+		"03"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration"			"40"
+		}
+		"04"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"attackspeed"			"70"
+		}
+	}
+	"OnSpellStart"
+	{
+		"CreateThinker"
+		{
+			"ModifierName"	"modifier_liejiu_thinker"
+			"Target" 		"POINT"
+		}
+		"RunScript"
+		{ 
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"liejiu"
+		}
+	}
+	"Modifiers"
+	{
+		"modifier_liejiu_thinker"
+		{
+			"OnCreated"
+			{
+				"ApplyModifier"
+				{
+					"ModifierName"	"modifier_phased"
+					"Target"		"TARGET"
+				}
+				"FireSound"
+				{
+					"EffectName"	"Hero_Brewmaster.DrunkenHaze.Cast"
+					"Target"		"TARGET"
+				}
+				"FireEffect"
+				{
+					"EffectName"        "particles/units/heroes/hero_brewmaster/brewmaster_drunken_haze.vpcf"
+					"EffectAttachType"  "follow_origin"
+					"Target"			"CASTER"
+					"ControlPointEntities"
+					{
+						"CASTER"	"attach_sword"
+						"TARGET"	"attach_hitloc"
+					}
+				}
+				"ActOnTargets"
+				{
+					"Target"
+					{
+						"Center"	"TARGET"
+						"Radius"	"%radius"
+						"Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+						"Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+						"Flags"		"DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE"
+					}
+					"Action"
+					{
+						"FireSound"
+						{
+							"EffectName"	"Hero_Brewmaster.DrunkenHaze.Target"
+							"Target"		"TARGET"
+						}
+						"RemoveModifier"
+						{
+							"ModifierName"	"modifier_liejiu_buff"
+							"Target"		"TARGET"
+						}
+						"ApplyModifier"
+						{
+							"ModifierName"	"modifier_liejiu_buff"
+							"Target"		"TARGET"
+							"Duration"		"%duration"
+						}
+					}
+				}
+			}
+		}
+		"modifier_liejiu_buff"
+		{
+			"Passive"			"0"
+			"IsHidden"			"0"
+			"IsPurgable"		"1"
+			"IsBuff"			"1"
+			"IsDebuff"			"0"
+			"IsStunDebuff"		"0"
+
+			"OnCreated"
+			{
+				"AttachEffect"
+				{
+					"EffectName"		"particles/units/heroes/hero_brewmaster/brewmaster_drunken_haze_debuff.vpcf"
+					"EffectAttachType"	"follow_origin"
+					"Target"			"TARGET"
+				}
+			}
+			"Properties"
+			{
+				"MODIFIER_PROPERTY_INCOMING_DAMAGE_PERCENTAGE"	"%reducedamagepercent"
+				"MODIFIER_PROPERTY_ATTACKSPEED_BONUS_CONSTANT"	"%attackspeed"
+			}
+		}
+	}
+}
+
+"legion_shengli"
+{
+	"BaseClass"					"ability_datadriven"
+	"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE"
+	"AbilityUnitTargetTeam"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+	"AbilityUnitTargetType"		"DOTA_UNIT_TARGET_BASIC"
+	"AbilityTextureName"		"furion_wrath_of_nature"
+	"HotKeyOverride"			"F"//驴矛陆脻录眉
+	"AbilityCastRange"			"600"
+	"AbilityCooldown"			"0"
+	"MaxLevel"					"1"
+	//AOE脰赂脢戮脝梅
+
+	"AoERadius"					"%radius"
+
+	"AbilitySpecial"
+	{
+		"01"
+		{
+			"var_type"			"FIELD_INTEGER"
+			"radius"			"1200"
+		}
+		"02"
+		{
+			"var_type"			"FIELD_FLOAT"
+			"duration"			"70"
+		}
+	}
+	"OnSpellStart"
+	{
+		"RunScript"
+		{ 
+			"ScriptFile"		"scripts/vscripts/building.lua"
+			"Function"			"legion_shengli"
+			"Target"			"POINT"
+			"Duration"			"%duration"
+		}
+	}
+
+}
+}

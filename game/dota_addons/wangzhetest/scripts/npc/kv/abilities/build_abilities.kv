@@ -1,0 +1,9176 @@
+"DOTAAbilities"
+{
+"Q1_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q1_00"
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "125" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"125"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q1_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"Q1_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q1_10"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "155" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"155"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q1_10_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"Q1_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/Q1_20"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "255" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"255"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q1_20_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"Q1_21"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/Q1_21"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "370" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"370"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q1_21_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"Q2_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/Q2_00"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "75" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"75"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q2_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"Q2_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/Q2_10"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "225" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"225"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q2_10_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"Q2_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q2_20"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "295" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"295"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q2_20_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"Q2_21"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q2_21"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "440" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"440"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q2_21_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q3_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q3_00"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "70" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"70"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q3_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q3_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q3_10"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "130" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"130"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q3_10_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q3_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q3_20"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "210" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"210"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q3_20_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q4_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q4_00"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "70" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"70"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q4_00_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q4_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q4_10"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "180" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"180"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q4_10_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q4_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q4_20"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "325" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"325"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q4_20_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q5_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q5_00"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "80" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"80"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q5_00_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q5_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q5_10"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "195" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"195"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q5_10_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q5_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q5_20"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "280" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"280"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q5_20_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q5_21"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q5_21"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "345" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"345"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q5_21_SZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q6_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q6_00"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "125" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"125"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q6_00_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q6_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q6_10"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "135" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"135"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q6_10_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q6_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q6_20"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "200" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"200"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q6_20_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q6_21"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/Q6_21"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "340" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Q"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"340"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		//"Food"          "3"//脠脣驴脷
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q6_21_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"W1_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W1_00"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "110" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"110"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W1_00_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W1_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W1_10"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "160" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"160"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W1_10_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"W1_11"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W1_11"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "220" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Y"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"220"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W1_11_SW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"W1_20"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W1_20"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "260" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"260"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W1_20_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"W1_21"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W1_21"//脥录卤锚
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "260" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "Y"//驴矛陆脻录眉
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"260"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W1_21_SW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"W2_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W2_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "75" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"75"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W2_00_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W2_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W2_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "150" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"150"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W2_10_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W2_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W2_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "245" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"245"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W2_20_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W3_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W3_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "65" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"65"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W3_00_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W3_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W3_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "130" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"130"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W3_10_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W3_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W3_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "150" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"150"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W3_20_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W4_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W4_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "90" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"90"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W4_00_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W4_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W4_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "130" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"130"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W4_10_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W4_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W4_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "230" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"230"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W4_20_PS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W5_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W5_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "70" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"70"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W5_00_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W5_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W5_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "180" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"180"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W5_10_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W5_20"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W5_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "200" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"200"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W5_20_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"W5_21"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/W5_21"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "350" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "W"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"350"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W5_21_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E1_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E1_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "275" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"275"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E1_00_BC"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E1_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E1_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "475" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"475"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E1_10_SC"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E2_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E2_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "240" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"240"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E2_00_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E2_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E2_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "510" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"510"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E2_10_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E2_11"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E2_11"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "1" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"1"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E2_11_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"G1_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G1_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "325" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"325"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G1_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"G1_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G1_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "375" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"375"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G1_10_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E4_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E4_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E4_00_SS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E4_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E4_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E4_10_SS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E5_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E5_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "220" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"220"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E5_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E5_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E5_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "335" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"335"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E5_10_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"E5_11"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/E5_11"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "375" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "E"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"375"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E5_11_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"G2_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G2_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "255" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"255"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G2_00_LZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"G2_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G2_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "420" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"420"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G2_10_LC"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+
+  }
+
+"G2_11"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G2_11"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "445" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"445"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G2_11_MC"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+
+}
+
+"D1_00"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D1_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "280" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"280"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D1_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D1_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D1_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "420" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"420"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D1_10_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D2_00"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D2_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "320" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"320"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D2_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D2_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D2_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "480" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"480"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D2_10_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D3_00"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D3_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D3_00_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D3_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D3_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "400" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"400"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D3_10_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D4_00"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D4_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "275" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"275"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D4_00_LS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D4_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D4_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "425" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"425"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D4_10_LS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D5_00"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D5_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "325" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"325"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D5_00_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D5_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D5_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "525" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"525"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D5_10_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D6_00"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D6_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "185" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"185"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D6_00_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D6_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D6_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "375" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"375"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D6_10_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D6_11"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D6_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "325" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"325"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D6_11_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D7_00"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D7_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "340" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"340"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D7_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D7_10"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D7_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "400" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"400"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D7_10_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"D7_11"                      
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	"AbilityTextureName" "custom/D7_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "380" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "D"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"380"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"        
+		}
+	}
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D7_11_BW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+}
+
+"F1_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+
+  "AbilityTextureName" "custom/F1_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "115" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"115"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F1_00_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F1_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F1_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "185" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"185"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F1_10_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F1_20"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F1_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "500" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"400"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F1_20_MH"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"F2_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F2_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "190" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"190"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+		"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F2_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F2_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F2_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "380" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"380"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F2_10_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F3_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F3_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "150" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"150"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F3_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F3_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F3_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "370" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"370"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F3_10_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F3_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F3_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "320" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"320"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F3_11_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F4_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F4_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "150" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"150"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F4_00_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F4_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F4_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F4_10_PZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F4_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F4_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "250" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"250"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F4_11_SC"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F5_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F5_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "255" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"255"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F5_00_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F5_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F5_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F5_10_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"R1_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R1_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "285" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"285"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R1_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R1_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R1_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "265" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"265"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R1_10_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R1_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R1_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "550" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"550"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R1_11_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R2_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R2_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "210" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"210"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R2_00_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R2_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R2_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "340" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"340"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R2_10_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R2_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R2_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "340" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"340"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R2_11_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R3_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R3_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R3_00_LW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R3_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R3_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "625" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"350"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R3_10_LZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R4_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R4_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "270" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"270"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R4_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R4_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R4_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "520" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"520"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R4_10_MZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R4_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R4_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "320" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"320"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R4_11_SW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R5_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R5_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R5_00_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R5_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R5_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "375" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"375"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R5_10_PW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"F6_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F6_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "150" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"150"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F6_00_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"F6_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F6_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "150" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"150"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F6_10_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"F6_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F6_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "700" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"700"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F6_11_MH"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G3_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G3_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "210" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"210"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G3_00_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G3_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G3_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "400" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"400"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G3_10_MB"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G3_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G3_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "490" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"490"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G3_11_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E7_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E7_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "225" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"225"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E7_00_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E7_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E7_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "385" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"385"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E7_10_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E7_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E7_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "355" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"355"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E7_11_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G4_00"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G4_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "205" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"205"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G4_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"G4_10"                      
+  {
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G4_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "385" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"385"
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G4_10_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"G4_11"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G4_11"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "295" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"295"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G4_11_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"G5_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G5_00"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "230" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"230"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G5_00_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"G5_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G5_10"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "390" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"390"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G5_10_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"G5_11"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/G5_11"//脥录卤锚 
+	"AbilityChannelTime" "1.5"
+	"AbilityGoldCost"         "470" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "G"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"470"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "conditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G5_11_LS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X1_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X1_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "590" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"590"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X1_00_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X1_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X1_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "1000" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"1000"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X1_10_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X2_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X2_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "625" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"625"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X2_00_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X2_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X2_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "900" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"900"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X2_10_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X3_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X3_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "650" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"650"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X3_00_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X3_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X3_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "880" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"880"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X3_10_LH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X4_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X4_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "625" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"625"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X4_00_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X4_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X4_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "800" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"800"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X4_10_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q7_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q7_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "75" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"75"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q7_00_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"Q7_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q7_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "180" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"180"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q7_10_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"Q7_20"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q7_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "245" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"245"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q7_20_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"Q7_21"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q7_21"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "315" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"315"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q7_21_BS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"W6_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/W6_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "70" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "W"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"70"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W6_00_PS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"W6_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/W6_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "130" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "W"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"130"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W6_10_PS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"W6_20"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/W6_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "250" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "W"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"250"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W6_20_PS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"W6_21"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/W6_21"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "510" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "W"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"510"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W6_21_BS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"W7_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/W7_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "110" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "W"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"110"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W7_00_BS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"W7_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/W7_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "170" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "W"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"170"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W7_10_BS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"W7_20"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/W7_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "240" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "W"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"240"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_W7_20_BS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E3_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E3_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "E"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E3_00_SS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E3_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E3_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "400" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "E"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"400"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E3_10_SS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E3_11"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E3_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "330" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "E"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"330"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E3_11_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E6_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E6_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "E"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E6_00_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"E6_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/E6_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "500" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "E"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"500"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_E6_10_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"D8_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/D8_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "270" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "D"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"270"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D8_00_PW"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"D8_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/D8_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "330" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "D"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"330"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_D8_10_PW"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R6_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R6_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "280" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"280"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R6_00_MS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R6_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R6_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "410" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"410"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R6_10_MS"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R6_11"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R6_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "700" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "6"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"//驴矛陆脻录眉
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"700"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R6_11_BZ"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"X5_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X5_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "620" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"620"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X5_00_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X5_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X5_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "880" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"880"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X5_10_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"Q8_00"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q8_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "70" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"70"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q8_00_BC"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"Q8_10"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q8_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "170" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"170"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q8_10_BC"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"Q8_20"
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q8_20"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "240" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "1"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"240"//禄篓路脩陆冒脟庐
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q8_20_BC"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"F7_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F7_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "235" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"235"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F7_00_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F7_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F7_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "330" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"330"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F7_10_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F8_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F8_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "225" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"225"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F8_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F8_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F8_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "475" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"475"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F8_10_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G6_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G6_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "205" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"205"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G6_00_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G6_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G6_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "345" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"345"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G6_10_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G6_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G6_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "495" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"495"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G6_11_MS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R7_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R7_00" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R7_00_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R7_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R7_10" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "500" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"500"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R7_10_BZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R8_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R8_00" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "200" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"200"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "Xconditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R8_00_RT"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"R8_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/R8_10" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "400" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "R"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"400"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_R8_10_RT"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"X6_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X6_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "590" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"590"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X6_00_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X6_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X6_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "910" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"910"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X6_10_HH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X7_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X7_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "600" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"600"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X7_00_LH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X7_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X7_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "1100" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"1100"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X7_10_LH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X8_00"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X8_00"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "650" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "5"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"1000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"650"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X8_00_LH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/building.lua"
+					"Function"		"RemoveX"
+				}
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"X8_10"
+{
+	"BaseClass" "ability_datadriven"
+	"AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+	
+	"AbilityTextureName" "custom/X8_10"//脥录卤锚 
+	"AbilityChannelTime" "3"
+	"AbilityGoldCost"         "900" //禄篓路脩陆冒脟庐
+	"AbilityManaCost"          "4"//禄篓路脩脠脣驴脷
+	"HotKeyOverride"    "X"//驴矛陆脻录眉 
+	"AbilityCastAnimation"	"ACT_DOTA_IDLE"
+	"AbilitySpecial"
+	{
+		"98"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"NeedScore"	"5000"//卤酶脕娄脪陋脟贸
+		}
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"900"//禄篓路脩陆冒脟庐
+		}
+	}
+	"OnSpellStart"
+	{ 
+		"RunScript"
+		{ 
+		"ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "Xconditions"
+		
+		}
+	}
+
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_X8_10_LH"//碌楼脦禄
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+	
+	"OnChannelInterrupted"
+	{
+	  "RunScript"
+	  { "ScriptFile"      "scripts/vscripts/building.lua"
+		"Function"        "CancelBuild"
+	  }
+	}
+  }
+
+"F9_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F9_00"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "220" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"220"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F9_00_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+
+
+}
+
+"F9_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F9_10"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "480" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"480"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F9_10_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"F9_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/F9_11"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "380" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "F"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"380"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_F9_11_MW"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"Q3_2z"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/Q3_2z"//脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "300" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "Q"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"300"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "hex_conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_Q3_2z"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "hex_build"
+				"hex"			"hex_Q3"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G7_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G7_00" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "285" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"285"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G7_00_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G7_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G7_10" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "335" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"335"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G7_10_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G7_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G7_11" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "485" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"485"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G7_11_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G8_00"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G8_00" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "215" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"215"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G8_00_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G8_10"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G8_10" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "330" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "2"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"330"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G8_10_BS"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+
+"G8_11"                      
+{
+  "BaseClass" "ability_datadriven"
+  "AbilityBehavior" "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_CHANNELLED"
+  
+  "AbilityTextureName" "custom/G8_11" //脥录卤锚 潞脥录录脛脺脥卢脙没
+  "AbilityChannelTime" "1.5"
+  "AbilityGoldCost"         "560" //禄篓路脩陆冒脟庐
+  "AbilityManaCost"          "3"//禄篓路脩脠脣驴脷
+  "HotKeyOverride"    "G"
+	"AbilitySpecial"
+	{
+		"99"
+		{
+			"var_type"	"FIELD_INTEGER"
+			"GoldCost"	"560"
+		}
+	}
+  "OnSpellStart"
+  { 
+	  "RunScript"
+	  { 
+	  "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "conditions"        
+	  }
+  }
+	"OnChannelSucceeded"
+	{
+		"ReplaceUnit"
+		{
+			"UnitName"      "npc_unit_G8_11_MZ"
+			"Target"        "CASTER"
+			"OnSpawn"
+			{
+			  "RunScript"
+			  { "ScriptFile"      "scripts/vscripts/building.lua"
+				"Function"        "buildbuilding"
+			  }
+			}
+		}
+	}
+  "OnChannelInterrupted"
+  {
+	"RunScript"
+	{ "ScriptFile"      "scripts/vscripts/building.lua"
+	  "Function"        "CancelBuild"
+	}
+  }
+}
+}
