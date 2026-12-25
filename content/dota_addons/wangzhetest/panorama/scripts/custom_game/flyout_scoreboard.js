@@ -11,11 +11,15 @@ var showtoother = false;
 
 function UpdatePlayer()
 {
+	var localPid = Players.GetLocalPlayer();
+	var isSpec = Players.IsSpectator(localPid);
 	for (var i = 1; i <= 8; i++)
 	{
-		$("#player"+i+"_avatarimageandname").GetChild(0).steamid = 0;
-		$("#player"+i+"_avatarimageandname").GetChild(1).GetChild(0).text = "";
-		$("#player"+i+"_avatarimageandname").GetChild(1).GetChild(1).text = "";
+		var avatarRow = $("#player"+i+"_avatarimageandname");
+		if (!avatarRow) continue;
+		avatarRow.GetChild(0).steamid = 0;
+		avatarRow.GetChild(1).GetChild(0).text = "";
+		avatarRow.GetChild(1).GetChild(1).text = "";
 		$("#player"+i+"_income").text = "";
 		$("#player"+i+"_worker_count").text = "";
 		$("#player"+i+"_worker_virgule").text = "";
@@ -24,15 +28,16 @@ function UpdatePlayer()
 		$("#player"+i+"_armaments").text = "";
 		if (bool[i])
 		{
-			$("#player"+i+"_avatarimageandname").GetChild(0).steamid = Game.GetPlayerInfo(playerid[i]).player_steamid;
-			$("#player"+i+"_avatarimageandname").GetChild(1).GetChild(0).text = Players.GetPlayerName(playerid[i]);
-			$("#player"+i+"_avatarimageandname").GetChild(1).GetChild(1).text = $.Localize("#Level")+player_ranking_level[i]+" "+$.Localize("#ranking_level_appellation_"+player_ranking_appellation[i]);
-			var boolb = Players.GetLocalPlayer()==playerid[1] || Players.GetLocalPlayer()==playerid[2] || Players.GetLocalPlayer()==playerid[3] || Players.GetLocalPlayer()==playerid[4];
-			if (i>4)
+			var info = Game.GetPlayerInfo(playerid[i]);
+			if (info) avatarRow.GetChild(0).steamid = info.player_steamid;
+			avatarRow.GetChild(1).GetChild(0).text = Players.GetPlayerName(playerid[i]);
+			avatarRow.GetChild(1).GetChild(1).text = $.Localize("#Level")+player_ranking_level[i]+" "+$.Localize("#ranking_level_appellation_"+player_ranking_appellation[i]);
+			var sameSide = (localPid == playerid[1] || localPid == playerid[2] || localPid == playerid[3] || localPid == playerid[4]);
+			if (i > 4)
 			{
-				boolb = Players.GetLocalPlayer()==playerid[5] || Players.GetLocalPlayer()==playerid[6] || Players.GetLocalPlayer()==playerid[7] || Players.GetLocalPlayer()==playerid[8];
+				sameSide = (localPid == playerid[5] || localPid == playerid[6] || localPid == playerid[7] || localPid == playerid[8]);
 			}
-			if (boolb || Players.IsSpectator(Players.GetLocalPlayer()) || showtoother)
+			if (sameSide || isSpec || showtoother)
 			{
 				$("#player"+i+"_income").text = player_income[i];
 				$("#player"+i+"_worker_count").text = player_worker_count[i];
@@ -44,16 +49,38 @@ function UpdatePlayer()
 		}
 	}
 }
-function UpdateFlyoutScoreboard()
+
+function ApplyScoreboardEntry(key, data)
 {
-	UpdatePlayer();
-	$.Schedule(0.1,UpdateFlyoutScoreboard);
+	if (!data) return;
+	if (key === "meta")
+	{
+		showtoother = (data.showtoother == 1);
+		return;
+	}
+	var pos = data.position;
+	if (!pos || pos < 1 || pos > 8) return;
+	playerid[pos] = data.playerid;
+	player_income[pos] = data.income;
+	player_score[pos] = data.score;
+	player_worker_count[pos] = data.woker;
+	player_tech[pos] = data.tech;
+	player_armaments[pos] = data.armaments;
+	player_ranking_level[pos] = data.ranking_level;
+	player_ranking_appellation[pos] = data.ranking_appellation;
+	bool[pos] = true;
 }
+
+function OnScoreboardChanged(tableName, key, data)
+{
+	ApplyScoreboardEntry(key, data);
+	UpdatePlayer();
+}
+
 function FlyoutScoreboardButtonShowTooltip()
 {
 	$.DispatchEvent( "DOTAShowTextTooltip",$("#FlyoutScoreboardPanel"),"#FlyoutScoreboardKey");
 }
-
 function FlyoutScoreboardButtonHideTooltip()
 {
 	$.DispatchEvent( "DOTAHideTextTooltip",$("#FlyoutScoreboardPanel"));
@@ -71,42 +98,24 @@ function OnClickFlyoutScoreboardButton()
 	if ($.GetContextPanel().BHasClass("flyout_scoreboard_visible")) OnFlyoutScoreboardButtonReleased();
 	else OnFlyoutScoreboardButtonPressed();
 }
-function GetStatesByLua(data)
-{
-	playerid[data.position]=data.playerid;
-	player_income[data.position]=data.income;
-	player_score[data.position]=data.score;
-	player_worker_count[data.position]=data.woker;
-	player_tech[data.position]=data.tech;
-	player_armaments[data.position]=data.armaments;
-	player_ranking_level[data.position]=data.ranking_level;
-	player_ranking_appellation[data.position]=data.ranking_appellation;
-	bool[data.position]=true;
-	showtoother=data.showtoother;
-}
+
 (function()
 {
-	bool[1]=false;
-	bool[2]=false;
-	bool[3]=false;
-	bool[4]=false;
-	bool[5]=false;
-	bool[6]=false;
-	bool[7]=false;
-	bool[8]=false;
-	UpdateFlyoutScoreboard();
-
+	for (var i = 1; i <= 8; i++)
+	{
+		bool[i] = false;
+	}
+	var all = CustomNetTables.GetAllTableValues("scoreboard");
+	if (all)
+	{
+		for (var idx = 0; idx < all.length; idx++)
+		{
+			ApplyScoreboardEntry(all[idx].key, all[idx].value);
+		}
+	}
+	UpdatePlayer();
 	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));
-	GameEvents.Subscribe("updateflyoutscoreboard", GetStatesByLua);
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_TOP_HEROES, false );
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_INVENTORY_PROTECT, false );
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_INVENTORY_QUICKBUY, false );
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_INVENTORY_COURIER, false );
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_SHOP_SUGGESTEDITEMS, false );
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_TOP_HEROES, false );
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_ENDGAME, false );
-	GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_INVENTORY_ITEMS, true );
-
+	CustomNetTables.SubscribeNetTableListener("scoreboard", OnScoreboardChanged);
 })();
 Game.AddCommand( "+FlyoutScoreboard", OnFlyoutScoreboardButtonPressed, "", 0 );
 Game.AddCommand( "-FlyoutScoreboard", OnFlyoutScoreboardButtonReleased, "", 0 );

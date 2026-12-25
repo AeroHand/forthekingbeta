@@ -1,138 +1,119 @@
-var bool=false;
-var boss1;
-var boss2;
-var lifecount1=0;
-var lifecount2=0;
-var playerid=[];
-var playercount=0;
-var playerscore=[];
-var playeradlevel=[];
-var playerhlevel=[];
-var playerhrlevel=[];
-var playerteam=[];
-var showtoenemy=false;
-var teamscore1="";
-var teamscore2="";
-var bosslevel1=0;
-var bosslevel2=0;
-var playerlevel1="";
-var playerlevel2="";
-function UpdateTeamScore1()
+var bool = false;
+var boss1 = -1;
+var boss2 = -1;
+var lifecount1 = 0;
+var lifecount2 = 0;
+var playerid = [];
+var playercount = 0;
+var playerscore = [];
+var playeradlevel = [];
+var playerhlevel = [];
+var playerhrlevel = [];
+var playerteam = [];
+var showtoenemy = false;
+var teamscore1 = "";
+var teamscore2 = "";
+var bosslevel1 = 0;
+var bosslevel2 = 0;
+var playerlevel1 = "";
+var playerlevel2 = "";
+
+function UpdateTeamScore(team)
 {
-	teamscore1="";
-	var score=0;
-	for (var i = 1;i<=playercount;i++)
+	var lines = "";
+	var score = 0;
+	for (var i = 1; i <= playercount; i++)
 	{
-		if (playerteam[playerid[i]] == DOTATeam_t.DOTA_TEAM_GOODGUYS)
+		var pid = playerid[i];
+		if (playerteam[pid] == team)
 		{
-			score+=playerscore[playerid[i]];
-			if (teamscore1!="")
-				teamscore1=teamscore1+"<br>";
-			teamscore1=teamscore1+"<font color='#"+(4294967295-Players.GetPlayerColor(playerid[i])).toString(16)+"'>"+Players.GetPlayerName(playerid[i])+"</font>:";
-			teamscore1=teamscore1+playerscore[playerid[i]];
+			score += (playerscore[pid] || 0);
+			if (lines !== "") lines += "<br>";
+			lines += "<font color='#" + (4294967295 - Players.GetPlayerColor(pid)).toString(16) + "'>" + Players.GetPlayerName(pid) + "</font>:" + (playerscore[pid] || 0);
 		}
 	}
-	if (teamscore1!="")
-		teamscore1="<br>"+teamscore1;
-	teamscore1=$.Localize("#AllScore")+":"+score+teamscore1;
-	teamscore1 = teamscore1.replace(/'/g,"\\'");
+	if (lines !== "") lines = "<br>" + lines;
+	var text = $.Localize("#AllScore") + ":" + score + lines;
+	return text.replace(/'/g, "\\'");
 }
-function UpdateTeamScore2()
+
+function UpdateBossLevelForTeam(team)
 {
-	teamscore2="";
-	var score=0;
-	for (var i = 1;i<=playercount;i++)
+	var total = 0;
+	var ad = 0, h = 0, hr = 0;
+	for (var i = 1; i <= playercount; i++)
 	{
-		if (playerteam[playerid[i]] == DOTATeam_t.DOTA_TEAM_BADGUYS)
+		var pid = playerid[i];
+		if (playerteam[pid] == team)
 		{
-			score+=playerscore[playerid[i]];
-			if (teamscore2!="")
-				teamscore2=teamscore2+"<br>";
-			teamscore2=teamscore2+"<font color='#"+(4294967295-Players.GetPlayerColor(playerid[i])).toString(16)+"'>"+Players.GetPlayerName(playerid[i])+"</font>:";
-			teamscore2=teamscore2+playerscore[playerid[i]];
+			var pad = playeradlevel[pid] || 0;
+			var ph = playerhlevel[pid] || 0;
+			var phr = playerhrlevel[pid] || 0;
+			ad += pad; h += ph; hr += phr;
+			total += pad + ph + phr;
 		}
 	}
-	if (teamscore2!="")
-		teamscore2="<br>"+teamscore2;
-	teamscore2=$.Localize("#AllScore")+":"+score+teamscore2;
-	teamscore2 = teamscore2.replace(/'/g,"\\'");
-}
-function UpdateBossLevel1()
-{
-	bosslevel1=0;
-	playerlevel1="";
-	var bossadlevel=0,bosshlevel=0,bosshrlevel=0;
-	for (var i = 1;i<=playercount;i++)
+	var text = $.Localize("#BossLevelup_AttackDamage") + "(<font color='white'>Lv." + ad + "</font>);"
+		+ $.Localize("#BossLevelup_Health") + "(<font color='white'>Lv." + h + "</font>);"
+		+ $.Localize("#BossLevelup_HealthRegen") + "(<font color='white'>Lv." + hr + "</font>)";
+	if (playerteam[Players.GetLocalPlayer()] == team)
 	{
-		if (playerteam[playerid[i]] == DOTATeam_t.DOTA_TEAM_GOODGUYS)
+		for (var i = 1; i <= playercount; i++)
 		{
-			bosslevel1+=playeradlevel[playerid[i]];
-			bossadlevel+=playeradlevel[playerid[i]];
-			bosslevel1+=playerhlevel[playerid[i]];
-			bosshlevel+=playerhlevel[playerid[i]];
-			bosslevel1+=playerhrlevel[playerid[i]];
-			bosshrlevel+=playerhrlevel[playerid[i]];
-		}
-	}
-	playerlevel1=playerlevel1+$.Localize("#BossLevelup_AttackDamage")+"(<font color='white'>Lv."+bossadlevel+"</font>);";
-	playerlevel1=playerlevel1+$.Localize("#BossLevelup_Health")+"(<font color='white'>Lv."+bosshlevel+"</font>);";
-	playerlevel1=playerlevel1+$.Localize("#BossLevelup_HealthRegen")+"(<font color='white'>Lv."+bosshrlevel+"</font>)";	
-	if (playerteam[Players.GetLocalPlayer()]==DOTATeam_t.DOTA_TEAM_GOODGUYS)
-		for (var i = 1;i<=playercount;i++)
-		{
-			if (playerteam[playerid[i]] == DOTATeam_t.DOTA_TEAM_GOODGUYS)
+			var pid = playerid[i];
+			if (playerteam[pid] == team)
 			{
-				if (playerlevel1!="")
-					playerlevel1=playerlevel1+"<br>";
-				playerlevel1=playerlevel1+Players.GetPlayerName(playerid[i])+":";
-				playerlevel1=playerlevel1+$.Localize("#BossLevelup_AttackDamage")+"(<font color='white'>"+playeradlevel[playerid[i]]+"/"+bossadlevel+"</font>);";
-				playerlevel1=playerlevel1+$.Localize("#BossLevelup_Health")+"(<font color='white'>"+playerhlevel[playerid[i]]+"/"+bosshlevel+"</font>);";
-				playerlevel1=playerlevel1+$.Localize("#BossLevelup_HealthRegen")+"(<font color='white'>"+playerhrlevel[playerid[i]]+"/"+bosshrlevel+"</font>)";
+				text += "<br>" + Players.GetPlayerName(pid) + ":"
+					+ $.Localize("#BossLevelup_AttackDamage") + "(<font color='white'>" + (playeradlevel[pid] || 0) + "/" + ad + "</font>);"
+					+ $.Localize("#BossLevelup_Health") + "(<font color='white'>" + (playerhlevel[pid] || 0) + "/" + h + "</font>);"
+					+ $.Localize("#BossLevelup_HealthRegen") + "(<font color='white'>" + (playerhrlevel[pid] || 0) + "/" + hr + "</font>)";
 			}
-		};
-	playerlevel1 = playerlevel1.replace(/'/g,"\\'");
-}
-function UpdateBossLevel2()
-{
-	bosslevel2=0;
-	playerlevel2="";
-	var bossadlevel=0,bosshlevel=0,bosshrlevel=0;
-	for (var i = 1;i<=playercount;i++)
-	{
-		if (playerteam[playerid[i]] == DOTATeam_t.DOTA_TEAM_BADGUYS)
-		{
-			bosslevel2+=playeradlevel[playerid[i]];
-			bossadlevel+=playeradlevel[playerid[i]];
-			bosslevel2+=playerhlevel[playerid[i]];
-			bosshlevel+=playerhlevel[playerid[i]];
-			bosslevel2+=playerhrlevel[playerid[i]];
-			bosshrlevel+=playerhrlevel[playerid[i]];
 		}
 	}
-	playerlevel2=playerlevel2+$.Localize("#BossLevelup_AttackDamage")+"(<font color='white'>Lv."+bossadlevel+"</font>);";
-	playerlevel2=playerlevel2+$.Localize("#BossLevelup_Health")+"(<font color='white'>Lv."+bosshlevel+"</font>);";
-	playerlevel2=playerlevel2+$.Localize("#BossLevelup_HealthRegen")+"(<font color='white'>Lv."+bosshrlevel+"</font>)";	
-	if (playerteam[Players.GetLocalPlayer()]==DOTATeam_t.DOTA_TEAM_BADGUYS)
-		for (var i = 1;i<=playercount;i++)
-		{
-			if (playerteam[playerid[i]] == DOTATeam_t.DOTA_TEAM_BADGUYS)
-			{
-				if (playerlevel2!="")
-					playerlevel2=playerlevel2+"<br>";
-				playerlevel2=playerlevel2+Players.GetPlayerName(playerid[i])+":";
-				playerlevel2=playerlevel2+$.Localize("#BossLevelup_AttackDamage")+"(<font color='white'>"+playeradlevel[playerid[i]]+"/"+bossadlevel+"</font>);";
-				playerlevel2=playerlevel2+$.Localize("#BossLevelup_Health")+"(<font color='white'>"+playerhlevel[playerid[i]]+"/"+bosshlevel+"</font>);";
-				playerlevel2=playerlevel2+$.Localize("#BossLevelup_HealthRegen")+"(<font color='white'>"+playerhrlevel[playerid[i]]+"/"+bosshrlevel+"</font>)";
-			}
-		};
-	playerlevel2 = playerlevel2.replace(/'/g,"\\'");
+	return { total: total, text: text.replace(/'/g, "\\'") };
 }
+
+function GetTeamAllScore(team)
+{
+	var score = 0;
+	for (var i = 1; i <= playercount; i++)
+	{
+		var pid = playerid[i];
+		if (playerteam[pid] == team)
+			score += (playerscore[pid] || 0);
+	}
+	return score;
+}
+
+function UpdateBossBarsOnly()
+{
+	if (!bool) return;
+	if (boss1 > 0)
+	{
+		var max1 = Entities.GetMaxHealth(boss1);
+		if (max1 > 0)
+		{
+			$("#BossHealth1").style.width = ((Entities.GetHealth(boss1) / max1) * 98.0392156862745) + "%";
+		}
+	}
+	if (boss2 > 0)
+	{
+		var max2 = Entities.GetMaxHealth(boss2);
+		if (max2 > 0)
+		{
+			$("#BossHealth2").style.width = ((Entities.GetHealth(boss2) / max2) * 98.0392156862745) + "%";
+		}
+	}
+}
+
 function UpdateBossHealth()
 {
-	UpdateTeamScore1();
-	UpdateTeamScore2();
-	UpdateBossLevel1();
-	UpdateBossLevel2();
+	teamscore1 = UpdateTeamScore(DOTATeam_t.DOTA_TEAM_GOODGUYS);
+	teamscore2 = UpdateTeamScore(DOTATeam_t.DOTA_TEAM_BADGUYS);
+	var lv1 = UpdateBossLevelForTeam(DOTATeam_t.DOTA_TEAM_GOODGUYS);
+	var lv2 = UpdateBossLevelForTeam(DOTATeam_t.DOTA_TEAM_BADGUYS);
+	bosslevel1 = lv1.total; playerlevel1 = lv1.text;
+	bosslevel2 = lv2.total; playerlevel2 = lv2.text;
 	if (bool)
 	{
 		$("#BossHealthBarPanel").visible = true;
@@ -142,14 +123,12 @@ function UpdateBossHealth()
 		$("#LevelNumber2").text = bosslevel2;
 		$("#TeamName1").text = $.Localize("#Team1Name");
 		$("#TeamName2").text = $.Localize("#Team2Name");
-		$("#TeamScore1").text = "("+GetTeamAllScore(DOTATeam_t.DOTA_TEAM_GOODGUYS)+")";
-		$("#TeamScore2").text = "("+GetTeamAllScore(DOTATeam_t.DOTA_TEAM_BADGUYS)+")";
-		$("#TeamScore1").visible = (playerteam[Players.GetLocalPlayer()]==DOTATeam_t.DOTA_TEAM_GOODGUYS||showtoenemy);
-		$("#TeamScore2").visible = (playerteam[Players.GetLocalPlayer()]==DOTATeam_t.DOTA_TEAM_BADGUYS||showtoenemy);
-		var healthpercent = ((Entities.GetHealth(boss1)/Entities.GetMaxHealth(boss1))*98.039215686274509803921568627451);
-		$("#BossHealth1").style.width = healthpercent+"%";
-		healthpercent = ((Entities.GetHealth(boss2)/Entities.GetMaxHealth(boss2))*98.039215686274509803921568627451);
-		$("#BossHealth2").style.width = healthpercent+"%";
+		$("#TeamScore1").text = "(" + GetTeamAllScore(DOTATeam_t.DOTA_TEAM_GOODGUYS) + ")";
+		$("#TeamScore2").text = "(" + GetTeamAllScore(DOTATeam_t.DOTA_TEAM_BADGUYS) + ")";
+		var localTeam = playerteam[Players.GetLocalPlayer()];
+		$("#TeamScore1").visible = (localTeam == DOTATeam_t.DOTA_TEAM_GOODGUYS || showtoenemy);
+		$("#TeamScore2").visible = (localTeam == DOTATeam_t.DOTA_TEAM_BADGUYS || showtoenemy);
+		UpdateBossBarsOnly();
 	}
 	else
 	{
@@ -157,97 +136,95 @@ function UpdateBossHealth()
 	}
 }
 
+function TickBossBars()
+{
+	UpdateBossBarsOnly();
+	$.Schedule(0.2, TickBossBars);
+}
+
 function TeamAllScore1ShowTooltip()
 {
-	if (playerteam[Players.GetLocalPlayer()]==DOTATeam_t.DOTA_TEAM_GOODGUYS||showtoenemy)
-		$.DispatchEvent( "DOTAShowTextTooltip",$("#TeamAllScore1"),teamscore1);
+	if (playerteam[Players.GetLocalPlayer()] == DOTATeam_t.DOTA_TEAM_GOODGUYS || showtoenemy)
+		$.DispatchEvent("DOTAShowTextTooltip", $("#TeamAllScore1"), teamscore1);
 	else
-		$.DispatchEvent( "DOTAShowTextTooltip",$("#TeamAllScore1"),$.Localize("#ShowToEnemy"));
+		$.DispatchEvent("DOTAShowTextTooltip", $("#TeamAllScore1"), $.Localize("#ShowToEnemy"));
 }
-function TeamAllScore1HideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTextTooltip",$("#TeamAllScore1"));
-}
-
+function TeamAllScore1HideTooltip() { $.DispatchEvent("DOTAHideTextTooltip", $("#TeamAllScore1")); }
 function TeamAllScore2ShowTooltip()
 {
-	if (playerteam[Players.GetLocalPlayer()]==DOTATeam_t.DOTA_TEAM_BADGUYS||showtoenemy)
-		$.DispatchEvent( "DOTAShowTextTooltip",$("#TeamAllScore2"),teamscore2);
+	if (playerteam[Players.GetLocalPlayer()] == DOTATeam_t.DOTA_TEAM_BADGUYS || showtoenemy)
+		$.DispatchEvent("DOTAShowTextTooltip", $("#TeamAllScore2"), teamscore2);
 	else
-		$.DispatchEvent( "DOTAShowTextTooltip",$("#TeamAllScore2"),$.Localize("#ShowToEnemy"));
+		$.DispatchEvent("DOTAShowTextTooltip", $("#TeamAllScore2"), $.Localize("#ShowToEnemy"));
 }
-function TeamAllScore2HideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTextTooltip",$("#TeamAllScore2"));
-}
-
+function TeamAllScore2HideTooltip() { $.DispatchEvent("DOTAHideTextTooltip", $("#TeamAllScore2")); }
 function BossLevel1ShowTooltip()
 {
-	var s=$.Localize("#BossLevel")+":<font color='#fbf365'>Lv."+bosslevel1+"</font>";
-	s = s.replace(/'/g,"\\'");
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#BossLevel1"),s,playerlevel1);
+	var s = ($.Localize("#BossLevel") + ":<font color='#fbf365'>Lv." + bosslevel1 + "</font>").replace(/'/g, "\\'");
+	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevel1"), s, playerlevel1);
 }
-function BossLevel1HideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#BossLevel1"));
-}
-
+function BossLevel1HideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevel1")); }
 function BossLevel2ShowTooltip()
 {
-	var s=$.Localize("#BossLevel")+":<font color='#c6f0f5'>Lv."+bosslevel2+"</font>";
-	s = s.replace(/'/g,"\\'");
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#BossLevel2"),s,playerlevel2);
+	var s = ($.Localize("#BossLevel") + ":<font color='#c6f0f5'>Lv." + bosslevel2 + "</font>").replace(/'/g, "\\'");
+	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevel2"), s, playerlevel2);
 }
-function BossLevel2HideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#BossLevel2"));
-}
+function BossLevel2HideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevel2")); }
 
-function InitBossHealthBar(data)
+function ApplyScoreboardEntry(key, data)
 {
-}
-function GetTeamAllScore(team)
-{
-	var score = 0;
-	for (var i = 1;i<=playercount;i++)
+	if (!data) return;
+	if (key === "meta")
 	{
-		if (playerteam[playerid[i]] == team)
-			score+=playerscore[playerid[i]];
+		boss1 = data.boss1 || -1;
+		boss2 = data.boss2 || -1;
+		lifecount1 = data.bosslife1 || 0;
+		lifecount2 = data.bosslife2 || 0;
+		bool = (data.bossbool == 1);
+		showtoenemy = (data.showtoother == 1);
+		return;
 	}
-	return score;
-}
-function GetPlayerStatesByLua(data)
-{
-	boss1=data.boss1;
-	lifecount1=data.bosslife1;
-	boss2=data.boss2;
-	lifecount2=data.bosslife2;
-	bool=data.bossbool;
-	showtoenemy = data.showtoother;
-	for (var i = 1;i<=playercount;i++)
+	var pid = data.playerid;
+	if (pid === undefined || pid === null) return;
+	var found = false;
+	for (var i = 1; i <= playercount; i++)
 	{
-		if (playerid[i] == data.playerid)
+		if (playerid[i] == pid)
 		{
-			playerscore[data.playerid]=data.score;
-			playerteam[data.playerid]=data.playerteam;
-			playeradlevel[data.playerid]=data.adlevel;
-			playerhlevel[data.playerid]=data.hlevel;
-			playerhrlevel[data.playerid]=data.hrlevel;
-			UpdateBossHealth();
-			return null;
+			found = true;
+			break;
 		}
 	}
-	playercount+=1;
-	playerid[playercount]=data.playerid;
-	playerscore[data.playerid]=data.score;
-	playerteam[data.playerid]=data.playerteam;
-	playeradlevel[data.playerid]=data.adlevel;
-	playerhlevel[data.playerid]=data.hlevel;
-	playerhrlevel[data.playerid]=data.hrlevel;
+	if (!found)
+	{
+		playercount += 1;
+		playerid[playercount] = pid;
+	}
+	playerscore[pid] = data.score || 0;
+	playerteam[pid] = data.playerteam;
+	playeradlevel[pid] = data.adlevel || 0;
+	playerhlevel[pid] = data.hlevel || 0;
+	playerhrlevel[pid] = data.hrlevel || 0;
+}
+
+function OnScoreboardChanged(tableName, key, data)
+{
+	ApplyScoreboardEntry(key, data);
 	UpdateBossHealth();
 }
+
 (function()
 {
 	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));
-	GameEvents.Subscribe("updateflyoutscoreboard", GetPlayerStatesByLua);
+	var all = CustomNetTables.GetAllTableValues("scoreboard");
+	if (all)
+	{
+		for (var i = 0; i < all.length; i++)
+		{
+			ApplyScoreboardEntry(all[i].key, all[i].value);
+		}
+	}
+	UpdateBossHealth();
+	CustomNetTables.SubscribeNetTableListener("scoreboard", OnScoreboardChanged);
+	TickBossBars();
 })();

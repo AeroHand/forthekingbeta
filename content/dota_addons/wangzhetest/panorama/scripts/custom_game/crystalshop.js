@@ -1,12 +1,12 @@
 "use strict";
+
 function CrystalShopShowTooltip()
 {
-	$.DispatchEvent( "DOTAShowTextTooltip",$("#CrystalShop_Button_Open"),"#CrystalShopKey");
+	$.DispatchEvent("DOTAShowTextTooltip", $("#CrystalShop_Button_Open"), "#CrystalShopKey");
 }
-
 function CrystalShopHideTooltip()
 {
-	$.DispatchEvent( "DOTAHideTextTooltip",$("#CrystalShop_Button_Open"));
+	$.DispatchEvent("DOTAHideTextTooltip", $("#CrystalShop_Button_Open"));
 }
 function OpenCrystalshop()
 {
@@ -22,7 +22,7 @@ function OpenCrystalshop()
 }
 function CloseCrystalshop()
 {
-	if (! $("#CrystalShop_Button_Open").visible)
+	if (!$("#CrystalShop_Button_Open").visible)
 	{
 		$("#CrystalShop_Button_Open").visible = true;
 		$("#CrystalShop_Button_Open").hittest = true;
@@ -39,175 +39,179 @@ function OnCrystalShopButtonPressed()
 	else
 		CloseCrystalshop();
 }
+function OnCrystalShopButtonReleased() {}
 
-function OnCrystalShopButtonReleased()
+GameUI.SetMouseCallback(function(eventName, arg)
 {
-}
-// Camera yaw smoothing.
-var g_Distance = 0;
-var g_targetDistance = 0;
-var g_MaxDistance = 800;
-var g_MinDistance = 0;
-function smoothCameraDistance()
-{
-	$.Schedule( 1.0/30.0, smoothCameraDistance );
-
-	g_targetDistance = Math.max(Math.min(g_targetDistance,g_MaxDistance),g_MinDistance);
-	g_Distance = Math.max(Math.min(g_Distance,g_MaxDistance),g_MinDistance);
-
-	var minStep = 1;
-	var delta = ( g_targetDistance - g_Distance );
-	if ( Math.abs( delta ) < minStep )
-	{
-		g_Distance = g_targetDistance;
-	}
-	else
-	{
-		var step = delta * 0.3;
-		if ( Math.abs( step ) < minStep )
-		{
-			if ( delta > 0 )
-				step = minStep;
-			else
-				step = -minStep;
-		}
-		g_Distance += step;
-	}
-
-	GameUI.SetCameraDistance( 1134 + g_Distance );
-	return;
-}
-
-
-// Main mouse event callback
-GameUI.SetMouseCallback(
-function( eventName, arg )
-{
-	var nMouseButton = arg
-	var CONSUME_EVENT = true;
 	var CONTINUE_PROCESSING_EVENT = false;
-	if ( GameUI.GetClickBehaviors() !== CLICK_BEHAVIORS.DOTA_CLICK_BEHAVIOR_NONE )
+	if (GameUI.GetClickBehaviors() !== CLICK_BEHAVIORS.DOTA_CLICK_BEHAVIOR_NONE)
 		return CONTINUE_PROCESSING_EVENT;
-
-	if ( eventName === "pressed" )
+	if (eventName === "pressed" && arg === 0)
 	{
-		// Left-click is move to position or attack
-		if ( arg === 0 )
-		{
-			CloseCrystalshop();
-		}
+		CloseCrystalshop();
 	}
-	// if ( eventName === "wheeled" )
-	// {
-	// 	g_targetDistance += arg * -50;
-	// 	return CONSUME_EVENT;
-	// }
-
 	return CONTINUE_PROCESSING_EVENT;
 });
-// GameUI.SetCameraPitchMax( 0 );
-// GameUI.SetCameraPitchMin( 0 );
-Game.AddCommand( "+CrystalShop", OnCrystalShopButtonPressed, "", 0 );
-Game.AddCommand( "-CrystalShop", OnCrystalShopButtonReleased, "", 0 );
-//onmouseover="AbilityShowTooltip()"
-//onmouseout="AbilityHideTooltip()"
-//onactivate="ActivateAbility()"
-//ondblclick="DoubleClickAbility()"
-//oncontextmenu="RightClickAbility()"
 
+Game.AddCommand("+CrystalShop", OnCrystalShopButtonPressed, "", 0);
+Game.AddCommand("-CrystalShop", OnCrystalShopButtonReleased, "", 0);
+
+var m_HireShopPanelsByName = {};
 var m_HireShopPanels = [];
-var m_HireShopPanelsCount = 0;
-var m_GeneralsShopPanels = [];
-var m_GeneralsShopPanelsCount = 0;
-var playerid=[];
-var playercount=0;
-var adlevel=0;
-var hlevel=0;
-var hrlevel=0;
-var Lumber=0;
+var m_GeneralsShopPanelsByName = {};
+var m_CatalogBuilt = false;
+var m_BossCost = 58;
+var m_BossMaxLevel = 20;
+var adlevel = 0;
+var hlevel = 0;
+var hrlevel = 0;
+var Lumber = 0;
+
 function AttackDamageShowTooltip()
 {
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#BossLevelup_AttackDamage"),"#BossLevelup_AttackDamage","#BossLevelup_AttackDamage_Description");
+	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevelup_AttackDamage"), "#BossLevelup_AttackDamage", "#BossLevelup_AttackDamage_Description");
 }
-function AttackDamageHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#BossLevelup_AttackDamage"));
-}
+function AttackDamageHideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevelup_AttackDamage")); }
 function HealthShowTooltip()
 {
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#BossLevelup_Health"),"#BossLevelup_Health","#BossLevelup_Health_Description");
+	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevelup_Health"), "#BossLevelup_Health", "#BossLevelup_Health_Description");
 }
-function HealthHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#BossLevelup_Health"));
-}
+function HealthHideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevelup_Health")); }
 function HealthRegenShowTooltip()
 {
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#BossLevelup_HealthRegen"),"#BossLevelup_HealthRegen","#BossLevelup_HealthRegen_Description");
+	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevelup_HealthRegen"), "#BossLevelup_HealthRegen", "#BossLevelup_HealthRegen_Description");
 }
-function HealthRegenHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#BossLevelup_HealthRegen"));
-}
+function HealthRegenHideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevelup_HealthRegen")); }
+
 function LevelupAttackDamage()
 {
-	GameEvents.SendCustomGameEventToServer("boss_levelup", {LevelUpType:"attackdamage",LumberCost:58,Income:2});
+	GameEvents.SendCustomGameEventToServer("boss_levelup", { LevelUpType: "attackdamage" });
 }
 function LevelupHealth()
 {
-	GameEvents.SendCustomGameEventToServer("boss_levelup", {LevelUpType:"health",LumberCost:58,Income:2});
+	GameEvents.SendCustomGameEventToServer("boss_levelup", { LevelUpType: "health" });
 }
 function LevelupHealthRegen()
 {
-	GameEvents.SendCustomGameEventToServer("boss_levelup", {LevelUpType:"healthregen",LumberCost:58,Income:2});
+	GameEvents.SendCustomGameEventToServer("boss_levelup", { LevelUpType: "healthregen" });
 }
+
 function UpdateBossLevelUpPanel()
 {
-	$("#AttackDamage_Level").text="Lv."+adlevel;
-	$("#Health_Level").text="Lv."+hlevel;
-	$("#HealthRegen_Level").text="Lv."+hrlevel;
-	$("#BossLevelup_States").SetHasClass("not_enough_states", (Lumber<58));
-	$.GetContextPanel().SetHasClass("max_level1", (adlevel>=20));
-	$.GetContextPanel().SetHasClass("max_level2", (hlevel>=20));
-	$.GetContextPanel().SetHasClass("max_level3", (hrlevel>=20));
-	$.Schedule(0.1,UpdateBossLevelUpPanel);
+	$("#AttackDamage_Level").text = "Lv." + adlevel;
+	$("#Health_Level").text = "Lv." + hlevel;
+	$("#HealthRegen_Level").text = "Lv." + hrlevel;
+	$("#BossLevelup_States").SetHasClass("not_enough_states", (Lumber < m_BossCost));
+	$.GetContextPanel().SetHasClass("max_level1", (adlevel >= m_BossMaxLevel));
+	$.GetContextPanel().SetHasClass("max_level2", (hlevel >= m_BossMaxLevel));
+	$.GetContextPanel().SetHasClass("max_level3", (hrlevel >= m_BossMaxLevel));
 }
-function UpdateLevel(data)
+
+function ApplyPlayerState(data)
 {
-	Lumber=data.crystal;
-	adlevel=data.bossadlevel;
-	hlevel=data.bosshlevel;
-	hrlevel=data.bosshrlevel;
+	if (!data) return;
+	Lumber = data.crystal || 0;
+	adlevel = data.bossadlevel || 0;
+	hlevel = data.bosshlevel || 0;
+	hrlevel = data.bosshrlevel || 0;
+	UpdateBossLevelUpPanel();
+	for (var name in m_HireShopPanelsByName)
+	{
+		m_HireShopPanelsByName[name].UpdatePlayerState(data);
+	}
+	for (var gname in m_GeneralsShopPanelsByName)
+	{
+		m_GeneralsShopPanelsByName[gname].UpdatePlayerState(data);
+	}
 }
-function HireSuccess(data)
+
+function SortedEntries(mapObj)
 {
-	var HireShop = m_HireShopPanels[data.id];
-	HireShop.DecreaseItemStock();
+	var list = [];
+	if (!mapObj) return list;
+	for (var name in mapObj)
+	{
+		list.push(mapObj[name]);
+	}
+	list.sort(function(a, b) { return (a.order || 99) - (b.order || 99); });
+	return list;
 }
-function GeneralSuccess(data)
+
+function BuildCatalog(catalog)
 {
-	var GeneralItem = m_GeneralsShopPanels[data.id];
-	GeneralItem.DecreaseGeneralStock();
+	if (!catalog || m_CatalogBuilt) return;
+	m_CatalogBuilt = true;
+	if (catalog.boss_levelup)
+	{
+		m_BossCost = catalog.boss_levelup.lumber_cost || 58;
+		m_BossMaxLevel = catalog.boss_levelup.max_level || 20;
+	}
+
+	var generals = SortedEntries(catalog.generals);
+	for (var i = 0; i < generals.length; i++)
+	{
+		var g = generals[i];
+		var colId = (g.col == 2) ? "#generals_column_2" : "#generals_column_1";
+		var panel = $.CreatePanel("Panel", $(colId), "");
+		panel.BLoadLayout("file://{resources}/layout/custom_game/general.xml", false, false);
+		panel.SetGeneralState(g.name, g.gold_cost, g.lumber_cost, g.need_score, g.income, g.max_stock, g.max_stock, g.stock_time, i + 1);
+		m_GeneralsShopPanelsByName[g.name] = panel;
+	}
+
+	var hires = SortedEntries(catalog.hires);
+	for (var j = 0; j < hires.length; j++)
+	{
+		var h = hires[j];
+		var hColId = (h.col == 2) ? "#hireshop_items_column_2" : "#hireshop_items_column_1";
+		var hPanel = $.CreatePanel("Panel", $(hColId), "");
+		hPanel.BLoadLayout("file://{resources}/layout/custom_game/hireshop_item.xml", false, false);
+		hPanel.SetItemState(h.name, h.gold_cost, h.lumber_cost, h.need_score, h.income, h.max_stock, h.max_stock, h.stock_time, j + 1);
+		m_HireShopPanelsByName[h.name] = hPanel;
+		m_HireShopPanels.push(hPanel);
+	}
+
+	var localPid = Players.GetLocalPlayer();
+	var ps = CustomNetTables.GetTableValue("player_state", "p_" + localPid);
+	if (ps) ApplyPlayerState(ps);
+	var st = CustomNetTables.GetTableValue("crystal_shop", "stock_" + localPid);
+	if (st) ApplyStocks(st);
 }
+
+function ApplyStocks(stockTable)
+{
+	if (!stockTable) return;
+	for (var name in stockTable)
+	{
+		var st = stockTable[name];
+		if (m_HireShopPanelsByName[name])
+		{
+			m_HireShopPanelsByName[name].UpdateStock(st.stock, st.next_restock);
+		}
+		if (m_GeneralsShopPanelsByName[name])
+		{
+			m_GeneralsShopPanelsByName[name].UpdateStock(st.stock, st.next_restock);
+		}
+	}
+}
+
 function ChangeWay()
 {
-	var wayid = $("#hireshop_chooseway").GetSelected().id;
+	var selected = $("#hireshop_chooseway").GetSelected();
+	if (!selected) return;
+	var wayid = selected.id;
 	var way = 0;
-	if (wayid == "hire_way0") way = 0;
 	if (wayid == "hire_way1") way = 1;
-	if (wayid == "hire_way2") way = 2;
-	if (wayid == "hire_way3") way = 3;
-	if (wayid == "hire_way4") way = 4;
-	for ( var i = 1; i <= m_HireShopPanelsCount; ++i )
+	else if (wayid == "hire_way2") way = 2;
+	else if (wayid == "hire_way3") way = 3;
+	else if (wayid == "hire_way4") way = 4;
+	for (var i = 0; i < m_HireShopPanels.length; i++)
 	{
-		var HireShop = m_HireShopPanels[i];
-		HireShop.SetWay(way);
+		m_HireShopPanels[i].SetWay(way);
 	}
 }
 
 (function()
 {
-	// smoothCameraDistance();
 	$("#CrystalShop_Button_Open").visible = true;
 	$("#CrystalShop_Button_Open").hittest = true;
 	$("#CrystalShop_Button_Close").visible = false;
@@ -215,102 +219,22 @@ function ChangeWay()
 	$("#CrystalShop").visible = false;
 
 	UpdateBossLevelUpPanel();
-
-	m_GeneralsShopPanelsCount = m_GeneralsShopPanelsCount + 1;
-	var GeneralsItem = $.CreatePanel("Panel", $("#generals_column_1"),"");
-	GeneralsItem.BLoadLayout( "file://{resources}/layout/custom_game/general.xml", false, false );
-	GeneralsItem.SetGeneralState("general_1",0,500,5000,0,1,1,180,m_GeneralsShopPanelsCount);
-	m_GeneralsShopPanels[m_GeneralsShopPanelsCount] = GeneralsItem;
-	m_GeneralsShopPanelsCount = m_GeneralsShopPanelsCount + 1;
-	var GeneralsItem = $.CreatePanel("Panel", $("#generals_column_2"),"");
-	GeneralsItem.BLoadLayout( "file://{resources}/layout/custom_game/general.xml", false, false );
-	GeneralsItem.SetGeneralState("general_2",0,450,5000,0,1,1,180,m_GeneralsShopPanelsCount);
-	m_GeneralsShopPanels[m_GeneralsShopPanelsCount] = GeneralsItem;
-	m_GeneralsShopPanelsCount = m_GeneralsShopPanelsCount + 1;
-	var GeneralsItem = $.CreatePanel("Panel", $("#generals_column_1"),"");
-	GeneralsItem.BLoadLayout( "file://{resources}/layout/custom_game/general.xml", false, false );
-	GeneralsItem.SetGeneralState("general_3",0,400,5000,0,1,1,180,m_GeneralsShopPanelsCount);
-	m_GeneralsShopPanels[m_GeneralsShopPanelsCount] = GeneralsItem;
-	m_GeneralsShopPanelsCount = m_GeneralsShopPanelsCount + 1;
-	var GeneralsItem = $.CreatePanel("Panel", $("#generals_column_2"),"");
-	GeneralsItem.BLoadLayout( "file://{resources}/layout/custom_game/general.xml", false, false );
-	GeneralsItem.SetGeneralState("general_4",0,350,5000,0,1,1,180,m_GeneralsShopPanelsCount);
-	m_GeneralsShopPanels[m_GeneralsShopPanelsCount] = GeneralsItem;
-	m_GeneralsShopPanelsCount = m_GeneralsShopPanelsCount + 1;
-	var GeneralsItem = $.CreatePanel("Panel", $("#generals_column_1"),"");
-	GeneralsItem.BLoadLayout( "file://{resources}/layout/custom_game/general.xml", false, false );
-	GeneralsItem.SetGeneralState("general_5",0,300,5000,0,1,1,180,m_GeneralsShopPanelsCount);
-	m_GeneralsShopPanels[m_GeneralsShopPanelsCount] = GeneralsItem;
-	m_GeneralsShopPanelsCount = m_GeneralsShopPanelsCount + 1;
-	var GeneralsItem = $.CreatePanel("Panel", $("#generals_column_2"),"");
-	GeneralsItem.BLoadLayout( "file://{resources}/layout/custom_game/general.xml", false, false );
-	GeneralsItem.SetGeneralState("general_6",0,300,5000,0,1,1,180,m_GeneralsShopPanelsCount);
-	m_GeneralsShopPanels[m_GeneralsShopPanelsCount] = GeneralsItem;
-
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_1"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_1",0,20,0,1,5,5,6,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_2"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_2",0,40,0,2,5,5,6,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_1"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_3",0,80,0,4,5,5,6,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_2"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_4",0,120,0,5,3,3,18,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_1"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_5",0,140,0,6,2,2,30,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_2"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_6",0,160,0,7,2,2,30,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_1"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_7",0,200,0,8,2,2,60,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_2"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_8",0,300,0,12,2,2,60,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_1"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_9",0,400,0,17,1,1,120,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_2"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_10",0,500,0,22,1,1,120,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_1"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_11",0,700,0,30,1,1,180,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-	m_HireShopPanelsCount = m_HireShopPanelsCount + 1;
-	var HireShop = $.CreatePanel("Panel", $("#hireshop_items_column_2"),"");
-	HireShop.BLoadLayout( "file://{resources}/layout/custom_game/hireshop_item.xml", false, false );
-	HireShop.SetItemState("item_hire_12",0,1000,0,40,1,1,180,m_HireShopPanelsCount);
-	m_HireShopPanels[m_HireShopPanelsCount] = HireShop;
-
 	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));
-	GameEvents.Subscribe("HireSuccess", HireSuccess);
-	GameEvents.Subscribe("GeneralSuccess", GeneralSuccess);
-	GameEvents.Subscribe("updateplayerstates", UpdateLevel);
-})();
 
+	var catalog = CustomNetTables.GetTableValue("crystal_shop", "catalog");
+	if (catalog) BuildCatalog(catalog);
+
+	var localPid = Players.GetLocalPlayer();
+	var initialPs = CustomNetTables.GetTableValue("player_state", "p_" + localPid);
+	if (initialPs) ApplyPlayerState(initialPs);
+
+	CustomNetTables.SubscribeNetTableListener("crystal_shop", function(tableName, key, data)
+	{
+		if (key === "catalog") BuildCatalog(data);
+		else if (key === "stock_" + Players.GetLocalPlayer()) ApplyStocks(data);
+	});
+	CustomNetTables.SubscribeNetTableListener("player_state", function(tableName, key, data)
+	{
+		if (key === "p_" + Players.GetLocalPlayer()) ApplyPlayerState(data);
+	});
+})();

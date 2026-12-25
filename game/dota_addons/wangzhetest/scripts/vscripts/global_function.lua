@@ -79,7 +79,7 @@ end
 
 function AbilityManager:AddAndSet( u_unit, s_ability_name )
 	u_unit:AddAbility(s_ability_name)
-	a_ability = u_unit:FindAbilityByName(s_ability_name)
+	local a_ability = u_unit:FindAbilityByName(s_ability_name)
 	a_ability:SetLevel(1)
 	return a_ability
 end
@@ -120,7 +120,6 @@ UnitManager.AbilityTable={
 	npc_unit_W3_20_PW={"jn_W3_20"},
 	npc_unit_W4_10_PS={"jn_W4_10"},
 	npc_unit_W4_20_PS={"jn_W4_10"},
-	npc_unit_W5_10_BS={"jn_W5_10"},
 	npc_unit_W5_10_BS={"jn_W5_10"},
 	npc_unit_W5_20_BS={"jn_W5_20"},
 	npc_unit_W5_21_BS={"jn_W5_21"},
@@ -267,7 +266,6 @@ UnitManager.AbilityTable={
 	npc_hire_10_HZ={"jn_hire_10a","jn_hire_10b"},
 	npc_hire_11_LS={"jn_hire_11a","jn_hire_11b","jn_hire_11c"},
 	npc_hire_12_HH={"jn_hire_12a","jn_hire_12b","jn_hire_12c"},
-	npc_hire_10_HZ={"jn_hire_10a","jn_hire_10b"},
 	npc_general_1_LH={"jn_general_1"},
 	npc_general_2_LH={"jn_general_2","jn_king_40"},
 	npc_general_3_LH={"jn_general_3"},

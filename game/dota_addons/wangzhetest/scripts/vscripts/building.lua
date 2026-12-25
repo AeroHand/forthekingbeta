@@ -153,9 +153,9 @@
 -- building_tech.t_tech["G5_11"] = {}
 
 function building_tech:ApplyTechSkills( u_building )
-	s_building_name = u_building:GetUnitName()
-	s_tech_name = string.sub(s_building_name, -8, -4)
-	t_building = self.t_tech[s_tech_name]
+	local s_building_name = u_building:GetUnitName()
+	local s_tech_name = string.sub(s_building_name, -8, -4)
+	local t_building = self.t_tech[s_tech_name]
 	if t_building ~= nil then
 		for k,s_ability_name in pairs(t_building) do
 			AbilityManager:AddAndSet( u_building, s_ability_name )

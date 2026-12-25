@@ -31,11 +31,17 @@ function RoundThinker(now)
 				end
 			end
 		end
+		if NetTableSync then
+			NetTableSync:SyncPlayers()
+		end
 	end
 	---------------------------回合开始------------------------------------
 	if now - RoundThinker_Last_time1  >= RoundThinker_Period then
 		RoundThinker_Last_time1 = now
 		RoundThinker_wave = RoundThinker_wave + 1
+		if NetTableSync then
+			NetTableSync:SyncRound(RoundThinker_wave, now, RoundThinker_Period)
+		end
 		if RoundThinker_wave == 10 then
 			AbilityManager:AddAndSet(king_left,"jn_king_10")
 			AbilityManager:AddAndSet(king_right,"jn_king_10")
@@ -124,7 +130,7 @@ function RoundThinker(now)
 					PlayerS[PlayerPosition].Lumber = PlayerS[PlayerPosition].Lumber - lumber
 					for v,OtherPlayerPosition in pairs(pps) do
 						local Otherpid = PlayerCalc:GetPlayerIDByPosition(OtherPlayerPosition)
-						PlayerResource:SetGold(Otherpid, PlayerResource:GetGold(Otherpid) + (lumber/#pps), false)
+						PlayerResource:SetGold(Otherpid, PlayerResource:GetGold(Otherpid) + (gold/#pps), false)
 						PlayerS[OtherPlayerPosition].Lumber = PlayerS[OtherPlayerPosition].Lumber + (lumber/#pps)
 					end
 				end

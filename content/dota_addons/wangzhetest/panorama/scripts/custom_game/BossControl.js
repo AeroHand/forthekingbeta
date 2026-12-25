@@ -32,13 +32,26 @@ function BossControl()
 	GameEvents.SendCustomGameEventToServer("set_boss_controllable",{});
 	GameEvents.SendCustomGameEventToServer("opentop",{});
 }
-function UpdatePlayerTeam(data)
+function ApplyScoreboardTeam(key, data)
 {
+	if (!data || key === "meta") return;
 	playerteam[data.playerid] = data.playerteam;
+}
+function OnScoreboardChanged(tableName, key, data)
+{
+	ApplyScoreboardTeam(key, data);
 }
 (function()
 {
 	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));
-	GameEvents.Subscribe("updateflyoutscoreboard", UpdatePlayerTeam);
+	var all = CustomNetTables.GetAllTableValues("scoreboard");
+	if (all)
+	{
+		for (var idx = 0; idx < all.length; idx++)
+		{
+			ApplyScoreboardTeam(all[idx].key, all[idx].value);
+		}
+	}
+	CustomNetTables.SubscribeNetTableListener("scoreboard", OnScoreboardChanged);
 	GameEvents.Subscribe("updatebosscontrollable", SetBossControllable);
 })();
