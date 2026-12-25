@@ -1795,6 +1795,9 @@ function Precache(context)
     for k, v in pairs(unitKv) do
         PrecacheUnitByNameSync(k, context)
     end
+    for _, heroName in pairs(HeroNameTable) do
+        PrecacheUnitByNameSync(heroName, context)
+    end
     for i = 1, #SoundTabel do
         PrecacheSound(SoundTabel[i], context)
     end
@@ -2005,7 +2008,7 @@ function Reroll(index, keys)
         if IsValidEntity(build) then
             if build:IsAlive() then
                 if build:GetUnitName() == "npc_dummy_build_base" and build:GetPlayerOwnerID() == pid then
-                    for i = 0, 15 do
+                    for i = build:GetAbilityCount() - 1, 0, -1 do
                         local ability = build:GetAbilityByIndex(i)
                         if ability then
                             if ability:GetAbilityName() ~= "kexuanmajia" then
@@ -2063,22 +2066,24 @@ function GetPlayerRankState(index, keys)
         "http://www.dota2rpg.com/game_wz1/wz_get_ladderpoints.php?playerid=" ..
         keys.steamid .. "&hehe=" .. math.random()
     local req = CreateHTTPRequestScriptVM("GET", url)
-    req:Send(
-        function(result)
-            local keys = json.decode(result.Body)
-            if keys then
-                if keys.err ~= 1300 then
-                    local playerrank = tonumber(keys.rank)
-                    PlayerS[PlayerPosition].ranking_score = keys.score
-                    PlayerS[PlayerPosition].ranking_rank = playerrank
-                    PlayerS[PlayerPosition].ranking_total = keys.total
-                    PlayerS[PlayerPosition].ranking_per = keys.per
-                    PlayerS[PlayerPosition].ranking_level, PlayerS[PlayerPosition].ranking_appellation =
-                        GetPlayerLevelAndAppellation(keys.score, playerrank, keys.per)
+    if req then
+        req:Send(
+            function(result)
+                local keys = json.decode(result.Body)
+                if keys then
+                    if keys.err ~= 1300 then
+                        local playerrank = tonumber(keys.rank)
+                        PlayerS[PlayerPosition].ranking_score = keys.score
+                        PlayerS[PlayerPosition].ranking_rank = playerrank
+                        PlayerS[PlayerPosition].ranking_total = keys.total
+                        PlayerS[PlayerPosition].ranking_per = keys.per
+                        PlayerS[PlayerPosition].ranking_level, PlayerS[PlayerPosition].ranking_appellation =
+                            GetPlayerLevelAndAppellation(keys.score, playerrank, keys.per)
+                    end
                 end
             end
-        end
-    )
+        )
+    end
 end
 --游戏结束传递信息到UI
 function ComputeAndSendPlayerStates()
@@ -2192,10 +2197,12 @@ function ComputeAndSendPlayerStates()
                 url = url .. "&wu_shuang=" .. wushuang.sumhexa(match_id)
                 url = url .. "&hehe=" .. RandomInt(1000, 9999)
                 local req = CreateHTTPRequestScriptVM("GET", url)
-                req:Send(
-                    function(result)
-                    end
-                )
+                if req then
+                    req:Send(
+                        function(result)
+                        end
+                    )
+                end
             end
         end
     end
@@ -2923,9 +2930,20 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
             --local Player = PlayerResource:GetPlayer(pid)
             --test
             if not IsValidEntity(PlayerS[i].Hero) then
-                PlayerS[i].Hero = CreateHeroForPlayer(GetRandomCommanderName(), PlayerResource:GetPlayer(pid))
-                PlayerS[i].Hero.SetControllableByPlayer(pid, true)
-            --Player:MakeRandomHeroSelection()
+                local heroName = GetRandomCommanderName()
+                PrecacheUnitByNameAsync(
+                    heroName,
+                    function()
+                        local player = PlayerResource:GetPlayer(pid)
+                        if player and not IsValidEntity(PlayerS[i].Hero) then
+                            PlayerS[i].Hero = CreateHeroForPlayer(heroName, player)
+                            if IsValidEntity(PlayerS[i].Hero) then
+                                PlayerS[i].Hero:SetControllableByPlayer(pid, true)
+                            end
+                        end
+                    end,
+                    pid
+                )
             end
             local lib_ent = Entities:FindByName(nil, "player_" .. tostring(i) .. "_farmer_4") --player_i_lib
             PlayerS[i].Lib =
@@ -2940,7 +2958,9 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
             PlayerS[i].Lib:SetContextThink(
                 DoUniqueString("lib"),
                 function()
-                    PlayerS[i].Lib:SetOwner(PlayerS[i].Hero)
+                    if IsValidEntity(PlayerS[i].Hero) then
+                        PlayerS[i].Lib:SetOwner(PlayerS[i].Hero)
+                    end
                     PlayerS[i].Lib:SetControllableByPlayer(pid, true)
                     return 2
                 end,
@@ -2960,7 +2980,9 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
             PlayerS[i].Pig:SetContextThink(
                 DoUniqueString("pig"),
                 function()
-                    PlayerS[i].Pig:SetOwner(PlayerS[i].Hero)
+                    if IsValidEntity(PlayerS[i].Hero) then
+                        PlayerS[i].Pig:SetOwner(PlayerS[i].Hero)
+                    end
                     PlayerS[i].Pig:SetControllableByPlayer(pid, true)
                     return 2
                 end,
@@ -2977,13 +2999,15 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
                 PlayerResource:GetTeam(pid)
             )
             PlayerS[i].Banner:SetControllableByPlayer(pid, true)
-            if PlayerS[i].Hero:GetTeamNumber() == DOTA_TEAM_BADGUYS then
+            if PlayerResource:GetTeam(pid) == DOTA_TEAM_BADGUYS then
                 PlayerS[i].Banner:SetOriginalModel("models/props_teams/banner_dire_small.vmdl")
             end
             PlayerS[i].Banner:SetContextThink(
                 DoUniqueString("banner"),
                 function()
-                    PlayerS[i].Banner:SetOwner(PlayerS[i].Hero)
+                    if IsValidEntity(PlayerS[i].Hero) then
+                        PlayerS[i].Banner:SetOwner(PlayerS[i].Hero)
+                    end
                     PlayerS[i].Banner:SetControllableByPlayer(pid, true)
                     return 2
                 end,
@@ -3135,13 +3159,14 @@ function CbtfGameMode:OnNPCSpawned(keys)
         -- 	end
 
         -- end
-        for i = 0, 23 do
+        for i = trigger_unit:GetAbilityCount() - 1, 0, -1 do
             local ability = trigger_unit:GetAbilityByIndex(i)
             if ability ~= nil then
                 if string.find(ability:GetAbilityName(), "special_bonus_") then
                     trigger_unit:RemoveAbility(ability:GetAbilityName())
+                else
+                    ability:SetLevel(1)
                 end
-                ability:SetLevel(1)
             end
         end
     end
@@ -3394,8 +3419,20 @@ function CbtfGameMode:OnPlayerReconnected(keys)
         -- print("Reconnected Player is "..keys.PlayerID)
         local PlayerPosition = PlayerCalc:GetPlayerPositionByID(nReconnectedPlayerID)
         if not PlayerS[PlayerPosition].Hero then
-            PlayerS[PlayerPosition].Hero =
-                CreateHeroForPlayer(GetRandomCommanderName(), PlayerResource:GetPlayer(nReconnectedPlayerID))
+            local heroName = GetRandomCommanderName()
+            PrecacheUnitByNameAsync(
+                heroName,
+                function()
+                    local player = PlayerResource:GetPlayer(nReconnectedPlayerID)
+                    if player and not IsValidEntity(PlayerS[PlayerPosition].Hero) then
+                        PlayerS[PlayerPosition].Hero = CreateHeroForPlayer(heroName, player)
+                        if IsValidEntity(PlayerS[PlayerPosition].Hero) then
+                            PlayerS[PlayerPosition].Hero:SetControllableByPlayer(nReconnectedPlayerID, true)
+                        end
+                    end
+                end,
+                nReconnectedPlayerID
+            )
         else
             -- CustomUI:DynamicHud_Create(nReconnectedPlayerID,"crystalshop","file://{resources}/layout/custom_game/crystalshop.xml",nil)
             -- CustomUI:DynamicHud_Create(nReconnectedPlayerID,"playerstates","file://{resources}/layout/custom_game/playerstates.xml",nil)

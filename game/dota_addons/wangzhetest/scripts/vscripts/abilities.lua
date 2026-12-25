@@ -2613,7 +2613,7 @@ function jn_E2_11(keys)
 	for i,targetunit in pairs(target) do
 		if (targetunit) and (targetunit ~= caster) and (targetunit:HasGroundMovementCapability()) and (stitch_count<2) then
 			stitch_count=stitch_count+1
-			for i=0,15 do	
+			for i=0,targetunit:GetAbilityCount()-1 do	
 				local target_ab=targetunit:GetAbilityByIndex(i)
 				if (target_ab) then
 					local abname=target_ab:GetAbilityName()
@@ -2657,7 +2657,7 @@ function Devour(keys)
 		true)
 	local ab = keys.ability
 	if (target[1]) then
-		for i=0,15 do	
+		for i=0,target[1]:GetAbilityCount()-1 do	
 			local target_ab=target[1]:GetAbilityByIndex(i)
 			if (target_ab) then
 				local abname=target_ab:GetAbilityName()
@@ -3111,7 +3111,7 @@ function item_armament_35(keys)
 	local target = keys.target
 	local mana = ab:GetSpecialValueFor("mana")
 
-	for i=0, 15, 1 do
+	for i=0, target:GetAbilityCount() - 1, 1 do
 		local current_ability = target:GetAbilityByIndex(i)
 		if current_ability then
 			current_ability:EndCooldown()

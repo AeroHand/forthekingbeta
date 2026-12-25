@@ -21,7 +21,7 @@ var last_time=-1;
 
 function UpdateItem()
 {
-	$( "#ItemImage" ).SetImage("file://{images}/custom_game/hireshop/"+m_ItemName+".png");
+	if (m_ItemName) { $( "#ItemImage" ).SetImage("file://{images}/custom_game/hireshop/"+m_ItemName+".png"); }
 	$( "#ItemStock" ).text = m_ItemStock;
 	$( "#ItemGoldCost" ).text = m_ItemGoldCost;
 	$( "#ItemLumberCost" ).text = m_ItemLumberCost;

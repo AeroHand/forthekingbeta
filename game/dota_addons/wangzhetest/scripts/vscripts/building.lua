@@ -912,7 +912,7 @@ function ReRollBuilds(keys) --(施法单位，指定兵种[nil为所有兵种])
 		if IsValidEntity(build) then
 			if build:IsAlive() then
 				if build:GetUnitName() == "npc_dummy_build_base" and build:GetPlayerOwnerID() == pid then
-					for i=0,15 do
+					for i=build:GetAbilityCount()-1,0,-1 do
 						local ability = build:GetAbilityByIndex(i)
 						if ability then
 							if ability:GetAbilityName() ~= "kexuanmajia" then
@@ -1134,7 +1134,7 @@ function RemoveX(keys)
 		if IsValidEntity(build) then
 			if build:IsAlive() then
 				if build:GetUnitName() == "npc_dummy_build_base" and build:GetPlayerOwnerID() == pid then
-					for i=0,15 do
+					for i=build:GetAbilityCount()-1,0,-1 do
 						local ability = build:GetAbilityByIndex(i)
 						if ability then
 							if ability:GetAbilityName() ~= "kexuanmajia" then

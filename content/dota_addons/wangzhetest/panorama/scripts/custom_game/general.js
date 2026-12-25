@@ -21,7 +21,7 @@ var last_time=-1;
 
 function UpdateGeneral()
 {
-	$( "#GeneralImage" ).SetImage("file://{images}/generals/"+m_GeneralName+".png");
+	if (m_GeneralName) { $( "#GeneralImage" ).SetImage("file://{images}/generals/"+m_GeneralName+".png"); }
 	$( "#GeneralStock" ).text = m_GeneralStock;
 	$( "#GeneralGoldCost" ).text = m_GeneralGoldCost;
 	$( "#GeneralLumberCost" ).text = m_GeneralLumberCost;
