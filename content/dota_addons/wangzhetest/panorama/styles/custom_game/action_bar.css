@@ -28,7 +28,7 @@
 }
 .HideReroll #EnterInset,
 .HideReroll #EnterTime,
-.HideReroll .X,
+.HideReroll .X
 {
 	visibility: collapse;
 }

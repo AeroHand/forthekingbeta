@@ -1,15 +1,11 @@
 <root>
 	<styles>
-		<include src="file://{resources}/styles/dotastyles.css" />
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
 		<include src="file://{resources}/styles/custom_game/custom_loading_screen.css" />
 	</styles>
-	<script>
-		(function()
-		{
-			var max = 12;
-			$("#Tip").text = $.Localize("#tip_"+Math.round(Math.random()*(max-1)+1));
-		})();
-	</script>
+	<scripts>
+		<include src="file://{resources}/scripts/custom_game/custom_loading_screen.js" />
+	</scripts>
 	<Panel class="GameLoadingRoot">
 		<Panel id="seq" >
 			<Image id="seq_bg" src="file://{images}/custom_game/loading_screen/loading_seq_bg.png" />

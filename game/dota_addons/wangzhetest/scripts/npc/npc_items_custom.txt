@@ -3,7 +3,7 @@
 	//贩售
 	"item_Sale_Build"
 	{
-		"ID"							"3000"
+		"ID"							"23000"
 		"BaseClass"						"item_datadriven"
 		"AbilityBehavior"				"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
 		"AbilityManaCost"				"0"
@@ -44,7 +44,7 @@
 	"item_score_1"
 	{
 		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
-		"ID"					"3001"
+		"ID"					"23001"
 		"BaseClass"				"item_datadriven"//datadriven类
 		"ItemCost"				"0"//价格
 		"ItemDroppable"			"0"//不可丢弃
@@ -57,7 +57,7 @@
 	"item_score_2"
 	{
 		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
-		"ID"					"3002"
+		"ID"					"23002"
 		"BaseClass"				"item_datadriven"//datadriven类
 		"ItemCost"				"0"//价格
 		"ItemDroppable"			"0"//不可丢弃
@@ -69,7 +69,7 @@
 	"item_score_3"
 	{
 		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
-		"ID"					"3003"
+		"ID"					"23003"
 		"BaseClass"				"item_datadriven"//datadriven类
 		"ItemCost"				"0"//价格
 		"ItemPurchasable"				"0"//不可购买		
@@ -81,7 +81,7 @@
 	"item_score_4"
 	{
 		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
-		"ID"					"3004"
+		"ID"					"23004"
 		"BaseClass"				"item_datadriven"//datadriven类
 		"ItemCost"				"0"//价格
 		"ItemPurchasable"				"0"//不可购买		
@@ -92,7 +92,7 @@
 	"item_score_5"
 	{
 		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
-		"ID"					"3005"
+		"ID"					"23005"
 		"BaseClass"				"item_datadriven"//datadriven类
 		"ItemCost"				"0"//价格
 		"ItemPurchasable"				"0"//不可购买		
@@ -103,7 +103,7 @@
 	"item_score_6"
 	{
 		"AbilityBehavior"		"DOTA_ABILITY_BEHAVIOR_PASSIVE"
-		"ID"					"3006"
+		"ID"					"23006"
 		"BaseClass"				"item_datadriven"//datadriven类
 		"ItemCost"				"0"//价格
 		"ItemPurchasable"				"0"//不可购买		
@@ -115,7 +115,7 @@
 	//影之灵龛
 	"item_armament_1"
 	{
-		"ID"						"3007"
+		"ID"						"23007"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_1"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -247,7 +247,7 @@
 	//恐怖面具
 	"item_armament_2"
 	{
-		"ID"						"3008"
+		"ID"						"23008"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
@@ -338,7 +338,7 @@
 	}
 	"item_recipe_armament_2_level2"
 	{
-		"ID"							"3009"
+		"ID"							"23009"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"500"
@@ -351,7 +351,7 @@
 	}
 	"item_armament_2_level2"
 	{
-		"ID"						"3010"
+		"ID"						"23010"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_2_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
@@ -443,7 +443,7 @@
 	}
 	"item_recipe_armament_2_level3"
 	{
-		"ID"							"3011"
+		"ID"							"23011"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"500"
@@ -456,7 +456,7 @@
 	}
 	"item_armament_2_level3"
 	{
-		"ID"						"3012"
+		"ID"						"23012"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_2_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
@@ -549,7 +549,7 @@
 	//玄冥盾牌
 	"item_armament_3"
 	{
-		"ID"						"3013"
+		"ID"						"23013"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -661,7 +661,7 @@
 	}
 	"item_recipe_armament_3_level2"
 	{
-		"ID"							"3014"
+		"ID"							"23014"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"500"
@@ -674,7 +674,7 @@
 	}
 	"item_armament_3_level2"
 	{
-		"ID"						"3015"
+		"ID"						"23015"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_3_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -787,7 +787,7 @@
 	}
 	"item_recipe_armament_3_level3"
 	{
-		"ID"							"3016"
+		"ID"							"23016"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"500"
@@ -800,7 +800,7 @@
 	}
 	"item_armament_3_level3"
 	{
-		"ID"						"3017"
+		"ID"						"23017"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_3_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -914,7 +914,7 @@
 	//锁子甲
 	"item_armament_4"
 	{
-		"ID"						"3018"
+		"ID"						"23018"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_4"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -1014,7 +1014,7 @@
 	}
 	"item_recipe_armament_4_level2"
 	{
-		"ID"							"3019"
+		"ID"							"23019"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"160"
@@ -1027,7 +1027,7 @@
 	}
 	"item_armament_4_level2"
 	{
-		"ID"						"3020"
+		"ID"						"23020"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_4_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -1128,7 +1128,7 @@
 	}
 	"item_recipe_armament_4_level3"
 	{
-		"ID"							"3021"
+		"ID"							"23021"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"160"
@@ -1141,7 +1141,7 @@
 	}
 	"item_armament_4_level3"
 	{
-		"ID"						"3022"
+		"ID"						"23022"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_4_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -1243,7 +1243,7 @@
 	//巨人护腕
 	"item_armament_5"
 	{
-		"ID"						"3023"
+		"ID"						"23023"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_5"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -1341,7 +1341,7 @@
 	}
 	"item_recipe_armament_5_level2"
 	{
-		"ID"							"3024"
+		"ID"							"23024"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"275"
@@ -1354,7 +1354,7 @@
 	}
 	"item_armament_5_level2"
 	{
-		"ID"						"3025"
+		"ID"						"23025"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_5_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -1453,7 +1453,7 @@
 	}
 	"item_recipe_armament_5_level3"
 	{
-		"ID"							"3026"
+		"ID"							"23026"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -1466,7 +1466,7 @@
 	}
 	"item_armament_5_level3"
 	{
-		"ID"						"3027"
+		"ID"						"23027"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_5_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -1566,7 +1566,7 @@
 	//裂地之剑
 	"item_armament_6"
 	{
-		"ID"						"3028"
+		"ID"						"23028"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_6"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -1687,7 +1687,7 @@
 	//护心甲
 	"item_armament_7"
 	{
-		"ID"						"3029"
+		"ID"						"23029"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_7"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -1739,7 +1739,7 @@
 	}
 	"item_recipe_armament_7_level2"
 	{
-		"ID"							"3030"
+		"ID"							"23030"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"1800"
@@ -1752,7 +1752,7 @@
 	}
 	"item_armament_7_level2"
 	{
-		"ID"						"3031"
+		"ID"						"23031"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_7_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -1806,7 +1806,7 @@
 	//回复戒指
 	"item_armament_8"
 	{
-		"ID"						"3032"
+		"ID"						"23032"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_8"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -1858,7 +1858,7 @@
 	}
 	"item_recipe_armament_8_level2"
 	{
-		"ID"							"3033"
+		"ID"							"23033"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"1200"
@@ -1871,7 +1871,7 @@
 	}
 	"item_armament_8_level2"
 	{
-		"ID"						"3034"
+		"ID"						"23034"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_8_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -1925,7 +1925,7 @@
 	//振奋宝石
 	"item_armament_9"
 	{
-		"ID"						"3035"
+		"ID"						"23035"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_9"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -2035,7 +2035,7 @@
 	//酸雾瓶
 	"item_armament_10"
 	{
-		"ID"						"3036"
+		"ID"						"23036"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_10"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -2170,7 +2170,7 @@
 	//光明石
 	"item_armament_11"
 	{
-		"ID"						"3037"
+		"ID"						"23037"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_11"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -2307,7 +2307,7 @@
 	//风暴漩涡
 	"item_armament_12"
 	{
-		"ID"						"3038"
+		"ID"						"23038"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_12"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -2457,7 +2457,7 @@
 	//雷神之锤
 	"item_armament_13"
 	{
-		"ID"						"3039"
+		"ID"						"23039"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_13"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -2556,7 +2556,7 @@
 	}
 	"item_recipe_armament_13_level2"
 	{
-		"ID"							"3040"
+		"ID"							"23040"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"400"
@@ -2569,7 +2569,7 @@
 	}
 	"item_armament_13_level2"
 	{
-		"ID"						"3041"
+		"ID"						"23041"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_13_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -2669,7 +2669,7 @@
 	}
 	"item_recipe_armament_13_level3"
 	{
-		"ID"							"3042"
+		"ID"							"23042"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"400"
@@ -2682,7 +2682,7 @@
 	}
 	"item_armament_13_level3"
 	{
-		"ID"						"3043"
+		"ID"						"23043"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_13_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -2783,7 +2783,7 @@
 	//加速手套
 	"item_armament_14"
 	{
-		"ID"						"3044"
+		"ID"						"23044"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_14"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -2876,7 +2876,7 @@
 	}
 	"item_recipe_armament_14_level2"
 	{
-		"ID"							"3062"
+		"ID"							"23062"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"180"
@@ -2889,7 +2889,7 @@
 	}
 	"item_armament_14_level2"
 	{
-		"ID"						"3063"
+		"ID"						"23063"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_14_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -2983,7 +2983,7 @@
 	}
 	"item_recipe_armament_14_level3"
 	{
-		"ID"							"3064"
+		"ID"							"23064"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"180"
@@ -2996,7 +2996,7 @@
 	}
 	"item_armament_14_level3"
 	{
-		"ID"						"3065"
+		"ID"						"23065"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_14_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -3091,7 +3091,7 @@
 	//疯狂面具
 	"item_armament_15"
 	{
-		"ID"						"3045"
+		"ID"						"23045"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_15"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -3173,7 +3173,7 @@
 	//阔剑
 	"item_armament_16"
 	{
-		"ID"						"3046"
+		"ID"						"23046"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_16"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3273,7 +3273,7 @@
 	}
 	"item_recipe_armament_16_level2"
 	{
-		"ID"							"3047"
+		"ID"							"23047"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -3286,7 +3286,7 @@
 	}
 	"item_armament_16_level2"
 	{
-		"ID"						"3048"
+		"ID"						"23048"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_16_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3387,7 +3387,7 @@
 	}
 	"item_recipe_armament_16_level3"
 	{
-		"ID"							"3049"
+		"ID"							"23049"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -3400,7 +3400,7 @@
 	}
 	"item_armament_16_level3"
 	{
-		"ID"						"3050"
+		"ID"						"23050"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_16_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3502,7 +3502,7 @@
 	//银月之晶
 	"item_armament_17"
 	{
-		"ID"						"3051"
+		"ID"						"23051"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_17"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3554,7 +3554,7 @@
 	}
 	"item_recipe_armament_17_level2"
 	{
-		"ID"							"3052"
+		"ID"							"23052"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"1800"
@@ -3567,7 +3567,7 @@
 	}
 	"item_armament_17_level2"
 	{
-		"ID"						"3053"
+		"ID"						"23053"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_17_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3621,7 +3621,7 @@
 	//闪避护符
 	"item_armament_18"
 	{
-		"ID"						"3054"
+		"ID"						"23054"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_18"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3673,7 +3673,7 @@
 	}
 	"item_recipe_armament_18_level2"
 	{
-		"ID"							"3055"
+		"ID"							"23055"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"1875"
@@ -3686,7 +3686,7 @@
 	}
 	"item_armament_18_level2"
 	{
-		"ID"						"3056"
+		"ID"						"23056"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_18_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3740,7 +3740,7 @@
 	//鹰歌弓
 	"item_armament_19"
 	{
-		"ID"						"3057"
+		"ID"						"23057"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_19"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3840,7 +3840,7 @@
 	}
 	"item_recipe_armament_19_level2"
 	{
-		"ID"							"3058"
+		"ID"							"23058"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -3853,7 +3853,7 @@
 	}
 	"item_armament_19_level2"
 	{
-		"ID"						"3059"
+		"ID"						"23059"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_19_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -3954,7 +3954,7 @@
 	}
 	"item_recipe_armament_19_level3"
 	{
-		"ID"							"3060"
+		"ID"							"23060"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -3967,7 +3967,7 @@
 	}
 	"item_armament_19_level3"
 	{
-		"ID"						"3061"
+		"ID"						"23061"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_19_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -4069,7 +4069,7 @@
 	//辉耀
 	"item_armament_20"
 	{
-		"ID"						"3066"
+		"ID"						"23066"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_20"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -4180,7 +4180,7 @@
 	//血精石
 	"item_armament_21"
 	{
-		"ID"						"3067"
+		"ID"						"23067"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_21"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -4282,7 +4282,7 @@
 	//穷鬼盾
 	"item_armament_22"
 	{
-		"ID"						"3068"
+		"ID"						"23068"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_22"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -4419,7 +4419,7 @@
 	//守护指环
 	"item_armament_23"
 	{
-		"ID"						"3069"
+		"ID"						"23069"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_23"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -4519,7 +4519,7 @@
 	}
 	"item_recipe_armament_23_level2"
 	{
-		"ID"							"3070"
+		"ID"							"23070"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"125"
@@ -4532,7 +4532,7 @@
 	}
 	"item_armament_23_level2"
 	{
-		"ID"						"3071"
+		"ID"						"23071"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_23_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -4633,7 +4633,7 @@
 	}
 	"item_recipe_armament_23_level3"
 	{
-		"ID"							"3072"
+		"ID"							"23072"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"125"
@@ -4646,7 +4646,7 @@
 	}
 	"item_armament_23_level3"
 	{
-		"ID"						"3073"
+		"ID"						"23073"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_23_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -4748,7 +4748,7 @@
 	//吸血面具
 	"item_armament_24"
 	{
-		"ID"						"3074"
+		"ID"						"23074"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_24"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -4844,7 +4844,7 @@
 	}
 	"item_recipe_armament_24_level2"
 	{
-		"ID"							"3075"
+		"ID"							"23075"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -4857,7 +4857,7 @@
 	}
 	"item_armament_24_level2"
 	{
-		"ID"						"3076"
+		"ID"						"23076"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_24_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -4954,7 +4954,7 @@
 	}
 	"item_recipe_armament_24_level3"
 	{
-		"ID"							"3077"
+		"ID"							"23077"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -4967,7 +4967,7 @@
 	}
 	"item_armament_24_level3"
 	{
-		"ID"						"3078"
+		"ID"						"23078"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_24_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -5065,7 +5065,7 @@
 	//静谧之鞋
 	"item_armament_25"
 	{
-		"ID"						"3079"
+		"ID"						"23079"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_25"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -5170,7 +5170,7 @@
 	//治疗戒指
 	"item_armament_26"
 	{
-		"ID"						"3080"
+		"ID"						"23080"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_26"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -5270,7 +5270,7 @@
 	}
 	"item_recipe_armament_26_level2"
 	{
-		"ID"							"3081"
+		"ID"							"23081"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -5283,7 +5283,7 @@
 	}
 	"item_armament_26_level2"
 	{
-		"ID"						"3082"
+		"ID"						"23082"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_26_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -5384,7 +5384,7 @@
 	}
 	"item_recipe_armament_26_level3"
 	{
-		"ID"							"3083"
+		"ID"							"23083"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -5397,7 +5397,7 @@
 	}
 	"item_armament_26_level3"
 	{
-		"ID"						"3084"
+		"ID"						"23084"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_26_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -5499,7 +5499,7 @@
 	//深渊之刃
 	"item_armament_27"
 	{
-		"ID"						"3085"
+		"ID"						"23085"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_27"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -5620,7 +5620,7 @@
 	}
 	"item_recipe_armament_27_level2"
 	{
-		"ID"							"3086"
+		"ID"							"23086"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -5633,7 +5633,7 @@
 	}
 	"item_armament_27_level2"
 	{
-		"ID"						"3087"
+		"ID"						"23087"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_27_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -5755,7 +5755,7 @@
 	}
 	"item_recipe_armament_27_level3"
 	{
-		"ID"							"3088"
+		"ID"							"23088"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -5768,7 +5768,7 @@
 	}
 	"item_armament_27_level3"
 	{
-		"ID"						"3089"
+		"ID"						"23089"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_27_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -5891,7 +5891,7 @@
 	//回复头巾
 	"item_armament_28"
 	{
-		"ID"						"3090"
+		"ID"						"23090"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_28"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6008,7 +6008,7 @@
 	}
 	"item_recipe_armament_28_level2"
 	{
-		"ID"							"3091"
+		"ID"							"23091"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"200"
@@ -6021,7 +6021,7 @@
 	}
 	"item_armament_28_level2"
 	{
-		"ID"						"3092"
+		"ID"						"23092"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_28_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6140,7 +6140,7 @@
 	//战鼓
 	"item_armament_29"
 	{
-		"ID"						"3093"
+		"ID"						"23093"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_29"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6252,7 +6252,7 @@
 	}
 	"item_recipe_armament_29_level2"
 	{
-		"ID"							"3094"
+		"ID"							"23094"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -6265,7 +6265,7 @@
 	}
 	"item_armament_29_level2"
 	{
-		"ID"						"3095"
+		"ID"						"23095"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_29_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6378,7 +6378,7 @@
 	}
 	"item_recipe_armament_29_level3"
 	{
-		"ID"							"3096"
+		"ID"							"23096"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -6391,7 +6391,7 @@
 	}
 	"item_armament_29_level3"
 	{
-		"ID"						"3097"
+		"ID"						"23097"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_29_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6505,7 +6505,7 @@
 	//梅肯斯姆
 	"item_armament_30"
 	{
-		"ID"						"3098"
+		"ID"						"23098"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_30"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6627,7 +6627,7 @@
 	}
 	"item_recipe_armament_30_level2"
 	{
-		"ID"							"3099"
+		"ID"							"23099"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -6640,7 +6640,7 @@
 	}
 	"item_armament_30_level2"
 	{
-		"ID"						"3100"
+		"ID"						"23100"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_30_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6763,7 +6763,7 @@
 	}
 	"item_recipe_armament_30_level3"
 	{
-		"ID"							"3101"
+		"ID"							"23101"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -6776,7 +6776,7 @@
 	}
 	"item_armament_30_level3"
 	{
-		"ID"						"3102"
+		"ID"						"23102"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_30_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -6900,7 +6900,7 @@
 	//狂战斧
 	"item_armament_31"
 	{
-		"ID"						"3103"
+		"ID"						"23103"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_31"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -7017,7 +7017,7 @@
 	}
 	"item_recipe_armament_31_level2"
 	{
-		"ID"							"3104"
+		"ID"							"23104"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"400"
@@ -7030,7 +7030,7 @@
 	}
 	"item_armament_31_level2"
 	{
-		"ID"						"3105"
+		"ID"						"23105"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_31_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -7149,7 +7149,7 @@
 	//代达罗斯之殇
 	"item_armament_32"
 	{
-		"ID"						"3106"
+		"ID"						"23106"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_32"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -7250,7 +7250,7 @@
 	}
 	"item_recipe_armament_32_level2"
 	{
-		"ID"							"3107"
+		"ID"							"23107"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"2325"
@@ -7263,7 +7263,7 @@
 	}
 	"item_armament_32_level2"
 	{
-		"ID"						"3108"
+		"ID"						"23108"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_32_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -7361,7 +7361,7 @@
 	//短棍
 	"item_armament_33"
 	{
-		"ID"						"3109"
+		"ID"						"23109"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_33"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -7461,7 +7461,7 @@
 	}
 	"item_recipe_armament_33_level2"
 	{
-		"ID"							"3110"
+		"ID"							"23110"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -7474,7 +7474,7 @@
 	}
 	"item_armament_33_level2"
 	{
-		"ID"						"3111"
+		"ID"						"23111"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_33_level2"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -7575,7 +7575,7 @@
 	}
 	"item_recipe_armament_33_level3"
 	{
-		"ID"							"3112"
+		"ID"							"23112"
 		"BaseClass"						"item_recipe_arcane_boots"
 
 		"ItemCost"						"300"
@@ -7588,7 +7588,7 @@
 	}
 	"item_armament_33_level3"
 	{
-		"ID"						"3113"
+		"ID"						"23113"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_33_level3"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_PASSIVE"
@@ -7690,7 +7690,7 @@
 	//迈达斯之手
 	"item_armament_34"
 	{
-		"ID"						"3114"
+		"ID"						"23114"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_34"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -7763,7 +7763,7 @@
 	//刷新球
 	"item_armament_35"
 	{
-		"ID"						"3115"
+		"ID"						"23115"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_35"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -7823,7 +7823,7 @@
 	//死灵书
 	"item_armament_36"
 	{
-		"ID"						"3116"
+		"ID"						"23116"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_36"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_NO_TARGET"
@@ -7888,7 +7888,7 @@
 	//毒芒果
 	"item_armament_37"
 	{
-		"ID"						"3117"
+		"ID"						"23117"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_37"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -7924,7 +7924,7 @@
 	//驱鬼炮仗
 	"item_armament_38"
 	{
-		"ID"						"3118"
+		"ID"						"23118"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_38"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE"
@@ -8031,7 +8031,7 @@
 	//屠夫之口
 	"item_armament_39"
 	{
-		"ID"						"3119"
+		"ID"						"23119"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_39"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_UNIT_TARGET"
@@ -8077,7 +8077,7 @@
 	//紧闭的屠夫之口
 	"item_armament_40"
 	{
-		"ID"						"3120"
+		"ID"						"23120"
 		"BaseClass"					"item_datadriven"
 		"AbilityTextureName"		"custom/armament_40"
 		"AbilityBehavior"			"DOTA_ABILITY_BEHAVIOR_POINT"

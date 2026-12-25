@@ -15,7 +15,7 @@
 	z-index: 1;
 }
 .is_not_commander #PlayerRandkInfo,
-.is_not_commander #RankingLevel,
+.is_not_commander #RankingLevel
 {
 	visibility: collapse;
 }

@@ -38,7 +38,7 @@
 
 	visibility: collapse;
 }
-.show_tools #PlayerTools,
+.show_tools #PlayerTools
 {
 	visibility: visible;
 }
