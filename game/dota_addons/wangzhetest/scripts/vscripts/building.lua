@@ -665,18 +665,29 @@ function SaleBuild(keys)
 	if not IsValidEntity(sale_build) or sale_build._selling then
 		return
 	end
-	sale_build._selling = true
 	local pid = sale_build:GetPlayerOwnerID()
 	local team = sale_build:GetTeamNumber()
 	local player = PlayerResource:GetPlayer(pid)  --sale_build.Player
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
+	if not PlayerPosition or not PlayerS[PlayerPosition] then
+		return
+	end
+	sale_build._selling = true
 	local player_money = PlayerResource:GetGold(pid)
 	local p = sale_build:GetAbsOrigin()
 	local sale_money = sale_build:GetContext("Sale") or 0
 	local food = sale_build:GetContext("Food") or 0
 	local score = sale_build:GetContext("Score") or 0
+	local unit_name = sale_build:GetUnitName()
+---------------------立即失效旧建筑（避免0.03s延迟窗口被RoundThinker或技能再次选中）---------------------
+	sale_build:Stop()
+	if sale_build:HasAbility("build_base") then
+		sale_build:RemoveAbility("build_base")
+	end
+	sale_build:AddNoDraw()
+	sale_build:SetAbsOrigin(Vector(0, 0, -5000))
 ---------------------邪法的系统处理---------------------
-	if sale_build:GetUnitName() == "npc_unit_Q3_2z" then
+	if unit_name == "npc_unit_Q3_2z" then
 		PlayerS[PlayerPosition].hex_Q3 = false
 	end
 ---------------------创建新的建筑---------------------
@@ -688,7 +699,9 @@ function SaleBuild(keys)
 	buildbase:SetContextNum("Sale", 0, 0)
 	buildbase:SetContextNum("Food", 0, 0)
 	buildbase:SetBaseManaRegen(20)
-	table.insert(PlayerS[PlayerPosition].Build, buildbase)
+	if GameRules:State_Get() < DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
+		table.insert(PlayerS[PlayerPosition].Build, buildbase)
+	end
 	playerstarts:RollBuilds(buildbase) --重设技能
 ---------------------退还金钱--------------------------------
 	PlayerResource:SetGold(pid, player_money + sale_money, false)
@@ -707,7 +720,6 @@ function SaleBuild(keys)
 		GameRules.LeftScore = GameRules.LeftScore - score
 	end
 ---------------------延迟移除旧建筑（避免物品OnSpellStart期间释放自身）---------------------
-	sale_build:AddNoDraw()
 	GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("remove_sold_build"), function()
 		if IsValidEntity(sale_build) then
 			UTIL_Remove(sale_build)
@@ -1009,6 +1021,11 @@ function NiCeStart(keys)
 	local target = keys.target
 	local playerid = caster:GetPlayerOwnerID()
 
+	if not IsValidEntity(target) or target._selling then
+		caster:Stop()
+		return
+	end
+
 	--local name = target:GetName() 
 
 	if target:HasItemInInventory("item_Sale_Build")  and target:GetPlayerOwnerID() == playerid then --建筑单位
@@ -1040,11 +1057,18 @@ function NiCeSuccess(keys)
 	local pid = caster:GetPlayerOwnerID() 
 	local player = PlayerResource:GetPlayer(pid)
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
+	if not IsValidEntity(sale_build) or sale_build._selling then
+		return
+	end
+	if not PlayerPosition or not PlayerS[PlayerPosition] then
+		return
+	end
+	sale_build._selling = true
 	local player_money = PlayerResource:GetGold(pid) 
 	local p = sale_build:GetAbsOrigin()
-	local sale_money = sale_build:GetContext("Sale")*2
-	local food = sale_build:GetContext("Food")
-	local score = sale_build:GetContext("Score")
+	local sale_money = (sale_build:GetContext("Sale") or 0) * 2
+	local food = sale_build:GetContext("Food") or 0
+	local score = sale_build:GetContext("Score") or 0
 			-- print(sale_build:GetUnitName())
 	if sale_build:GetUnitName()  == "npc_unit_Q3_2z" then
 		PlayerS[PlayerPosition].hex_Q3 = false
@@ -1063,7 +1087,9 @@ function NiCeSuccess(keys)
 	PlayerResource:SetGold(pid,player_money+score, false)
 ---------------------金钱特效--------------------------------
     PopupGoldGain(buildbase,math.floor(score))
-	EmitSoundOnClient("General.CoinsBig",player)  
+	if player then
+		EmitSoundOnClient("General.CoinsBig",player)
+	end
 ---------------------退还人口--------------------------------
 	PlayerS[PlayerPosition].CurFood = PlayerS[PlayerPosition].CurFood - food
 ---------------------退还兵力--------------------------------

@@ -80,7 +80,7 @@ function RoundThinker(now)
 			-----------------------设置售价为半价----------------------------------
 			for __, newb in pairs( PlayerS[PlayerPosition].NewBuild ) do
 					--print(newb.Sale)
-				if IsValidEntity(newb) then
+				if IsValidEntity(newb) and not newb._selling then
 					if newb:IsAlive()  then
 						newb:SetContextNum("Sale", newb:GetContext("Score")/2 , 0)
 						for i=0,5,1 do
@@ -98,9 +98,11 @@ function RoundThinker(now)
 			--------------------------收入------------------------------------------
 			PlayerResource:SetGold(pid,Gold + BaseIncome + Income, false)
 			PlayerS[PlayerPosition].MVP_TotalGold = PlayerS[PlayerPosition].MVP_TotalGold + BaseIncome + Income
-			PopupGoldGain(PlayerS[PlayerPosition].Hero,BaseIncome)
-			if Income ~= 0 then
-				PopupGoldGain(PlayerS[PlayerPosition].Hero,Income)
+			if IsValidEntity(PlayerS[PlayerPosition].Hero) then
+				PopupGoldGain(PlayerS[PlayerPosition].Hero, BaseIncome)
+				if Income ~= 0 then
+					PopupGoldGain(PlayerS[PlayerPosition].Hero, Income)
+				end
 			end
 			PlayerS[PlayerPosition].BaseIncome = BaseIncome + 3
 			--------------------------收入------------------------------------------

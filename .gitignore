@@ -10,3 +10,4 @@ game/dota_addons/wangzhetest/panorama_debugger.cfg
 *.vcss_c
 *.bin
 *.cfg
+steam_appid.txt

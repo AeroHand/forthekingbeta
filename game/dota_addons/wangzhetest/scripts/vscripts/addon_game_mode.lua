@@ -1966,11 +1966,28 @@ function UpdatePlayerSettings(index, keys)
 end
 
 function Reroll(index, keys)
+    if GameRules:State_Get() > DOTA_GAMERULES_STATE_PRE_GAME then
+        return
+    end
     local pid = keys.PlayerID
     local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
     if not PlayerPosition or not PlayerS[PlayerPosition] or not PlayerS[PlayerPosition].buildtype then
         return
     end
+    if PlayerS[PlayerPosition].PreGameRerolled then
+        return
+    end
+    local rerollSlots = { "Q", "W", "E", "D", "F", "G", "R", "X" }
+    local selectedCount = 0
+    for _, slot in ipairs(rerollSlots) do
+        if keys[slot] == 1 then
+            selectedCount = selectedCount + 1
+        end
+    end
+    if selectedCount > 3 then
+        return
+    end
+    PlayerS[PlayerPosition].PreGameRerolled = true
     --重选全部技能
     local BUILD_Q = PlayerS[PlayerPosition].buildtype["Q"] --获取Q旧编号
     local BUILD_W = PlayerS[PlayerPosition].buildtype["W"] --获取W旧编号
@@ -2064,6 +2081,9 @@ end
 function GetPlayerRankState(index, keys)
     local pid = keys.PlayerID
     local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
+    if not PlayerPosition or not PlayerS[PlayerPosition] or not keys.steamid then
+        return
+    end
     PlayerS[PlayerPosition].steamid = keys.steamid
     local url =
         "http://www.dota2rpg.com/game_wz1/wz_get_ladderpoints.php?playerid=" ..
@@ -2072,17 +2092,18 @@ function GetPlayerRankState(index, keys)
     if req then
         req:Send(
             function(result)
-                local keys = json.decode(result.Body)
-                if keys then
-                    if keys.err ~= 1300 then
-                        local playerrank = tonumber(keys.rank)
-                        PlayerS[PlayerPosition].ranking_score = keys.score
-                        PlayerS[PlayerPosition].ranking_rank = playerrank
-                        PlayerS[PlayerPosition].ranking_total = keys.total
-                        PlayerS[PlayerPosition].ranking_per = keys.per
-                        PlayerS[PlayerPosition].ranking_level, PlayerS[PlayerPosition].ranking_appellation =
-                            GetPlayerLevelAndAppellation(keys.score, playerrank, keys.per)
-                    end
+                if not result or result.StatusCode ~= 200 or not result.Body or result.Body == "" then
+                    return
+                end
+                local data = json.decode(result.Body)
+                if type(data) == "table" and data.err ~= 1300 and PlayerS[PlayerPosition] then
+                    local playerrank = tonumber(data.rank)
+                    PlayerS[PlayerPosition].ranking_score = data.score
+                    PlayerS[PlayerPosition].ranking_rank = playerrank
+                    PlayerS[PlayerPosition].ranking_total = data.total
+                    PlayerS[PlayerPosition].ranking_per = data.per
+                    PlayerS[PlayerPosition].ranking_level, PlayerS[PlayerPosition].ranking_appellation =
+                        GetPlayerLevelAndAppellation(data.score, playerrank, data.per)
                 end
             end
         )
@@ -2880,6 +2901,33 @@ function CbtfGameMode:ExecuteOrderFilter(filterTable)
 
     return true
 end
+local function EnsureCommanderHeroAsync(pid, playerPos)
+    if not playerPos or not PlayerS[playerPos] then
+        return
+    end
+    if IsValidEntity(PlayerS[playerPos].Hero) or PlayerS[playerPos]._creatingHero then
+        return
+    end
+    PlayerS[playerPos]._creatingHero = true
+    local heroName = GetRandomCommanderName()
+    PrecacheUnitByNameAsync(
+        heroName,
+        function()
+            if PlayerS[playerPos] then
+                PlayerS[playerPos]._creatingHero = false
+            end
+            local player = PlayerResource:GetPlayer(pid)
+            if player and PlayerS[playerPos] and not IsValidEntity(PlayerS[playerPos].Hero) then
+                PlayerS[playerPos].Hero = CreateHeroForPlayer(heroName, player)
+                if IsValidEntity(PlayerS[playerPos].Hero) then
+                    PlayerS[playerPos].Hero:SetControllableByPlayer(pid, true)
+                end
+            end
+        end,
+        pid
+    )
+end
+
 --触发事件 游戏规则改变
 function CbtfGameMode:OnGameRulesStateChange(keys)
     -- print("OnGameRulesStateChange")
@@ -2932,22 +2980,7 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
             local pid = PlayerS[i].playerid
             --local Player = PlayerResource:GetPlayer(pid)
             --test
-            if not IsValidEntity(PlayerS[i].Hero) then
-                local heroName = GetRandomCommanderName()
-                PrecacheUnitByNameAsync(
-                    heroName,
-                    function()
-                        local player = PlayerResource:GetPlayer(pid)
-                        if player and not IsValidEntity(PlayerS[i].Hero) then
-                            PlayerS[i].Hero = CreateHeroForPlayer(heroName, player)
-                            if IsValidEntity(PlayerS[i].Hero) then
-                                PlayerS[i].Hero:SetControllableByPlayer(pid, true)
-                            end
-                        end
-                    end,
-                    pid
-                )
-            end
+            EnsureCommanderHeroAsync(pid, i)
             local lib_ent = Entities:FindByName(nil, "player_" .. tostring(i) .. "_farmer_4") --player_i_lib
             PlayerS[i].Lib =
                 UnitManager:CreateUnitByName(
@@ -3018,7 +3051,9 @@ function CbtfGameMode:OnGameRulesStateChange(keys)
             )
 
             for x, v in pairs(PlayerS[i].Build) do
-                v:SetBaseManaRegen(20)
+                if IsValidEntity(v) then
+                    v:SetBaseManaRegen(20)
+                end
             end
         end
         -- print("Player game begin")  --玩家开始游戏
@@ -3421,21 +3456,11 @@ function CbtfGameMode:OnPlayerReconnected(keys)
     if GameRules:State_Get() >= DOTA_GAMERULES_STATE_HERO_SELECTION then --判断是否进入了游戏
         -- print("Reconnected Player is "..keys.PlayerID)
         local PlayerPosition = PlayerCalc:GetPlayerPositionByID(nReconnectedPlayerID)
-        if not PlayerS[PlayerPosition].Hero then
-            local heroName = GetRandomCommanderName()
-            PrecacheUnitByNameAsync(
-                heroName,
-                function()
-                    local player = PlayerResource:GetPlayer(nReconnectedPlayerID)
-                    if player and not IsValidEntity(PlayerS[PlayerPosition].Hero) then
-                        PlayerS[PlayerPosition].Hero = CreateHeroForPlayer(heroName, player)
-                        if IsValidEntity(PlayerS[PlayerPosition].Hero) then
-                            PlayerS[PlayerPosition].Hero:SetControllableByPlayer(nReconnectedPlayerID, true)
-                        end
-                    end
-                end,
-                nReconnectedPlayerID
-            )
+        if not PlayerPosition or not PlayerS[PlayerPosition] then
+            return
+        end
+        if not IsValidEntity(PlayerS[PlayerPosition].Hero) then
+            EnsureCommanderHeroAsync(nReconnectedPlayerID, PlayerPosition)
         else
             -- CustomUI:DynamicHud_Create(nReconnectedPlayerID,"crystalshop","file://{resources}/layout/custom_game/crystalshop.xml",nil)
             -- CustomUI:DynamicHud_Create(nReconnectedPlayerID,"playerstates","file://{resources}/layout/custom_game/playerstates.xml",nil)

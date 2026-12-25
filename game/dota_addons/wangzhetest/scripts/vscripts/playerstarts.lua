@@ -348,7 +348,10 @@ function playerstarts:init(hero) --英雄登场之后准备开始运行的函数
             if GameRules:State_Get() >= DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
                 buildbase:SetBaseManaRegen(20)
             else
-                hero:FindAbilityByName("legion_rerollbuilds"):ApplyDataDrivenModifier(hero, buildbase, "modifier_rerollbuilds", {Duration = 35})
+                local rerollAb = hero:FindAbilityByName("legion_rerollbuilds")
+                if rerollAb then
+                    rerollAb:ApplyDataDrivenModifier(hero, buildbase, "modifier_rerollbuilds", {Duration = 35})
+                end
             end
 
 
