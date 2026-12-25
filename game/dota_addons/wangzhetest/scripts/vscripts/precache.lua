@@ -751,8 +751,10 @@ function PrecacheAddonResources(context)
 
 	local unitKv = LoadKeyValues("scripts/npc/npc_units_custom.txt")
 	if unitKv then
-		for unitName in pairs(unitKv) do
-			PrecacheUnitByNameSync(unitName, context)
+		for unitName, unitData in pairs(unitKv) do
+			if type(unitData) == "table" then
+				PrecacheUnitByNameSync(unitName, context)
+			end
 		end
 	end
 	for _, heroName in pairs(HeroNameTable) do

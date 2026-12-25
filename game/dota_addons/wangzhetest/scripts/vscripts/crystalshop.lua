@@ -319,6 +319,9 @@ function BossLevelup(index, keys)
 
 	PlayerS[PlayerPosition][field.playerKey] = (PlayerS[PlayerPosition][field.playerKey] or 0) + 1
 	king:SetContextNum(field.contextKey, curLevel + 1, 0)
+	if BossLevelupAura then
+		BossLevelupAura:Sync(king)
+	end
 	PlayerS[PlayerPosition].Lumber = Lumber - LumberCost
 	PlayerS[PlayerPosition].Income = (PlayerS[PlayerPosition].Income or 0) + Income
 	BTFGeneral:ShowError(pid, "#BossLevelUpSuccess", "General.Buy")
@@ -327,66 +330,9 @@ function BossLevelup(index, keys)
 	end
 end
 
+-- Replaced by pure-Lua modifier_boss_levelup_aura (modifiers/modifier_boss_levelup_aura.lua).
 function FilterUnit(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	local target = keys.target
-	if target:GetUnitName() == "npc_king_left_LC" or target:GetUnitName() == "npc_king_right_LC" or target:GetUnitName() == "npc_unit_huweidui_left_BZ" or target:GetUnitName() == "npc_unit_huweidui_right_BZ" or target:GetUnitName() == "npc_general_1_LH" or target:GetUnitName() == "npc_general_2_LH" or target:GetUnitName() == "npc_general_3_LH" or target:GetUnitName() == "npc_general_4_LH" or target:GetUnitName() == "npc_general_5_LH" or target:GetUnitName() == "npc_general_6_LH" then
-		ab:ApplyDataDrivenModifier(caster, target, "modifier_BossLevelup_aura_buff", nil)
-	end
 end
 
 function UpdateModifier(keys)
-	if GameRules:State_Get() < DOTA_GAMERULES_STATE_POST_GAME then
-		local caster = keys.caster
-		local target = keys.target
-		local adlevel = caster:GetContext("attackdamagelevel")
-		local hlevel = caster:GetContext("healthlevel")
-		local hrlevel = caster:GetContext("healthregenlevel")
-		local level = adlevel+hlevel+hrlevel
-		local attackdamage = 0
-		local health = 0
-		local healthregen = 0
-		target:SetModifierStackCount("modifier_BossLevelup_aura_buff", caster, level)
-		if target:GetUnitName() == "npc_king_left_LC" or target:GetUnitName() == "npc_king_right_LC" then
-			attackdamage = adlevel*10
-			health = hlevel*350
-			healthregen = hrlevel*3.5
-		elseif target:GetUnitName() == "npc_unit_huweidui_left_BZ" or target:GetUnitName() == "npc_unit_huweidui_right_BZ" then
-			attackdamage = adlevel*1
-			health = hlevel*35
-			healthregen = hrlevel*0.35
-		elseif target:GetUnitName() == "npc_general_1_LH" or target:GetUnitName() == "npc_general_2_LH" or target:GetUnitName() == "npc_general_3_LH" or target:GetUnitName() == "npc_general_4_LH" or target:GetUnitName() == "npc_general_5_LH" or target:GetUnitName() == "npc_general_6_LH" then
-			attackdamage = adlevel*2
-			health = hlevel*70
-			healthregen = hrlevel*0.7
-		end
-		if target:GetContext("attackdamage") == nil then
-			target:SetContextNum("attackdamage",0,0)
-		end
-		if attackdamage ~= target:GetContext("attackdamage") then
-			target:SetBaseDamageMax(target:GetBaseDamageMax()+attackdamage-target:GetContext("attackdamage"))
-			target:SetBaseDamageMin(target:GetBaseDamageMin()+attackdamage-target:GetContext("attackdamage"))
-			target:SetContextNum("attackdamage", attackdamage, 0)
-		end
-
-		if target:GetContext("health") == nil then
-			target:SetContextNum("health",0,0)
-		end
-		if health ~= target:GetContext("health") then
-			local healthpercent = target:GetHealthPercent()
-			target:SetBaseMaxHealth(target:GetBaseMaxHealth()+health-target:GetContext("health"))
-			target:SetMaxHealth(target:GetMaxHealth()+health-target:GetContext("health"))
-			target:SetHealth(target:GetMaxHealth()*healthpercent*0.01)
-			target:SetContextNum("health", health, 0)
-		end
-
-		if target:GetContext("healthregen") == nil then
-			target:SetContextNum("healthregen",0,0)
-		end
-		if healthregen ~= target:GetContext("healthregen") then
-			target:SetBaseHealthRegen(target:GetBaseHealthRegen()+healthregen-target:GetContext("healthregen"))
-			target:SetContextNum("healthregen", healthregen, 0)
-		end
-	end
 end

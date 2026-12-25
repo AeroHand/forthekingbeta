@@ -1,0 +1,398 @@
+if CombatSystem == nil then
+	CombatSystem = {}
+end
+
+local ATTACK_SHORT_TO_NAME = {
+	B = "normal",
+	P = "pierce",
+	M = "magic",
+	S = "siege",
+	L = "chaos",
+	H = "hero",
+}
+
+local DEFENSE_SHORT_TO_NAME = {
+	Z = "large",
+	S = "medium",
+	W = "small",
+	C = "fort",
+	B = "none",
+	H = "hero",
+}
+
+local DEFAULT_AANDD_TABLE = {
+	BZ = 0.9, BS = 1.3, BW = 0.8, BC = 0.9, BB = 1, BH = 0.85,
+	PZ = 0.8, PS = 1,   PW = 1.3, PC = 0.8, PB = 1, PH = 0.85,
+	MZ = 1.3, MS = 0.8, MW = 1.1, MC = 0.7, MB = 1, MH = 0.85,
+	SZ = 0.9, SS = 0.9, SW = 0.8, SC = 1.3, SB = 1, SH = 0.85,
+	LZ = 1.1, LS = 1.1, LW = 1.1, LC = 1.1, LB = 1.1, LH = 1.1,
+	HZ = 1,   HS = 1,   HW = 1,   HC = 1,   HB = 1,   HH = 1,
+}
+
+-- Pre-indexed modifier lookup tables (O(1) dispatch on single FindAllModifiers pass).
+local LIFESTEAL_MODIFIERS = {
+	modifier_jn_king_50_buff = { bucket = "total", value = 0.15 },
+	modifier_jn_Q3_10 = { bucket = "b1", special = "lifesteal", scale = 0.01, fallback = 0.18 },
+	modifier_jn_Q3_20a = { bucket = "b1", special = "lifesteal", scale = 0.01, fallback = 0.40 },
+	modifier_jn_E5_10b_buff = { bucket = "b1", value = 0.32 },
+	modifier_jn_hire_10b_buff = { bucket = "b1", value = 0.20 },
+	modifier_armament_24_buff = { bucket = "item24" },
+	modifier_jn_G1_10a_buff = { bucket = "b2", value = 0.30 },
+	modifier_jn_G1_00_buff = { bucket = "b2", value = 0.15 },
+	modifier_jn_general_3_buff = { bucket = "b2", value = 0.15 },
+}
+
+-- Checked in descending tier order to match original math.max across all 3 items.
+local ARMAMENT_24_TIERS = {
+	{ item = "item_armament_24_level3", value = 0.30 },
+	{ item = "item_armament_24_level2", value = 0.20 },
+	{ item = "item_armament_24", value = 0.10 },
+}
+
+-- Magic-attack absorb shields, applied in fixed order to match DamageFilter.
+local SHIELD_MODIFIERS = {
+	modifier_jn_X5_00c_buff = { slot = 1, contextKey = "jn_X5_00c_absorb", modifierName = "modifier_jn_X5_00c_buff" },
+	modifier_jn_X5_10c_buff = { slot = 2, contextKey = "jn_X5_10c_absorb", modifierName = "modifier_jn_X5_10c_buff" },
+}
+local SHIELD_ORDER = {
+	SHIELD_MODIFIERS.modifier_jn_X5_00c_buff,
+	SHIELD_MODIFIERS.modifier_jn_X5_10c_buff,
+}
+
+-- Melee reflect modifiers ordered by priority (10a 15% overrides 00 10%).
+local REFLECT_MODIFIERS = {
+	modifier_jn_G2_10a_buff = { ratio = 0.15, priority = 2 },
+	modifier_jn_G2_00_buff = { ratio = 0.10, priority = 1 },
+}
+
+-- Pre-indexed unit-name cache for passive lifesteal abilities (fallback if passive mod absent).
+local UNIT_LIFESTEAL_ABILITY = {
+	npc_unit_Q3_10_BZ = { abilityName = "jn_Q3_10", fallback = 0.18 },
+	npc_unit_Q3_20_BZ = { abilityName = "jn_Q3_20a", fallback = 0.40 },
+}
+
+local _matrix = nil
+local _abilityLifestealCache = {}
+local _unitLifestealCache = {}
+
+function CombatSystem:RebuildMatrix()
+	local source = _G.AandD_table or DEFAULT_AANDD_TABLE
+	local matrix = {}
+	for atkShort, atkName in pairs(ATTACK_SHORT_TO_NAME) do
+		local row = {}
+		for defShort, defName in pairs(DEFENSE_SHORT_TO_NAME) do
+			row[defName] = source[atkShort .. defShort] or 1
+		end
+		matrix[atkName] = row
+	end
+	_matrix = matrix
+	return matrix
+end
+
+function CombatSystem:ResetCaches()
+	_matrix = nil
+	_abilityLifestealCache = {}
+	_unitLifestealCache = {}
+end
+
+function CombatSystem:GetAttackArmorMultiplier(attackType, defenseType)
+	if not _matrix then
+		self:RebuildMatrix()
+	end
+	local row = _matrix[attackType]
+	if row then
+		return row[defenseType] or 1
+	end
+	return 1
+end
+
+local function getAttackResistance(damagedAandD, sourceAandD)
+	local attackType = sourceAandD.AttackType or (sourceAandD.GetAttackType and sourceAandD:GetAttackType())
+	if damagedAandD.Resistance and damagedAandD.Resistance[attackType] ~= nil then
+		return damagedAandD.Resistance[attackType]
+	end
+	if damagedAandD.GetAttacktypeResistance then
+		local res = damagedAandD:GetAttacktypeResistance(attackType)
+		if res ~= nil then
+			return res
+		end
+	end
+	local defenseType = damagedAandD.Defensetype or (damagedAandD.GetDefensetype and damagedAandD:GetDefensetype())
+	return 1 - CombatSystem:GetAttackArmorMultiplier(attackType, defenseType)
+end
+
+local function getModifierSpecialLifesteal(modName, mod, entry)
+	local cached = _abilityLifestealCache[modName]
+	if cached ~= nil then
+		return cached
+	end
+	local ab = mod.GetAbility and mod:GetAbility()
+	if ab and not ab:IsNull() then
+		local val = ab:GetSpecialValueFor(entry.special) * entry.scale
+		_abilityLifestealCache[modName] = val
+		return val
+	end
+	return entry.fallback
+end
+
+local function getUnitInnateLifesteal(unit)
+	local unitName = unit:GetUnitName()
+	local cached = _unitLifestealCache[unitName]
+	if cached ~= nil then
+		return cached
+	end
+	local entry = UNIT_LIFESTEAL_ABILITY[unitName]
+	if not entry then
+		_unitLifestealCache[unitName] = 0
+		return 0
+	end
+	local ab = unit:FindAbilityByName(entry.abilityName)
+	if not ab then
+		return 0
+	end
+	local val = ab:GetSpecialValueFor("lifesteal") * 0.01
+	_unitLifestealCache[unitName] = val
+	return val
+end
+
+local function applyMagicShields(damagedUnit, damage, hasShield1, hasShield2)
+	if hasShield1 then
+		local cfg = SHIELD_ORDER[1]
+		local absorb = damagedUnit:GetContext(cfg.contextKey) or 0
+		if absorb > 0 then
+			absorb = absorb - damage
+			damagedUnit:SetContextNum(cfg.contextKey, absorb, 0)
+			damage = math.max(0, -absorb)
+			if absorb <= 0 then
+				damagedUnit:RemoveModifierByName(cfg.modifierName)
+			end
+		end
+	end
+	if hasShield2 then
+		local cfg = SHIELD_ORDER[2]
+		local absorb = damagedUnit:GetContext(cfg.contextKey) or 0
+		if absorb > 0 then
+			absorb = absorb - damage
+			damagedUnit:SetContextNum(cfg.contextKey, absorb, 0)
+			damage = math.max(0, -absorb)
+			if absorb <= 0 then
+				damagedUnit:RemoveModifierByName(cfg.modifierName)
+			end
+		end
+	end
+	return damage
+end
+
+local function getPlayerHero(playerOwnerID)
+	if playerOwnerID == -1 then
+		return nil
+	end
+	local playerPosition = PlayerCalc:GetPlayerPositionByID(playerOwnerID)
+	local ps = playerPosition and PlayerS[playerPosition]
+	return ps and ps.Hero or nil
+end
+
+local function spawnLifestealFX(sourceUnit)
+	if sourceUnit:GetHealthPercent() ~= 100 then
+		local particleId = ParticleManager:CreateParticle(
+			"particles/generic_gameplay/generic_lifesteal.vpcf",
+			PATTACH_CUSTOMORIGIN,
+			sourceUnit
+		)
+		ParticleManager:SetParticleControlEnt(
+			particleId,
+			0,
+			sourceUnit,
+			PATTACH_POINT_FOLLOW,
+			nil,
+			sourceUnit:GetOrigin(),
+			true
+		)
+		ParticleManager:ReleaseParticleIndex(particleId)
+	end
+end
+
+local function spawnReflectFX(damagedUnit, sourceUnit)
+	local particleId = ParticleManager:CreateParticle(
+		"particles/units/heroes/hero_nyx_assassin/nyx_assassin_spiked_carapace_hit.vpcf",
+		PATTACH_ABSORIGIN_FOLLOW,
+		damagedUnit
+	)
+	ParticleManager:SetParticleControlEnt(
+		particleId,
+		1,
+		sourceUnit,
+		PATTACH_ABSORIGIN_FOLLOW,
+		"attach_hitloc",
+		sourceUnit:GetOrigin(),
+		true
+	)
+	ParticleManager:SetParticleControl(particleId, 2, Vector(0.2, 0, 0))
+	ParticleManager:ReleaseParticleIndex(particleId)
+end
+
+function CombatSystem:DamageFilter(filterTable)
+	local victimIndex = filterTable.entindex_victim_const
+	local attackerIndex = filterTable.entindex_attacker_const
+	if not victimIndex or not attackerIndex then
+		return true
+	end
+
+	local damagedUnit = EntIndexToHScript(victimIndex)
+	local sourceUnit = EntIndexToHScript(attackerIndex)
+	if not damagedUnit or not sourceUnit then
+		return true
+	end
+
+	local sourceOwnerID = sourceUnit:GetPlayerOwnerID()
+
+	if filterTable.damagetype_const == DAMAGE_TYPE_PHYSICAL then
+		local damagedAandD = GetAandDSystem(damagedUnit)
+		local sourceAandD = GetAandDSystem(sourceUnit)
+		if damagedAandD and sourceAandD then
+			local attackType = sourceAandD.AttackType or sourceAandD:GetAttackType()
+			local isMagicAttack = (attackType == "magic")
+			local resistance = getAttackResistance(damagedAandD, sourceAandD)
+			local damage = filterTable.damage
+
+			local isRanged = sourceUnit:IsRangedAttacker()
+			local hasShield1 = false
+			local hasShield2 = false
+			local reflectRatio = 0
+			local reflectPriority = 0
+
+			-- Skip scanning damagedUnit entirely for non-magic ranged attacks.
+			if isMagicAttack or not isRanged then
+				local victimMods = damagedUnit:FindAllModifiers()
+				for i = 1, #victimMods do
+					local modName = victimMods[i]:GetName()
+					if isMagicAttack then
+						local shieldCfg = SHIELD_MODIFIERS[modName]
+						if shieldCfg then
+							if shieldCfg.slot == 1 then
+								hasShield1 = true
+							else
+								hasShield2 = true
+							end
+						end
+					end
+					if not isRanged then
+						local reflectCfg = REFLECT_MODIFIERS[modName]
+						if reflectCfg and reflectCfg.priority > reflectPriority then
+							reflectPriority = reflectCfg.priority
+							reflectRatio = reflectCfg.ratio
+						end
+					end
+				end
+			end
+
+			if hasShield1 or hasShield2 then
+				damage = applyMagicShields(damagedUnit, damage, hasShield1, hasShield2)
+			end
+
+			local pureDamage = damage * (1 - resistance)
+			filterTable.damage = pureDamage
+
+			local lifestealTotal = 0
+			local lifesteal1 = 0
+			local lifesteal2 = 0
+			local hasKing50 = false
+			local hasArmament24 = false
+			local sawQ3Modifier = false
+
+			local attackerMods = sourceUnit:FindAllModifiers()
+			for i = 1, #attackerMods do
+				local mod = attackerMods[i]
+				local modName = mod:GetName()
+				local entry = LIFESTEAL_MODIFIERS[modName]
+				if entry then
+					local bucket = entry.bucket
+					if bucket == "total" then
+						if not hasKing50 then
+							hasKing50 = true
+							lifestealTotal = lifestealTotal + entry.value
+						end
+					elseif bucket == "b1" then
+						local val = entry.value
+						if val == nil then
+							sawQ3Modifier = true
+							val = getModifierSpecialLifesteal(modName, mod, entry)
+						end
+						if val > lifesteal1 then
+							lifesteal1 = val
+						end
+					elseif bucket == "b2" then
+						if entry.value > lifesteal2 then
+							lifesteal2 = entry.value
+						end
+					elseif bucket == "item24" then
+						hasArmament24 = true
+					end
+				end
+			end
+
+			if not sawQ3Modifier then
+				local innate = getUnitInnateLifesteal(sourceUnit)
+				if innate > lifesteal1 then
+					lifesteal1 = innate
+				end
+			end
+
+			if hasArmament24 then
+				local sourceHero = getPlayerHero(sourceOwnerID)
+				if sourceHero then
+					for i = 1, #ARMAMENT_24_TIERS do
+						local tier = ARMAMENT_24_TIERS[i]
+						if sourceHero:HasItemInInventory(tier.item) then
+							if tier.value > lifesteal2 then
+								lifesteal2 = tier.value
+							end
+							break
+						end
+					end
+				end
+			end
+
+			local totalLifesteal = lifestealTotal + lifesteal1 + lifesteal2
+			if totalLifesteal > 0 then
+				spawnLifestealFX(sourceUnit)
+				sourceUnit:Heal(pureDamage * totalLifesteal, sourceUnit)
+			end
+
+			if reflectRatio > 0 then
+				spawnReflectFX(damagedUnit, sourceUnit)
+				DamageManager:SpellDamage(damagedUnit, sourceUnit, pureDamage * reflectRatio)
+			end
+		end
+	end
+
+	if (damagedUnit == king_left or damagedUnit == king_right) and sourceOwnerID ~= -1 then
+		local playerPosition = PlayerCalc:GetPlayerPositionByID(sourceOwnerID)
+		local ps = playerPosition and PlayerS[playerPosition]
+		if ps then
+			ps.MVP_DamageToKing = ps.MVP_DamageToKing + filterTable.damage
+		end
+	end
+
+	if PlayerResource:IsValidPlayer(sourceOwnerID) then
+		for _, playerPosition in pairs(AllPlayers) do
+			local ps = PlayerS[playerPosition]
+			if ps and ps.show_damage_message == true then
+				local pid = PlayerCalc:GetPlayerIDByPosition(playerPosition)
+				if PlayerResource:IsValidPlayer(pid) then
+					SendOverheadEventMessage(
+						PlayerResource:GetPlayer(pid),
+						OVERHEAD_ALERT_DAMAGE,
+						damagedUnit,
+						filterTable.damage,
+						nil
+					)
+				end
+			end
+		end
+	end
+
+	return true
+end
+
+return CombatSystem
