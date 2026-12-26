@@ -1,0 +1,133 @@
+-- Lua 5.3+，在仓库根目录运行。只模拟引擎边界，不启动游戏或发送请求。
+local root = "game/dota_addons/wangzhetest/scripts/vscripts/"
+local function baseline(name)
+    local pipe = assert(io.popen("git show baa6c70:" .. root .. name .. ".lua"))
+    local source = pipe:read("*a")
+    assert(pipe:close(), "需要重构前的提交 baa6c70")
+    return source
+end
+
+local function loadMode(old)
+    local env = setmetatable({
+        class = function(t) return t end,
+        LinkLuaModifier = function() end,
+        DOTA_TEAM_GOODGUYS = 2, DOTA_TEAM_BADGUYS = 3, DOTA_GAMERULES_STATE_PRE_GAME = 4,
+        PlayerS = {}, AllPlayers = {},
+        CrystalShop = {SyncPlayerStock = function() end},
+        Entities = {
+            FindByName = function() return {GetAbsOrigin = function() return 0 end} end,
+            FindAllByClassnameWithin = function() return {} end
+        },
+        GameRules = {State_Get = function() return 4 end},
+        PlayerResource = {GetTeam = function(_, id) return id % 2 + 2 end},
+        GetRound = function() return 15 end,
+    }, {__index = _G})
+    env._G = env
+    local modules = {}
+    function env.require(name)
+        if modules[name] then return modules[name] end
+        if not (name:match("^mode/") or name:match("^config/") or name:match("^systems/")
+            or name == "core/player_positions") then return {} end
+        modules[name] = assert(loadfile(root .. name .. ".lua", "t", env))() or true
+        return modules[name]
+    end
+    for _, name in ipairs({"global_function", "addon_game_mode"}) do
+        if old then
+            assert(load(baseline(name), name, "t", env))()
+        else
+            assert(loadfile(root .. name .. ".lua", "t", env))()
+        end
+    end
+    env.runTable()
+    return env
+end
+
+local function equal(a, b, path)
+    assert(type(a) == type(b), path .. " type")
+    if type(a) == "table" then
+        for k,v in pairs(a) do equal(v, b[k], path .. "." .. k) end
+        for k in pairs(b) do assert(a[k] ~= nil, path .. " extra " .. k) end
+    elseif type(a) ~= "function" then
+        assert(a == b, path .. " " .. tostring(a) .. " vs " .. tostring(b))
+    end
+end
+
+local before, after = loadMode(true), loadMode(false)
+for _, key in ipairs({"CbtfGameMode", "UnitManager", "DamageManager", "HeroNameTable",
+    "AandD_table", "ItemName", "LevelItemName", "levelupitemtable", "NoDeathAnimationUnitNameTable"}) do
+    equal(before[key], after[key], key)
+end
+assert(after.AandD_table.unknown == 1)
+local slots = {"Q","W","E","D","F","G","R","X"}
+local function setup(env, count, test)
+    env.AllPlayers, env.PlayerS, env.PlayerCount, env.test_mode = {}, {}, count, test
+    for pid = 0, count - 1 do
+        local pos = 1 + math.floor(pid/2) + (pid%2)*4
+        env.CbtfGameMode:InitPlayer(pid, pos)
+        assert(env.PlayerCalc:GetPlayerPositionByID(pid) == pos)
+    end
+end
+local function reroll(env, mask)
+    local keys, sequence = {PlayerID = 0}, {}
+    local p = env.PlayerS[1]
+    p.buildtype, p.PreGameRerolled = {}, nil
+    for i,slot in ipairs(slots) do
+        p.buildtype[slot] = i
+        keys[slot] = math.floor(mask / 2^(i-1)) % 2
+    end
+    env.GetRandomBuild = function(slot, old)
+        table.insert(sequence, slot)
+        return old + 10
+    end
+    env.Reroll(nil, keys)
+    env.Reroll(nil, keys)
+    return {p.PreGameRerolled, p.buildtype, sequence}
+end
+local function settle(env, seed)
+    for _,pos in pairs(env.AllPlayers) do
+        local p = env.PlayerS[pos]
+        for i,key in ipairs({"MVP_DamageToKing","MVP_KillCount","MVP_BreakGold","Score","Income","Arms","ranking_level"}) do
+            p[key] = (pos * seed + i) % (i + 1)
+        end
+        p.Abandon = (pos + seed) % 5 == 0
+    end
+    env.Rank_mode, env.WinnerTeam = true, seed % 2 + 2
+    local result
+    env.CustomGameEventManager = {Send_ServerToAllClients = function(_, name, data)
+        assert(name == "end_screen_player_states")
+        result = data
+    end}
+    env.ComputeAndSendPlayerStates()
+    return assert(result)
+end
+for _, count in ipairs({1, 2, 4, 6}) do
+    setup(before, count, count == 1)
+    setup(after, count, count == 1)
+    equal(before.PlayerS, after.PlayerS, "players")
+    for seed = 0, 63 do
+        equal(settle(before, seed), settle(after, seed), "settlement " .. seed)
+    end
+end
+for mask = 0, 255 do
+    equal(reroll(before, mask), reroll(after, mask), "reroll " .. mask)
+end
+
+local function abilities(env, name)
+    local added = {}
+    env.AbilityManager.AddAndSet = function(_, _, ability)
+        table.insert(added, ability)
+        return {ApplyDataDrivenModifier = function() end}
+    end
+    env.UnitManager:AddDefaultAbility({
+        GetUnitName = function() return name end,
+        GetPlayerOwnerID = function() return 0 end
+    })
+    return added
+end
+local n = 0
+for name in pairs(before.UnitManager.AbilityTable) do
+    equal(abilities(before, name), abilities(after, name), name)
+    n = n + 1
+end
+equal(abilities(before, "unknown"), abilities(after, "unknown"), "fallback")
+print(("PASS mode: %d units, 256 rerolls, 256 settlements, armor and armament mappings"):format(n))

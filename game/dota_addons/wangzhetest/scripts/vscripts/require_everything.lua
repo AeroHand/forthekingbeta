@@ -1,36 +1,12 @@
-
-
--- 全局函数
---require('settings')
-require('chushihua')
-require('global_function')
-require('popupNumbers')
-require('playerstarts')
-require('RoundThinker')
-require('building')
-require('abilities')
-require('crystalshop')
-require('BossControllable')
---攻防
-require('GONGFANG/AandDsystem')
-require('AttacktypeAndDefensetype')
--- 传送函数
---require('CHUANSONG/teleport')
-
---记分牌
---require('UI/Scoreboard')
-
--- abilities
---require('abilities/test')
---require('abilities/crystalmaiden')
-
--- core
---require('core/CFRoundThinker')
---require('core/CFSpawner')
-
---util
---require('util/damage')
--- map control
---require('map/teleportcontrol')
---require('util/common')
---require('util/timers')
+-- KV 的 ScriptFile 和地图脚本依赖这些入口及加载顺序。
+require("chushihua")
+require("global_function")
+require("popupNumbers")
+require("playerstarts")
+require("RoundThinker")
+require("building")
+require("abilities")
+require("crystalshop")
+require("BossControllable")
+require("GONGFANG/AandDsystem")
+require("AttacktypeAndDefensetype")

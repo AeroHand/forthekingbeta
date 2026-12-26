@@ -1,0 +1,159 @@
+local targeting = require("abilities/targeting")
+local M = {}
+
+function M.jn_E1_10a(keys)
+	local caster = keys.target
+	local ab = keys.ability
+	local target = keys.attacker
+	if not target:IsRangedAttacker() then
+		if RandomInt(0, 100) <= ab:GetSpecialValueFor("chance") then
+			local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_tiny/tiny_craggy_hit.vpcf",PATTACH_ABSORIGIN,caster)
+			ParticleManager:SetParticleControlEnt(particleId,0,caster,PATTACH_POINT_FOLLOW,"attach_hitloc",caster:GetOrigin(),true)
+			ParticleManager:SetParticleControlOrientation(particleId, 1, (target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized(), Vector(0,0,0), Vector(0,0,0))
+			ParticleManager:ReleaseParticleIndex(particleId)
+			ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_E1_10a_buff", nil)
+		end
+	end
+end
+
+function M.jn_E2_10a(keys)
+	local caster = keys.caster
+	local ab = keys.ability
+	if keys.Mode == 1 then
+		local hero = PlayerS[PlayerCalc:GetPlayerPositionByID(caster:GetPlayerOwnerID())].Hero
+		hero.jn_E2_10a_Vector=caster:GetOrigin()
+		keys.ability:ApplyDataDrivenModifier(hero, hero, "modifier_jn_E2_10a", nil)
+	end
+	if keys.Mode == 2 then
+		local hero = caster
+		local target = keys.target
+		UnitManager:SummonUnit(hero,target)
+		FindClearSpaceForUnit(target, hero.jn_E2_10a_Vector, true)
+	end
+end
+
+function M.jn_E3_00(keys)
+	local caster = keys.caster
+	local ab = keys.ability
+	GetAandDSystem(caster):AddAttacktypeResistance("pierce",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
+end
+
+function M.jn_E3_11a(keys)
+	local caster = keys.attacker
+	local ab = keys.ability
+	local target = keys.target
+	DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
+end
+
+function M.jn_E3_11b(keys)
+	local caster = keys.attacker
+	local ab = keys.ability
+	if not caster:HasModifier("modifier_jn_E3_11b_buff") then
+		ab:ApplyDataDrivenModifier(caster, caster, "modifier_jn_E3_11b_buff", nil)
+	end
+	if caster:GetModifierStackCount("modifier_jn_E3_11b_buff", caster) < ab:GetSpecialValueFor("maxattackspeed") then
+		caster:SetModifierStackCount("modifier_jn_E3_11b_buff", caster, caster:GetModifierStackCount("modifier_jn_E3_11b_buff", caster)+ab:GetSpecialValueFor("attackspeed"))
+	end
+end
+
+function M.jn_E4_00(keys)
+	local caster = keys.caster
+	local ab = keys.ability
+	GetAandDSystem(caster):AddAttacktypeResistance("magic",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
+end
+
+function M.jn_E4_10(keys)
+	local caster = keys.caster
+	local ab = keys.ability
+	if keys.Mode == 1 then
+		caster.jn_E4_10_particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_shredder/shredder_armor_lyr.vpcf", PATTACH_ABSORIGIN, caster)
+		ParticleManager:SetParticleControlEnt(caster.jn_E4_10_particleId,0,caster,PATTACH_POINT_FOLLOW,"attach_armor",caster:GetOrigin(),true)
+		ParticleManager:SetParticleControlEnt(caster.jn_E4_10_particleId,4,caster,PATTACH_POINT_FOLLOW,"attach_chimmney",caster:GetOrigin(),true)
+		ParticleManager:SetParticleControl(caster.jn_E4_10_particleId,2,Vector(0,0,0))
+	end
+	if keys.Mode == 2 then
+		if caster.jn_E4_10_attackedcount == nil then
+			caster.jn_E4_10_attackedcount = 0
+		end
+		caster.jn_E4_10_attackedcount = caster.jn_E4_10_attackedcount + 1
+		if caster.jn_E4_10_attackedcount >= ab:GetSpecialValueFor("attackedcount") then
+			if caster.jn_E4_10_count == nil then
+				caster.jn_E4_10_count = 0
+			end
+			caster.jn_E4_10_attackedcount = 0
+			local maxcount = ab:GetSpecialValueFor("maxcount")
+			caster.jn_E4_10_count = math.min(caster.jn_E4_10_count + 1,maxcount)
+			ParticleManager:SetParticleControl(caster.jn_E4_10_particleId,2,Vector(4/maxcount*caster.jn_E4_10_count,0,0))
+			if not caster:HasModifier("modifier_jn_E4_10_buff") then
+				ab:ApplyDataDrivenModifier(caster, caster, "modifier_jn_E4_10_buff", nil)
+			end
+			caster:SetModifierStackCount("modifier_jn_E4_10_buff",caster,caster.jn_E4_10_count)
+		end
+	end
+end
+
+function M.jn_E7_00(keys)
+	local caster = keys.attacker
+	local ab = keys.ability
+	if ab.count == nil then
+		ab.count = 0
+	end
+	ab.count = ab.count + 1
+	if ab.count == ab:GetSpecialValueFor("attackcount") then
+		ab.count = 0
+		local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_oracle/oracle_false_promise_heal.vpcf", PATTACH_ABSORIGIN, caster)
+		ParticleManager:ReleaseParticleIndex(particleId)
+		caster:Heal(caster:GetMaxHealth()*ab:GetSpecialValueFor("healthregenpercent")*0.01, caster)
+	end
+end
+
+function M.jn_E7_11b(keys)
+	local caster = keys.caster
+	local ab = keys.ability
+	local count = targeting.countOwnedBases(caster)
+	count = math.min(count,ab:GetSpecialValueFor("maxcount"))
+	if count > 0 then
+		if not caster:HasModifier("modifier_jn_E7_11b_buff") then
+			ab:ApplyDataDrivenModifier(caster, caster, "modifier_jn_E7_11b_buff", nil)
+		end
+		caster:SetModifierStackCount("modifier_jn_E7_11b_buff", caster, count)
+	else
+		caster:RemoveModifierByName("modifier_jn_E7_11b_buff")
+	end
+end
+
+function M.jn_E2_11(keys)
+	local caster = keys.caster
+	local ab = keys.ability
+	local target = FindUnitsInRadius(
+		caster:GetTeamNumber(),
+		caster:GetAbsOrigin(),
+		nil,
+		300,
+		DOTA_UNIT_TARGET_TEAM_FRIENDLY,
+		DOTA_UNIT_TARGET_BASIC,
+		DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,
+		FIND_ANY_ORDER,
+		true)
+	local stitch_count=0;
+	for i,targetunit in pairs(target) do
+		if (targetunit) and (targetunit ~= caster) and (targetunit:HasGroundMovementCapability()) and (stitch_count<2) then
+			stitch_count=stitch_count+1
+			for i=0,targetunit:GetAbilityCount()-1 do
+				local target_ab=targetunit:GetAbilityByIndex(i)
+				if (target_ab) then
+					local abname=target_ab:GetAbilityName()
+					if string.find(abname, "jn") then
+						AbilityManager:AddAndSet( caster, abname)
+					end
+				end
+			end
+			caster:SetBaseDamageMax(caster:GetBaseDamageMax()+targetunit:GetBaseDamageMax()*0.8)
+			caster:SetBaseDamageMin(caster:GetBaseDamageMin()+targetunit:GetBaseDamageMin()*0.8)
+			caster:SetBaseMaxHealth(caster:GetBaseMaxHealth()+targetunit:GetBaseMaxHealth()*0.8)
+			targetunit:Kill(ab,caster)
+		end
+	end
+end
+
+return M
