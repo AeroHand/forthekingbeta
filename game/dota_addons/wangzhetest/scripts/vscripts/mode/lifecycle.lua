@@ -58,6 +58,30 @@ local function selectMissingHeroes()
     end
 end
 
+-- 观战席也占用 PlayerID。保留原本按 ID 递增分配路线的顺序，只给对战双方分配位置。
+local function initRoster(mode)
+    local left = PlayerResource:GetPlayerCountForTeam(DOTA_TEAM_GOODGUYS)
+    local right = PlayerResource:GetPlayerCountForTeam(DOTA_TEAM_BADGUYS)
+    _G.PlayerCount = left + right
+    if _G.PlayerCount < 4 then _G.Rank_mode = false end
+    local assignedLeft, assignedRight = 0, 0
+    for pid = 0, DOTA_MAX_PLAYERS - 1 do
+        if assignedLeft == left and assignedRight == right then break end
+        local team = PlayerResource:IsValidPlayerID(pid) and PlayerResource:GetTeam(pid)
+        if team == DOTA_TEAM_GOODGUYS and assignedLeft < left then
+            assignedLeft = assignedLeft + 1
+            mode:InitPlayer(pid, assignedLeft)
+        elseif team == DOTA_TEAM_BADGUYS and assignedRight < right then
+            assignedRight = assignedRight + 1
+            mode:InitPlayer(pid, 4 + assignedRight)
+        end
+    end
+    GameRules.LeftPlayerCount = left
+    GameRules.RightPlayerCount = right
+    GameRules.LeftLife = math.ceil(_G.PlayerCount / 2)
+    GameRules.RightLife = GameRules.LeftLife
+end
+
 function Lifecycle:OnGameRulesStateChange(keys)
     --获取游戏进度
     local newState = GameRules:State_Get()
@@ -65,31 +89,7 @@ function Lifecycle:OnGameRulesStateChange(keys)
         --初始化
         runTable()
     elseif newState == DOTA_GAMERULES_STATE_HERO_SELECTION then
-        --开始选择英雄
-        _G.PlayerCount =
-            PlayerResource:GetPlayerCountForTeam(DOTA_TEAM_GOODGUYS) +
-            PlayerResource:GetPlayerCountForTeam(DOTA_TEAM_BADGUYS)
-        if _G.PlayerCount < 4 then
-            _G.Rank_mode = false
-        end
-        local PlayerPosition1 = 0
-        local PlayerPosition2 = 4
-        for i = 0, _G.PlayerCount - 1 do
-            if PlayerResource:GetTeam(i) == DOTA_TEAM_GOODGUYS then
-                PlayerPosition1 = PlayerPosition1 + 1
-                 --位置1-4
-                self:InitPlayer(i, PlayerPosition1)
-            end
-            if PlayerResource:GetTeam(i) == DOTA_TEAM_BADGUYS then
-                PlayerPosition2 = PlayerPosition2 + 1
-                 --位置5-8
-                self:InitPlayer(i, PlayerPosition2)
-            end
-        end
-        GameRules.LeftPlayerCount = PlayerResource:GetPlayerCountForTeam(DOTA_TEAM_GOODGUYS)
-        GameRules.RightPlayerCount = PlayerResource:GetPlayerCountForTeam(DOTA_TEAM_BADGUYS)
-        GameRules.LeftLife = math.ceil(_G.PlayerCount / 2)
-        GameRules.RightLife = GameRules.LeftLife
+        initRoster(self)
         chushihua:SpawnBuildBase() --刷王和地基等物体
         --总兵力默认
         GameRules.LeftScore = 0
