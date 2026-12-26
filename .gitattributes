@@ -1,6 +1,10 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Source 2 records the CRC of the event source, including its line endings.
+*.vsndevts text eol=lf
+*.vsndevts_c binary
+
 # Custom for Visual Studio
 *.cs     diff=csharp
 

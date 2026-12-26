@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / "game/dota_addons/wangzhetest"
+EVENTS = ROOT / "content/dota_addons/wangzhetest/soundevents"
 ITEMS = "scripts/items/items_game.txt"
 MANIFESTS = ("precache.lua", "precache_auto_generate.lua")
 ENTRY = struct.Struct("<IHHIIH")
@@ -121,8 +122,14 @@ RESOURCE = re.compile(
 )
 
 
+def uncomment(path, pattern):
+    # A legacy Lua library has non-UTF-8 comments.
+    text = path.read_text("utf-8-sig", errors="replace")
+    return pattern.sub(lambda m: "\n" * m[0].count("\n") if m["comment"] else m[0], text)
+
+
 def sources():
-    """Follow KV includes and literal LoadKeyValues calls, skipping orphaned KV files."""
+    """Follow KV includes and literal LoadKeyValues calls, then check the addon's sound events."""
     scripts = ADDON / "scripts"
     pending = sorted((scripts / "vscripts").rglob("*.lua")) + sorted((scripts / "npc").glob("*.txt"))
     seen = set()
@@ -133,16 +140,16 @@ def sources():
         if path in seen:
             continue
         seen.add(path)
-        # A legacy Lua library has non-UTF-8 comments.
-        text = path.read_text("utf-8-sig", errors="replace")
         lua = path.suffix == ".lua"
-        text = (LUA if lua else KV).sub(lambda m: "\n" * m[0].count("\n") if m["comment"] else m[0], text)
+        text = uncomment(path, LUA if lua else KV)
         if lua:
             calls = re.findall(r"""LoadKeyValues\s*\(\s*["'](scripts/npc/[^"']+)["']""", text)
             pending.extend(ADDON / p for p in calls)
         else:
             pending.extend(path.parent / p for p in re.findall(r'(?m)^\s*#(?:base|include)\s+"([^"]+)"', text))
         yield path, text
+    for path in sorted(EVENTS.rglob("*.vsndevts")):
+        yield path, uncomment(path, KV)
 
 
 def compiled(path):
@@ -163,6 +170,8 @@ def references(files):
     groups = defaultdict(set)
     for path, text in files:
         group = path.name if path.name in MANIFESTS else "KV/Lua"
+        if path.suffix == ".vsndevts":
+            group = "soundevents"
         for pattern, records in ((RESOURCE, direct), (r'(?i)"ItemDef"\s*"([^"]*)"', attachments)):
             for match in re.finditer(pattern, text):
                 key = match[1]
@@ -312,7 +321,7 @@ def verify(dota):
     visual_errors, legacy = check_visuals(icons, popups, available, pngs)
     errors.extend(visual_errors)
     kinds = Counter(p.rsplit(".", 1)[1] for p in direct)
-    print("Direct paths (overlapping):", ", ".join(f"{g} {len(groups[g])}" for g in (*MANIFESTS, "KV/Lua")))
+    print("Direct paths (overlapping):", ", ".join(f"{g} {len(groups[g])}" for g in (*MANIFESTS, "KV/Lua", "soundevents")))
     print(f"Unique direct paths: {len(direct)}", ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
     print(f"ItemDef references: {sum(map(len, attachments.values()))}, unique IDs {len(attachments)}, "
           f"modeled IDs {modeled}, unique models {len(models)}, unique particle_create paths {len(effects)}")

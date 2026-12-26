@@ -707,6 +707,7 @@ ManualPrecache.particles = {
 }
 
 ManualPrecache.soundfiles = {
+	"soundevents/wangzhe_abilities.vsndevts",
 	"soundevents/game_sounds.vsndevts",
 	"soundevents/game_sounds_creeps.vsndevts",
 	"soundevents/game_sounds_heroes/game_sounds_abaddon.vsndevts",

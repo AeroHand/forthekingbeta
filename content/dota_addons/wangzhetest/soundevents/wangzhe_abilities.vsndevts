@@ -1,0 +1,77 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->
+{
+	WangZhe.DrunkenHaze.Cast =
+	{
+		vsnd_files = "sounds/weapons/hero/brewmaster/drunken_haze_cast.vsnd"
+		vsnd_duration = 0.998412669
+		type = "dota_update_default"
+		mixgroup = "Weapons"
+		soundlevel = 81.0
+		spread_radius = 300.0
+		volume = 0.799805
+		pitch = 1.0
+		pitch_rand_min = -0.05
+		pitch_rand_max = 0.05
+	}
+	WangZhe.DrunkenHaze.Target =
+	{
+		vsnd_files = "sounds/weapons/hero/brewmaster/drunken_haze_target.vsnd"
+		vsnd_duration = 4.78934240
+		type = "dota_src1_3d"
+		soundlevel = 78.0
+		distance_max = 2500.0
+		limiter_on = 0.0
+		volume = 1.0
+		pitch = 1.0
+		pitch_rand_min = -0.05
+		pitch_rand_max = 0.05
+	}
+	WangZhe.Weave =
+	{
+		vsnd_files = "sounds/weapons/hero/dazzle/weave.vsnd"
+		vsnd_duration = 2.70360541
+		type = "dota_update_default"
+		mixgroup = "Ultimates"
+		soundlevel = 81.0
+		spread_radius = 1200.0
+		volume = 1.0
+		pitch = 1.0
+	}
+	WangZhe.FrostArmor =
+	{
+		vsnd_files = "sounds/weapons/hero/lich/frost_armor.vsnd"
+		vsnd_duration = 2.65578222
+		type = "dota_update_default"
+		mixgroup = "Weapons"
+		soundlevel = 81.0
+		spread_radius = 300.0
+		volume = 1.0
+		pitch = 1.0
+	}
+	WangZhe.InnerVitality =
+	{
+		vsnd_files = "sounds/weapons/hero/huskar/inner_vitality.vsnd"
+		vsnd_duration = 6.00444460
+		type = "dota_update_default"
+		mixgroup = "Weapons"
+		soundlevel = 81.0
+		spread_radius = 300.0
+		volume = 1.0
+		pitch = 1.0
+		pitch_rand_min = -0.05
+		pitch_rand_max = 0.05
+	}
+	WangZhe.Rabid =
+	{
+		vsnd_files = "sounds/weapons/hero/lone_druid/rabid_cast.vsnd"
+		vsnd_duration = 2.67467117
+		type = "dota_update_default"
+		mixgroup = "Weapons"
+		soundlevel = 81.0
+		spread_radius = 300.0
+		volume = 1.0
+		pitch = 1.0
+		pitch_rand_min = -0.05
+		pitch_rand_max = 0.05
+	}
+}

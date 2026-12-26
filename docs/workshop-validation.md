@@ -83,6 +83,12 @@ python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
 - 沿直线依次放置花仙、友军甲、友方传送门和友军乙，间距依次为 600、350、350。隔离其他友军。两名友军均用无自行回复的 `npc_unit_Q5_10_PZ`，生命设为 180/720。首跳需要 650 范围内生命高于 5% 且不超过 70% 的普通友军，后续每跳只在上一位受益者的 500 范围内选取。
   让法力足够、冷却就绪的花仙正常普攻附近敌兵。确认特效经过传送门，甲、乙生命分别回到 480 和 372。换成圣莲应为 580 和 436。将传送门换成工人、建造占位模型分别复测。核对冷却及控制台的挂点提示。
 
+## 复查技能声音（可选）
+
+修改[技能事件表](engine-compatibility.md#技能音效)后，在 Tools 检查 `soundevents/wangzhe_abilities.vsndevts_c` 已更新，再开新局。选将完成后，用服务器 Lua 查询 `PlayerResource:GetSelectedHeroEntity(0):GetSoundDuration("WangZhe.Weave", "")`。7052 的绑定要求传第二个字符串，传模型名却会报警。用空串时应返回正时长。返回负值时先检查预载和编译结果。
+
+先记录 `log_dumpchannels` 中的 `SoundOperatorSystem` 级别和 `snd_sos_show_soundevent_start` 当前值。短时开启 `log_verbosity SoundOperatorSystem max` 和 `snd_sos_show_soundevent_start true`。按[音效用例](../scripts/tests/ability-sounds.py)触发船长烈酒及 F2、F8、G4、W2 的技能。对照 `Start Sound Event: WangZhe.`、施法位置、受影响单位和原有增益。测试结束立即恢复两个原值。时长只能证明引擎解析到了事件。声道、距离衰减和多单位同时播放的听感需要在客户端另验。
+
 ## 单独复测技能继承（可选）
 
 两组均为 Tools 单独生成的隐藏分支，不能从正常选兵入口进入。在本地单人 `testmode` 选一块空地，避开正常出兵的路线。用 `CreateUnitByName` 创建独立单位，再用 `AbilityManager:AddAndSet` 赋予下列指定技能。分别检查施法者是否学会了原技能、修饰器层数、控制台的 `Unable to lookup attachment` 和 `Script Runtime Error`。

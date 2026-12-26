@@ -40,6 +40,14 @@
 
 模型和粒子已加载也可能报内部参数警告。[D3 升级兵](../game/dota_addons/wangzhetest/scripts/npc/kv/units/race_d.kv)的饰品 6914 引用 `zeus_arcana_chariot_c` 子粒子，其中两盏灯的半衰距离为 60，零亮度距离为 0。[G2 分支](../game/dota_addons/wangzhetest/scripts/npc/kv/units/race_g.kv)的育母蜘蛛模型会提示 `face_shrink`。移除饰品、模型或预载会影响外观或首次加载。
 
+### 技能音效
+
+声音事件和声音文件分别检查。旧事件失效时，控制台可能没有提示。[技能事件表](../content/dota_addons/wangzhetest/soundevents/wangzhe_abilities.vsndevts)用独立的 `WangZhe.` 前缀引用游戏内已有的六个音效文件，由[预载清单](../game/dota_addons/wangzhetest/scripts/vscripts/precache.lua)注册。施放和命中分别按原先的 `FireSound` 目标播放。无需打包音频。
+
+核对路径、音量、音高、随机范围、衰减和混音组时使用[旧版英雄事件配置](https://github.com/SteamDatabase/GameTracking-Dota2/tree/627581e4b83ce371cbab8702c04faadbbd6ea805/game/dota/pak01_dir/soundevents/game_sounds_heroes)。同一文件在新版事件里可能具有不同音高或限流设置。建造成功提示 `challenge.success` 未找到可靠的原始播放配置，保留原调用。
+
+Workshop Tools 7052 在本机只能读到 VPK 中的编译音效，未自动写入时长。事件表显式设置的 `vsnd_duration` 来自对应 `.vsnd_c` 的采样帧数除以采样率。更新游戏后用 `resourceinfo` 只读检查其 DATA 块里的 `m_sampleCount` 和 `m_nRate`。若原声长度有变，一并更新时长和编译产物。
+
 ### 战斗中的两类提示
 
 - `Missing Attachment attach_attack1` 来自远程普攻。R4 三档的飞龙和雇佣兵 4 的食人魔有 `attach_hitloc`，没有普攻挂点。[R4 的追加弹道](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/race_r.lua)已使用命中点。核查时从投射物过滤器区分 `is_attack`、来源和技能，再记录飞行时间、命中次数及伤害。给脚本弹道设置挂点不会改变原生普攻。
