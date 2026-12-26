@@ -41,6 +41,7 @@ const $ = Object.assign(selector => ui[selector.slice(1)], {
       BLoadLayout(url) {
         if (id === missing) return false;
         ui[id] = targets(read("layout", url.split("/").pop()));
+        if (missing === "UnitName" && id === "general_1") delete ui[id].UnitName;
         return true;
       },
       FindChildTraverse(key) { return ui[id][key]; },
@@ -167,6 +168,9 @@ assert.equal(cfg.IsWindowOpen("crystal_shop"), true);
 missing = "general_1";
 publish("crystal_shop", "catalog", catalog);
 assert.equal(ui.ShopContent.visible, true);
+missing = "UnitName";
+publish("crystal_shop", "catalog", catalog);
+assert.equal(ui.general_1.Offer.oncontextmenu, undefined);
 ui.item_hire_1.Offer.oncontextmenu();
 assert.equal(sent.at(-1)[1].ItemName, "item_hire_1");
 pressK();

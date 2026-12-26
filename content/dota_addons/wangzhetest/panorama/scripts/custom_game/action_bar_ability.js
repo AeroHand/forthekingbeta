@@ -11,6 +11,13 @@
 	var food = $("#BuildFood");
 	var timer = $("#BuildCooldownTime");
 	var fill = $("#BuildCooldownFill");
+	if (!button || !image || !hotkey || !gold || !food || !timer || !fill)
+	{
+		root.visible = false;
+		root.BindBuild = undefined;
+		root.UpdateBuild = function() { return false; };
+		return;
+	}
 	var unit = -1;
 	var ability = -1;
 	var name = "";
@@ -50,7 +57,6 @@
 
 	function bind(base, skill, isChoosing, slotKind, toggleChoice)
 	{
-		root.buildBinding = [base, skill, isChoosing, slotKind, toggleChoice];
 		kind = slotKind;
 		toggle = toggleChoice;
 		choosing = isChoosing;

@@ -14,7 +14,7 @@
 	function update(data)
 	{
 		var rank = data && Number(data.ranking_rank);
-		var hasRank = rank > 0 && !Players.IsSpectator(pid);
+		var hasRank = !!setPlayer && rank > 0 && !GameUI.CustomUIConfig().IsLocalObserver();
 		personal.visible = hasRank;
 		if (!hasRank) return;
 		personal.SetHasClass("Podium", rank <= 3);

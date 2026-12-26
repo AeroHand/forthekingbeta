@@ -5,6 +5,13 @@
 	var cfg = GameUI.CustomUIConfig();
 	var host = $.GetContextPanel();
 	if (host.stopWatching) host.stopWatching();
+	var bindings = cfg.BindHud(host);
+	var owners = cfg.bossControllers || (cfg.bossControllers = {});
+	// Earlier Tools layouts cached just the owner ID, without the team.
+	if (cfg.bossController >= 0) {
+		var oldTeam = cfg.bossControllerTeam || Players.GetTeam(cfg.bossController);
+		if (owners[oldTeam] === undefined) owners[oldTeam] = cfg.bossController;
+	}
 	var owner = -1;
 	var hovering = false;
 
@@ -19,22 +26,26 @@
 		button.enabled = !!meta && meta.bossbool === 1;
 	}
 
+	function display(me, team) {
+		owner = owners[team] === undefined ? -1 : owners[team];
+		button.SetHasClass("Selected", owner === me);
+		if (hovering) show();
+	}
+
+	// The single reconnect event can arrive before the local player ID.
+	bindings.event("updatebosscontrollable", function (data) {
+		owners[data.team] = data.player;
+		var me = Players.GetLocalPlayer();
+		if (!cfg.IsLocalObserver() && Players.GetTeam(me) === data.team) display(me, data.team);
+	});
 	host.stopWatching = cfg.WatchLocalPlayer(function (me, team) {
-		var bindings = cfg.BindHud(host);
+		var active = cfg.BindHud(button);
 		button.visible = me >= 0;
 		if (!button.visible) return;
-		owner = cfg.bossControllerTeam === team ? cfg.bossController : -1;
-		button.SetHasClass("Selected", owner === me);
+		display(me, team);
 		ready(CustomNetTables.GetTableValue("scoreboard", "meta"));
-		bindings.table("scoreboard", function (_, key, meta) {
+		active.table("scoreboard", function (_, key, meta) {
 			if (key === "meta") ready(meta);
-		});
-		bindings.event("updatebosscontrollable", function (data) {
-			if (cfg.IsLocalObserver() || Players.GetTeam(me) !== data.team) return;
-			cfg.bossControllerTeam = data.team;
-			owner = cfg.bossController = data.player;
-			button.SetHasClass("Selected", owner === me);
-			if (hovering) show();
 		});
 	});
 	button.SetPanelEvent("onmouseover", show);

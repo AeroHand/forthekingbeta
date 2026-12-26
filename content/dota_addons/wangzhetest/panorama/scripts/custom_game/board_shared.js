@@ -39,10 +39,12 @@ function RegisterBoardWindow(name, button, drawer, closeButton, tableName, readS
 function BindBoardPlayer(row)
 {
 	var identity = row.FindChildTraverse("BoardIdentity");
-	var avatar = identity.FindChildTraverse("BoardAvatar");
-	var commander = identity.FindChildTraverse("CommanderImage");
-	var name = identity.FindChildTraverse("BoardName");
-	var title = identity.FindChildTraverse("BoardTitle");
+	var parts = GameUI.CustomUIConfig().FindControls(identity, ["BoardAvatar", "CommanderImage", "BoardName", "BoardTitle"]);
+	if (!parts) return null;
+	var avatar = parts.BoardAvatar;
+	var commander = parts.CommanderImage;
+	var name = parts.BoardName;
+	var title = parts.BoardTitle;
 	var lastSteamID, lastHero, lastName = "", lastLevel, lastTitle;
 	identity.SetPanelEvent("onmouseover", function()
 	{

@@ -90,10 +90,13 @@ function start(options = {}) {
     SetImage(src) { this.src = src; stats.images++; }
     GetChildCount() { return Object.keys(this.ids).length; }
     GetChild(i) { return Object.values(this.ids)[i]; }
+    RemoveAndDeleteChildren() { this.ids = {}; }
     BLoadLayout(url) {
       if (state.missingSlot && url.includes("action_bar_ability")) return false;
       this.template = templates[path.basename(url, ".xml")];
-      for (const id of this.template.ids) this.ids[id] = new Panel();
+      for (const id of this.template.ids) {
+        if (id !== state.missingField) this.ids[id] = new Panel();
+      }
       this.reload();
     }
     reload() {
@@ -305,6 +308,27 @@ assert.equal(decisions, 93);
   t.tick();
   assert.equal(t.active(), true);
   assert.equal(t.ui.RosterSlots.GetChildCount(), 8);
+  t.finish();
+}
+{
+  const t = start({ missingField: "BuildImage" });
+  assert.equal(t.active(), false);
+  t.state.missingField = null;
+  t.tick();
+  assert.equal(t.active(), true);
+  const slot = t.slot("E");
+  t.pick("E");
+  delete slot.ids.BuildFood;
+  slot.reload();
+  t.emit("dota_ability_changed");
+  t.tick();
+  assert.equal(t.active(), false);
+  t.tick();
+  assert.equal(t.active(), true);
+  assert.equal(t.ui.RosterSlots.GetChildCount(), 8);
+  assert.equal(t.slot("E"), slot);
+  assert.equal(slot.classes.Marked, true);
+  assert.equal(Number(slot.ids.BuildFood.text), costs.E3_00.food);
   t.finish();
 }
 for (const options of [{ phase: PRE + 1 }, { player: -1 }, { player: 15 }, { spectator: true }, { live: true },

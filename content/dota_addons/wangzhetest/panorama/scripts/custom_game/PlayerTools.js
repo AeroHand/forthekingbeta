@@ -7,6 +7,7 @@
 	var damage = $("#ShowRealDamageToggle");
 	var host = $.GetContextPanel();
 	if (host.stopWatching) host.stopWatching();
+	if (panel.ClearPropertyFromCode) panel.ClearPropertyFromCode("visibility");
 
 	function display(open) {
 		panel.SetHasClass("Open", open);

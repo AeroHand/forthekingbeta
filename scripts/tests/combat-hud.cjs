@@ -33,6 +33,7 @@ class Panel {
   MoveChildAfter(item, target) { assert.equal(item.parent, target.parent); }
   SetPanelEvent(name, fn) { this[name] = fn; }
   ClearPropertyFromCode(key) {
+    if (key === "visibility") this.visible = true;
     if (key === "margin") {
       delete this.style.marginLeft;
       delete this.style.marginRight;
@@ -174,7 +175,7 @@ function start(layout) {
   t.key("J", true);
   assert.equal(cfg.IsWindowOpen("flyout_scoreboard"), false);
 
-  const shop = new Panel("shop", hud);
+  let shop = new Panel("shop", hud);
   shop.AddClass("NewHeroShop");
   const guide = new Panel("GridNewShopCategory", shop);
   const category = new Panel("GridBasicItemsCategory", shop);
@@ -195,6 +196,13 @@ function start(layout) {
   t.tick();
   assert.equal(guide.style.visibility, "collapse", "recover rows created after native shop opened");
   assert.equal(basic.GetChild(0).FindChild("ShopItemsHeader").text, "#WzOffensePassive");
+  shop.invalid = true;
+  shop = new Panel("shop", hud);
+  shop.AddClass("NewHeroShop");
+  guide.SetParent(shop);
+  category.SetParent(shop);
+  t.tick();
+  assert.equal(guide.style.visibility, "collapse", "reapply overrides when the shop root itself is replaced");
   shop.AddClass("ShopV2");
   t.tick();
   assert.deepEqual(guide.style, {});
@@ -209,6 +217,20 @@ function start(layout) {
   state.stage = 6;
   t.tick();
   assert.equal(t.jobs.size, 0);
+}
+
+{
+  const t = start("playerstates");
+  t.load("native_portrait");
+  t.load("playerstates");
+  for (let i = 0; i < 12; i++) t.tick();
+  assert.equal(t.jobs.size, 0, "a client without the native inventory must stop scanning");
+  assert.equal(t.ui.FallbackGold.visible, true);
+  const gold = new Panel("GoldLabel", new Panel("ShopButton", t.hud));
+  t.event("dota_player_update_selected_unit");
+  t.change("player_state", "p_0", { gold: 333 });
+  assert.equal(t.ui.FallbackGold.visible, false);
+  assert.equal(gold.text, "333");
 }
 
 {
@@ -269,8 +291,21 @@ function start(layout) {
 
 {
   const t = start("BossControl");
+  t.state.player = -1;
+  t.load("BossControl");
+  t.event("updatebosscontrollable", { team: 2, player: 0 });
+  t.event("updatebosscontrollable", { team: 3, player: 3 });
+  t.state.player = 0;
+  t.event("player_team");
+  assert.equal(t.ui.BossControlButton.BHasClass("Selected"), true);
+}
+
+{
+  const t = start("BossControl");
+  t.cfg.bossController = 0;
   t.load("BossControl");
   const button = t.ui.BossControlButton;
+  assert.equal(button.BHasClass("Selected"), true);
   button.onactivate();
   assert.deepEqual(t.sent, []);
   t.change("scoreboard", "meta", { bossbool: 1 });
@@ -293,11 +328,13 @@ function start(layout) {
 {
   const t = start("PlayerTools");
   t.state.player = -1;
+  t.ui.PlayerTools.visible = false;
   t.load("PlayerTools");
   assert.equal(t.ui.PlayerToolsButton.visible, false);
   t.state.player = 0;
   t.event("dota_player_update_selected_unit");
   t.ui.PlayerToolsButton.onactivate();
+  assert.equal(t.ui.PlayerTools.visible, true);
   assert.equal(t.ui.PlayerTools.BHasClass("Open"), true);
   t.ui.ShowRealDamageToggle.onselect();
   t.state.spectator = true;

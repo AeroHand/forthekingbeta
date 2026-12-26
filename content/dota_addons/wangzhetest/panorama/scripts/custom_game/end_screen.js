@@ -12,6 +12,31 @@
 	var bad = DOTATeam_t.DOTA_TEAM_BADGUYS;
 	var received = false;
 	var fallback;
+	var voice;
+	var columns = ["KingShare", "DamageFill", "BreakReward", "Kills", "Troops", "TotalGold",
+		"Crystals", "BonusIncome", "Armaments", "Stars", "Star1", "Star2", "Star3", "Star4", "Star5",
+		"MVP", "MatchPoints"];
+
+	function restoreCaptions()
+	{
+		if (voice && voice.IsValid()) voice.ClearPropertyFromCode("margin");
+		voice = null;
+	}
+
+	// The native caption stack normally ends above the inventory, over the results column.
+	function placeCaptions()
+	{
+		var hud = cfg.GetNativeHud && cfg.GetNativeHud(windowPanel);
+		var panel = hud && hud.FindChild("VoiceChat");
+		if (!panel || !panel.FindChildTraverse("Captions") || !panel.ClearPropertyFromCode) return;
+		voice = panel;
+		voice.style.marginBottom = "10px";
+		$("#CloseButton").SetPanelEvent("onactivate", function()
+		{
+			restoreCaptions();
+			Game.FinishGame();
+		});
+	}
 
 	function cancelFallback()
 	{
@@ -25,15 +50,19 @@
 		var row = teams[side].FindChild(id);
 		if (!row) row = $.CreatePanel("Panel", teams[side], id);
 		if (!row) return null;
-		if (!row.FindChildTraverse("BoardIdentity"))
+		if (row.retryLayout || !row.FindChildTraverse("BoardIdentity"))
 		{
 			row.visible = false;
+			if (row.retryLayout) row.RemoveAndDeleteChildren();
+			row.retryLayout = true;
 			if (row.BLoadLayout("file://{resources}/layout/custom_game/end_screen_player.xml", false, false) === false)
 				return null;
 		}
-		// Ignore a missing or mismatched child layout without disabling the exit button.
-		if (!row.FindChildTraverse("CommanderImage") || !row.FindChildTraverse("MatchPoints")) return null;
-		return row;
+		var cells = cfg.FindControls(row, columns);
+		var player = cells && BindBoardPlayer(row);
+		row.retryLayout = !player;
+		if (!player) { row.visible = false; return null; }
+		return { panel: row, cells: cells, player: player };
 	}
 
 	function showWinner()
@@ -46,10 +75,11 @@
 		return true;
 	}
 
-	function showRow(panel, data, i, count, side, ranked)
+	function showRow(row, data, i, count, side, ranked)
 	{
+		var panel = row.panel;
 		function field(key) { return data[key] && data[key][i]; }
-		function cell(id) { return panel.FindChildTraverse(id); }
+		function cell(id) { return row.cells[id]; }
 		function number(id, key)
 		{
 			var value = field(key);
@@ -61,8 +91,7 @@
 		panel.SetHasClass("BoardLocal", pid === localID);
 		panel.SetHasClass("DireRow", side === 2);
 		panel.SetHasClass("Ranked", ranked);
-		var setPlayer = BindBoardPlayer(panel);
-		setPlayer(pid, field("rankinglevel"), field("rankingappellation"), field("steamid"));
+		row.player(pid, field("rankinglevel"), field("rankingappellation"), field("steamid"));
 
 		var teamDamage = Number(side === 1 ? data.damagetoking1 : data.damagetoking2);
 		var share = teamDamage === 0 ? 0 : Math.round(Number(field("damagetoking")) / teamDamage * 100);
@@ -117,7 +146,7 @@
 			var row = resultRow(side, used[side] + 1);
 			if (!row) continue;
 			showRow(row, data, i, count, side, ranked);
-			row.visible = true;
+			row.panel.visible = true;
 			used[side]++;
 		}
 		for (var sideID = 1; sideID <= 2; sideID++)
@@ -134,7 +163,11 @@
 	}
 
 	// The manifest may deliver cached results synchronously, before any row loads.
-	cfg.BindHud(windowPanel, cancelFallback);
+	cfg.BindHud(windowPanel, function()
+	{
+		cancelFallback();
+		restoreCaptions();
+	});
 	results.visible = false;
 	unavailable.visible = false;
 	windowPanel.SetHasClass("Ready", true);
@@ -146,4 +179,5 @@
 		if (!received) unavailable.visible = true;
 	});
 	cfg.RegisterEndScreen(render);
+	placeCaptions();
 })();

@@ -141,12 +141,17 @@
 				var id = "BuildSlot" + kind;
 				var slot = list.GetChildCount() > j ? list.GetChild(j) : null;
 				if (!slot) slot = $.CreatePanel("Panel", list, id);
+				else if (!slot.BindBuild && slot.RemoveAndDeleteChildren) slot.RemoveAndDeleteChildren();
 				if (!slot) return false;
 				if (!slot.BindBuild) slot.BLoadLayout("file://{resources}/layout/custom_game/action_bar_ability.xml", false, false);
 				if (!slot.BindBuild || !slot.UpdateBuild || !slot.HideBuildTooltip) return false;
 				slots[j] = slot;
 			}
-			slots[j].BindBuild(base, seen[kind], choosing, kind, toggle);
+			var slotPanel = slots[j];
+			if (!slotPanel.BindBuild) { slots.length = j; return false; }
+			// Keep the binding on the host even when the child still runs its previous script.
+			slotPanel.buildBinding = [base, seen[kind], choosing, kind, toggle];
+			slotPanel.BindBuild.apply(null, slotPanel.buildBinding);
 		}
 		root.SetHasClass("Choosing", choosing);
 		updateChoices();

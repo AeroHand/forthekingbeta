@@ -17,17 +17,11 @@
 
 	function bindRow(panel)
 	{
-		if (!panel.FindChildTraverse("BoardIdentity") || !panel.FindChildTraverse("CommanderImage")) return null;
-		var row = {
-			panel: panel,
-			player: BindBoardPlayer(panel),
-			income: panel.FindChildTraverse("Income"),
-			workers: panel.FindChildTraverse("Workers"),
-			tech: panel.FindChildTraverse("Tech"),
-			score: panel.FindChildTraverse("Score"),
-			gear: panel.FindChildTraverse("Armaments")
-		};
-		return row.income && row.workers && row.tech && row.score && row.gear ? row : null;
+		var row = GameUI.CustomUIConfig().FindControls(panel, ["Income", "Workers", "Tech", "Score", "Armaments"]);
+		if (!row) return null;
+		row.panel = panel;
+		row.player = BindBoardPlayer(panel);
+		return row.player ? row : null;
 	}
 
 	function createRow(position)
@@ -35,7 +29,9 @@
 		var side = sideOf(position);
 		var parent = containers[side];
 		var id = "ScoreSlot" + position;
-		var panel = parent.FindChild(id) || $.CreatePanel("Panel", parent, id);
+		var panel = parent.FindChild(id);
+		if (panel) panel.RemoveAndDeleteChildren();
+		else panel = $.CreatePanel("Panel", parent, id);
 		if (!panel) return null;
 		panel.visible = false;
 		if (panel.BLoadLayoutSnippet("ScoreLine") === false) return null;
@@ -87,11 +83,11 @@
 			row.panel.SetHasClass("BoardLocal", pid === localID);
 			row.player(pid, data.ranking_level, data.ranking_appellation);
 			row.allowed = allowed;
-			row.income.text = allowed ? data.income : "";
-			row.workers.text = allowed ? data.woker : "";
-			row.tech.text = allowed ? data.tech : "";
-			row.score.text = allowed ? data.score : "";
-			row.gear.text = allowed ? data.armaments : "";
+			row.Income.text = allowed ? data.income : "";
+			row.Workers.text = allowed ? data.woker : "";
+			row.Tech.text = allowed ? data.tech : "";
+			row.Score.text = allowed ? data.score : "";
+			row.Armaments.text = allowed ? data.armaments : "";
 		}
 	}
 

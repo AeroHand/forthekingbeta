@@ -13,7 +13,7 @@
 		if (container.IsValid()) container.SetHasClass("WzSpectator", player < 0);
 	});
 	var graph = hud && hud.FindChildTraverse("NetGraph");
-	var lastGraph, lastOpen, lastMode, shop, task;
+	var lastGraph, lastOpen, lastMode = false, shop, task;
 	var retries = 0, retryDelay = 0;
 	var overrides = [];
 	var titles = [];
@@ -109,8 +109,15 @@
 		override(shop.FindChildTraverse("HeightLimiter"), "height", "fit-children");
 	}
 
-	// There is no shop-closed event on all supported clients. Only sample the
-	// cached native panels here. Discover children on open or shop mode changes.
+	function discover() {
+		if (retries >= 5) return false;
+		if (retryDelay > 0) { retryDelay--; return false; }
+		retryDelay = retries++;
+		return true;
+	}
+
+	// Some clients lack a shop-closed event. Sample cached panels and allow
+	// at most five discovery attempts after opening, rebuilding or switching modes.
 	function sync() {
 		task = undefined;
 		if (!container.IsValid() || Game.GetState() >= DOTA_GameState.DOTA_GAMERULES_STATE_POST_GAME) {
@@ -130,16 +137,21 @@
 		if (open !== lastOpen) {
 			lastOpen = open;
 			container.SetHasClass("WzNativeShopOpen", open);
-			if (open) {
-				cfg.CloseWindow("crystal_shop");
-				shop = null;
-				retries = retryDelay = 0;
-			}
+			if (open) cfg.CloseWindow("crystal_shop");
 		}
-		if (open && (!shop || !shop.IsValid()) && retries < 5 && retryDelay-- <= 0) {
+		if (shop && !shop.IsValid()) {
+			shop = null;
+			lastMode = false;
+			restoreShop();
+			retries = retryDelay = 0;
+		}
+		if (!open) {
+			shop = null;
+			retries = retryDelay = 0;
+		}
+		if (open && !shop && discover()) {
 			if (!hud || !hud.IsValid()) hud = cfg.GetNativeHud && cfg.GetNativeHud(context);
 			shop = hud && hud.IsValid() && hud.FindChildTraverse("shop");
-			retryDelay = retries++;
 		}
 		var guide = !!(open && shop && shop.IsValid() && shop.BHasClass("NewHeroShop") && !shop.BHasClass("ShopV2"));
 		if (guide !== lastMode) {
@@ -148,10 +160,7 @@
 			retries = retryDelay = 0;
 		}
 		// The root may open a few frames before its contents are populated.
-		if (guide && !overrides.length && retries < 5 && retryDelay-- <= 0) {
-			showArmaments();
-			retryDelay = retries++;
-		}
+		if (guide && !overrides.length && discover()) showArmaments();
 		task = $.Schedule(0.2, sync);
 	}
 	context.disposeNative = function () {

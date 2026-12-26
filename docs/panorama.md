@@ -12,7 +12,9 @@
 
 只有识别到原生新手商店及四组军备行时，才用原生商品替代普通对战推荐。商店布局切换或关闭时撤销本插件设置的样式。升级 Dota 后如行结构失配，应先核对 [shops.txt](../game/dota_addons/wangzhetest/scripts/shops.txt) 和实际面板树，保留引擎的购买、搜索和物品提示。不能通过切换玩家的商店偏好解决问题。
 
-水晶商店展开时按实际宽度和 `HUDFlipped` 为聊天留出空间。切换方向、关窗和热载时用 `ClearPropertyFromCode("margin")` 还原复合属性，单独清除左右边距会使聊天停在上次的位置。没有原生商店关闭事件的客户端每 0.2 秒检查一次已缓存面板的状态，仅在打开或切换模式时查询商品行。
+水晶商店展开时按实际宽度和 `HUDFlipped` 为聊天留出空间。切换方向、关窗和热载时用 `ClearPropertyFromCode("margin")` 还原复合属性，单独清除左右边距会使聊天停在上次的位置。原生商店没有通用的关闭事件，每 0.2 秒检查一次缓存的面板状态。打开、重建或切换模式时，对晚到的商店根与商品行各尝试定位至多五次，成功即停。
+
+结算时将 `VoiceChat` 移到已收起的物品栏区域，保留语音字幕，避免遮挡积分。退出或重新载入结算面板时还原边距。
 
 [地基头像](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/native_portrait.js)只在选中 `npc_dummy_build_base` 时覆盖没有可用模型的头像区。定位不到 `PortraitContainer` 或 `portraitHUD` 时保留原生面板。覆盖图不可点击，切换到雕像、出战单位或指挥官时隐藏。
 

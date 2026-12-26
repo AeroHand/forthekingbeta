@@ -20,6 +20,20 @@
 	{
 		return Math.floor(seconds / 60) + ":" + ("0" + seconds % 60).slice(-2);
 	};
+	// A dynamic child layout can be from a different compile than its parent.
+	cfg.FindControls = function(panel, names)
+	{
+		if (!panel) return null;
+		var controls = {};
+		for (var i = 0; i < names.length; i++)
+		{
+			var name = names[i];
+			var child = panel.FindChildTraverse(name);
+			if (!child) return null;
+			controls[name] = child;
+		}
+		return controls;
+	};
 
 	// A layout can be created while the local player is still unassigned on reconnect.
 	cfg.WatchLocalPlayer = function(notify)

@@ -42,16 +42,18 @@ class Panel {
     return this;
   }
   BLoadLayoutSnippet(name) {
-    if (this.layoutFailed) return false;
+    if (this.layoutFailed === true) return false;
     const snippet = scoreboard.match(new RegExp('<snippet name="' + name + '">([\\s\\S]*?)</snippet>'));
-    this.load(snippet[1]);
+    this.load(snippet[1].replace('id="' + this.layoutFailed + '"', 'id="Missing"'));
+    return true;
   }
   BLoadLayout(url) {
-    if (this.layoutFailed) return false;
-    this.load(source("layout", url.split("/").pop()));
+    if (this.layoutFailed === true) return false;
+    this.load(source("layout", url.split("/").pop()).replace('id="' + this.layoutFailed + '"', 'id="Missing"'));
     return true;
   }
   FindChild(id) { return this.children.find(child => child.id === id); }
+  RemoveAndDeleteChildren() { this.children = []; }
   FindChildTraverse(id) {
     for (const child of this.children) {
       const match = child.id === id ? child : child.FindChildTraverse(id);
@@ -224,7 +226,7 @@ function check(language, { dynamicKeys, earlyResults }) {
   assert.equal(find("ScoreSlot2"), row);
   assert.equal(find("Team1Rows").children.length, 3);
   assert.equal(listeners.size, 0);
-  layoutFailed = true;
+  layoutFailed = dynamicKeys ? true : "BoardAvatar";
   press("J");
   join(4, 3);
   assert.equal(find("ScoreSlot4").visible, false);
@@ -290,11 +292,28 @@ function check(language, { dynamicKeys, earlyResults }) {
   press("J"); press("K");
   assert.ok(!cfg.IsWindowOpen("flyout_scoreboard") && !cfg.IsWindowOpen("crystal_shop"));
   // A client missing the separately compiled row layout must still be able to exit.
-  layoutFailed = true;
-  const failed = load("end_screen").find;
-  assert.ok(failed("EndScreenWindow").classes.has("Ready"));
-  assert.ok(failed("CloseButton").visible);
-  assert.ok(!failed("MatchResults").visible && failed("NoResults").visible);
+  for (layoutFailed of [true, "BoardAvatar", "BoardName", "KingShare", "Star5"]) {
+    const failed = load("end_screen").find;
+    assert.ok(failed("EndScreenWindow").classes.has("Ready"));
+    assert.ok(failed("CloseButton").visible);
+    assert.ok(!failed("MatchResults").visible && failed("NoResults").visible);
+  }
+  layoutFailed = false;
+  const hud = new Panel(), voice = hud.add("VoiceChat");
+  voice.add("Captions");
+  voice.ClearPropertyFromCode = prop => {
+    assert.equal(prop, "margin");
+    delete voice.style.marginBottom;
+  };
+  let exits = 0;
+  cfg.GetNativeHud = () => hud;
+  api.Game.FinishGame = () => exits++;
+  const restored = load("end_screen");
+  load("end_screen", restored.root);
+  assert.equal(voice.style.marginBottom, "10px");
+  restored.find("CloseButton").onactivate();
+  assert.equal(exits, 1);
+  assert.deepEqual(voice.style, {});
 }
 
 check("schinese", { dynamicKeys: true, earlyResults: true });

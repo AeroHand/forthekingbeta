@@ -20,6 +20,7 @@
 	var gold = $("#Gold_count");
 	var nativeGold;
 	var misses = 0;
+	var nextDiscovery = 0;
 	var state;
 	var fields = {};
 
@@ -122,6 +123,17 @@
 		if (key) apply(CustomNetTables.GetTableValue("player_state", key));
 	});
 	bindings.event("game_rules_state_change", bindGold);
+	// A late inventory rebuild can outlive the initial retry window. Only rediscover
+	// on a local HUD change, at most once per second while the native label is absent.
+	function checkInventory() {
+		if (!key || goldRetry !== undefined || (nativeGold && nativeGold.IsValid())) return;
+		var now = Game.GetGameTime();
+		if (now < nextDiscovery) return;
+		nextDiscovery = now + 1;
+		bindGold();
+	}
+	bindings.event("dota_player_update_selected_unit", checkInventory);
+	bindings.event("dota_inventory_changed", checkInventory);
 	bindings.table("player_state", function (_, row, data) {
 		if (row === key) apply(data);
 	});

@@ -7,32 +7,36 @@ function CreateRecruit(parent, item, general, commonRequirement, getRoute, bindA
 	if (!panel) return null;
 	panel.visible = false;
 	if (panel.BLoadLayout("file://{resources}/layout/custom_game/" + (general ? "general.xml" : "hireshop_item.xml"), false, false) === false) return null;
-	var button = panel.FindChildTraverse("Offer");
-	var stockLabel = panel.FindChildTraverse("Stock");
-	var timer = panel.FindChildTraverse("RestockTime");
-	var fill = panel.FindChildTraverse("RestockFill");
+	var ids = ["Offer", "Stock", "RestockTime", "RestockFill", "Portrait", "UnitName",
+		"GoldCost", "CrystalPrice", "CrystalCost"];
+	if (general) ids.push("TroopGate");
+	else ids.push("IncomeGain", "IncomeValue");
+	var parts = GameUI.CustomUIConfig().FindControls(panel, ids);
+	if (!parts) return null;
+	var button = parts.Offer;
+	var stockLabel = parts.Stock;
+	var timer = parts.RestockTime;
+	var fill = parts.RestockFill;
 	var title = $.Localize("#" + item.name);
 	var directory = general ? "generals/" : "custom_game/hireshop/";
-	var portrait = panel.FindChildTraverse("Portrait");
-	if (!button || !stockLabel || !timer || !fill || !portrait) return null;
-	portrait.SetImage("file://{images}/" + directory + item.name + ".png");
-	panel.FindChildTraverse("UnitName").text = title;
+	parts.Portrait.SetImage("file://{images}/" + directory + item.name + ".png");
+	parts.UnitName.text = title;
 
-	var gold = panel.FindChildTraverse("GoldCost");
+	var gold = parts.GoldCost;
 	gold.visible = item.gold_cost > 0;
 	gold.text = item.gold_cost;
-	panel.FindChildTraverse("CrystalPrice").visible = item.lumber_cost > 0;
-	panel.FindChildTraverse("CrystalCost").text = item.lumber_cost;
+	parts.CrystalPrice.visible = item.lumber_cost > 0;
+	parts.CrystalCost.text = item.lumber_cost;
 	if (general)
 	{
-		var gate = panel.FindChildTraverse("TroopGate");
+		var gate = parts.TroopGate;
 		gate.visible = !commonRequirement && item.need_score > 0;
 		gate.text = "≥" + item.need_score;
 	}
 	else
 	{
-		panel.FindChildTraverse("IncomeGain").visible = item.income > 0;
-		panel.FindChildTraverse("IncomeValue").text = "+" + item.income;
+		parts.IncomeGain.visible = item.income > 0;
+		parts.IncomeValue.text = "+" + item.income;
 	}
 
 	button.SetDialogVariableInt("gold", item.gold_cost);
