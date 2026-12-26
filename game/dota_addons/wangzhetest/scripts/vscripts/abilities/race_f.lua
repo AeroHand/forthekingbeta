@@ -134,15 +134,24 @@ function M.jn_F3_11(keys)
 	end
 end
 
--- 同一事件的两个 ActOnTargets 会共用最后一份参数。由 KV 选择范围，每个目标只结算一次。
-function M.jn_F3_11_pulse(keys)
+local function wardPulse(keys, damage)
 	local caster, target = keys.caster, keys.target
 	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
 	if target:GetTeamNumber() ~= caster:GetTeamNumber() then
-		DamageManager:SpellDamage(caster, target, keys.Damage)
+		if damage ~= nil then DamageManager:SpellDamage(caster, target, damage) end
 	elseif target:GetUnitName() ~= "npc_unit_F3_11a_BB" then
 		target:Heal(keys.HealAmount, caster)
 	end
+end
+
+-- 热重载前的守卫仍可能调用旧 KV 的友方治疗入口。
+function M.jn_F3_11_heal(keys)
+	wardPulse(keys)
+end
+
+-- 同一事件的两个 ActOnTargets 会共用最后一份参数。由 KV 选择范围，每个目标只结算一次。
+function M.jn_F3_11_pulse(keys)
+	wardPulse(keys, keys.Damage)
 end
 
 function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
@@ -323,12 +332,22 @@ end
 
 function M.jn_F9_10_aura(keys)
 	local caster, target = keys.caster, keys.target
-	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
+	if not IsValidEntity(target) then return end
 	local mode = tonumber(keys.Mode)
-	if mode == 1 and IsValidEntity(keys.ability) and target:GetUnitName() == "npc_unit_F9_00_MW" then
-		keys.ability:ApplyDataDrivenModifier(caster, target, "modifier_jn_F9_10_buff", nil)
+	local buff = "modifier_jn_F9_10_buff"
+	if mode == 1 then
+		if not IsValidEntity(caster) or not IsValidEntity(keys.ability) then return end
+		if target:GetUnitName() == "npc_unit_F9_00_MW" then
+			keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
+		end
 	elseif mode == 2 then
-		target:RemoveModifierByNameAndCaster("modifier_jn_F9_10_buff", caster)
+		local active = target:FindModifierByName(buff)
+		if not active then return end
+		-- 旧来源可能已被移除，销毁回调也可能晚于新光环的接替。
+		local owner, ability = active:GetCaster(), active:GetAbility()
+		if IsValidEntity(owner) and owner ~= caster then return end
+		if IsValidEntity(ability) and ability ~= keys.ability then return end
+		target:RemoveModifierByName(buff)
 	end
 end
 

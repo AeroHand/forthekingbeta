@@ -185,6 +185,90 @@ local function staleAuras()
     assert(not caster.count and caster.jn_Q3_00_count == 0)
 end
 
+local function wardPulse()
+    local caster = {GetTeamNumber = function() return 2 end}
+    local target = {team = 2, name = "ally", healed = 0, damage = 0}
+    function target:GetTeamNumber() return self.team end
+    function target:GetUnitName() return self.name end
+    function target:Heal(value, source)
+        assert(source == caster)
+        self.healed = self.healed + value
+    end
+    local previous = DamageManager
+    DamageManager = {}
+    function DamageManager:SpellDamage(source, unit, value)
+        assert(source == caster and unit == target)
+        unit.damage = unit.damage + value
+    end
+    local event = {caster = caster, target = target, HealAmount = 10}
+    jn_F3_11_heal(event)
+    assert(target.healed == 10)
+    event.Damage = 13
+    jn_F3_11_pulse(event)
+    assert(target.healed == 20 and target.damage == 0)
+    target.name = "npc_unit_F3_11a_BB"
+    jn_F3_11_heal(event)
+    jn_F3_11_pulse(event)
+    assert(target.healed == 20, "ward healed itself")
+    target.team, target.name = 3, "enemy"
+    jn_F3_11_heal(event)
+    assert(target.damage == 0 and target.healed == 20, "legacy healing affected an enemy")
+    jn_F3_11_pulse(event)
+    assert(target.damage == 13 and target.healed == 20)
+    DamageManager = previous
+end
+
+local function multicastAura()
+    local buff = "modifier_jn_F9_10_buff"
+    local target = {name = "npc_unit_F9_00_MW"}
+    function target:GetUnitName() return self.name end
+    function target:FindModifierByName(name) assert(name == buff); return self.active end
+    function target:RemoveModifierByName(name) assert(name == buff); self.active = nil end
+    local function source(caster)
+        local ability = {}
+        function ability:ApplyDataDrivenModifier(owner, unit, name)
+            assert(owner == caster and unit == target and name == buff)
+            unit.active = {GetCaster = function() return owner end, GetAbility = function() return self end}
+        end
+        return {target = target, caster = caster, ability = ability, Mode = "1"}
+    end
+    local old = source({})
+    jn_F9_10_aura(old)
+    assert(target.active)
+    old.caster.removed, old.ability.removed, old.Mode = true, true, "2"
+    jn_F9_10_aura(old)
+    assert(not target.active, "expired caster left a multicast buff")
+    jn_F9_10_aura(old)
+    old.Mode = 1
+    jn_F9_10_aura(old)
+    assert(not target.active, "expired source applied a multicast buff")
+    old.Mode = 2
+
+    local orphan = source({})
+    jn_F9_10_aura(orphan)
+    orphan.caster.removed, orphan.ability.removed = true, true
+    jn_F9_10_aura({Mode = 2, target = target})
+    assert(not target.active, "missing destroy handles left a multicast buff")
+
+    local current = source({})
+    jn_F9_10_aura(current)
+    local active = assert(target.active)
+    jn_F9_10_aura(old)
+    jn_F9_10_aura({Mode = 2, target = target})
+    assert(target.active == active, "expired caster removed a replacement buff")
+    local replacement = source(current.caster)
+    jn_F9_10_aura(replacement)
+    current.Mode = 2
+    jn_F9_10_aura(current)
+    assert(target.active:GetAbility() == replacement.ability, "old ability removed a replacement buff")
+    replacement.Mode = 2
+    jn_F9_10_aura(replacement)
+    assert(not target.active)
+    target.name = "other"
+    jn_F9_10_aura(source({}))
+    assert(not target.active)
+end
+
 local function support()
     local function soldier(health, registered)
         local u = {mods = {}, active = registered, added = 0}
@@ -366,9 +450,9 @@ local function multicast()
 end
 
 local failures = {}
-for _, test in ipairs({shields, necromancy, statues, bounty, frostArmor, staleAuras, support, temporaryHealth, multicast}) do
+for _, test in ipairs({shields, necromancy, statues, bounty, frostArmor, staleAuras, wardPulse, multicastAura, support, temporaryHealth, multicast}) do
     local ok, err = pcall(test)
     if not ok then failures[#failures + 1] = err end
 end
 assert(#failures == 0, table.concat(failures, "\n"))
-print("combat guards: shields, summons, statues, bounty, armor, auras, support, temporary health and multicast passed")
+print("combat guards: shields, summons, statues, bounty, armor, auras, wards, support, temporary health and multicast passed")

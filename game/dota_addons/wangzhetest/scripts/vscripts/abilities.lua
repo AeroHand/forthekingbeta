@@ -105,6 +105,7 @@ jn_F2_10b = raceF.jn_F2_10b
 jn_F3_00 = raceF.jn_F3_00
 jn_F3_00_removelabel = raceF.jn_F3_00_removelabel
 jn_F3_11 = raceF.jn_F3_11
+jn_F3_11_heal = raceF.jn_F3_11_heal
 jn_F3_11_pulse = raceF.jn_F3_11_pulse
 npc_unit_F4_1a_BZ_spawn = raceF.npc_unit_F4_1a_BZ_spawn
 npc_unit_F4_10_PZ_death = raceF.npc_unit_F4_10_PZ_death

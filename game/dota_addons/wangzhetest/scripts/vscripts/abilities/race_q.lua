@@ -1,5 +1,6 @@
 local bounce = require("abilities/bounce")
 local common = require("abilities/common")
+local createSummon = require("systems/create_summon")
 local scheduleGameTime = require("core/schedule_game_time")
 local targeting = require("abilities/targeting")
 local M = {}
@@ -154,7 +155,7 @@ function M.jn_Q3_20z(keys)
 	local duration = keys.Duration
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(caster:GetPlayerOwnerID())
 	if PlayerS[PlayerPosition] and PlayerS[PlayerPosition].hex_Q3 == true then
-		local crazy = common.createSummon(caster, caster:GetUnitName(), caster:GetOrigin())
+		local crazy = createSummon(caster, caster:GetUnitName(), caster:GetOrigin())
 		if not crazy then return end
 		crazy:RemoveModifierByName("modifier_jn_Q3_20z")
 		local ability = crazy:FindAbilityByName("jn_Q3_20z")

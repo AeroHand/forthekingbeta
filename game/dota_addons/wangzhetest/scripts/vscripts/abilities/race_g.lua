@@ -1,4 +1,5 @@
 local common = require("abilities/common")
+local createSummon = require("systems/create_summon")
 local scheduleGameTime = require("core/schedule_game_time")
 local resistance = require("abilities/resistance")
 local M = {}
@@ -19,9 +20,9 @@ function M.jn_G2_11(keys)
 		if not egg:IsAlive() then return nil end
 		if IsValidEntity(hero) then
 			local owner = IsValidEntity(caster) and caster or hero
-			common.createSummon(owner, "npc_unit_G2_1a_MC", egg:GetOrigin(), hero)
+			createSummon(owner, "npc_unit_G2_1a_MC", egg:GetOrigin(), hero)
 			if RandomInt(0, 100) <= chance then
-				common.createSummon(owner, "npc_unit_G2_1a_MC", egg:GetOrigin(), hero)
+				createSummon(owner, "npc_unit_G2_1a_MC", egg:GetOrigin(), hero)
 			end
 		end
 		egg:RemoveSelf()
@@ -34,7 +35,7 @@ function M.jn_G3_11(keys)
 	local target = keys.unit
 	local duration = keys.Duration
 	if not IsValidEntity(target) or HasLabel(target, "SummonUnit") then return end
-	local spawnunit = common.createSummon(caster, target:GetUnitName(), target:GetOrigin())
+	local spawnunit = createSummon(caster, target:GetUnitName(), target:GetOrigin())
 	if not spawnunit then return end
 	ab:ApplyDataDrivenModifier(caster, spawnunit, "modifier_jn_G3_11_buff", nil)
 	scheduleGameTime(spawnunit, "jn_G3_11", duration, function()
