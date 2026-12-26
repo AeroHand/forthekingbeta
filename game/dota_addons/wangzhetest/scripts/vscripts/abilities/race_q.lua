@@ -1,3 +1,4 @@
+local bounce = require("abilities/bounce")
 local targeting = require("abilities/targeting")
 local M = {}
 
@@ -210,45 +211,14 @@ function M.jn_Q5_21a(keys)
 	end
 end
 
-function M.jn_Q6_00_1(caster,ab,target,damage,reducedamage,count,maxcount,group,effectname)
-	count = count + 1
-	table.insert(group,target)
-	local target_other = targeting.nextBounce(caster, ab, target, group)
-	if target_other then
-		local projectile_info =
-		{
-			Ability = ab,
-			Source = target,
-			Target = target_other,
-			EffectName = effectname,
-			iMoveSpeed = 900,
-			vSourceLoc = target:GetAbsOrigin(),
-			iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_HITLOCATION,
-			bProvidesVision = false,
-			bDodgeable = true,
-			bIsAttack = true,
-			bReplaceExisting = false,
-		}
-		ProjectileManager:CreateTrackingProjectile(projectile_info)
+local moonGlaive = {
+	thinkName = "jn_Q6_00",
+	sound = "Hero_Luna.MoonGlaive.Impact",
+	followUp = function(...) jn_Q6_00_1(...) end,
+}
 
-		local last_time = GameRules:GetGameTime()
-		local time = (target_other:GetAbsOrigin()-target:GetAbsOrigin()):Length2D() / 900
-		target_other:SetContextThink(DoUniqueString("jn_Q6_00"),
-			function()
-				local now = GameRules:GetGameTime()
-				if now - last_time >= time then
-					damage = damage * (1-reducedamage)
-					DamageManager:CustonDamage(caster,target_other,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,false)
-					target_other:EmitSound("Hero_Luna.MoonGlaive.Impact")
-					if count < maxcount then
-						jn_Q6_00_1(caster,ab,target_other,damage,reducedamage,count,maxcount,group,effectname)
-					end
-					return nil
-				end
-				return 0
-			end
-		,0)
-	end
+function M.jn_Q6_00_1(caster, ab, target, damage, reducedamage, count, maxcount, group, effectname)
+	bounce(moonGlaive, caster, ab, target, damage, reducedamage, count, maxcount, group, effectname)
 end
 
 function M.jn_Q6_00(keys)

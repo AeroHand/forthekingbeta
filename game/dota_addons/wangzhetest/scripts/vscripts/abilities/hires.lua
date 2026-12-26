@@ -1,44 +1,16 @@
-local targeting = require("abilities/targeting")
+local bounce = require("abilities/bounce")
 local M = {}
 
-function M.jn_hire_8_1(caster,ab,target,damage,reducedamage,count,maxcount,group)
-	count = count + 1
-	table.insert(group,target)
-	local target_other = targeting.nextBounce(caster, ab, target, group)
-	if target_other then
-		local projectile_info =
-		{
-			Ability = ab,
-			Source = target,
-			Target = target_other,
-			EffectName = "particles/base_attacks/ranged_siege_bad.vpcf",
-			iMoveSpeed = 900,
-			vSourceLoc = target:GetAbsOrigin(),
-			iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_HITLOCATION,
-			bProvidesVision = false,
-			bDodgeable = true,
-			bIsAttack = true,
-			bReplaceExisting = false,
-		}
-		ProjectileManager:CreateTrackingProjectile(projectile_info)
+local siegeBounce = {
+	thinkName = "jn_hire_8",
+	followUp = function(caster, ab, target, damage, reduction, count, limit, group)
+		jn_hire_8_1(caster, ab, target, damage, reduction, count, limit, group)
+	end,
+}
 
-		local last_time = GameRules:GetGameTime()
-		local time = (target_other:GetAbsOrigin()-target:GetAbsOrigin()):Length2D() / 900
-		target_other:SetContextThink(DoUniqueString("jn_hire_8"),
-			function()
-				local now = GameRules:GetGameTime()
-				if now - last_time >= time then
-					damage = damage * (1-reducedamage)
-					DamageManager:CustonDamage(caster,target_other,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,false)
-					if count < maxcount then
-						jn_hire_8_1(caster,ab,target_other,damage,reducedamage,count,maxcount,group)
-					end
-					return nil
-				end
-				return 0
-			end
-		,0)
-	end
+function M.jn_hire_8_1(caster, ab, target, damage, reducedamage, count, maxcount, group)
+	bounce(siegeBounce, caster, ab, target, damage, reducedamage, count, maxcount, group,
+		"particles/base_attacks/ranged_siege_bad.vpcf")
 end
 
 function M.jn_hire_8(keys)

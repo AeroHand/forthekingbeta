@@ -26,7 +26,7 @@ local function loadMode(old)
     local modules = {}
     function env.require(name)
         if modules[name] then return modules[name] end
-        if not (name:match("^mode/") or name:match("^config/") or name:match("^systems/")
+        if not (name == "building/reroll" or name:match("^mode/") or name:match("^config/") or name:match("^systems/")
             or name == "core/player_positions") then return {} end
         modules[name] = assert(loadfile(root .. name .. ".lua", "t", env))() or true
         return modules[name]
@@ -79,6 +79,20 @@ local function reroll(env, mask)
         table.insert(sequence, slot)
         return old + 10
     end
+    local base = {
+        IsAlive = function() return true end,
+        GetUnitName = function() return "npc_dummy_build_base" end,
+        GetPlayerOwnerID = function() return 0 end,
+        GetAbilityCount = function() return 3 end,
+        GetAbilityByIndex = function(_, index)
+            return {GetAbilityName = function() return index == 0 and "kexuanmajia" or "slot" .. index end}
+        end,
+        RemoveAbility = function(_, name) table.insert(sequence, "remove " .. name) end,
+        RemoveModifierByName = function(_, name) table.insert(sequence, "unlock " .. name) end,
+    }
+    env.IsValidEntity = function() return true end
+    env.Entities.FindAllByClassnameWithin = function() return {base} end
+    env.playerstarts = {RollBuilds = function() table.insert(sequence, "roll") end}
     env.Reroll(nil, keys)
     env.Reroll(nil, keys)
     return {p.PreGameRerolled, p.buildtype, sequence}

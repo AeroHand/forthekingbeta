@@ -69,13 +69,7 @@ function GetPlayerRankState(index, keys)
     end
 end
 --游戏结束传递信息到UI
-function ComputeAndSendPlayerStates()
-    if GetRound() < 10 then
-        _G.Rank_mode = false
-    end
-    if _G.test_mode then
-        _G.Rank_mode = false
-    end
+local function calculateResults()
     local count = #AllPlayers
     local damagetoking_rank = {}
     local killcount_rank = {}
@@ -188,7 +182,10 @@ function ComputeAndSendPlayerStates()
             end
         end
     end
-    --传递数据
+    return MVP, MVP_PlayerPosition, rank_add_score, damagetoking_team1, damagetoking_team2
+end
+
+local function sendResults(MVP, MVP_PlayerPosition, rank_add_score, damagetoking_team1, damagetoking_team2)
     local playerpositiontable = {}
     local playeridtable = {}
     local damagetokingtable = {}
@@ -252,6 +249,16 @@ function ComputeAndSendPlayerStates()
             rank_mode = _G.Rank_mode
         }
     )
+end
+
+function ComputeAndSendPlayerStates()
+    if GetRound() < 10 then
+        _G.Rank_mode = false
+    end
+    if _G.test_mode then
+        _G.Rank_mode = false
+    end
+    sendResults(calculateResults())
 end
 
 function GameWinner(winner_team)

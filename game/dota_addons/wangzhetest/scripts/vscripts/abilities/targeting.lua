@@ -1,5 +1,14 @@
 local M = {}
 
+-- 只有省略或无法识别的 KV 角色才用默认值。已指定但缺失的实体保持 nil。
+function M.resolve(keys, role, fallback)
+	if role == "CASTER" then return keys.caster end
+	if role == "TARGET" then return keys.target end
+	if role == "UNIT" then return keys.unit end
+	if role == "ATTACKER" then return keys.attacker end
+	return fallback
+end
+
 -- 弹射按 FIND_CLOSEST 排列。比较实体时沿用句柄的相等语义，避免跨帧缓存实体索引。
 function M.wasHit(group, unit)
 	for i = 1, #group do

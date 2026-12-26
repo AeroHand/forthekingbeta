@@ -50,8 +50,7 @@ function UpdatePlayerSettings(index, keys)
     end
 end
 
--- 顺序决定随机数消耗，不能改为遍历请求字段。
-local rerollSlots = { "Q", "W", "E", "D", "F", "G", "R", "X" }
+local builds = require("building/reroll")
 
 function Reroll(index, keys)
     if GameRules:State_Get() > DOTA_GAMERULES_STATE_PRE_GAME then
@@ -63,33 +62,10 @@ function Reroll(index, keys)
     if not player or not player.buildtype or player.PreGameRerolled then
         return
     end
-    local selected = 0
-    for _, slot in ipairs(rerollSlots) do
-        if keys[slot] == 1 then
-            selected = selected + 1
-        end
-    end
-    if selected > 3 then return end
+    if builds.countSelected(keys) > 3 then return end
     player.PreGameRerolled = true
-    for _, slot in ipairs(rerollSlots) do
-        if keys[slot] == 1 then
-            player.buildtype[slot] = GetRandomBuild(slot, player.buildtype[slot])
-        end
-    end
-
-    local bases = Entities:FindAllByClassnameWithin("npc_dota_creature", player.StartPoint, 3000)
-    for _, base in pairs(bases) do
-        if IsValidEntity(base) and base:IsAlive() and base:GetUnitName() == "npc_dummy_build_base"
-            and base:GetPlayerOwnerID() == pid then
-            for i = base:GetAbilityCount() - 1, 0, -1 do
-                local ability = base:GetAbilityByIndex(i)
-                local name = ability and ability:GetAbilityName()
-                if name and name ~= "kexuanmajia" then base:RemoveAbility(name) end
-            end
-            playerstarts:RollBuilds(base)
-            base:RemoveModifierByName("modifier_rerollbuilds")
-        end
-    end
+    builds.rollSlots(player.buildtype, keys)
+    builds.refreshBases(pid, player)
 end
 
 --初始化玩家
@@ -108,9 +84,9 @@ function Players:InitPlayer(PlayerID, PlayerPosition)
 
         player.Lumber = 0 --定义初始木材  0
         player.CurFood = 1 --初始当前人口1
-        player.FullFood = 16 --初始最大人口16            每次提升8
-        player.FarmerNum = 1 --初始采集者数量 1         最多为8
-        player.Tech = 0 --初始采集科技等级        最多为8
+        player.FullFood = 16
+        player.FarmerNum = 1
+        player.Tech = 0
         player.Score = 0 --初始兵力
         player.BaseIncome = 100 --初始基础收入
         player.Income = 0 --初始额外收入

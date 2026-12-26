@@ -1,32 +1,10 @@
+local targeting = require("abilities/targeting")
 local M = {}
 
 function M.FilterTarget(keys)
-	local caster
-	if keys.Caster == "CASTER" then
-		caster = keys.caster
-	elseif keys.Caster == "TARGET" then
-		caster = keys.target
-	elseif keys.Caster == "UNIT" then
-		caster = keys.unit
-	elseif keys.Caster == "ATTACKER" then
-		caster = keys.attacker
-	else
-		caster = keys.caster
-	end
-	local target
-	if keys.TargetUnit == "CASTER" then
-		target = keys.caster
-	elseif keys.TargetUnit == "TARGET" then
-		target = keys.target
-	elseif keys.TargetUnit == "UNIT" then
-		target = keys.unit
-	elseif keys.TargetUnit == "ATTACKER" then
-		target = keys.attacker
-	else
-		target = keys.caster
-	end
+	local caster = targeting.resolve(keys, keys.Caster, keys.caster)
+	local target = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	if target then
-		local ab = keys.ability
 		if target:HasAbility("build_base") or target:HasAbility("kexuanmajia") then
 			if caster then
 				caster:Interrupt()

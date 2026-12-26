@@ -1,30 +1,9 @@
+local targeting = require("abilities/targeting")
 local M = {}
 
 function M.Kill(keys)
-	local target
-	if keys.Target == "CASTER" then
-		target = keys.caster
-	elseif keys.Target == "TARGET" then
-		target = keys.target
-	elseif keys.Target == "UNIT" then
-		target = keys.unit
-	elseif keys.Target == "ATTACKER" then
-		target = keys.attacker
-	else
-		target = keys.caster
-	end
-	local attacker
-	if keys.Attacker == "CASTER" then
-		attacker = keys.caster
-	elseif keys.Attacker == "TARGET" then
-		attacker = keys.target
-	elseif keys.Attacker == "UNIT" then
-		attacker = keys.unit
-	elseif keys.Attacker == "ATTACKER" then
-		attacker = keys.attacker
-	else
-		attacker = target
-	end
+	local target = targeting.resolve(keys, keys.Target, keys.caster)
+	local attacker = targeting.resolve(keys, keys.Attacker, target)
 	if attacker == target then
 		target:ForceKill(true)
 	end
@@ -32,18 +11,7 @@ end
 
 function M.SpellDamage(keys)
 	local u_caster = keys.caster
-	local u_target
-	if keys.Target == "CASTER" then
-		u_target = keys.caster
-	elseif keys.Target == "TARGET" then
-		u_target = keys.target
-	elseif keys.Target == "UNIT" then
-		u_target = keys.unit
-	elseif keys.Target == "ATTACKER" then
-		u_target = keys.attacker
-	else
-		u_target = keys.caster
-	end
+	local u_target = targeting.resolve(keys, keys.Target, keys.caster)
 	if u_caster and u_target then
 		DamageManager:SpellDamage(u_caster,u_target,keys.Damage)
 	end
@@ -206,18 +174,7 @@ end
 
 --增加血上限
 function M.AddHealth(keys)
-	local u_unit
-	if keys.TargetUnit == "CASTER" then
-		u_unit = keys.caster
-	elseif keys.TargetUnit == "TARGET" then
-		u_unit = keys.target
-	elseif keys.TargetUnit == "UNIT" then
-		u_unit = keys.unit
-	elseif keys.TargetUnit == "ATTACKER" then
-		u_unit = keys.attacker
-	else
-		u_unit = keys.caster
-	end
+	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	if u_unit then
 		u_unit:SetBaseMaxHealth(u_unit:GetBaseMaxHealth()+keys.ExtraHealth)
 	end
@@ -253,18 +210,7 @@ end
 
 --发布攻击命令（用来让释放技能过后的单位继续攻击的命令）
 function M.AttackOrder(keys)
-	local u_unit
-	if keys.TargetUnit == "CASTER" then
-		u_unit = keys.caster
-	elseif keys.TargetUnit == "TARGET" then
-		u_unit = keys.target
-	elseif keys.TargetUnit == "UNIT" then
-		u_unit = keys.unit
-	elseif keys.TargetUnit == "ATTACKER" then
-		u_unit = keys.attacker
-	else
-		u_unit = keys.caster
-	end
+	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	local v_order
 	local team = PlayerResource:GetTeam(u_unit:GetPlayerOwnerID())
 	if team == DOTA_TEAM_GOODGUYS then
@@ -315,18 +261,7 @@ function M.RemoveLabel(u_unit,Label)
 end
 
 function M.UnitLabel(keys)
-	local u_unit
-	if keys.TargetUnit == "CASTER" then
-		u_unit = keys.caster
-	elseif keys.TargetUnit == "TARGET" then
-		u_unit = keys.target
-	elseif keys.TargetUnit == "UNIT" then
-		u_unit = keys.unit
-	elseif keys.TargetUnit == "ATTACKER" then
-		u_unit = keys.attacker
-	else
-		u_unit = keys.caster
-	end
+	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	if keys.Label then
 		SetLabel(u_unit,keys.Label)
 	end

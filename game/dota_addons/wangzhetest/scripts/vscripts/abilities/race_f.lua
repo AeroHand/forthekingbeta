@@ -1,3 +1,4 @@
+local targeting = require("abilities/targeting")
 local M = {}
 
 local supportSpells = {
@@ -131,18 +132,7 @@ function M.jn_F3_11_heal(keys)
 end
 
 function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
-	local u_unit
-	if keys.TargetUnit == "CASTER" then
-		u_unit = keys.caster
-	elseif keys.TargetUnit == "TARGET" then
-		u_unit = keys.target
-	elseif keys.TargetUnit == "UNIT" then
-		u_unit = keys.unit
-	elseif keys.TargetUnit == "ATTACKER" then
-		u_unit = keys.attacker
-	else
-		u_unit = keys.caster
-	end
+	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	u_unit:AddAbility("ability_dummy")
 	local ab = u_unit:FindAbilityByName("ability_dummy")
 	local modifiername = "npc_unit_F4_1a_BZ_spawn"

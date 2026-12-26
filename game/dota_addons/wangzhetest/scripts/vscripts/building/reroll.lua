@@ -63,21 +63,39 @@ end
 -- 随机数调用顺序影响后续抽选，不能用 pairs 或玩家移除 X 后的 BuildTable。
 local rollOrder = { "Q", "W", "E", "D", "F", "G", "R", "X" }
 
+function Reroll.refreshBases(pid, ps)
+	forEachBase(pid, ps, rerollBase)
+end
+
+function Reroll.rollSlots(current, selection)
+	for _, kind in ipairs(rollOrder) do
+		if not selection or selection[kind] == 1 then
+			current[kind] = GetRandomBuild(kind, current[kind])
+		end
+	end
+end
+
+function Reroll.countSelected(selection)
+	local count = 0
+	for _, kind in ipairs(rollOrder) do
+		if selection[kind] == 1 then count = count + 1 end
+	end
+	return count
+end
+
 function Reroll.ReRollBuilds(keys)
 	local caster, ability = keys.caster, keys.ability
 	local pid = caster:GetPlayerOwnerID()
 	local ps = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
 	local current = ps.buildtype
 	if keys.build_type == nil then
-		for _, kind in ipairs(rollOrder) do
-			current[kind] = GetRandomBuild(kind, current[kind])
-		end
+		Reroll.rollSlots(current)
 	else
 		-- 兼容旧脚本以全局 build_type 指定单个兵种的调用方式。
 		current[build_type] = GetRandomBuild(build_type, current[build_type])
 	end
 
-	forEachBase(pid, ps, rerollBase)
+	Reroll.refreshBases(pid, ps)
 	local level = ability:GetLevel()
 	if level < 7 then
 		if not _G.test_mode then
