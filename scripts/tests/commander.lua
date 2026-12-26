@@ -20,6 +20,7 @@ local function setup()
     local env = setmetatable({
         DOTA_GAMERULES_STATE_HERO_SELECTION = selection, DOTA_GAMERULES_STATE_STRATEGY_TIME = strategy,
         DOTA_GAMERULES_STATE_PRE_GAME = pregame, DOTA_GAMERULES_STATE_GAME_IN_PROGRESS = active,
+        DOTA_GAMERULES_STATE_POST_GAME = 11,
         PlayerS = {[position] = state}, AllPlayers = {position}, PlayerCalc = {},
         GameRules = {State_Get = function() return s.phase end, GetGameTime = function() return 0 end,
             GetGameModeEntity = function() return {SetContextThink = noop} end},
@@ -30,8 +31,16 @@ local function setup()
             GetTeam = function() return 2 end, SetCameraTarget = noop,
         },
         Entities = {FindByName = function() return {GetAbsOrigin = noop} end},
-        UnitManager = {CreateUnitByName = function()
-            return {SetControllableByPlayer = noop, SetContextThink = noop}
+        UnitManager = {CreateUnitByName = function(_, name, _, _, owner)
+            assert(owner == pid and state.Hero ~= invalid)
+            local unit = hero()
+            unit.owner, unit.name = state.Hero, name
+            function unit:GetOwner() return self.owner end
+            function unit:SetOwner(newOwner)
+                assert(newOwner ~= invalid and newOwner ~= self.owner)
+                self.owner = newOwner
+            end
+            return unit
         end},
         playerstarts = {playertable = noop}, NetTableSync = {SyncRound = noop, SyncPlayers = noop},
         SetLastTime = noop, GetRound = noop, DoUniqueString = noop,
@@ -104,7 +113,7 @@ for _, source in ipairs({"assigned", "selected", "cached", "chosen"}) do
     s.reconnect()
     assert(s.random == 0 and s.draws == 0, "unexpected fallback for " .. source)
     if source == "chosen" then
-        assert(s.state.Hero == invalid)
+        assert(s.state.Hero == nil and s.state.Banner.owner == nil)
     else
         assert(s.state.Hero == existing and existing.grants == (source == "cached" and 0 or 1))
     end
@@ -175,8 +184,23 @@ for index, name in ipairs({"npc_dota_hero_legion_commander", "npc_dota_hero_kunk
     s.finish()
     s.reconnect()
     assert(s.state.Hero == s.result and s.result.grants == 1)
+    for _, field in ipairs({"Lib", "Pig", "Banner"}) do
+        local unit = s.state[field]
+        assert(unit.name == "npc_dummy_" .. field:lower() and unit.owner == s.result and unit.grants == 2)
+    end
     assert(s.creates == 1 and s.draws == 1 and not s.state._creatingHero)
 end
+
+-- 选人先返回 HasSelectedHero，实体在建筑创建之后才到达。
+local late = setup()
+late.chosen = true
+late.change(active)
+local commander = hero()
+assert(not late.state.Lib.owner and late.state.Lib.grants == 1)
+late.state.Pig = invalid
+late.spawn(commander)
+assert(late.state.Lib.owner == commander and late.state.Lib.grants == 2)
+assert(late.state.Banner.owner == commander and late.state.Banner.grants == 2)
 
 local retry = setup()
 retry.result = invalid
@@ -187,5 +211,10 @@ retry.result = hero()
 retry.reconnect()
 retry.finish()
 assert(retry.creates == 2 and retry.state.Hero == retry.result and retry.result.grants == 1)
+
+local finished = setup()
+finished.phase = 11
+finished.reconnect()
+assert(finished.draws == 0 and not finished.pending and finished.state.Hero == nil)
 
 print("Commander selection, reconnect and deferred creation passed")

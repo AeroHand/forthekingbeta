@@ -1,4 +1,5 @@
 local EntitiesMode = {}
+local support = require("mode/support_units")
 
 local CustomMessage = false
 --触发事件 单位重生和创建
@@ -34,6 +35,7 @@ function EntitiesMode:OnNPCSpawned(keys)
         end
         trigger_unit._commanderInited = true
         PlayerS[PlayerPosition].Hero = trigger_unit
+        support.restore(PlayerS[PlayerPosition])
 
         local tp = trigger_unit:GetItemInSlot(15)
         if tp then
@@ -60,7 +62,6 @@ function EntitiesMode:OnNPCSpawned(keys)
             0.1
         )
          --传送到开始点
-        PlayerS[PlayerPosition].Hero = trigger_unit --传递参数给玩家表
         PlayerResource:SetCameraTarget(pid, trigger_unit) --锁定并移动镜头
         GameRules:GetGameModeEntity():SetContextThink(
             DoUniqueString("camera_later"),

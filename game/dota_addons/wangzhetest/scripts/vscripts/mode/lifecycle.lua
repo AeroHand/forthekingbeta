@@ -1,5 +1,6 @@
 local Lifecycle = {}
 local bossControl = require("BossControllable")
+local support = require("mode/support_units")
 
 -- 只有确实缺英雄时才返回可补选的玩家。第二个返回值是引擎已分配、可直接授权的英雄。
 local function resolveCommander(pid, state)
@@ -16,6 +17,7 @@ end
 local function bindCommander(state, hero)
     state.Hero = hero
     hero:SetControllableByPlayer(state.playerid, true)
+    support.restore(state)
 end
 
 local function EnsureCommanderHeroAsync(pid, playerPos)
@@ -54,23 +56,6 @@ local function selectMissingHeroes()
             if player then player:MakeRandomHeroSelection() end
         end
     end
-end
-
-local function spawnSupport(position, pid, field, kind, marker)
-    local origin = Entities:FindByName(nil, "player_" .. position .. "_farmer_" .. marker):GetAbsOrigin()
-    local team = PlayerResource:GetTeam(pid)
-    local unit = UnitManager:CreateUnitByName("npc_dummy_" .. kind, origin, false, pid, team)
-    PlayerS[position][field] = unit
-    unit:SetControllableByPlayer(pid, true)
-    if field == "Banner" and team == DOTA_TEAM_BADGUYS then
-        unit:SetOriginalModel("models/props_teams/banner_dire_small.vmdl")
-    end
-    unit:SetContextThink(DoUniqueString(kind), function()
-        local player = PlayerS[position]
-        if IsValidEntity(player.Hero) then player[field]:SetOwner(player.Hero) end
-        player[field]:SetControllableByPlayer(pid, true)
-        return 2
-    end, 2)
 end
 
 function Lifecycle:OnGameRulesStateChange(keys)
@@ -121,9 +106,7 @@ function Lifecycle:OnGameRulesStateChange(keys)
         for _, i in pairs(AllPlayers) do
             local pid = PlayerS[i].playerid
             EnsureCommanderHeroAsync(pid, i)
-            spawnSupport(i, pid, "Lib", "lib", 4)
-            spawnSupport(i, pid, "Pig", "pig", 3)
-            spawnSupport(i, pid, "Banner", "banner", 2)
+            support.spawn(i, PlayerS[i])
 
             for x, v in pairs(PlayerS[i].Build) do
                 if IsValidEntity(v) then
@@ -150,8 +133,11 @@ local reconnectEffects = {
 
 -- 同帧重连可共享全图特效刷新。按玩家覆盖延时任务，给客户端留足加载时间。
 local lastEffectRefresh
-local function restoreHud(pid)
+local function restoreHud(pid, position)
+    local player = PlayerS[position]
+    if not player or player.playerid ~= pid or GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
     bossControl.syncPlayer(pid)
+    support.restore(player)
     local now = GameRules:GetGameTime()
     if now == lastEffectRefresh then return end
     lastEffectRefresh = now
@@ -167,7 +153,8 @@ local function restoreHud(pid)
 end
 
 function Lifecycle:OnPlayerReconnected(keys)
-    if GameRules:State_Get() < DOTA_GAMERULES_STATE_HERO_SELECTION then return end
+    local phase = GameRules:State_Get()
+    if phase < DOTA_GAMERULES_STATE_HERO_SELECTION or phase >= DOTA_GAMERULES_STATE_POST_GAME then return end
     local pid = keys.PlayerID
     local position = pid and PlayerCalc:GetPlayerPositionByID(pid)
     local player = position and PlayerS[position]
@@ -176,7 +163,7 @@ function Lifecycle:OnPlayerReconnected(keys)
         EnsureCommanderHeroAsync(pid, position)
     end
     player.show_damage_message = false
-    GameRules:GetGameModeEntity():SetContextThink("reconnect_hud_" .. pid, function() restoreHud(pid) end, 2)
+    GameRules:GetGameModeEntity():SetContextThink("reconnect_hud_" .. pid, function() restoreHud(pid, position) end, 2)
     PlayerResource:SetCameraTarget(pid, nil)
 end
 
