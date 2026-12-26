@@ -53,6 +53,7 @@
 
 #CommanderRankWrap #LevelNumber
 {
+	max-width: 64px;
 	color: #e7c47b;
 	margin-right: 7px;
 }

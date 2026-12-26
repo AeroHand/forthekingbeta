@@ -5,11 +5,12 @@
 	var rows = {};
 	var meta;
 	var timer;
-	var localId = Players.GetLocalPlayer();
+	var cfg = GameUI.CustomUIConfig();
+	var stopWatching;
 	var sides = [makeSide(1, DOTATeam_t.DOTA_TEAM_GOODGUYS), makeSide(2, DOTATeam_t.DOTA_TEAM_BADGUYS)];
 
 	function safeName(id) {
-		return (Players.GetPlayerName(id) || "—").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+		return GameUI.CustomUIConfig().EscapePlayerName(Players.GetPlayerName(id));
 	}
 
 	function makeSide(n, team) {
@@ -34,7 +35,7 @@
 			if (s.ally) s.members.forEach(function (r) {
 				lines.push(safeName(r.playerid) + "  " + [r.adlevel, r.hlevel, r.hrlevel].join(" / "));
 			});
-			$.DispatchEvent("DOTAShowTitleTextTooltip", s.levelHit, $.Localize("#BossLevel") + "  " + s.level.text, lines.join("<br>"));
+			$.DispatchEvent("DOTAShowTitleTextTooltip", s.levelHit, $.Localize("#BossLevel") + "  " + s.upgrades, lines.join("<br>"));
 		});
 		s.levelHit.SetPanelEvent("onmouseout", function () { $.DispatchEvent("DOTAHideTitleTextTooltip", s.levelHit); });
 		return s;
@@ -64,7 +65,8 @@
 	function refresh() {
 		panel.visible = !!meta && meta.bossbool === 1;
 		if (!panel.visible) return;
-		var team = localId >= 0 ? Players.GetTeam(localId) : -1;
+		var localId = Players.GetLocalPlayer();
+		var team = cfg.IsLocalObserver() ? -1 : Players.GetTeam(localId);
 		sides.forEach(function (s) {
 			s.members.length = 0;
 			s.total = s.attack = s.health = s.regen = 0;
@@ -81,7 +83,8 @@
 			s.icon.visible = s.score.visible = s.ally || meta.showtoother === 1;
 			s.score.text = s.score.visible ? String(s.total) : "";
 			s.lives.text = "×" + meta["bosslife" + s.index];
-			s.level.text = "Lv. " + (s.attack + s.health + s.regen);
+			s.upgrades = s.attack + s.health + s.regen;
+			s.level.text = $.Localize("#WzUpgrades") + " " + s.upgrades;
 		});
 		if (timer === undefined) sample();
 	}
@@ -96,11 +99,12 @@
 		return true;
 	}
 
-	var bindings = GameUI.CustomUIConfig().BindHud($.GetContextPanel(), function () {
+	var bindings = cfg.BindHud($.GetContextPanel(), function () {
+		if (stopWatching) stopWatching();
 		if (timer !== undefined) $.CancelScheduled(timer);
 	});
 	(CustomNetTables.GetAllTableValues("scoreboard") || []).forEach(function (entry) { read(entry.key, entry.value); });
-	refresh();
+	stopWatching = cfg.WatchLocalPlayer(refresh);
 	bindings.table("scoreboard", function (_, key, data) {
 		if (read(key, data)) refresh();
 	});

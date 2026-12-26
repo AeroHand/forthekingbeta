@@ -11,6 +11,30 @@
 	var good = DOTATeam_t.DOTA_TEAM_GOODGUYS;
 	var bad = DOTATeam_t.DOTA_TEAM_BADGUYS;
 	var received = false;
+	var fallback;
+
+	function cancelFallback()
+	{
+		if (fallback !== undefined) $.CancelScheduled(fallback);
+		fallback = undefined;
+	}
+
+	function resultRow(side, slot)
+	{
+		var id = "ResultSlot" + side + "_" + slot;
+		var row = teams[side].FindChild(id);
+		if (!row) row = $.CreatePanel("Panel", teams[side], id);
+		if (!row) return null;
+		if (!row.FindChildTraverse("BoardIdentity"))
+		{
+			row.visible = false;
+			if (row.BLoadLayout("file://{resources}/layout/custom_game/end_screen_player.xml", false, false) === false)
+				return null;
+		}
+		// Ignore a missing or mismatched child layout without disabling the exit button.
+		if (!row.FindChildTraverse("CommanderImage") || !row.FindChildTraverse("MatchPoints")) return null;
+		return row;
+	}
 
 	function showWinner()
 	{
@@ -77,8 +101,9 @@
 
 	function render(data)
 	{
-		if (!windowPanel.IsValid()) return;
+		if (!windowPanel.IsValid() || !data) return;
 		received = true;
+		if (showWinner()) cancelFallback();
 		var ranked = data.rank_mode === true || data.rank_mode === "true" || Number(data.rank_mode) === 1;
 		var count = Math.min(8, Number(data.playercount) || 0);
 		var used = [0, 0, 0];
@@ -89,15 +114,11 @@
 			if ((team !== good && team !== bad) || !data.playerid || data.playerid[i] == null) continue;
 			var side = team === good ? 1 : 2;
 			if (used[side] >= 4) continue;
-			var id = "ResultSlot" + side + "_" + (++used[side]);
-			var row = teams[side].FindChild(id);
-			if (!row)
-			{
-				row = $.CreatePanel("Panel", teams[side], id);
-				row.BLoadLayout("file://{resources}/layout/custom_game/end_screen_player.xml", false, false);
-			}
-			row.visible = true;
+			var row = resultRow(side, used[side] + 1);
+			if (!row) continue;
 			showRow(row, data, i, count, side, ranked);
+			row.visible = true;
+			used[side]++;
 		}
 		for (var sideID = 1; sideID <= 2; sideID++)
 		{
@@ -110,22 +131,19 @@
 		}
 		results.visible = used[1] + used[2] > 0;
 		unavailable.visible = used[1] + used[2] === 0;
-		showWinner();
-		windowPanel.SetHasClass("Ready", true);
 	}
 
+	// The manifest may deliver cached results synchronously, before any row loads.
+	cfg.BindHud(windowPanel, cancelFallback);
 	results.visible = false;
 	unavailable.visible = false;
-	cfg.RegisterEndScreen(render);
-	// Keep exit available if a rejoining client missed the one-shot stats event.
-	if (!received || !showWinner())
+	windowPanel.SetHasClass("Ready", true);
+	fallback = $.Schedule(0.45, function()
 	{
-		$.Schedule(0.45, function()
-		{
-			if (!windowPanel.IsValid()) return;
-			showWinner();
-			if (!received) unavailable.visible = true;
-			windowPanel.SetHasClass("Ready", true);
-		});
-	}
+		fallback = undefined;
+		if (!windowPanel.IsValid()) return;
+		showWinner();
+		if (!received) unavailable.visible = true;
+	});
+	cfg.RegisterEndScreen(render);
 })();

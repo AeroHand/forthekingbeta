@@ -21,7 +21,7 @@
 	}
 
 	function display(remaining) {
-		digits.text = Math.floor(remaining / 60) + ":" + ("0" + (remaining % 60)).slice(-2);
+		digits.text = GameUI.CustomUIConfig().ClockText(remaining);
 		clock.SetHasClass("Urgent", remaining <= 5);
 		last = remaining;
 	}

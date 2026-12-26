@@ -3,6 +3,7 @@
 (function()
 {
 	var root = $.GetContextPanel();
+	if (root.HideBuildTooltip) root.HideBuildTooltip();
 	var button = $("#BuildButton");
 	var image = $("#BuildImage");
 	var hotkey = $("#BuildHotkey");
@@ -49,6 +50,7 @@
 
 	function bind(base, skill, isChoosing, slotKind, toggleChoice)
 	{
+		root.buildBinding = [base, skill, isChoosing, slotKind, toggleChoice];
 		kind = slotKind;
 		toggle = toggleChoice;
 		choosing = isChoosing;
@@ -121,7 +123,7 @@
 
 	function controlsUnit()
 	{
-		return Game.GameStateIs(DOTA_GameState.DOTA_GAMERULES_STATE_PRE_GAME) && current() &&
+		return Game.GameStateIs(DOTA_GameState.DOTA_GAMERULES_STATE_PRE_GAME) && !GameUI.CustomUIConfig().IsLocalObserver() && current() &&
 			Players.GetLocalPlayerPortraitUnit() === unit && Entities.IsControllableByPlayer(unit, Players.GetLocalPlayer()) &&
 			!Entities.IsStunned(unit);
 	}
@@ -152,4 +154,6 @@
 	root.BindBuild = bind;
 	root.UpdateBuild = update;
 	root.HideBuildTooltip = hideTooltip;
+	// Tools can reload a child independently while the parent's roster is unchanged.
+	if (root.buildBinding) bind.apply(null, root.buildBinding);
 })();

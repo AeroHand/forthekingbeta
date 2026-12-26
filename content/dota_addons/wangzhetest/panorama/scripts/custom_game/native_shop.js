@@ -9,9 +9,12 @@
 	if (!container) return;
 	if (context.disposeNative) context.disposeNative();
 	var hud = cfg.GetNativeHud && cfg.GetNativeHud(context);
-	container.SetHasClass("WzSpectator", cfg.IsLocalObserver());
+	var stopWatching = cfg.WatchLocalPlayer(function (player) {
+		if (container.IsValid()) container.SetHasClass("WzSpectator", player < 0);
+	});
 	var graph = hud && hud.FindChildTraverse("NetGraph");
 	var lastGraph, lastOpen, lastMode, shop, task;
+	var retries = 0, retryDelay = 0;
 	var overrides = [];
 	var titles = [];
 	var chat, crystal, reserved, flipped;
@@ -113,6 +116,8 @@
 		if (!container.IsValid() || Game.GetState() >= DOTA_GameState.DOTA_GAMERULES_STATE_POST_GAME) {
 			restoreShop();
 			restoreChat();
+			stopWatching();
+			stopWatching = null;
 			return;
 		}
 		fitChat();
@@ -127,18 +132,30 @@
 			container.SetHasClass("WzNativeShopOpen", open);
 			if (open) {
 				cfg.CloseWindow("crystal_shop");
-				shop = hud && hud.IsValid() && hud.FindChildTraverse("shop");
+				shop = null;
+				retries = retryDelay = 0;
 			}
+		}
+		if (open && (!shop || !shop.IsValid()) && retries < 5 && retryDelay-- <= 0) {
+			if (!hud || !hud.IsValid()) hud = cfg.GetNativeHud && cfg.GetNativeHud(context);
+			shop = hud && hud.IsValid() && hud.FindChildTraverse("shop");
+			retryDelay = retries++;
 		}
 		var guide = !!(open && shop && shop.IsValid() && shop.BHasClass("NewHeroShop") && !shop.BHasClass("ShopV2"));
 		if (guide !== lastMode) {
 			lastMode = guide;
 			restoreShop();
-			if (guide) showArmaments();
+			retries = retryDelay = 0;
+		}
+		// The root may open a few frames before its contents are populated.
+		if (guide && !overrides.length && retries < 5 && retryDelay-- <= 0) {
+			showArmaments();
+			retryDelay = retries++;
 		}
 		task = $.Schedule(0.2, sync);
 	}
 	context.disposeNative = function () {
+		if (stopWatching) stopWatching();
 		if (task !== undefined) $.CancelScheduled(task);
 		restoreShop();
 		restoreChat();

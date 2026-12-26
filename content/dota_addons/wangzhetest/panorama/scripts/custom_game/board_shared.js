@@ -46,7 +46,7 @@ function BindBoardPlayer(row)
 	var lastSteamID, lastHero, lastName = "", lastLevel, lastTitle;
 	identity.SetPanelEvent("onmouseover", function()
 	{
-		var safeName = lastName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+		var safeName = GameUI.CustomUIConfig().EscapePlayerName(lastName);
 		$.DispatchEvent("DOTAShowTextTooltip", identity, "<b>" + safeName + "</b>");
 	});
 	identity.SetPanelEvent("onmouseout", function() { $.DispatchEvent("DOTAHideTextTooltip", identity); });
@@ -58,13 +58,12 @@ function BindBoardPlayer(row)
 		var steamID = (info && info.player_steamid) || fallbackSteamID;
 		if (!steamID || steamID === "0" || steamID === "76561197960265728")
 			steamID = pid === Players.GetLocalPlayer() ? "local" : "";
-		var hero = "";
-		if (!steamID)
-		{
-			hero = info && info.player_selected_hero;
-			if (!hero && typeof Players.GetPlayerSelectedHero === "function") hero = Players.GetPlayerSelectedHero(pid);
-			if (!hero || !/^npc_dota_hero_/.test(hero)) hero = "";
-		}
+		// Players without a Steam picture still have a recognizable in-game commander.
+		var hero = info && info.player_selected_hero;
+		if (!hero && typeof Players.GetPlayerSelectedHero === "function") hero = Players.GetPlayerSelectedHero(pid);
+		if (!hero || !/^npc_dota_hero_/.test(hero)) hero = "";
+		if (hero !== lastHero || steamID !== lastSteamID)
+			identity.SetHasClass("HasBothPortraits", !!(steamID && hero));
 		if (hero !== lastHero)
 		{
 			commander.visible = !!hero;

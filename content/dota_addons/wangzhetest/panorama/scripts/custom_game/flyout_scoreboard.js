@@ -17,7 +17,8 @@
 
 	function bindRow(panel)
 	{
-		return {
+		if (!panel.FindChildTraverse("BoardIdentity") || !panel.FindChildTraverse("CommanderImage")) return null;
+		var row = {
 			panel: panel,
 			player: BindBoardPlayer(panel),
 			income: panel.FindChildTraverse("Income"),
@@ -26,14 +27,20 @@
 			score: panel.FindChildTraverse("Score"),
 			gear: panel.FindChildTraverse("Armaments")
 		};
+		return row.income && row.workers && row.tech && row.score && row.gear ? row : null;
 	}
 
 	function createRow(position)
 	{
 		var side = sideOf(position);
 		var parent = containers[side];
-		var panel = $.CreatePanel("Panel", parent, "ScoreSlot" + position);
-		panel.BLoadLayoutSnippet("ScoreLine");
+		var id = "ScoreSlot" + position;
+		var panel = parent.FindChild(id) || $.CreatePanel("Panel", parent, id);
+		if (!panel) return null;
+		panel.visible = false;
+		if (panel.BLoadLayoutSnippet("ScoreLine") === false) return null;
+		var row = bindRow(panel);
+		if (!row) return null;
 		// A reconnect can deliver a lower-numbered slot after its teammates.
 		for (var next = position + 1; next <= side * 4; next++)
 		{
@@ -41,7 +48,7 @@
 			parent.MoveChildBefore(panel, rows[next].panel);
 			break;
 		}
-		return bindRow(panel);
+		return row;
 	}
 
 	function refresh(changed)
@@ -53,7 +60,9 @@
 		for (var pos = 1; pos <= 8; pos++)
 		{
 			if (!entries[pos]) continue;
-			counts[sideOf(pos)]++;
+			// A missing snippet must not block the other team or recreate panels on every update.
+			if (rows[pos] === undefined || (!changed && !rows[pos])) rows[pos] = createRow(pos);
+			if (rows[pos]) counts[sideOf(pos)]++;
 			if (Number(entries[pos].playerid) === localID) ownSide = sideOf(pos);
 		}
 		waiting.visible = counts[1] + counts[2] === 0;
@@ -72,8 +81,7 @@
 				continue;
 			}
 			var allowed = allVisible || ownSide === sideOf(i);
-			if (changed && changed !== i && row && row.allowed === allowed) continue;
-			if (!row) row = rows[i] = createRow(i);
+			if (!row || (changed && changed !== i && row.allowed === allowed)) continue;
 			var pid = Number(data.playerid);
 			row.panel.visible = true;
 			row.panel.SetHasClass("BoardLocal", pid === localID);

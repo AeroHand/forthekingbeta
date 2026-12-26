@@ -129,11 +129,13 @@
 
 	function buildCatalog(catalog)
 	{
-		if (!catalog || !catalog.boss_levelup) return;
 		clearTooltip();
 		offers = {};
+		upgrades = null;
+		if (!catalog || !catalog.boss_levelup || !catalog.generals || !catalog.hires) return;
 		var generals = ordered(catalog.generals);
 		upgrades = CreateKingUpgrades(catalog.boss_levelup, generals, bindAction);
+		catalogDirty = false;
 		function addUnits(items, general, prefix)
 		{
 			var columns = [$(prefix + "1"), $(prefix + "2")];
@@ -143,12 +145,13 @@
 			{
 				var item = items[i];
 				var column = columns[item.col === 2 ? 1 : 0];
-				offers[item.name] = CreateRecruit(column, item, general, upgrades.commonRequirement, getRoute, bindAction);
+				var offer = CreateRecruit(column, item, general, upgrades.commonRequirement, getRoute, bindAction);
+				if (offer) offers[item.name] = offer;
+				else catalogDirty = true; // Retry missing rows on the next open. Keep other offers usable.
 			}
 		}
 		addUnits(generals, true, "#generals_column_");
 		addUnits(ordered(catalog.hires), false, "#hireshop_items_column_");
-		catalogDirty = false;
 	}
 
 	function stopClock()
@@ -172,7 +175,7 @@
 
 	function updatePlayer(data, animate)
 	{
-		if (!data || !upgrades) return;
+		if (!data || !upgrades) { player = null; return; }
 		var prev = player;
 		player = data;
 		var priceChanged = !prev || prev.gold !== data.gold || prev.crystal !== data.crystal || prev.score !== data.score;
@@ -320,13 +323,14 @@
 	$("#CloseShop").SetPanelEvent("onactivate", function() { cfg.CloseWindow(name); });
 	for (var i = 0; i < routes.length; ++i) bindRoute(routes[i], i);
 	shop.visible = body.visible = false;
-	updateViewer();
+	var stopWatching = cfg.WatchLocalPlayer(updateViewer);
 
 	var shopListener = CustomNetTables.SubscribeNetTableListener("crystal_shop", onShopData);
 	var viewerListener = GameEvents.Subscribe("game_rules_state_change", updateViewer);
 	root.disposeShop = function()
 	{
 		releaseWindow();
+		stopWatching();
 		CustomNetTables.UnsubscribeNetTableListener(shopListener);
 		GameEvents.Unsubscribe(viewerListener);
 		if (closeTimer !== null) $.CancelScheduled(closeTimer);

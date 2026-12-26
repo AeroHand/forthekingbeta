@@ -42,10 +42,15 @@ class Panel {
     return this;
   }
   BLoadLayoutSnippet(name) {
+    if (this.layoutFailed) return false;
     const snippet = scoreboard.match(new RegExp('<snippet name="' + name + '">([\\s\\S]*?)</snippet>'));
     this.load(snippet[1]);
   }
-  BLoadLayout(url) { this.load(source("layout", url.split("/").pop())); }
+  BLoadLayout(url) {
+    if (this.layoutFailed) return false;
+    this.load(source("layout", url.split("/").pop()));
+    return true;
+  }
   FindChild(id) { return this.children.find(child => child.id === id); }
   FindChildTraverse(id) {
     for (const child of this.children) {
@@ -73,7 +78,7 @@ function check(language, { dynamicKeys, earlyResults }) {
   const cfg = {}, events = {}, commands = {}, keys = {};
   const tables = { scoreboard: {}, player_state: {} }, listeners = new Set(), timers = [];
   let state = DOTA_GameState.DOTA_GAMERULES_STATE_HERO_SELECTION;
-  let spectator = false, worldClick, tooltip;
+  let spectator = false, worldClick, tooltip, layoutFailed = false;
   const api = {
     $: { Schedule(delay, fn) { assert.equal(delay, 0); timers.push(fn); } },
     DOTA_GameState,
@@ -120,10 +125,19 @@ function check(language, { dynamicKeys, earlyResults }) {
   function load(name, root = new Panel().load(xml(name).replace(/<snippets>[\s\S]*?<\/snippets>/, ""))) {
     const find = id => root.FindChildTraverse(id);
     const $ = Object.assign(selector => find(selector.slice(1)), {
-      GetContextPanel: () => root, CreatePanel: (type, parent, id) => parent.add(id),
+      GetContextPanel: () => root, CreatePanel(type, parent, id) {
+        const panel = parent.add(id);
+        panel.layoutFailed = layoutFailed;
+        return panel;
+      },
       DispatchEvent(event, target, text) { tooltip = text; },
       Localize: (key, target) => words[key.slice(1)].replace("{s:team}", target?.team),
-      Schedule: (delay, fn) => timers.push(fn),
+      Schedule(delay, fn) { timers.push(fn); return fn; },
+      CancelScheduled(fn) {
+        const index = timers.indexOf(fn);
+        assert.notEqual(index, -1, "cancelled an expired timer");
+        timers.splice(index, 1);
+      },
     });
     const context = vm.createContext({ ...api, $ });
     for (const [, filename] of xml(name).matchAll(/scripts\/custom_game\/(\w+\.js)"/g))
@@ -165,6 +179,10 @@ function check(language, { dynamicKeys, earlyResults }) {
   join(5, 7); join(1, 0); // Local player 7 occupies the first Dire slot.
   assert.equal(cell(5, "BoardAvatar").steamid, "local");
   assert.equal(cell(5, "CommanderImage").visible, false);
+  api.Players.GetPlayerSelectedHero = pid => pid === 7 ? "npc_dota_hero_furion" : "";
+  join(5, 7);
+  assert.equal(cell(5, "CommanderImage").heroname, "npc_dota_hero_furion");
+  assert.ok(cell(5, "BoardIdentity").classes.has("HasBothPortraits"));
   assert.equal(cell(1, "CommanderImage").heroname, "npc_dota_hero_kunkka");
   assert.equal(cell(1, "BoardAvatar").visible, false);
   join(1, 6);
@@ -206,6 +224,17 @@ function check(language, { dynamicKeys, earlyResults }) {
   assert.equal(find("ScoreSlot2"), row);
   assert.equal(find("Team1Rows").children.length, 3);
   assert.equal(listeners.size, 0);
+  layoutFailed = true;
+  press("J");
+  join(4, 3);
+  assert.equal(find("ScoreSlot4").visible, false);
+  assert.equal(find("ScoreSlot2").visible, true);
+  release("J");
+  layoutFailed = false;
+  find("ScoreSlot4").layoutFailed = false;
+  press("J");
+  assert.equal(cell(4, "Income").text, 400);
+  release("J");
 
   spectator = false;
   rank("RankboardButton").onactivate();
@@ -231,13 +260,18 @@ function check(language, { dynamicKeys, earlyResults }) {
   press("K");
   assert.ok(cfg.IsWindowOpen("crystal_shop"));
   if (earlyResults) finish(results);
-  const end = load("end_screen").find;
+  const { root: resultRoot, find: end } = load("end_screen");
   assert.ok(!cfg.IsWindowOpen("crystal_shop"));
-  timers.forEach(fn => fn());
+  load("end_screen", resultRoot);
   if (!earlyResults) {
-    assert.ok(end("NoResults").visible);
+    assert.equal(timers.length, 1, "only the current results panel may schedule a fallback");
+    if (dynamicKeys) {
+      timers.shift()();
+      assert.ok(end("NoResults").visible);
+    }
     finish(results);
   }
+  assert.equal(timers.length, 0, "a complete result must release its fallback timer");
   assert.ok(end("MatchResults").visible && !end("NoResults").visible);
   assert.ok(end("EndScreenVictory").text.includes(words.Team2Name));
   const mine = id => end("ResultSlot2_1").FindChildTraverse(id);
@@ -255,6 +289,12 @@ function check(language, { dynamicKeys, earlyResults }) {
   assert.equal(end("Team1").visible, false);
   press("J"); press("K");
   assert.ok(!cfg.IsWindowOpen("flyout_scoreboard") && !cfg.IsWindowOpen("crystal_shop"));
+  // A client missing the separately compiled row layout must still be able to exit.
+  layoutFailed = true;
+  const failed = load("end_screen").find;
+  assert.ok(failed("EndScreenWindow").classes.has("Ready"));
+  assert.ok(failed("CloseButton").visible);
+  assert.ok(!failed("MatchResults").visible && failed("NoResults").visible);
 }
 
 check("schinese", { dynamicKeys: true, earlyResults: true });

@@ -3,6 +3,7 @@
 (function()
 {
 	var host = $.GetContextPanel();
+	var cfg = GameUI.CustomUIConfig();
 	if (host.disposeRoster) host.disposeRoster();
 	// Panorama may retain the old root classes across a live layout reload.
 	host.SetHasClass("WzPanel", false);
@@ -88,7 +89,7 @@
 
 	function canChoose()
 	{
-		return showing && choosing && !choice.submitted && Game.GameStateIs(PRE_GAME) &&
+		return showing && choosing && !choice.submitted && !cfg.IsLocalObserver() && Game.GameStateIs(PRE_GAME) &&
 			player === Players.GetLocalPlayer() && ownsBase(base) && Entities.IsStunned(base);
 	}
 
@@ -139,11 +140,10 @@
 			{
 				var id = "BuildSlot" + kind;
 				var slot = list.GetChildCount() > j ? list.GetChild(j) : null;
-				if (!slot)
-				{
-					slot = $.CreatePanel("Panel", list, id);
-					slot.BLoadLayout("file://{resources}/layout/custom_game/action_bar_ability.xml", false, false);
-				}
+				if (!slot) slot = $.CreatePanel("Panel", list, id);
+				if (!slot) return false;
+				if (!slot.BindBuild) slot.BLoadLayout("file://{resources}/layout/custom_game/action_bar_ability.xml", false, false);
+				if (!slot.BindBuild || !slot.UpdateBuild || !slot.HideBuildTooltip) return false;
 				slots[j] = slot;
 			}
 			slots[j].BindBuild(base, seen[kind], choosing, kind, toggle);
@@ -162,7 +162,7 @@
 		var seconds = Math.max(0, Math.ceil(time));
 		if (syncedTime === seconds) return;
 		syncedTime = seconds;
-		clock.text = Math.floor(seconds / 60) + ":" + (seconds % 60 < 10 ? "0" : "") + (seconds % 60);
+		clock.text = GameUI.CustomUIConfig().ClockText(seconds);
 		root.SetHasClass("EndingSoon", seconds <= 5);
 	}
 
@@ -182,6 +182,7 @@
 			if (Game.GameStateIsAfter(PRE_GAME)) dispose();
 			return;
 		}
+		if (cfg.IsLocalObserver() || player !== Players.GetLocalPlayer()) return enter();
 
 		var portrait = Players.GetLocalPlayerPortraitUnit();
 		var unit = findBase(portrait);
@@ -226,29 +227,44 @@
 
 	function invalidate()
 	{
+		if (playerListener === null) return;
 		if (layoutDirty && timer !== null) return;
 		layoutDirty = true;
 		if (timer !== null) $.CancelScheduled(timer);
 		timer = $.Schedule(0, refresh);
 	}
 
-	function dispose()
+	function leave()
 	{
 		hide();
 		if (timer !== null) $.CancelScheduled(timer);
 		timer = null;
-		for (var i = 0; i < subscriptions.length; i++) GameEvents.Unsubscribe(subscriptions[i]);
-		subscriptions = [];
 		if (playerListener !== null) CustomNetTables.UnsubscribeNetTableListener(playerListener);
 		playerListener = null;
+		base = -1;
+		attempts = 0;
+		layoutDirty = true;
+	}
+
+	function dispose()
+	{
+		leave();
+		for (var i = 0; i < subscriptions.length; i++) GameEvents.Unsubscribe(subscriptions[i]);
+		subscriptions = [];
 	}
 
 	function enter()
 	{
 		if (Game.GameStateIsAfter(PRE_GAME)) return dispose();
-		if (!Game.GameStateIs(PRE_GAME) || playerListener !== null) return;
-		player = Players.GetLocalPlayer();
-		if (GameUI.CustomUIConfig().IsLocalObserver() || !Players.IsValidPlayerID(player)) return;
+		if (!Game.GameStateIs(PRE_GAME)) return;
+		var id = Players.GetLocalPlayer();
+		if (cfg.IsLocalObserver()) return leave();
+		if (playerListener !== null && player === id) return;
+		leave();
+		player = id;
+		if (choice.player !== undefined && choice.player !== player)
+			host.rosterChoice = choice = { picks: {}, submitted: false };
+		choice.player = player;
 		var playerKey = "p_" + player;
 		playerListener = CustomNetTables.SubscribeNetTableListener("player_state", function(table, key, data)
 		{
@@ -257,21 +273,23 @@
 			costsDirty = true;
 		});
 		playerState = CustomNetTables.GetTableValue("player_state", playerKey);
-		// If entity replication ran late, a new local selection can retry discovery once.
-		// Global ability broadcasts must never restart the initial eight-scan loop.
-		subscriptions.push(GameEvents.Subscribe("dota_player_update_selected_unit", function()
-		{
-			if (base < 0 && !choice.submitted && attempts >= discoveryLimit) attempts = discoveryLimit - 1;
-			invalidate();
-		}));
-		["dota_portrait_ability_layout_changed",
-			"dota_player_update_query_unit", "dota_ability_changed", "dota_hero_ability_points_changed"]
-			.forEach(function(event) { subscriptions.push(GameEvents.Subscribe(event, invalidate)); });
 		refresh();
 	}
 
 	host.disposeRoster = dispose;
 	confirm.SetPanelEvent("onactivate", submit);
 	subscriptions.push(GameEvents.Subscribe("game_rules_state_change", enter));
+	subscriptions.push(GameEvents.Subscribe("player_team", enter));
+	// A new selection may resolve a late player ID or base. Never restart the
+	// initial eight-scan loop in response to global ability broadcasts.
+	subscriptions.push(GameEvents.Subscribe("dota_player_update_selected_unit", function()
+	{
+		if (playerListener === null || cfg.IsLocalObserver() || player !== Players.GetLocalPlayer()) return enter();
+		if (base < 0 && !choice.submitted && attempts >= discoveryLimit) attempts = discoveryLimit - 1;
+		invalidate();
+	}));
+	["dota_portrait_ability_layout_changed", "dota_player_update_query_unit",
+		"dota_ability_changed", "dota_hero_ability_points_changed"]
+		.forEach(function(event) { subscriptions.push(GameEvents.Subscribe(event, invalidate)); });
 	enter();
 })();

@@ -11,7 +11,7 @@ const read = (folder, file) => fs.readFileSync(path.join(base, folder, "custom_g
 const layout = read("layout", "crystalshop.xml");
 const commands = {}, bindings = {}, cfg = {}, sent = [];
 const listeners = new Set(), timers = new Set();
-let nativeOpen = true, now = 10, worldClick, tip;
+let nativeOpen = true, now = 10, worldClick, tip, missing;
 
 // Only IDs and input targets matter here. Use the actual layouts to catch stale IDs.
 function targets(xml) {
@@ -38,7 +38,11 @@ const $ = Object.assign(selector => ui[selector.slice(1)], {
   CancelScheduled: task => timers.delete(task),
   CreatePanel(type, parent, id) {
     return {
-      BLoadLayout(url) { ui[id] = targets(read("layout", url.split("/").pop())); },
+      BLoadLayout(url) {
+        if (id === missing) return false;
+        ui[id] = targets(read("layout", url.split("/").pop()));
+        return true;
+      },
       FindChildTraverse(key) { return ui[id][key]; },
     };
   },
@@ -160,4 +164,25 @@ pressK();
 assert.equal(cfg.IsWindowOpen("crystal_shop"), false);
 ui.CrystalShop_Button.onactivate();
 assert.equal(cfg.IsWindowOpen("crystal_shop"), true);
+missing = "general_1";
+publish("crystal_shop", "catalog", catalog);
+assert.equal(ui.ShopContent.visible, true);
+ui.item_hire_1.Offer.oncontextmenu();
+assert.equal(sent.at(-1)[1].ItemName, "item_hire_1");
+pressK();
+missing = undefined;
+pressK();
+ui.general_1.Offer.oncontextmenu();
+assert.equal(sent.at(-1)[1].ItemName, "general_1");
+publish("player_state", "p_7", null);
+assert.equal(ui.ShopContent.visible, false, "lost player state must invalidate stale prices and input");
+publish("player_state", "p_7", poor);
+assert.equal(ui.ShopContent.visible, true);
+const before = sent.length;
+publish("crystal_shop", "catalog", null);
+assert.equal(ui.ShopWaiting.visible, true);
+ui.general_1.Offer.oncontextmenu();
+assert.equal(sent.length, before);
+publish("crystal_shop", "catalog", catalog);
+assert.equal(ui.ShopContent.visible, true);
 console.log("Crystal shop input, server payloads, stock and reopen checks passed.");

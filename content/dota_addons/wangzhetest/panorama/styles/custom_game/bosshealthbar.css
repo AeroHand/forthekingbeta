@@ -91,6 +91,9 @@
 
 .KingLevel Label
 {
+	max-width: 60px;
+	white-space: nowrap;
+	text-overflow: shrink;
 	align: center center;
 	text-align: center;
 	color: #c6d1d2;

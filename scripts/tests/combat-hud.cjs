@@ -52,8 +52,9 @@ function start(layout) {
   const ui = {};
   const xml = read("layout", layout + ".xml");
   for (const [, id] of xml.matchAll(/\bid="([^"]+)"/g)) ui[id] = new Panel(id, host);
-  const cfg = {}, jobs = new Set(), commands = new Map(), keys = {}, disabled = [], sounds = [], sent = [];
-  const state = { time: 80, stage: 5, portrait: 1, hp: 100, data: {} };
+  // Previous versions left this marker on the config, without the HUD or keybinding APIs.
+  const cfg = { __wzInitLoaded: true }, jobs = new Set(), commands = new Map(), keys = {}, disabled = [], sounds = [], sent = [];
+  const state = { time: 80, stage: 5, portrait: 1, hp: 100, data: {}, player: 0 };
   const events = new Map(), tables = new Map();
   function subscribe(map, name, fn) {
     const id = Symbol(name);
@@ -86,7 +87,7 @@ function start(layout) {
       AddCommand(name, fn) { assert.ok(!commands.has(name)); commands.set(name, fn); },
       CreateCustomKeyBind(key, cmd) { keys[key] = cmd; }
     },
-    Players: { GetLocalPlayer: () => 0, GetTeam: () => 2, GetPlayerName: () => "<A&B>",
+    Players: { GetLocalPlayer: () => state.player, GetTeam: () => 2, GetPlayerName: () => "<A&B>",
       IsSpectator: () => !!state.spectator, GetLocalPlayerPortraitUnit: () => state.portrait },
     Entities: { IsValidEntity: id => id > 0, GetHealth: () => state.hp, GetMaxHealth: () => 100,
       GetUnitName: id => id === 7 ? "npc_dummy_build_base" : "npc_unit" },
@@ -112,6 +113,7 @@ function start(layout) {
 {
   const t = start("playerstates");
   const { hud, root, ui, cfg, state } = t;
+  assert.deepEqual([0, 9, 60, 61].map(cfg.ClockText), ["0:00", "0:09", "1:00", "1:01"]);
   const crystal = new Panel("CrystalShop", root);
   const chat = new Panel("HudChat", hud);
   const gold = new Panel("GoldLabel", new Panel("ShopButton", hud));
@@ -135,6 +137,8 @@ function start(layout) {
   assert.equal(ui.FallbackGold.visible, true);
   assert.equal(ui.Food.BHasClass("AtCap"), false);
   gold.invalid = false;
+  t.tick();
+  assert.equal(ui.FallbackGold.visible, false, "the native gold label can return without a phase change");
   t.event("game_rules_state_change");
   state.portrait = 7;
   t.event("dota_player_update_selected_unit");
@@ -187,17 +191,21 @@ function start(layout) {
   t.tick();
   assert.deepEqual(guide.style, {}, "unknown grid must keep stock UI");
   assert.deepEqual(chat.style, {});
-  state.native = false;
-  t.tick();
   addRow(23);
-  state.native = true;
   t.tick();
-  assert.equal(guide.style.visibility, "collapse");
+  assert.equal(guide.style.visibility, "collapse", "recover rows created after native shop opened");
   assert.equal(basic.GetChild(0).FindChild("ShopItemsHeader").text, "#WzOffensePassive");
   shop.AddClass("ShopV2");
   t.tick();
   assert.deepEqual(guide.style, {});
   assert.equal(basic.GetChild(0).FindChild("ShopItemsHeader").text, "native");
+  state.spectator = true;
+  t.event("player_team");
+  assert.equal(root.BHasClass("WzSpectator"), true);
+  assert.equal(ui.ResourceDock.BHasClass("HasState"), false);
+  state.spectator = false;
+  t.event("player_team");
+  assert.equal(ui.ResourceDock.BHasClass("HasState"), true);
   state.stage = 6;
   t.tick();
   assert.equal(t.jobs.size, 0);
@@ -244,7 +252,7 @@ function start(layout) {
   assert.equal(t.ui.TeamScore2.text, "");
   t.ui.TeamAllScore1.onmouseover();
   assert.match(t.state.tooltip, /&lt;A&amp;B&gt;/);
-  assert.equal(t.ui.LevelNumber1.text, "Lv. 6");
+  assert.equal(t.ui.LevelNumber1.text, "#WzUpgrades 6");
   assert.equal(t.ui.LifeCount2.text, "×2");
   t.state.hp = 23;
   t.tick();
@@ -269,13 +277,34 @@ function start(layout) {
   button.onactivate();
   assert.deepEqual(t.sent, ["set_boss_controllable"]);
   t.event("updatebosscontrollable", { team: 2, player: 0 });
+  button.onmouseover();
+  assert.match(t.state.tooltip, /&lt;A&amp;B&gt;/);
   t.event("updatebosscontrollable", { team: 3, player: 1 });
   t.load("BossControl");
   assert.equal(button.BHasClass("Selected"), true);
   t.state.spectator = true;
-  t.load("BossControl");
+  button.onactivate();
+  assert.equal(t.sent.length, 1);
+  t.event("player_team");
   assert.equal(button.visible, false);
   assert.equal(t.tables.size, 0);
+}
+
+{
+  const t = start("PlayerTools");
+  t.state.player = -1;
+  t.load("PlayerTools");
+  assert.equal(t.ui.PlayerToolsButton.visible, false);
+  t.state.player = 0;
+  t.event("dota_player_update_selected_unit");
+  t.ui.PlayerToolsButton.onactivate();
+  assert.equal(t.ui.PlayerTools.BHasClass("Open"), true);
+  t.ui.ShowRealDamageToggle.onselect();
+  t.state.spectator = true;
+  t.ui.ShowRealDamageToggle.ondeselect();
+  t.event("player_team");
+  assert.equal(t.ui.PlayerTools.BHasClass("Open"), false);
+  assert.deepEqual(t.sent, ["update_player_settings"]);
 }
 
 {

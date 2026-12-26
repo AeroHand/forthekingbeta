@@ -198,6 +198,33 @@
 	height: 100%;
 }
 
+.HasBothPortraits .BoardPortrait
+{
+	width: 48px;
+	height: 46px;
+	background-color: transparent;
+	border-width: 0px;
+	box-shadow: none;
+}
+
+.HasBothPortraits #CommanderImage
+{
+	width: 40px;
+	height: 40px;
+	background-color: #090e11;
+	border: 1px solid #526168;
+}
+
+.HasBothPortraits #BoardAvatar
+{
+	width: 21px;
+	height: 21px;
+	align: right bottom;
+	background-color: #151d21;
+	border: 1px solid #8a999f;
+	box-shadow: fill #000000bb 0px 1px 4px 1px;
+}
+
 .BoardNames
 {
 	width: fill-parent-flow( 1 );

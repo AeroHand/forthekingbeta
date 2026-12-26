@@ -4,14 +4,18 @@
 function CreateRecruit(parent, item, general, commonRequirement, getRoute, bindAction)
 {
 	var panel = $.CreatePanel("Panel", parent, item.name);
-	panel.BLoadLayout("file://{resources}/layout/custom_game/" + (general ? "general.xml" : "hireshop_item.xml"), false, false);
+	if (!panel) return null;
+	panel.visible = false;
+	if (panel.BLoadLayout("file://{resources}/layout/custom_game/" + (general ? "general.xml" : "hireshop_item.xml"), false, false) === false) return null;
 	var button = panel.FindChildTraverse("Offer");
 	var stockLabel = panel.FindChildTraverse("Stock");
 	var timer = panel.FindChildTraverse("RestockTime");
 	var fill = panel.FindChildTraverse("RestockFill");
 	var title = $.Localize("#" + item.name);
 	var directory = general ? "generals/" : "custom_game/hireshop/";
-	panel.FindChildTraverse("Portrait").SetImage("file://{images}/" + directory + item.name + ".png");
+	var portrait = panel.FindChildTraverse("Portrait");
+	if (!button || !stockLabel || !timer || !fill || !portrait) return null;
+	portrait.SetImage("file://{images}/" + directory + item.name + ".png");
 	panel.FindChildTraverse("UnitName").text = title;
 
 	var gold = panel.FindChildTraverse("GoldCost");
@@ -104,10 +108,11 @@ function CreateRecruit(parent, item, general, commonRequirement, getRoute, bindA
 			timer.visible = stock <= 0;
 			fill.visible = seconds > 0;
 			if (seconds > 0) fill.style.width = Math.min(100, seconds * 100 / Math.max(1, item.stock_time)) + "%";
-			if (stock <= 0) timer.text = seconds ? Math.floor(seconds / 60) + ":" + ("0" + seconds % 60).slice(-2) : "…";
+			if (stock <= 0) timer.text = seconds ? GameUI.CustomUIConfig().ClockText(seconds) : "…";
 		}
 		return seconds > 0;
 	}
 
+	panel.visible = true;
 	return { updatePlayer: updatePlayer, updateStock: updateStock, updateTime: updateTime };
 }

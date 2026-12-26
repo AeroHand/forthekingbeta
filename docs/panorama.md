@@ -29,11 +29,15 @@
 
 计分板遮蔽属于显示规则。现有 NetTable 会复制到客户端，不能把隐藏列当作保密措施。涉及真正私有的数据应另行设计服务端协议。
 
+顶部“强化”是两侧各自的攻击、生命与回复升级之和，和原生单位等级无关。指挥官等级与称号在资源栏。计分板和结算优先显示实际指挥官，已有 Steam 头像作为角标保留。缺少角色信息时回退到账号图像或原生占位图。
+
 旁观者不占阵营位置。枚举对战者时跳过空号和非对战队伍，不能用人数作为玩家 ID 上界。观战和实时旁观入口均不开放玩家操作。国王控制只在收到本队的 `updatebosscontrollable` 后高亮。[玩家重连](../game/dota_addons/wangzhetest/scripts/vscripts/mode/lifecycle.lua)会恢复附属建筑归属，并向该玩家单独补发己方控制者。同帧的多个重连只扫描一次全图特效。
 
 [窗口管理](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/init.js)集中注册窗口、战场点击路由和键位。按住 J 查看，松开关闭，K 切换商店。Tools 跨局保留控制台命令名，英雄选择结束又会重建键位。每局只注册一组命令，阶段切换时重绑同一组。热更新通过面板保存的清理函数解除旧监听和计时器。关窗后停掉窗口专属工作，重新打开时先读当前快照。
 
 结算是 Lua 动态创建的 HUD。[国王最后一次死亡](../game/dota_addons/wangzhetest/scripts/vscripts/UNITS/king.lua)可能只有强制击杀后的下一帧检查能观察到。它和常规死亡事件汇合到 [OnKingKilled](../game/dota_addons/wangzhetest/scripts/vscripts/mode/entities.lua)，保证只结算一次。常驻脚本缓存本局结果，布局就绪后交给渲染函数，允许数据先于面板到达。重连错过一次性事件时保留退出入口，显示数据不可用。
+
+星数按 [结算脚本](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/end_screen.js) 中的本局人数和服务端 MVP 分值换算。是否展示积分取服务端最终的 `rank_mode`，还受参战人数、回合、测试模式和离场判定影响。[旧规则笔记](../game/dota_addons/wangzhetest/scripts/vscripts/develop_rule.txt)中的固定星级区间、等人数要求与运行代码有差异。维护显示时以实际下发数据和现有计算为准，修改计分规则需单独决定。
 
 ## 素材与排版
 

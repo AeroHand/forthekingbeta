@@ -8,15 +8,44 @@
 	cfg.IsLocalObserver = function()
 	{
 		var id = Players.GetLocalPlayer();
-		return id < 0 || Players.IsSpectator(id) ||
+		return id < 0 || (typeof Players.IsValidPlayerID === "function" && !Players.IsValidPlayerID(id)) || Players.IsSpectator(id) ||
 			(typeof Players.IsLocalPlayerLiveSpectating === "function" && Players.IsLocalPlayerLiveSpectating());
 	};
 
-	if (cfg.__wzInitLoaded)
+	cfg.EscapePlayerName = function(name)
+	{
+		return (name || "—").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+	};
+	cfg.ClockText = function(seconds)
+	{
+		return Math.floor(seconds / 60) + ":" + ("0" + seconds % 60).slice(-2);
+	};
+
+	// A layout can be created while the local player is still unassigned on reconnect.
+	cfg.WatchLocalPlayer = function(notify)
+	{
+		var previous, team;
+		function sync()
+		{
+			var id = cfg.IsLocalObserver() ? -1 : Players.GetLocalPlayer();
+			var side = id >= 0 && typeof Players.GetTeam === "function" ? Players.GetTeam(id) : -1;
+			if (previous === id && team === side) return;
+			previous = id;
+			team = side;
+			notify(id, side);
+		}
+		var listeners = ["game_rules_state_change", "player_team", "dota_player_update_selected_unit"]
+			.map(function(name) { return GameEvents.Subscribe(name, sync); });
+		sync();
+		return function() { listeners.forEach(function(id) { GameEvents.Unsubscribe(id); }); };
+	};
+
+	// The older window-only manifest also set __wzInitLoaded. Check capabilities on live upgrades.
+	if (cfg.BindHud && cfg.RegisterEndScreen)
 	{
 		return;
 	}
-	cfg.__wzInitLoaded = true;
+	if (cfg.CloseAllWindows) cfg.CloseAllWindows();
 
 	var m_Windows = {};
 	var m_MouseHandlers = [];

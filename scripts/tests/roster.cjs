@@ -91,6 +91,7 @@ function start(options = {}) {
     GetChildCount() { return Object.keys(this.ids).length; }
     GetChild(i) { return Object.values(this.ids)[i]; }
     BLoadLayout(url) {
+      if (state.missingSlot && url.includes("action_bar_ability")) return false;
       this.template = templates[path.basename(url, ".xml")];
       for (const id of this.template.ids) this.ids[id] = new Panel();
       this.reload();
@@ -275,6 +276,37 @@ assert.equal(decisions, 93);
   t.finish();
 }
 
+{
+  const t = start({ player: -1 });
+  assert.equal(t.active(), false);
+  t.state.player = 1;
+  t.emit("dota_player_update_selected_unit");
+  assert.equal(t.active(), true);
+  t.slot("W").reload();
+  t.pick("W");
+  assert.equal(t.slot("W").classes.Marked, true);
+  t.state.live = true;
+  t.confirm();
+  assert.equal(t.sent.length, 0);
+  t.tick();
+  assert.equal(t.active(), false);
+  assert.equal(t.net.size + t.timers.size, 0);
+  t.state.live = false;
+  t.emit("player_team");
+  assert.equal(t.active(), true);
+  t.confirm();
+  assert.equal(t.sent[0][1].W, 1);
+  t.finish();
+}
+{
+  const t = start({ missingSlot: true });
+  assert.equal(t.active(), false);
+  t.state.missingSlot = false;
+  t.tick();
+  assert.equal(t.active(), true);
+  assert.equal(t.ui.RosterSlots.GetChildCount(), 8);
+  t.finish();
+}
 for (const options of [{ phase: PRE + 1 }, { player: -1 }, { player: 15 }, { spectator: true }, { live: true },
                        { blocked: true }, { base: -1 }, { locked: false }]) {
   const t = start(options);
