@@ -2,6 +2,7 @@ if BuildSwap == nil then
 	BuildSwap = {}
 end
 
+local construction = require("building/construction")
 local OFFMAP_POS = Vector(0, 0, -5000)
 local REMOVE_DELAY = 0.03
 local STONEHOLD_DELAY = 2.6
@@ -97,10 +98,8 @@ end
 -- Matches the verified SaleBuild safety pattern: neutralize old unit immediately,
 -- spawn and initialize replacement, then remove old unit after 0.03s.
 function BuildSwap:Replace(keys)
-	local oldUnit = keys and keys.caster
-	if not IsValidEntity(oldUnit) or oldUnit._swapping or oldUnit._selling or oldUnit._buildRolledBack then
-		return nil
-	end
+	if not construction.CanFinishBuild(keys) then return nil end
+	local oldUnit = keys.caster
 
 	local unitName = keys.UnitName
 	if type(unitName) ~= "string" or unitName == "" then
@@ -148,8 +147,7 @@ function BuildSwap:Replace(keys)
 		rollbackOldUnit(oldUnit, buildPoint, hadBuildBase)
 		if ability and oldUnit._reservedBuild == ability then
 			-- Stop 在替换期间触发的中断被屏蔽。先恢复旧单位，再退还这次建造的消耗。
-			require("building/construction").CancelBuild(keys)
-			oldUnit._buildRolledBack = true
+			construction.CancelBuild(keys)
 		end
 		return nil
 	end

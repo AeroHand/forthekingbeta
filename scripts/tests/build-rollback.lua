@@ -28,10 +28,13 @@ require("systems/unit_spawn")
 require("systems/build_swap")
 
 local point = Vector(80, 16, 120)
-local ability = {
-	GetManaCost = function() return 1 end, GetGoldCost = function() return 125 end,
-	GetLevel = function() return 1 end, GetAbilityName = function() return "Q1_00" end,
-}
+local function buildAbility(name, cost, food)
+	return {
+		GetManaCost = function() return food end, GetGoldCost = function() return cost end,
+		GetLevel = function() return 1 end, GetAbilityName = function() return name end,
+	}
+end
+local ability = buildAbility("Q1_00", 125, 1)
 local unit = {
 	base = true, point = point,
 	GetPlayerOwnerID = function() return 0 end, GetTeamNumber = function() return 2 end,
@@ -46,6 +49,7 @@ local unit = {
 	Stop = function(self) build.CancelBuild({caster = self, ability = ability}) end,
 }
 local keys = { caster = unit, ability = ability, UnitName = "npc_unit_Q1_00_BZ" }
+local nextBuild = { caster = unit, ability = buildAbility("G1_00", 325, 2), UnitName = "npc_unit_G1_00_BZ" }
 local function restored()
 	assert(not unit._selling and not unit._swapping and unit.point == point and unit.base and not unit.hidden)
 	assert(player.Score == 400 and player.CurFood == 3 and #player.NewBuild == 0 and player.hex_Q3)
@@ -63,13 +67,47 @@ for i = 1, 2 do
 	assert(balance == 575 and refunds == i and attempts == i, "late interrupt or duplicate replacement")
 end
 
-balance = balance - 125
-build.conditions(keys)
+-- Q1 的失败已退款。迟到的取消和完成都不能动用 G1 的预占。
+balance = balance - 325
+build.conditions(nextBuild)
 build.CancelBuild(keys)
-assert(balance == 575 and refunds == 3)
+assert(balance == 250 and player.CurFood == 5 and refunds == 2, "late Q1 cancel changed G1 resources")
+BuildSwap_Replace(keys)
+assert(attempts == 2 and unit._reservedBuild == nextBuild.ability, "late Q1 success attempted to replace G1")
+build.CancelBuild(nextBuild)
+build.CancelBuild(nextBuild)
+build.CancelBuild(keys)
+BuildSwap_Replace(nextBuild)
+restored()
+assert(balance == 575 and refunds == 3 and attempts == 2, "settled reservation was reused")
 sale.SaleBuild({caster = unit})
 restored()
 sale.NiCeSuccess({caster = unit, target = unit})
 restored()
 assert(attempts == 4 and refunds == 3 and balance == 575)
-print("PASS nil spawn: retry, refund once, late cancel, sale and commander recovery")
+
+-- 兼容重载前已开始、没有记录预占技能的建造。
+unit._reservedBuild, unit._buildRolledBack = nil, nil
+balance, player.CurFood = balance - 125, player.CurFood + 1
+build.CancelBuild(keys)
+restored()
+assert(balance == 575 and refunds == 4, "legacy cancellation rejected")
+unit._reservedBuild, unit._buildRolledBack = nil, nil
+BuildSwap_Replace(keys)
+restored()
+assert(attempts == 5 and refunds == 4, "legacy replacement rejected or refunded an untracked cast")
+
+-- R8 升级同时触发人口和固守限制。即使两个 Stop 都同步中断，也只退一次。
+local tower = { caster = unit, ability = buildAbility("R8_10", 400, 2) }
+local errors, stops = {}, 0
+BTFGeneral = { ShowError = function(_, _, message) errors[#errors + 1] = message end }
+function unit:Stop()
+	stops = stops + 1
+	build.CancelBuild(tower)
+end
+balance, player.FullFood, player.Abhere = balance - 400, 4, true
+build.conditions(tower)
+restored()
+assert(stops == 2 and errors[1] == "#NoEnoughFood" and errors[2] == "#NoTowerAfterGushou")
+assert(balance == 575 and refunds == 5, "two simultaneous restrictions refunded the same cast twice")
+print("PASS nil spawn: retry, refund once, stale callbacks, legacy casts, sale and commander recovery")

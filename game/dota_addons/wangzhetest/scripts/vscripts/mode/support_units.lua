@@ -1,9 +1,5 @@
 local Support = {}
-local buildings = {
-    {field = "Lib", name = "npc_dummy_lib", marker = 4},
-    {field = "Pig", name = "npc_dummy_pig", marker = 3},
-    {field = "Banner", name = "npc_dummy_banner", marker = 2},
-}
+local buildings = require("config/support_units")
 
 function Support.spawn(position, player)
     local pid = player.playerid

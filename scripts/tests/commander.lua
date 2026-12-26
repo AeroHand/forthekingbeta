@@ -217,4 +217,19 @@ finished.phase = 11
 finished.reconnect()
 assert(finished.draws == 0 and not finished.pending and finished.state.Hero == nil)
 
+-- 预载可能跨过结算边界。既不能新发英雄，也不能补授权限。
+for _, phase in ipairs({11, 12}) do
+    for _, existing in ipairs({false, true}) do
+        local s = setup()
+        s.result = hero()
+        s.reconnect()
+        assert(s.pending and s.state._creatingHero)
+        s.phase = phase
+        if existing then s.selected = s.result end
+        s.finish()
+        assert(not s.state._creatingHero and s.state.Hero == nil)
+        assert(s.creates == 0 and s.result.grants == 0, "commander granted after postgame")
+    end
+end
+
 print("Commander selection, reconnect and deferred creation passed")

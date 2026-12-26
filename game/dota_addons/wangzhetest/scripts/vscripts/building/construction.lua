@@ -59,13 +59,21 @@ function Construction.conditions(keys)
 	end
 end
 
-function Construction.CancelBuild(keys)
-	local oldBuild = keys.caster
+function Construction.CanFinishBuild(keys)
+	local oldBuild = keys and keys.caster
 	-- 出售与替换会主动 Stop，不能把它们当作玩家中断再次退款。
 	if not IsValidEntity(oldBuild) or oldBuild._swapping or oldBuild._selling or oldBuild._buildRolledBack then
-		return
+		return false
 	end
+	-- 热载前开始的建造没有预占记录。已记录时只接受当前技能的中断或完成。
+	return oldBuild._reservedBuild == nil or oldBuild._reservedBuild == keys.ability
+end
+
+function Construction.CancelBuild(keys)
+	if not Construction.CanFinishBuild(keys) or not keys.ability then return end
+	local oldBuild = keys.caster
 	oldBuild._reservedBuild = nil
+	oldBuild._buildRolledBack = true
 	local pid = oldBuild:GetPlayerOwnerID()
 	local position = PlayerCalc:GetPlayerPositionByID(pid)
 	local ability = keys.ability

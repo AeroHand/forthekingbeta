@@ -24,7 +24,7 @@ local function run(cached)
         return {
             generals = { general_6 = {gold_cost = 5, lumber_cost = 30, need_score = 5000, stock_time = 10} },
             hires = {
-                item_hire_1 = {gold_cost = 3, lumber_cost = 20, income = 2, max_stock = 3, stock_time = 6},
+                item_hire_1 = {gold_cost = 3, lumber_cost = 20, need_score = 5, income = 2, max_stock = 3, stock_time = 6},
                 item_hire_12 = {gold_cost = 4, lumber_cost = 40, income = 5, stock_time = 6}
             }
         }
@@ -155,6 +155,33 @@ local function run(cached)
     buy("unknown", 0)
     buy("general_6", 0, 99)
     expect("")
+
+    -- Overlapping failures must report one reason, in the same order as the original shop.
+    local ally = players[6]
+    ally.Gold, ally.Lumber, ally.Score = 0, 0, 0
+    due(6, "item_hire_1", now + 2)
+    paused = true
+    buy("item_hire_1", 5, 3)
+    expect("")
+    paused = false
+    buy("item_hire_1", 5, 3)
+    buy("item_hire_1", 4, 3)
+    buy("item_hire_1", 0, 3)
+    expect("#InvalidWay #InvalidWay #NoStock")
+    now = now + 2
+    buy("item_hire_1", 0, 3)
+    expect("#NoEnoughMoney stock_3")
+    ally.Gold = 3
+    buy("item_hire_1", 0, 3)
+    expect("#NoEnoughLumber")
+    ally.Lumber = 20
+    buy("item_hire_1", 0, 3)
+    expect("#NoEnoughScore")
+    assert(ally.Gold == 3 and ally.Lumber == 20 and ally.Income == 0)
+    ally.Score = 5
+    buy("item_hire_1", 0, 3)
+    expect("gold item_hire_1@6 buy stock_3" .. afterBuy)
+    assert(ally.Gold == 0 and ally.Lumber == 0 and ally.Income == 2)
 end
 
 run(true)

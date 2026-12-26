@@ -157,92 +157,77 @@ function CrystalShop:SyncAllStocks()
 	end
 end
 
-local function tryPurchase(pid, PlayerPosition, itemname, cfg, now, keys)
-	local stockMap = CrystalShop:EnsurePlayerStock(PlayerPosition)
-	local st = stockMap[itemname]
-	if not st then
-		return false
-	end
-
-	local GoldCost = cfg.gold_cost
-	local LumberCost = cfg.lumber_cost
-	local NeedScore = cfg.need_score
-	local Income = cfg.income
-	local Stock = st.stock
-	local Gold = PlayerResource:GetGold(pid)
-	local Lumber = PlayerS[PlayerPosition].Lumber or 0
-	local Score = PlayerS[PlayerPosition].Score or 0
-
-	if GameRules:IsGamePaused() then
-		return false
-	end
-
-	if cfg.kind == "general" then
-		if Lumber >= LumberCost and Gold >= GoldCost and Score >= NeedScore and Stock > 0 then
-			PlayerResource:SetGold(pid, Gold - GoldCost, false)
-			PlayerS[PlayerPosition].Lumber = Lumber - LumberCost
-			PlayerS[PlayerPosition].Income = (PlayerS[PlayerPosition].Income or 0) + Income
-			st.stock = st.stock - 1
-			if st.next_restock <= 0 then
-				st.next_restock = now + cfg.stock_time
-			end
-			UnitManager:CreateGeneral(pid, itemname)
-			EmitGlobalSound("Hero_LegionCommander.Duel")
-			BTFGeneral:ShowError(pid, "", "General.Buy")
-			local message = "#Team1GeneralMessage"
-			if PlayerResource:GetTeam(pid) == DOTA_TEAM_BADGUYS then
-				message = "#Team2GeneralMessage"
-			end
-			GameRules:SendCustomMessage(message, -1, 0)
-			return true
-		elseif Stock <= 0 then
-			BTFGeneral:ShowError(pid, "#NoStock", "General.NoGold")
-		elseif Gold < GoldCost then
-			BTFGeneral:ShowError(pid, "#NoEnoughMoney", "General.NoGold")
-		elseif Lumber < LumberCost then
-			BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
-		elseif Score < NeedScore then
-			BTFGeneral:ShowError(pid, "#NoEnoughScore5000", "General.NoGold")
-		end
-		return false
-	end
-
-	local way = tonumber(keys.Way) or 0
+local function resolveHireLane(pid, position, requested)
+	local way = tonumber(requested) or 0
 	if way == 0 then
-		way = PlayerPosition
+		way = position
 	elseif way >= 1 and way <= 4 then
 		if PlayerResource:GetTeam(pid) == DOTA_TEAM_BADGUYS then
 			way = way + 4
 		end
 	else
-		BTFGeneral:ShowError(pid, "#InvalidWay", "General.NoGold")
+		return nil
+	end
+	local target = PlayerS[way]
+	if target and target.NewHire then return way end
+end
+
+local function tryPurchase(pid, position, itemname, cfg, now, keys)
+	local itemStock = CrystalShop:EnsurePlayerStock(position)[itemname]
+	if not itemStock then return false end
+
+	local player = PlayerS[position]
+	local gold = PlayerResource:GetGold(pid)
+	local lumber = player.Lumber or 0
+	local score = player.Score or 0
+	if GameRules:IsGamePaused() then return false end
+
+	-- 佣兵线路错误优先于库存和费用提示。将领不使用客户端线路。
+	local general = cfg.kind == "general"
+	local way
+	if not general then
+		way = resolveHireLane(pid, position, keys.Way)
+		if not way then
+			BTFGeneral:ShowError(pid, "#InvalidWay", "General.NoGold")
+			return false
+		end
+	end
+
+	if not (lumber >= cfg.lumber_cost and gold >= cfg.gold_cost and score >= cfg.need_score and itemStock.stock > 0) then
+		local reason
+		if itemStock.stock <= 0 then
+			reason = "#NoStock"
+		elseif gold < cfg.gold_cost then
+			reason = "#NoEnoughMoney"
+		elseif lumber < cfg.lumber_cost then
+			reason = "#NoEnoughLumber"
+		elseif score < cfg.need_score then
+			reason = general and "#NoEnoughScore5000" or "#NoEnoughScore"
+		end
+		if reason then BTFGeneral:ShowError(pid, reason, "General.NoGold") end
 		return false
 	end
 
-	local targetPs = PlayerS[way]
-	if Lumber >= LumberCost and Gold >= GoldCost and Score >= NeedScore and Stock > 0 and targetPs and targetPs.NewHire then
-		PlayerResource:SetGold(pid, Gold - GoldCost, false)
-		PlayerS[PlayerPosition].Lumber = Lumber - LumberCost
-		PlayerS[PlayerPosition].Income = (PlayerS[PlayerPosition].Income or 0) + Income
-		st.stock = st.stock - 1
-		if st.next_restock <= 0 then
-			st.next_restock = now + cfg.stock_time
-		end
-		UnitManager:HireUnit(pid, itemname, way)
-		BTFGeneral:ShowError(pid, "", "General.Buy")
-		return true
-	elseif not targetPs or not targetPs.NewHire then
-		BTFGeneral:ShowError(pid, "#InvalidWay", "General.NoGold")
-	elseif Stock <= 0 then
-		BTFGeneral:ShowError(pid, "#NoStock", "General.NoGold")
-	elseif Gold < GoldCost then
-		BTFGeneral:ShowError(pid, "#NoEnoughMoney", "General.NoGold")
-	elseif Lumber < LumberCost then
-		BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
-	elseif Score < NeedScore then
-		BTFGeneral:ShowError(pid, "#NoEnoughScore", "General.NoGold")
+	PlayerResource:SetGold(pid, gold - cfg.gold_cost, false)
+	player.Lumber = lumber - cfg.lumber_cost
+	player.Income = (player.Income or 0) + cfg.income
+	itemStock.stock = itemStock.stock - 1
+	if itemStock.next_restock <= 0 then
+		itemStock.next_restock = now + cfg.stock_time
 	end
-	return false
+
+	if general then
+		UnitManager:CreateGeneral(pid, itemname)
+		EmitGlobalSound("Hero_LegionCommander.Duel")
+	else
+		UnitManager:HireUnit(pid, itemname, way)
+	end
+	BTFGeneral:ShowError(pid, "", "General.Buy")
+	if general then
+		local message = PlayerResource:GetTeam(pid) == DOTA_TEAM_BADGUYS and "#Team2GeneralMessage" or "#Team1GeneralMessage"
+		GameRules:SendCustomMessage(message, -1, 0)
+	end
+	return true
 end
 
 function ItemPurchased(index, keys)

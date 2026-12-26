@@ -37,6 +37,7 @@ local function EnsureCommanderHeroAsync(pid, playerPos)
         function()
             if PlayerS[playerPos] ~= state or state.playerid ~= pid then return end
             state._creatingHero = false
+            if GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
             local current, hero = resolveCommander(pid, state)
             if current and not PlayerResource:HasSelectedHero(pid) then
                 hero = CreateHeroForPlayer(heroName, current)
