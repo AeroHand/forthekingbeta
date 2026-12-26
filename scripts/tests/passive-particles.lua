@@ -9,7 +9,7 @@ function Vector(x, y, z) return {x, y, z} end
 ParticleManager = {}
 function ParticleManager:CreateParticle(path, mode, unit)
     count = count + 1
-    particles[count] = {path = path, mode = mode, unit = unit, points = {}, controls = {}}
+    particles[count] = {path = path, mode = mode, unit = unit, points = {}, modes = {}, controls = {}}
     return count
 end
 function ParticleManager:SetParticleControlEnt(id, key, unit, mode, name)
@@ -17,6 +17,7 @@ function ParticleManager:SetParticleControlEnt(id, key, unit, mode, name)
         assert(unit:ScriptLookupAttachment(name) > 0, name)
     end
     particles[id].points[key] = name or ""
+    particles[id].modes[key] = mode
 end
 function ParticleManager:SetParticleControl(id, key, value)
     particles[id].controls[key] = value
@@ -131,7 +132,13 @@ kv:close()
 assert(buffKV:find(path, 1, true) and buffKV:match('"EffectAttachType"%s*"follow_origin"'))
 assert(buffKV:match('"OnCreated"%s*%{%s*"RunScript"%s*%{.-"Function"%s*"jn_Q5_10_particle"'))
 assert(not buffKV:find('"AttachEffect"', 1, true))
-for _, points in ipairs({{attach_hitloc = 5, attach_eyeL = 3, attach_eyeR = 4}, {attach_hitloc = 9}, {attach_hitloc = 1}, {}}) do
+for _, points in ipairs({
+    {attach_hitloc = 5, attach_eyeL = 3, attach_eyeR = 4},
+    {attach_hitloc = 9},
+    {attach_hitloc = 1, attach_eyeL = 2},
+    {attach_hitloc = 1, attach_eyeR = 2},
+    {},
+}) do
     local unit, skill, mark = {}, {}, {}
     function unit:FindModifierByNameAndCaster(name, caster)
         assert(name == "modifier_jn_Q5_10_buff" and caster == self)
@@ -155,6 +162,7 @@ for _, points in ipairs({{attach_hitloc = 5, attach_eyeL = 3, attach_eyeR = 4}, 
     assert(effect.path == path)
     for i, name in ipairs({"attach_hitloc", "attach_hitloc", "attach_hitloc", "attach_eyeL", "attach_eyeR"}) do
         assert(effect.points[i - 1] == (points[name] and name or ""))
+        assert(effect.modes[i - 1] == (points[name] and PATTACH_POINT_FOLLOW or PATTACH_ABSORIGIN_FOLLOW))
     end
 end
 print("PASS particles: native points, stitched models, modifier ownership, armament 32, shadow dance, rocket fallback and 100 popups")

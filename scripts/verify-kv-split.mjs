@@ -307,6 +307,7 @@ function checkScript(file, fn, owner) {
 // expires, an unbounded modifier_phased would keep the entity alive.
 function verifyPointThinker(name, record, values) {
   if (name !== "legion_liejiu" && !name.startsWith("item_armament_")) return;
+  const cleanupLimit = 40;
   const modifiers = new Map(record.Modifiers ?? []);
   const seconds = value => Number(value?.startsWith("%") ? values.get(value.slice(1)) : value);
   for (const [action, args] of record.OnSpellStart ?? []) {
@@ -314,13 +315,17 @@ function verifyPointThinker(name, record, values) {
     const id = new Map(args).get("ModifierName");
     const thinker = new Map(modifiers.get(id) ?? []);
     const duration = seconds(thinker.get("Duration"));
-    if (!Number.isFinite(duration) || duration <= 0) throw new Error(name + ": unbounded thinker " + id);
+    if (!Number.isFinite(duration) || duration <= 0 || duration > cleanupLimit) {
+      throw new Error(name + ": check thinker lifetime " + id);
+    }
     for (const [event, fields] of thinker.get("OnCreated") ?? []) {
       if (!Array.isArray(fields)) continue;
       const spec = new Map(fields);
       if (event === "ApplyModifier" && spec.get("ModifierName") === "modifier_phased" && spec.get("Target") === "TARGET") {
         const phased = seconds(spec.get("Duration"));
-        if (!Number.isFinite(phased) || phased < duration) throw new Error(name + ": check thinker phasing duration");
+        if (!Number.isFinite(phased) || phased < duration || phased > cleanupLimit) {
+          throw new Error(name + ": check thinker phasing duration");
+        }
       }
       for (const [role, point] of spec.get("ControlPointEntities") ?? []) {
         if (role === "TARGET" && point) throw new Error(name + ": missing thinker attachment " + point);
