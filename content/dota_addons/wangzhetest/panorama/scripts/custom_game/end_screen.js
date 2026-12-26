@@ -122,7 +122,7 @@
 			return;
 		}
 		var change = (delta >= 0 ? "+" : "") + delta;
-		var showTotal = pid === localID || Players.IsSpectator(localID);
+		var showTotal = pid === localID || cfg.IsLocalSpectating();
 		points.text = showTotal && field("rankingscore") != null ? field("rankingscore") + " (" + change + ")" : change;
 		points.SetHasClass("PointsGained", delta > 0);
 		points.SetHasClass("PointsLost", delta < 0);

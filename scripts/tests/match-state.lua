@@ -134,9 +134,36 @@ players:OnPlayerDisconnect({})
 assert(not tick() and not player.Abandon)
 
 -- script_reload 在同一全局环境中重执行脚本，包括 require 的模块。
+local reloadStats = {cleanup = 0, gameEvents = 0, customEvents = 0, filters = 0, thinks = {}}
+local modeEntity = {
+    SetExecuteOrderFilter = function() reloadStats.filters = reloadStats.filters + 1 end,
+    SetDamageFilter = function() reloadStats.filters = reloadStats.filters + 1 end,
+    SetModifyGoldFilter = function() reloadStats.filters = reloadStats.filters + 1 end,
+}
+local startedWith
 local env = setmetatable({
-    require = function() return {} end, class = function(t) return t end, LinkLuaModifier = function() end,
+    require = function(name)
+        if name == "mode/round_clock" then
+            return { StartGlobalThink = function(_, lastTime) startedWith = lastTime end }
+        end
+        return {}
+    end,
+    class = function(t) return t end, LinkLuaModifier = function() end,
     DOTA_TEAM_GOODGUYS = 2,
+    DOTA_GAMERULES_STATE_PRE_GAME = 8,
+    DOTA_GAMERULES_STATE_GAME_IN_PROGRESS = 10,
+    DOTA_GAMERULES_STATE_POST_GAME = 11,
+    Dynamic_Wrap = function(cls, name) return cls[name] end,
+    GameRules = {
+        State_Get = function() return 10 end,
+        GetGameModeEntity = function() return modeEntity end,
+    },
+    Events = {
+        Cleanup = function() reloadStats.cleanup = reloadStats.cleanup + 1 end,
+        ListenGameEvent = function() reloadStats.gameEvents = reloadStats.gameEvents + 1 end,
+        RegisterCustomEvent = function() reloadStats.customEvents = reloadStats.customEvents + 1 end,
+        SetGameThink = function(_, name) reloadStats.thinks[name] = true end,
+    },
 }, {__index = _G})
 env._G = env
 local function reload()
@@ -145,13 +172,21 @@ local function reload()
     end
 end
 reload()
+assert(reloadStats.cleanup == 0, "must not call Reload before Activate sets GameRules.btf")
 env.test_mode, env.Rank_mode, env.FirstBlood = true, false, true
 env.WinnerTeam, env.Match_id, env.PlayerCount = 3, 123, 6
 env.RoundThinker_wave = 31
 env.SetLastTime(1337, 1)
 env.SetLastTime(1338, 2)
+env.GameRules.btf = setmetatable({_roundLastTime = 42}, {__index = env.CbtfGameMode})
 reload()
 assert(env.test_mode and not env.Rank_mode and env.FirstBlood)
 assert(env.WinnerTeam == 3 and env.Match_id == 123 and env.PlayerCount == 6)
 assert(env.GetRound() == 31 and env.RoundThinker_Last_time1 == 1337 and env.RoundThinker_Last_time2 == 1338)
+assert(reloadStats.cleanup == 1)
+assert(reloadStats.gameEvents == 7)
+assert(reloadStats.customEvents == 6)
+assert(reloadStats.filters == 3)
+assert(reloadStats.thinks.NetTableSync)
+assert(startedWith == 42)
 print("PASS reconnect, abandonment, postgame and script_reload state")

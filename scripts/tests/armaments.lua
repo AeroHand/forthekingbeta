@@ -342,3 +342,39 @@ for _, id in ipairs({4, 16, 19, 23, 24, 25, 26, 33}) do
     assert(not receiver.effect)
 end
 print("PASS eight armament auras: owner, late upgrade expiry, teammate and removed item")
+
+-- 稀疏 PlayerS 与已销毁英雄句柄不得中断出兵军备分发，有效队友的二级军备仍须生效。
+do
+    local applyArmaments = require("systems/spawn_armaments")
+    local applied = {}
+    local teamItem = {
+        GetName = function() return "item_armament_7_level2" end,
+        GetSpecialValueFor = function() return 100 end,
+        ApplyDataDrivenModifier = function(_, caster, target, modifier)
+            applied[#applied + 1] = {caster = caster, target = target, modifier = modifier}
+        end,
+    }
+    local validMate = {
+        HasItemInInventory = function(_, name) return name == "item_armament_7_level2" end,
+        GetItemInSlot = function(_, slot) return slot == 0 and teamItem or nil end,
+    }
+    local removedOwner = {
+        removed = true,
+        HasItemInInventory = function() error("should not query invalid owner") end,
+    }
+    local oldPlayerS, oldRandomInt = PlayerS, RandomInt
+    PlayerS = {
+        [1] = {Hero = removedOwner},
+        [3] = {Hero = validMate},
+    }
+    RandomInt = function() return 0 end
+    local unit = {}
+    applyArmaments(unit, 1, DOTA_TEAM_GOODGUYS)
+    applyArmaments(unit, 2, DOTA_TEAM_GOODGUYS)
+    PlayerS, RandomInt = oldPlayerS, oldRandomInt
+    assert(#applied == 2)
+    for _, hit in ipairs(applied) do
+        assert(hit.caster == validMate and hit.target == unit and hit.modifier == "modifier_armament_7_buff")
+    end
+end
+print("PASS spawn armaments: sparse PlayerS and invalid hero handles")

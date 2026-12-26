@@ -89,7 +89,9 @@ function start(layout) {
       CreateCustomKeyBind(key, cmd) { keys[key] = cmd; }
     },
     Players: { GetLocalPlayer: () => state.player, GetTeam: () => 2, GetPlayerName: () => "<A&B>",
-      IsSpectator: () => !!state.spectator, GetLocalPlayerPortraitUnit: () => state.portrait },
+      IsSpectator: () => !!state.spectator,
+      IsLocalPlayerLiveSpectating: () => !!state.liveSpectator,
+      GetLocalPlayerPortraitUnit: () => state.portrait },
     Entities: { IsValidEntity: id => id > 0, GetHealth: () => state.hp, GetMaxHealth: () => 100,
       GetUnitName: id => id === 7 ? "npc_dummy_build_base" : "npc_unit" },
     GameEvents: { Subscribe: (...args) => subscribe(events, ...args), Unsubscribe: id => events.delete(id),
@@ -335,10 +337,27 @@ function start(layout) {
   t.event("player_team");
   t.tick();
   assert.equal(t.ui.HealthValue2.text, "23 / 100");
+  assert.equal(t.ui.TeamScore1.text, "1200");
+  assert.equal(t.ui.TeamScore2.text, "640", "spectators see both team totals before round 8");
+  t.ui.BossLevel2.onmouseover();
+  assert.match(t.state.tooltip, /&lt;A&amp;B&gt;/);
   t.state.spectator = false;
   t.event("player_team");
   t.tick();
   assert.equal(t.ui.HealthValue2.text, "23 / 100", "changing roles starts a fresh measurement");
+  assert.equal(t.ui.TeamScore2.text, "");
+  t.state.liveSpectator = true;
+  t.event("player_team");
+  assert.equal(t.ui.TeamScore1.text, "1200");
+  assert.equal(t.ui.TeamScore2.text, "640", "live spectators see both team totals before round 8");
+  t.state.liveSpectator = false;
+  t.event("player_team");
+  t.state.player = -1;
+  t.event("player_team");
+  assert.equal(t.ui.TeamScore1.text, "");
+  assert.equal(t.ui.TeamScore2.text, "", "unassigned reconnect must not reveal team totals");
+  t.state.player = 0;
+  t.event("player_team");
   t.state.time += 2;
   t.tick();
   assert.ok(t.ui.BossHealthBar2.BHasClass("Recorded"));

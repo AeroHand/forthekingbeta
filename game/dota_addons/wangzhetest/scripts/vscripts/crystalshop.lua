@@ -241,6 +241,9 @@ local function tryPurchase(pid, position, itemname, cfg, now, keys)
 end
 
 function ItemPurchased(index, keys)
+	if GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
+		return
+	end
 	local pid = keys.PlayerID
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
 	if not PlayerPosition or not PlayerS[PlayerPosition] then
@@ -276,6 +279,9 @@ local BOSS_LEVELUP_FIELDS = {
 }
 
 function BossLevelup(index, keys)
+	if GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
+		return
+	end
 	local pid = keys.PlayerID
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
 	if not PlayerPosition or not PlayerS[PlayerPosition] then

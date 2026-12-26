@@ -29,15 +29,15 @@ end
 
 return function(unit, position, team)
 	local items, owners
-	local owner = PlayerS[position].Hero
-	if hasAny(owner, selfNames) then
+	local owner = PlayerS[position] and PlayerS[position].Hero
+	if IsValidEntity(owner) and hasAny(owner, selfNames) then
 		items, owners = {}, {}
 		collect(owner, base, items, owners)
 	end
 	local first = team == DOTA_TEAM_GOODGUYS and 1 or 5
 	for pos = first, first + 3 do
-		local hero = PlayerS[pos].Hero
-		if hero and hasAny(hero, teamNames) then
+		local hero = PlayerS[pos] and PlayerS[pos].Hero
+		if IsValidEntity(hero) and hasAny(hero, teamNames) then
 			if not items then items, owners = {}, {} end
 			collect(hero, upgraded, items, owners)
 		end

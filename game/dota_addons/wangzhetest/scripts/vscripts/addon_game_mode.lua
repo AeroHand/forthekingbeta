@@ -174,3 +174,7 @@ function CbtfGameMode:InitGameMode()
     --监听游戏、自定义事件、过滤器与定时同步
     self:Reload()
 end
+
+if GameRules and GameRules.btf then
+    GameRules.btf:Reload()
+end

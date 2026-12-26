@@ -3,7 +3,7 @@ local root = "game/dota_addons/wangzhetest/scripts/vscripts/"
 
 -- Exercise both normal NetTableSync and the direct CustomNetTables fallback.
 local function run(cached)
-    local now, paused, log, stocks = 10, false, {}, {}
+    local now, paused, state, log, stocks = 10, false, 10, {}, {}
     local function record(event) log[#log + 1] = event end
     local function expect(events)
         local actual = table.concat(log, " ")
@@ -15,8 +15,17 @@ local function run(cached)
     for pid, pos in pairs(positions) do
         players[pos] = {playerid = pid, Gold = 100, Lumber = 100, Score = 5000, Income = 0, NewHire = {}}
     end
+    local kingCtx = {}
+    local kingRight = {
+        GetContext = function(_, k) return kingCtx[k] end,
+        SetContextNum = function(_, k, v) kingCtx[k] = v end,
+    }
     local env = setmetatable({
-        PlayerS = players, AllPlayers = {1, 5, 6}, DOTA_TEAM_BADGUYS = 3,
+        PlayerS = players, AllPlayers = {1, 5, 6}, DOTA_TEAM_GOODGUYS = 2, DOTA_TEAM_BADGUYS = 3,
+        DOTA_GAMERULES_STATE_GAME_IN_PROGRESS = 10, DOTA_GAMERULES_STATE_POST_GAME = 11,
+        IsValidEntity = function(e) return e ~= nil end,
+        king_right = kingRight,
+        BossLevelupAura = { Sync = function() record("aura") end },
         PlayerResource = {}, GameRules = {}, PlayerCalc = {}, CustomNetTables = {}, UnitManager = {}, BTFGeneral = {}
     }, {__index = _G})
     function env.LoadKeyValues()
@@ -26,11 +35,13 @@ local function run(cached)
             hires = {
                 item_hire_1 = {gold_cost = 3, lumber_cost = 20, need_score = 5, income = 2, max_stock = 3, stock_time = 6},
                 item_hire_12 = {gold_cost = 4, lumber_cost = 40, income = 5, stock_time = 6}
-            }
+            },
+            boss_levelup = { lumber_cost = 20, income = 1, max_level = 10 }
         }
     end
     function env.GameRules:GetGameTime() return now end
     function env.GameRules:IsGamePaused() return paused end
+    function env.GameRules:State_Get() return state end
     function env.GameRules:SendCustomMessage(message) record(message) end
     function env.PlayerCalc:GetPlayerPositionByID(pid) return positions[pid] end
     function env.PlayerResource:GetTeam(pid) return positions[pid] > 4 and 3 or 2 end
@@ -195,6 +206,21 @@ local function run(cached)
     buy("item_hire_1", 0, 3)
     expect("item_hire_1@6 gold buy stock_3" .. afterBuy)
     assert(ally.Gold == 0 and ally.Lumber == 0 and ally.Income == 2)
+
+    -- Post-game requests must be rejected on the server without mutating gold, stock, lumber or king upgrades.
+    owner.Gold, owner.Lumber, owner.Score = 1000, 1000, 5000
+    owner.ShopStock.item_hire_1 = {stock = 3, next_restock = 0}
+    owner.ShopStock.general_6 = {stock = 1, next_restock = 0}
+    local savedIncome, savedAdLevel = owner.Income, owner.ADLevel
+    local savedKingAd = kingCtx.attackdamagelevel
+    state = env.DOTA_GAMERULES_STATE_POST_GAME
+    buy("item_hire_1", 0)
+    buy("general_6", 0)
+    env.BossLevelup(0, { PlayerID = 7, LevelUpType = "attackdamage" })
+    expect("")
+    assert(owner.Gold == 1000 and owner.Lumber == 1000 and owner.Income == savedIncome)
+    assert(owner.ShopStock.item_hire_1.stock == 3 and owner.ShopStock.general_6.stock == 1)
+    assert(owner.ADLevel == savedAdLevel and kingCtx.attackdamagelevel == savedKingAd)
 end
 
 run(true)

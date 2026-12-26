@@ -50,7 +50,7 @@
 	function refresh(changed)
 	{
 		var localID = Players.GetLocalPlayer();
-		var allVisible = reveal || Players.IsSpectator(localID);
+		var allVisible = reveal || GameUI.CustomUIConfig().IsLocalSpectating();
 		var ownSide = 0;
 		var counts = [0, 0, 0];
 		for (var pos = 1; pos <= 8; pos++)

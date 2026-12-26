@@ -12,6 +12,14 @@
 			(typeof Players.IsLocalPlayerLiveSpectating === "function" && Players.IsLocalPlayerLiveSpectating());
 	};
 
+	// Visibility helper for spectators/live viewers; keeps unassigned reconnects (id < 0) hidden.
+	cfg.IsLocalSpectating = function()
+	{
+		var id = Players.GetLocalPlayer();
+		return Players.IsSpectator(id) ||
+			(typeof Players.IsLocalPlayerLiveSpectating === "function" && Players.IsLocalPlayerLiveSpectating());
+	};
+
 	cfg.EscapePlayerName = function(name)
 	{
 		return (name || "—").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

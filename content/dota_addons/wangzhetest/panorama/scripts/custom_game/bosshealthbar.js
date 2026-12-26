@@ -32,7 +32,7 @@
 		s.levelHit.SetPanelEvent("onmouseover", function () {
 			var lines = [$.Localize("#WzShopAttack") + "  " + s.attack, $.Localize("#WzShopHealth") + "  " + s.health,
 				$.Localize("#WzShopRegen") + "  " + s.regen];
-			if (s.ally) s.members.forEach(function (r) {
+			if (s.ally || s.spectating) s.members.forEach(function (r) {
 				lines.push(safeName(r.playerid) + "  " + [r.adlevel, r.hlevel, r.hrlevel].join(" / "));
 			});
 			$.DispatchEvent("DOTAShowTitleTextTooltip", s.levelHit, $.Localize("#BossLevel") + "  " + s.upgrades, lines.join("<br>"));
@@ -80,6 +80,7 @@
 		panel.visible = !!meta && meta.bossbool === 1;
 		if (!panel.visible) return;
 		var localId = Players.GetLocalPlayer();
+		var spectating = cfg.IsLocalSpectating();
 		var team = cfg.IsLocalObserver() ? -1 : Players.GetTeam(localId);
 		sides.forEach(function (s) {
 			s.members.length = 0;
@@ -93,9 +94,10 @@
 				s.health += row.hlevel;
 				s.regen += row.hrlevel;
 			}
+			s.spectating = spectating;
 			s.ally = team === s.team;
 			s.enemy = !s.ally && (team === DOTATeam_t.DOTA_TEAM_GOODGUYS || team === DOTATeam_t.DOTA_TEAM_BADGUYS);
-			s.icon.visible = s.score.visible = s.ally || meta.showtoother === 1;
+			s.icon.visible = s.score.visible = s.ally || spectating || meta.showtoother === 1;
 			s.score.text = s.score.visible ? String(s.total) : "";
 			s.lives.text = "×" + meta["bosslife" + s.index];
 			s.upgrades = s.attack + s.health + s.regen;

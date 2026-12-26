@@ -81,7 +81,7 @@ function check(language, { dynamicKeys, earlyResults }) {
   const cfg = {}, events = {}, commands = {}, keys = {};
   const tables = { scoreboard: {}, player_state: {} }, listeners = new Set(), timers = [];
   let state = DOTA_GameState.DOTA_GAMERULES_STATE_HERO_SELECTION;
-  let spectator = false, worldClick, tooltip, layoutFailed = false;
+  let localPlayer = 7, spectator = false, liveSpectator = false, worldClick, tooltip, layoutFailed = false;
   const api = {
     $: { Schedule(delay, fn) { assert.equal(delay, 0); timers.push(fn); } },
     DOTA_GameState,
@@ -93,7 +93,12 @@ function check(language, { dynamicKeys, earlyResults }) {
       GetPlayerInfo: id => id === 0 ? {player_steamid: "0", player_selected_hero: "npc_dota_hero_kunkka"} : null,
       AddCommand(name, fn) { assert.ok(!commands[name], "duplicate command " + name); commands[name] = fn; },
     },
-    Players: { GetLocalPlayer: () => 7, IsSpectator: () => spectator, GetPlayerName: id => "<p>&" + id },
+    Players: {
+      GetLocalPlayer: () => localPlayer,
+      IsSpectator: () => spectator,
+      IsLocalPlayerLiveSpectating: () => liveSpectator,
+      GetPlayerName: id => "<p>&" + id,
+    },
     GameEvents: {
       Subscribe(name, fn) { assert.ok(!events[name], "duplicate event " + name); events[name] = fn; return name; },
       Unsubscribe(name) { delete events[name]; },
@@ -203,6 +208,18 @@ function check(language, { dynamicKeys, earlyResults }) {
   assert.equal(cell(1, "Score").text, 1234567);
   publish("scoreboard", "meta", { showtoother: 0 });
   assert.equal(cell(1, "Score").text, "");
+  liveSpectator = true;
+  load("flyout_scoreboard", root);
+  assert.ok(!find("Team1").classes.has("StatsHidden"));
+  assert.equal(cell(1, "Score").text, 1234567);
+  liveSpectator = false;
+  localPlayer = -1;
+  load("flyout_scoreboard", root);
+  assert.ok(find("Team1").classes.has("StatsHidden"));
+  assert.equal(cell(1, "Score").text, "");
+  assert.equal(cell(6, "Score").text, "");
+  localPlayer = 7;
+  load("flyout_scoreboard", root);
   publish("scoreboard", "pos_5", null);
   assert.equal(cell(6, "Score").text, "", "hide stats until the reconnecting player's side is known");
   join(5, 7);
@@ -287,6 +304,16 @@ function check(language, { dynamicKeys, earlyResults }) {
   spectator = true;
   finish(results);
   assert.equal(other("MatchPoints").text, "700 (-15)");
+  spectator = false;
+  liveSpectator = true;
+  finish(results);
+  assert.equal(other("MatchPoints").text, "700 (-15)");
+  liveSpectator = false;
+  localPlayer = -1;
+  finish(results);
+  assert.equal(mine("MatchPoints").text, "+22");
+  assert.equal(other("MatchPoints").text, "-15");
+  localPlayer = 7;
   finish({ ...results, rank_mode: "0", playercount: 1 });
   assert.equal(mine("MatchPoints").text, "");
   assert.equal(end("Team1").visible, false);
