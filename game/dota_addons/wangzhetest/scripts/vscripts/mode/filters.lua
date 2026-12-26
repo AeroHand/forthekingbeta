@@ -133,12 +133,14 @@ function Filters:ExecuteOrderFilter(order)
     if item._salePending then return false end
     if (player.Lumber or 0) < SELL_COST then return reject(pid, "#SellItemLumberEnough") end
     -- 原生出售由引擎完成。预扣期间拒绝同一物品的重复订单，成交失败才退回水晶。
-    item._salePending = true
+    local sale = {item = item}
+    item._salePending = sale
     player.Lumber = player.Lumber - SELL_COST
     scheduleGameTime(GameRules:GetGameModeEntity(), "armament_sale", 0, function()
-        if not IsValidEntity(item) then return end
-        item._salePending = nil
-        if PlayerS[position] == player and IsValidEntity(hero) and heldItem(hero, item:entindex()) == item then
+        local held = sale.item
+        if not IsValidEntity(held) or held._salePending ~= sale then return end
+        held._salePending = nil
+        if PlayerS[position] == player and IsValidEntity(hero) and heldItem(hero, held:entindex()) == held then
             player.Lumber = player.Lumber + SELL_COST
         end
     end)

@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local removeAuraChild = require("abilities/aura_child")
 local attackMove = require("systems/attack_move")
 local applyHealthBonus = require("systems/health_bonus")
 local M = {}
@@ -28,13 +29,7 @@ local function ownerAura(buff)
 				keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
 			end
 		elseif keys.Mode == 2 then
-			local active = target:FindModifierByName(buff)
-			if not active then return end
-			-- 合成或换人持有时，旧光环的销毁事件可能晚于新加成。
-			local owner, item = active:GetCaster(), active:GetAbility()
-			if IsValidEntity(owner) and owner ~= caster then return end
-			if IsValidEntity(item) and item ~= keys.ability then return end
-			target:RemoveModifierByName(buff)
+			removeAuraChild(keys, buff)
 		end
 	end
 end
@@ -191,6 +186,13 @@ local function changeStaff(caster, item, expected, name)
 		addToSlot(caster, item, slot)
 		UTIL_Remove(nextItem)
 		return
+	end
+	-- 切换阶段会换实体。尚待原生商店确认的出售必须跟随同一件权杖。
+	local sale = item._salePending
+	if sale then
+		sale.item = nextItem
+		nextItem._salePending = sale
+		item._salePending = nil
 	end
 	UTIL_Remove(item)
 	return nextItem

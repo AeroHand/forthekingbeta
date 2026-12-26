@@ -237,6 +237,23 @@ local function release(h, x)
 end
 local a, b = target(101, 2), target(202, 3)
 alice.slots = {}
+-- 引擎拒售后，复核时权杖可能已切换施法阶段并替换了实体。
+PlayerS[1].Lumber = 600
+local staff = alice:give(4, "item_armament_39")
+assert(issue(17, staff.index))
+spells.item_armament_39({caster = alice, target = a, ability = staff})
+assert(alice.slots[4].name == "item_armament_40" and not IsValidEntity(staff))
+settleSale()
+assert(PlayerS[1].Lumber == 600, "a staff changing stage is not a completed sale")
+assert(issue(17, alice.slots[4].index))
+release(alice, 5)
+settleSale()
+assert(PlayerS[1].Lumber == 600 and alice.slots[4].name == "item_armament_39")
+assert(issue(17, alice.slots[4].index))
+alice:RemoveItem(alice.slots[4])
+settleSale()
+assert(PlayerS[1].Lumber == 300)
+
 local original = alice:give(4, "item_armament_39")
 alice.rejectAdd = "item_armament_40"
 spells.item_armament_39({caster = alice, target = a, ability = original})

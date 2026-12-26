@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local removeAuraChild = require("abilities/aura_child")
 local common = require("abilities/common")
 local scheduleGameTime = require("core/schedule_game_time")
 local goldLedger = require("core/gold")
@@ -330,6 +331,8 @@ function M.jn_F9_00(keys)
 	end
 end
 
+local multicastAura = "modifier_jn_F9_10_aura"
+
 function M.jn_F9_10_aura(keys)
 	local caster, target = keys.caster, keys.target
 	if not IsValidEntity(target) then return end
@@ -341,13 +344,7 @@ function M.jn_F9_10_aura(keys)
 			keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
 		end
 	elseif mode == 2 then
-		local active = target:FindModifierByName(buff)
-		if not active then return end
-		-- 旧来源可能已被移除，销毁回调也可能晚于新光环的接替。
-		local owner, ability = active:GetCaster(), active:GetAbility()
-		if IsValidEntity(owner) and owner ~= caster then return end
-		if IsValidEntity(ability) and ability ~= keys.ability then return end
-		target:RemoveModifierByName(buff)
+		removeAuraChild(keys, buff, multicastAura)
 	end
 end
 
@@ -363,9 +360,15 @@ local function multicastParticle(target, count, final, delay)
 end
 
 function M.jn_F9_10(keys)
-	local ab = keys.ability
-	if not IsValidEntity(ab) then return end
-	local mode = tonumber(keys.Mode)
+	local ab, mode = keys.ability, tonumber(keys.Mode)
+	if not IsValidEntity(ab) then
+		-- 两个光环重叠后首个来源被回收，原生光环会接替，子增益的技能句柄不会更新。
+		local receiver = mode == 3 and keys.attacker or keys.unit
+		if mode == 1 or not IsValidEntity(receiver) then return end
+		local aura = receiver:FindModifierByName(multicastAura)
+		ab = aura and aura:GetAbility()
+		if not IsValidEntity(ab) then return end
+	end
 	if mode == 3 then
 		if IsValidEntity(keys.attacker) then keys.attacker:GiveMana(ab:GetSpecialValueFor("mana")) end
 		return

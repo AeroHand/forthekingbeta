@@ -220,8 +220,9 @@ end
 
 local function multicastAura()
     local buff = "modifier_jn_F9_10_buff"
-    local target = {name = "npc_unit_F9_00_MW"}
+    local target = {name = "npc_unit_F9_00_MW", covered = true}
     function target:GetUnitName() return self.name end
+    function target:HasModifier(name) assert(name == "modifier_jn_F9_10_aura"); return self.covered end
     function target:FindModifierByName(name) assert(name == buff); return self.active end
     function target:RemoveModifierByName(name) assert(name == buff); self.active = nil end
     local function source(caster)
@@ -264,6 +265,16 @@ local function multicastAura()
     replacement.Mode = 2
     jn_F9_10_aura(replacement)
     assert(not target.active)
+
+    -- 两个 F9 同时覆盖时，引擎光环的施法者已换成第二个，子增益仍然属于第一个。
+    local a, b = source({}), source({})
+    jn_F9_10_aura(a)
+    target.covered = false
+    jn_F9_10_aura({Mode = 2, target = target, caster = b.caster, ability = a.ability})
+    assert(not target.active, "two living donors moved away but the multicast buff survived")
+    jn_F9_10_aura(a)
+    jn_F9_10_aura({Mode = 2, target = target, caster = b.caster, ability = b.ability})
+    assert(not target.active, "the last donor may already own both handles")
     target.name = "other"
     jn_F9_10_aura(source({}))
     assert(not target.active)
@@ -410,7 +421,18 @@ local function multicast()
     function EmitSoundOn(sound, unit) assert(unit == caster); caster.sound = sound end
     jn_F9_10({Mode = 3, attacker = caster, ability = passive})
     assert(caster.mana == 1)
-    local function cast(mode, roll1, roll2, total, lost)
+    local stale = {removed = true}
+    function caster:FindModifierByName(name)
+        assert(name == "modifier_jn_F9_10_aura")
+        return self.aura
+    end
+    caster.mana = 0
+    jn_F9_10({Mode = 3, attacker = caster, ability = stale})
+    assert(caster.mana == 0)
+    caster.aura = {GetAbility = function() return passive end}
+    jn_F9_10({Mode = 3, attacker = caster, ability = stale})
+    assert(caster.mana == 1, "the surviving donor should still grant mana")
+    local function cast(mode, roll1, roll2, total, lost, source)
         local game, rolls, released, created = clock(), {roll1, roll2}, {}, 0
         fire.hits, target.king = 0, mode == 2
         ParticleManager = {}
@@ -419,7 +441,7 @@ local function multicast()
         function ParticleManager:DestroyParticle(id) assert(not released[id]) end
         function ParticleManager:ReleaseParticleIndex(id) assert(not released[id]); released[id] = true end
         function RandomInt(lo, hi) assert(lo == 0 and hi == 100); return table.remove(rolls, 1) end
-        jn_F9_10({unit = caster, target = target, ability = passive, event_ability = fire, Mode = mode})
+        jn_F9_10({unit = caster, target = target, ability = source or passive, event_ability = fire, Mode = mode})
         assert(#rolls == 0)
         if total == 1 then assert(not game.tick and created == 0); return end
         assert(game.delay == 0.4 and caster.sound == "Hero_OgreMagi.Fireblast.x" .. (total - 1))
@@ -446,6 +468,7 @@ local function multicast()
     cast(2, 26, 51, 1)
     cast(2, 26, 50, 2)
     cast(2, 25, nil, 3)
+    cast(2, 25, nil, 3, nil, stale)
     for _, lost in ipairs({caster, fire, target}) do cast(1, 0, nil, 3, lost) end
 end
 

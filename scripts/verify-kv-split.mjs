@@ -279,6 +279,12 @@ function validateValues(entries) {
 // even when the requested change intentionally modifies KV data.
 const builtins = new Set(["attack_damage", "AbilityCastPoint", "AbilityDamage", "AbilityDuration", "AbilityManaCost"]);
 const scriptFunctions = new Map();
+// channel_cost.lua uses the cooldown started by the engine to distinguish a
+// newly paid cast from another delivery of an already refunded OnSpellStart.
+const upgradeStarts = new Set([
+  "UpTechLevelStart1", "UpTechLevelStart2", "UpFoodStart", "UpTechStart", "UpFarmerStart",
+  "ReRollBuildsStart", "bannaer_remanaStart", "banner_lvlupStart"
+]);
 function checkScript(file, fn, owner) {
   if (!/^scripts\/vscripts\/[\w/]+\.lua$/.test(file) || !/^\w+$/.test(fn)) {
     throw new Error(owner + ": invalid RunScript");
@@ -335,6 +341,11 @@ function verifyContracts(target, entries) {
         if (key === "RunScript") {
           const call = Object.fromEntries(value);
           checkScript(call.ScriptFile, call.Function, name);
+          if (upgradeStarts.has(call.Function) && record.AbilityGoldCost?.split(/\s+/).some(v => Number(v) > 0)) {
+            if (!record.AbilityCooldown?.trim().split(/\s+/).every(v => Number(v) > 0)) {
+              throw new Error(name + ": paid upgrade requires a positive cooldown at every level");
+            }
+          }
           calls++;
         }
         if (Array.isArray(value)) visit(value);

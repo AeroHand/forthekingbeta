@@ -1,8 +1,6 @@
--- Lua 5.3+，从仓库根运行 lua scripts/tests/upgrade-cost.lua。引擎在 OnSpellStart 前扣金币。
+-- Lua 5.3+，从仓库根运行 lua scripts/tests/upgrade-cost.lua。引擎在 OnSpellStart 前扣金币并启动冷却。
 package.path = "game/dota_addons/wangzhetest/scripts/vscripts/?.lua;" .. package.path
 local gold, player, caster, lastMessage, spawn, failSpawn
-local now = 100
-GameRules = {GetGameTime = function() return now end}
 local upgrade = require("building/upgrades")
 local banner = require("building/banner")
 function IsValidEntity(e) return e ~= nil and not e.removed end
@@ -35,7 +33,8 @@ local function ability(name, price, crystal, level)
     function a:GetGoldCost(index) assert(index == self.level - 1); return self.price end
     function a:GetManaCost(index) assert(index == self.level - 1); return self.mana end
     function a:GetAbilityName() return self.name end
-    function a:EndCooldown() self.resets = self.resets + 1 end
+    function a:IsCooldownReady() return not self.cooling end
+    function a:EndCooldown() self.resets = self.resets + 1; self.cooling = false end
     return a
 end
 local function reset()
@@ -62,6 +61,7 @@ local function begin(start, a, syncCancel)
     local keys = {caster = caster, ability = a, cost = 30, upfoodcount = 8}
     caster.onStop = syncCancel and function() syncCancel(keys) end
     gold = gold - a.price
+    a.cooling = true
     start(keys)
     caster.onStop = nil
     return keys
@@ -86,8 +86,26 @@ for _, sync in ipairs({false, true}) do
     local funded = begin(upgrade.UpFoodStart, k.ability)
     upgrade.UpFoodSuccess(funded)
     assert(player.FullFood == 24 and gold == 4970 and player.Lumber == 40)
-    now = now + 1
 end
+-- 同一帧的收入既可能让重放看似新扣款，也可能让真实预扣前后余额相同。
+reset()
+player.Lumber = 40
+local short = begin(upgrade.UpFoodStart, ability("Up_Food1", 30, 60))
+gold = gold + 1
+upgrade.UpFoodStart(short)
+upgrade.UpFoodStart({caster = caster, ability = short.ability})
+assert(gold == 5001 and caster.stops == 1, "income made a rejected order pay twice")
+gold, player.Lumber = gold + 29, 100
+local paid = begin(upgrade.UpFoodStart, short.ability)
+upgrade.UpFoodSuccess(paid)
+assert(gold == 5000 and player.Lumber == 40 and player.FullFood == 24)
+reset()
+player.Score, player.Lumber = 500, 150
+local denied = begin(upgrade.UpTechStart, ability("Up_Tech1", 100, 100))
+gold = gold + 100
+begin(upgrade.UpTechStart, denied.ability)
+assert(gold == 5100 and caster.stops == 2 and not caster._upgradeCost, "100 gold wave income hid a fresh payment")
+
 reset()
 player.Lumber = 0
 begin(upgrade.UpFoodStart, ability("Up_Food2", 65, 130), upgrade.cancelUpgrade)
