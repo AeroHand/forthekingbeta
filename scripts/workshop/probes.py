@@ -24,15 +24,45 @@ def inspect(data):
     return source, body
 
 
+def exclusive_opener(path, flags):
+    """Hold a single Windows handle from the first read through verification."""
+    if os.name != "nt":
+        raise ValueError("Staging requires Windows exclusive file sharing.")
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                       wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    read_write, open_existing = 0xC0000000, 3
+    # No shared writes, reads or renames. Do not open a replacement link as its destination.
+    handle = create(path, read_write, 0, None, open_existing, 0x00200000, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return msvcrt.open_osfhandle(handle, flags | os.O_BINARY)
+    except OSError:
+        kernel.CloseHandle(wintypes.HANDLE(handle))
+        raise
+
+
 def run(root, action):
-    root = root.resolve(strict=True)
+    root = root.absolute()
     source = HERE.parents[1] / ENTRY
     target = root / ENTRY
     if not (root / "game/dota/steam.inf").is_file() or not target.is_file():
         raise ValueError("Expected a Dota installation with wangzhetest already synced.")
-    if target.resolve() != target or source.samefile(target) or target.stat().st_nlink != 1:
+    before = target.stat()
+    if root.resolve() != root or target.resolve() != target or source.samefile(target) or before.st_nlink != 1:
         raise ValueError("Use an independent Steam copy without junctions, symlinks or hard links.")
-    with target.open("rb" if action == "status" else "r+b") as entry:
+    reading = action == "status"
+    with open(target, "rb" if reading else "r+b", opener=None if reading else exclusive_opener) as entry:
+        current = os.fstat(entry.fileno())
+        if not os.path.samestat(before, current) or current.st_nlink != 1:
+            raise ValueError("Entry changed while opening. Inspect the Steam copy.")
         data = entry.read()
         original, body = inspect(data)
         if action == "restore" and body is not None:
@@ -52,9 +82,10 @@ def run(root, action):
         if expected != data:
             entry.flush()
             os.fsync(entry.fileno())
-    data = target.read_bytes()
-    if expected != data:
-        raise ValueError("Concurrent edit. Inspect the Steam entry before starting a game.")
+            entry.seek(0)
+            data = entry.read()
+            if expected != data:
+                raise ValueError("Write verification failed. Inspect the Steam entry before starting a game.")
     original, body = inspect(data)
     if body is not None and body != payload():
         raise ValueError("Older checks present. Restore the previous session first.")
