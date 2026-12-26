@@ -58,8 +58,6 @@ local function canBuy(hero, pid, id)
         end
     end
     if held then
-        -- 出售核验结束前不能用同一件军备合成，否则原实体消失会被误判为成交。
-        if held._salePending then return false end
         local name = held:GetName()
         local pair = pairsByPart[name]
         local part = pair and id == pair.part
@@ -67,7 +65,8 @@ local function canBuy(hero, pid, id)
         if not part and not whole and (pair or name ~= levelupitemtable[id]) then
             return reject(pid, "#TeamHasArmaments")
         end
-        if not held:IsCombineLocked() then return true end
+        -- 出售核验结束前不能用同一件军备合成，否则原实体消失会被误判为成交。
+        if not held:IsCombineLocked() then return not held._salePending end
         -- 锁定时不能原位合成。仅可在空主栏单买互补零件，不能另购同系整件。
         if not part or not room then return reject(pid, "#WzArmamentLocked") end
     end

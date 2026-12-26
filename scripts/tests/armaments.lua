@@ -79,6 +79,7 @@ function CreateItem(name, _, purchaser)
     function item:IsCombineLocked() return self.locked == true end
     function item:GetCooldownTimeRemaining() return self.cooldown end
     function item:StartCooldown(t) self.cooldown = t end
+    function item:EndCooldown() self.cooldown = 0 end
     return item
 end
 local function hero(pid, team)
@@ -206,6 +207,10 @@ PlayerS[1].Lumber = 600
 assert(issue(17, axe.index, nil, 0, false), "right-click sale has no unit in the live order")
 assert(not issue(17, axe.index) and PlayerS[1].Lumber == 300, "only one reservation per item")
 assert(not issue(16, 23058) and not issue(16, 23059), "cannot consume the reserved component in an upgrade")
+local saved = alice.slots[4]
+axe.locked, alice.slots[4] = true, nil
+assert(issue(16, 23058) and not issue(16, 23059), "buy a separate scroll while combination is locked")
+axe.locked, alice.slots[4] = false, saved
 paused = true
 assert(saleThink() and PlayerS[1].Lumber == 300)
 paused = false
@@ -244,8 +249,9 @@ PlayerS[1].Lumber = 600
 local staff = alice:give(4, "item_armament_39")
 -- 脚本重载前的布尔标记仍由旧回调释放。不能换走被它核验的原物品。
 staff._salePending = true
+staff:StartCooldown(100)
 spells.item_armament_39({caster = alice, target = a, ability = staff})
-assert(alice.slots[4] == staff and IsValidEntity(staff))
+assert(alice.slots[4] == staff and IsValidEntity(staff) and staff:GetCooldownTimeRemaining() == 0)
 staff._salePending = nil
 assert(issue(17, staff.index))
 spells.item_armament_39({caster = alice, target = a, ability = staff})
