@@ -305,6 +305,14 @@ function verifyContracts(target, entries) {
     if (!Array.isArray(pairs)) continue;
     const record = Object.fromEntries(pairs);
     const values = new Map(record.AbilityValues ?? []);
+    if (record.BaseClass === "item_datadriven" && record.AbilityBehavior === "DOTA_ABILITY_BEHAVIOR_PASSIVE") {
+      for (const [modifier, body] of record.Modifiers ?? []) {
+        const root = Object.fromEntries(body);
+        if (root.Aura && root.Passive !== "1") {
+          throw new Error(name + ": " + modifier + " must follow the equipped item when upgraded or sold");
+        }
+      }
+    }
     for (const key of ["AbilityGoldCost", "AbilityManaCost"]) {
       if (pairs.filter(([k]) => k === key).length > 1) throw new Error(name + ": duplicate " + key);
     }

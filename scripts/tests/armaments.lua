@@ -243,3 +243,43 @@ spells.item_armament_13({caster = bob, target = {}, Mode = 1})
 spells.item_armament_13({caster = bob, target = {StopSound = function() stopped = true end}, Mode = 2})
 assert(stopped, "stop the loop even if the item was sold")
 print("PASS armaments: 114 KV definitions, 37 recipes, inventory orders, independent teleport targets")
+
+-- 升级前的卸下和队友的光环消失都不能撤销当前装备。模拟物品先于目标销毁的路径。
+for _, id in ipairs({4, 16, 19, 23, 24, 25, 26, 33}) do
+    local effect = spells["item_armament_" .. id]
+    local name = "modifier_armament_" .. id .. "_buff"
+    local owner = {GetPlayerOwnerID = function() return 0 end}
+    local partner = {GetPlayerOwnerID = function() return 1 end}
+    local receiver = {GetPlayerOwnerID = owner.GetPlayerOwnerID}
+    function receiver:FindModifierByName(key)
+        assert(key == name)
+        return self.effect
+    end
+    function receiver:RemoveModifierByName(key)
+        assert(self:FindModifierByName(key))
+        self.effect = nil
+    end
+    local function item()
+        return {ApplyDataDrivenModifier = function(self, caster, target, key)
+            assert(caster == owner and target == receiver and key == name)
+            target.effect = {GetCaster = function() return caster end, GetAbility = function() return self end}
+        end}
+    end
+    local first, nextItem = item(), item()
+    local function send(mode, hero, ability)
+        effect({Mode = mode, caster = hero, ability = ability, target = receiver})
+    end
+    send(1, partner, first)
+    assert(not receiver.effect)
+    send(1, owner, first)
+    assert(receiver.effect:GetAbility() == first)
+    send(1, owner, nextItem)
+    send(2, owner, first)
+    send(2, partner, nextItem)
+    assert(receiver.effect:GetAbility() == nextItem)
+    nextItem.removed = true
+    send(2, owner, nil)
+    send(2, owner, nil)
+    assert(not receiver.effect)
+end
+print("PASS eight armament auras: owner, late upgrade expiry, teammate and removed item")

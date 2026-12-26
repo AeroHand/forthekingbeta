@@ -16,36 +16,37 @@ function M.FilterTarget(keys)
 	end
 end
 
-local function applyOwnerAura(keys, aura, buff, rangedOnly)
-	local caster = keys.caster
-	local target = keys.target
-	if keys.Mode == 0 then
-		if not IsValidEntity(caster) then return end
-		local owner = caster:GetPlayerOwnerID()
-		local flags = DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE
-		if rangedOnly then flags = flags + DOTA_UNIT_TARGET_FLAG_RANGED_ONLY end
-		local targets = FindUnitsInRadius(
-			caster:GetTeamNumber(), caster:GetOrigin(), nil, 99999, DOTA_UNIT_TARGET_TEAM_FRIENDLY,
-			DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC, flags, 0, true)
-		for _, unit in pairs(targets) do
-			if IsValidEntity(unit) and unit:GetPlayerOwnerID() == owner and unit:HasModifier(aura) then
-				unit:RemoveModifierByName(aura)
+-- 装备的被动光环由引擎随物品创建和销毁。子效果只给购买者自己的单位。
+local function ownerAura(buff)
+	return function(keys)
+		local caster, target = keys.caster, keys.target
+		if not IsValidEntity(target) then return end
+		if keys.Mode == 1 then
+			if not IsValidEntity(caster) or not IsValidEntity(keys.ability) then return end
+			local owner = caster:GetPlayerOwnerID()
+			if owner and owner >= 0 and target:GetPlayerOwnerID() == owner then
+				keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
 			end
+		elseif keys.Mode == 2 then
+			local active = target:FindModifierByName(buff)
+			if not active then return end
+			-- 合成或换人持有时，旧光环的销毁事件可能晚于新加成。
+			local owner, item = active:GetCaster(), active:GetAbility()
+			if IsValidEntity(owner) and owner ~= caster then return end
+			if IsValidEntity(item) and item ~= keys.ability then return end
+			target:RemoveModifierByName(buff)
 		end
-	elseif keys.Mode == 1 then
-		if not IsValidEntity(target) or not IsValidEntity(caster) or not IsValidEntity(keys.ability) then return end
-		local owner = target:GetPlayerOwnerID()
-		if owner and caster:GetPlayerOwnerID() == owner then
-			keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
-		end
-	elseif keys.Mode == 2 and IsValidEntity(target) and target:HasModifier(buff) then
-		target:RemoveModifierByName(buff)
 	end
 end
 
-function M.item_armament_4(keys)
-	applyOwnerAura(keys, "modifier_armament_4_aura", "modifier_armament_4_buff")
-end
+M.item_armament_4 = ownerAura("modifier_armament_4_buff")
+M.item_armament_16 = ownerAura("modifier_armament_16_buff")
+M.item_armament_19 = ownerAura("modifier_armament_19_buff")
+M.item_armament_23 = ownerAura("modifier_armament_23_buff")
+M.item_armament_24 = ownerAura("modifier_armament_24_buff")
+M.item_armament_25 = ownerAura("modifier_armament_25_buff")
+M.item_armament_26 = ownerAura("modifier_armament_26_buff")
+M.item_armament_33 = ownerAura("modifier_armament_33_buff")
 
 function M.item_armament_5(keys)
 	local target = keys.target
@@ -107,44 +108,16 @@ function M.item_armament_13(keys)
 	end
 end
 
-function M.item_armament_16(keys)
-	applyOwnerAura(keys, "modifier_armament_16_aura", "modifier_armament_16_buff")
-end
-
-function M.item_armament_19(keys)
-	applyOwnerAura(keys, "modifier_armament_19_aura", "modifier_armament_19_buff", true)
-end
-
 function M.item_armament_20(keys)
 	local target = keys.target
 	if not IsValidEntity(target) then return end
 	target:StopSound("Hero_Phoenix.SunRay.Loop")
 end
 
-function M.item_armament_23(keys)
-	applyOwnerAura(keys, "modifier_armament_23_aura", "modifier_armament_23_buff")
-end
-
-function M.item_armament_24(keys)
-	applyOwnerAura(keys, "modifier_armament_24_aura", "modifier_armament_24_buff")
-end
-
-function M.item_armament_25(keys)
-	applyOwnerAura(keys, "modifier_armament_25_aura", "modifier_armament_25_buff")
-end
-
-function M.item_armament_26(keys)
-	applyOwnerAura(keys, "modifier_armament_26_aura", "modifier_armament_26_buff")
-end
-
 function M.item_armament_31(keys)
 	local target = keys.target
 	if not IsValidEntity(target) then return end
 	target:StopSound("Hero_Juggernaut.BladeFuryStart")
-end
-
-function M.item_armament_33(keys)
-	applyOwnerAura(keys, "modifier_armament_33_aura", "modifier_armament_33_buff")
 end
 
 function M.item_armament_34(keys)
