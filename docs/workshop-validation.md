@@ -62,8 +62,10 @@ python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
 1. 在 Windows 同步独立测试副本，回到 Tools 菜单。运行 `python scripts/workshop/probes.py "$dota" stage`，确认输出 `STAGED`。工具在副本入口末尾追加带校验的测试代码，拒绝目录联接、硬链接或与仓库不同的入口。写入与还原都需独占入口，如果文件正被其他进程占用，保留对方工作，等其释放后再试。工具不负责同步其他脚本和 KV。
 2. 新开单人 `testmode`。正式开战后通过 `dota_run_lua` 调用 `GameRules:VerifyWzValues()`。控制台的 `[WZ_VALUES]` 依次报告结果、唯一条目、分级读数、费用与距离读数、错误数。按名称读取会合并两条同值的 `jn_E3_00`。配方总价包含前置物品，施法距离在学会技能后读取。
 3. 回到菜单，新开 `1v1`、`2v2` 或 `3v3`。测试脚本把组队阶段延至 24 秒，此时在 VConsole 输入 `dota_bot_populate`。确认只有自己一名真人，选将并等双方指挥官就绪后调用 `GameRules:VerifyWzWaves()`。每批双方各最多 10 种单位，顺序相反，每隔 13 秒游戏时间换一批。`[WZ_WAVES]` 依次报告结果、种类、创建数、已学技能数、错误数。
-4. 在 7052 与当前配置下，参考输出分别为 `PASS 579 1341 695 0` 和 `PASS 196 392 518 0`。缺少终止行、`blocked`、`ABORT`、`EMPTY` 和 `FAIL` 都不能判通过。出兵检查只核对主单位和初始技能。另查同局的 `Script Runtime Error` 和战斗日志，并按第 3 节验证正常购买、额外出兵和技能实际效果。
+4. 在 7052 与当前配置下，参考输出分别为 `PASS 579 1341 695 0` 和 `PASS 196 392 518 0`。缺少终止行、`blocked`、`ABORT`、`EMPTY` 和 `FAIL` 都不能判通过。出兵通过只代表主单位和初始技能检查成功。另查同局的 `Script Runtime Error` 和战斗日志，并按第 3 节验证正常购买、额外出兵和技能实际效果。
 5. 退回菜单运行 `python scripts/workshop/probes.py "$dota" restore`，再运行不带动作的 `python scripts/workshop/probes.py "$dota"`，应为 `CLEAN`。如果校验失败，保留副本并人工比较入口。还原后按第 4 节另开干净局验收。
+
+出兵时还会按兵种在一侧检查一次初始远程模型。`missing attach_attack1` 行给出单位名、模型和命中挂点编号，末尾的 `ranged … missing …` 分别统计远程兵种数和缺普攻挂点的兵种数。将清单与本局真实发射警告逐项比对。未发射、战斗中换模型、继承技能或脚本弹道要另测，见[战斗提示与对照](engine-compatibility.md#战斗中的两类提示)。
 
 ## 单独复测技能继承（可选）
 

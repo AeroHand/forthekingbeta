@@ -14,7 +14,7 @@ local function schedule(owner, name, delay, callback)
     tick = callback
 end
 local units = {AbilityTable = {npc_general_1_LH = {"spell"}}}
-local order, last = {}, ""
+local order, last, warnings, summary = {}, "", {}, ""
 function units:CreateUnitByBuilding(building, origin)
     local name = building:GetUnitName()
     assert(origin and building:GetAbsOrigin())
@@ -24,6 +24,14 @@ function units:CreateUnitByBuilding(building, origin)
     count = count + 1
     return {
         IsAlive = function() return true end,
+        IsRangedAttacker = function() return name == "npc_hire_3_BZ" or name == "npc_unit_Q1_00_BZ" end,
+        GetModelName = function() return "models/ogre.vmdl" end,
+        ScriptLookupAttachment = function(_, key)
+            assert(id == 0, "one attachment sample per unit type")
+            if name == "npc_unit_Q1_00_BZ" then return 2 end
+            assert(name == "npc_hire_3_BZ", "melee unit in ranged check")
+            return key == "attach_attack1" and 0 or key == "attach_hitloc" and 1 or error(key)
+        end,
         FindAbilityByName = function(_, skill)
             assert(name == "npc_general_1_LH" and skill == "spell")
             if not missing then return {GetLevel = function() return 1 end} end
@@ -43,7 +51,11 @@ local env = setmetatable({
     IsValidEntity = function(obj) return obj and not obj.removed end,
     UTIL_Remove = function(unit) assert(not unit.removed) unit.removed = true cleaned = cleaned + 1 end,
     LoadKeyValues = function(path) assert(path == "scripts/npc/npc_units_custom.txt") return kv end,
-    print = function(...) last = table.concat({...}, " ") end,
+    print = function(...)
+        last = table.concat({...}, " ")
+        if last:find("missing attach_attack1", 1, true) then table.insert(warnings, last) end
+        if last:find("[WZ_WAVES] ranged", 1, true) then summary = last end
+    end,
     require = function(name)
         if name == "core/schedule_game_time" then return schedule end
         assert(name == "config/round")
@@ -71,12 +83,15 @@ assert(last:find("blocked", 1, true))
 for i = 1, 10 do assert(order[0][i] == order[1][11 - i]) end
 assert(tick() == 13 and count == 22 and cleaned == 20)
 assert(tick() == nil and cleaned == count and last == "[WZ_WAVES] PASS 11 22 2 0")
+assert(#warnings == 1 and warnings[1] == "[WZ_WAVES] missing attach_attack1 npc_hire_3_BZ models/ogre.vmdl hitloc 1")
+assert(summary == "[WZ_WAVES] ranged 2 missing 1")
 missing = true
 rules:VerifyWzWaves()
 assert(tick() == 13 and tick() == 13 and not tick() and last == "[WZ_WAVES] FAIL 11 22 0 2")
+assert(#warnings == 2 and summary == "[WZ_WAVES] ranged 2 missing 1")
 rules:VerifyWzWaves()
 assert(tick() == 13)
 secondHuman = true
 assert(not tick() and last == "[WZ_WAVES] ABORT 10 20 0 2" and cleaned == count)
 assert(not rules._wzCheckingWaves)
-print("PASS Workshop waves: exclusions, one human, mirrored batches, missing skills, abort and cleanup")
+print("PASS Workshop waves: exclusions, one human, mirrored batches, ranged attachments, missing skills, abort and cleanup")

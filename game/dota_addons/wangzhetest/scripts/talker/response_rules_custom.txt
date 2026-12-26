@@ -1,0 +1,2 @@
+// The response system loads this file in addition to Dota's rules.
+// This mode defines no extra speech concepts or response groups.

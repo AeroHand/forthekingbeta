@@ -1,0 +1,4 @@
+// Dota loads this overlay on both server and client. No custom neutral tiers.
+"neutral_items"
+{
+}

@@ -30,8 +30,19 @@
 
 被动军备光环交给物品的 `Passive` 修饰器维护。手动监听卸下后按名称清理会误删同帧合成的新光环。核对实际加成时至少覆盖现有单位、新出兵、友方其他玩家、升级和出售，区分近战与远程限制。
 
-## 资源诊断范围
+## 资源加载与原生警告
 
-[资源检查器](../scripts/verify-dota-resources.py)从本地 VPK 目录和官方物品表核对直接路径、佩饰模型和显式粒子。动态拼接路径、模型附着点、声音事件名及编译资源的传递依赖仍要看实机。检查 `attach_attack1` 时区分原生普攻投射物与脚本创建的投射物。若攻击记录有警告，同时记录主目标伤害、周围单位伤害以及移除对应技能的对照。保留原有模型和伤害规则，避免用替换单位或过滤日志掩盖问题。
+引擎会单独读取两份补充配置。[中立物品](../game/dota_addons/wangzhetest/scripts/npc/npc_neutral_items_custom.txt)只保留空的 `neutral_items` 根节点，[语音规则](../game/dota_addons/wangzhetest/scripts/talker/response_rules_custom.txt)只含注释。缺文件会令 `DOTANeutralItems` 或 `CResponseSystem` 报错。不要复制原生表或新增掉落、语音规则来消除警告。原生表路径是 `scripts/npc/neutral_items.txt`，层级在 `neutral_tiers` 下。
+
+[资源检查器](../scripts/verify-dota-resources.py)从本地 VPK 目录和官方物品表核对直接路径、佩饰模型和显式粒子。动态路径、声音事件和编译资源的传递依赖需要另查。遇到缺失先比较同版本、未挂载任何 addon 的本地 `dota` 地图和自定义新局。7052 两边都请求了缺失的投影圆环材质、迷你首领反伤粒子、`blueglow1`、玩家 0 和两个播报员图标。前者能追到原生 `scan_inner_edge` 和 `scan_outer_edge`。保留原始路径和日志，新增请求逐条追溯，避免在 addon 放同名资源覆盖全局效果。
+
+模型和粒子已加载也可能报内部参数警告。[D3 升级兵](../game/dota_addons/wangzhetest/scripts/npc/kv/units/race_d.kv)的饰品 6914 引用 `zeus_arcana_chariot_c` 子粒子，其中两盏灯的半衰距离为 60，零亮度距离为 0。[G2 分支](../game/dota_addons/wangzhetest/scripts/npc/kv/units/race_g.kv)的育母蜘蛛模型会提示 `face_shrink`。移除饰品、模型或预载会影响外观或首次加载。
+
+### 战斗中的两类提示
+
+- `Missing Attachment attach_attack1` 来自远程普攻。R4 三档的飞龙和雇佣兵 4 的食人魔有 `attach_hitloc`，没有普攻挂点。[R4 的追加弹道](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/race_r.lua)已使用命中点。核查时从投射物过滤器区分 `is_attack`、来源和技能，再记录飞行时间、命中次数及伤害。给脚本弹道设置挂点不会改变原生普攻。
+- `CDOTA_AttackRecordManager::RemoveRecord` 的索引 1023 警告可由 DataDriven 的 `CleaveAttack` 触发，原生地图单独调用 `DoCleaveAttack` 也会出现。没有副目标时仍可能报警。逐次比较主目标和侧面目标的扣血，并与卸下分裂、等待修饰器移除后的攻击对照。E6 要下正常攻击指令以覆盖 `OnAttackStart`。单独 `ApplyDamage` 即使扣血一致也缺少 `OnCleaveAttackLanded`，按圆形自行选敌还会改变命中边界。保留原生分裂。
+
+### 技能继承时的脚本挂点
 
 隐藏分支 X8 吞噬和 E2_11 缝合可继承技能，模型挂点仍属于接收者。[被动特效](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/passive_particles.lua)先检查当前模型，眼睛、翅膀和螺旋桨需要整组挂点。护甲与导弹保留反馈，依次回退到命中点和实体原点。常驻粒子由本次修饰器通过 `AddParticle` 管理，限时跳字在设置完控制点后释放索引。`RemoveAbility` 后旧被动仍可能收到事件，此时 `keys.ability` 可能为空。验证时要分别检查技能、修饰器和实体的生命周期。

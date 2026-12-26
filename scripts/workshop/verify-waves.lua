@@ -61,6 +61,15 @@ local function deploy(position, name, slot, batch, counts)
     assert(IsValidEntity(unit), "missing unit")
     batch[#batch + 1] = unit
     counts.spawned = counts.spawned + 1
+    -- 镜像双方使用相同兵种。只查一次初始远程模型，缺挂点与出兵、学技能失败分开报告。
+    if position == 1 and unit:IsRangedAttacker() then
+        counts.ranged = counts.ranged + 1
+        if unit:ScriptLookupAttachment("attach_attack1") <= 0 then
+            counts.missing = counts.missing + 1
+            print("[WZ_WAVES] missing attach_attack1", name, unit:GetModelName(),
+                "hitloc", unit:ScriptLookupAttachment("attach_hitloc"))
+        end
+    end
     for _, key in ipairs(UnitManager.AbilityTable[name] or {}) do
         local skill = unit:FindAbilityByName(key)
         if IsValidEntity(skill) and skill:GetLevel() == 1 then
@@ -78,7 +87,7 @@ function GameRules:VerifyWzWaves()
         return
     end
     local roster, index = getRoster(), 0
-    local counts = {spawned = 0, abilities = 0, errors = 0}
+    local counts = {spawned = 0, abilities = 0, errors = 0, ranged = 0, missing = 0}
     local batch = {}
     local schedule = require("core/schedule_game_time")
     self._wzCheckingWaves = true
@@ -92,6 +101,7 @@ function GameRules:VerifyWzWaves()
         if not active or index == #roster then
             local passed = index > 0 and counts.spawned == index * 2 and counts.abilities > 0 and counts.errors == 0
             self._wzCheckingWaves = nil
+            print("[WZ_WAVES] ranged", counts.ranged, "missing", counts.missing)
             print("[WZ_WAVES]", not active and "ABORT" or passed and "PASS" or "FAIL",
                 index, counts.spawned, counts.abilities, counts.errors)
             return
