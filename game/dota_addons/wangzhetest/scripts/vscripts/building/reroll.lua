@@ -1,6 +1,8 @@
 local Reroll = {}
 
--- 开始、完成、取消时都重新查询范围。引导期间出售或建造会改变地基集合。
+local channel = require("building/channel_cost")
+
+-- 只有场上的空地基需要换技能，取消则只解除本次引导持有的眩晕。
 local function forEachBase(pid, ps, action, keys)
 	local units = Entities:FindAllByClassnameWithin("npc_dota_creature", ps.StartPoint, 3000)
 	for _, unit in pairs(units) do
@@ -11,12 +13,31 @@ local function forEachBase(pid, ps, action, keys)
 	end
 end
 
-local function lockBase(base, keys)
-	keys.ability:ApplyDataDrivenModifier(keys.caster, base, "modifier_rerollbuilds", {})
+-- 开局和付费换兵共用 MULTIPLE 修饰器。按实例解锁，防止互相打断。
+local function release(lock)
+	if lock and not lock:IsNull() then lock:Destroy() end
 end
 
-local function unlockBase(base)
-	base:RemoveModifierByName("modifier_rerollbuilds")
+function Reroll.releaseOpeningLock(base)
+	local lock = base._openingLock
+	base._openingLock = nil
+	release(lock)
+end
+
+function Reroll.lockOpening(base, hero, ability)
+	if ability then
+		base._openingLock = ability:ApplyDataDrivenModifier(hero, base, "modifier_rerollbuilds", {Duration = 35})
+	end
+end
+
+local function lockBase(base, cost)
+	local lock = cost.ability:ApplyDataDrivenModifier(cost.player.Hero, base, "modifier_rerollbuilds", {})
+	if lock then table.insert(cost.locks, lock) end
+end
+
+local function releaseLocks(cost)
+	for _, lock in ipairs(cost.locks) do release(lock) end
+	cost.locks = {}
 end
 
 local function resetSkills(base)
@@ -32,23 +53,24 @@ local function resetSkills(base)
 	playerstarts:RollBuilds(base)
 end
 
-local function rerollBase(base)
+local function confirmBase(base)
 	resetSkills(base)
-	unlockBase(base)
+	Reroll.releaseOpeningLock(base)
+end
+
+local function rerollCost(cost, keys)
+	if cost.player.Hero ~= keys.caster or not cost.player.buildtype then return "#CantTarget" end
+	local amount = cost.ability:GetManaCost(-1)
+	if cost.player.Lumber < amount then return "#NoEnoughLumber" end
+	return nil, amount
 end
 
 function Reroll.ReRollBuildsStart(keys)
-	local caster = keys.caster
-	local pid = caster:GetPlayerOwnerID()
-	local ps = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
-	local lumber = keys.ability:GetManaCost(-1)
-	if ps.Lumber < lumber then
-		caster:Stop()
-		BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
-	else
-		forEachBase(pid, ps, lockBase, keys)
-	end
-	ps.Lumber = ps.Lumber - lumber
+	local cost = channel.start(keys, "reroll", rerollCost)
+	if not cost then return end
+	cost.locks = {}
+	cost.release = releaseLocks
+	forEachBase(cost.pid, cost.player, lockBase, cost)
 end
 
 function Reroll.GetRandomBuild(kind, previous)
@@ -64,7 +86,7 @@ end
 local rollOrder = { "Q", "W", "E", "D", "F", "G", "R", "X" }
 
 function Reroll.refreshBases(pid, ps)
-	forEachBase(pid, ps, rerollBase)
+	forEachBase(pid, ps, confirmBase)
 end
 
 function Reroll.rollSlots(current, selection)
@@ -84,18 +106,21 @@ function Reroll.countSelected(selection)
 end
 
 function Reroll.ReRollBuilds(keys)
+	local cost = channel.finish(keys, "reroll")
+	if not cost then return end
 	local caster, ability = keys.caster, keys.ability
-	local pid = caster:GetPlayerOwnerID()
-	local ps = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
-	local current = ps.buildtype
-	if keys.build_type == nil then
+	local current = cost.player.buildtype
+	local kind = keys.build_type
+	if kind == nil then
 		Reroll.rollSlots(current)
+	elseif AllTypes[kind] then
+		current[kind] = GetRandomBuild(kind, current[kind])
 	else
-		-- 兼容旧脚本以全局 build_type 指定单个兵种的调用方式。
-		current[build_type] = GetRandomBuild(build_type, current[build_type])
+		channel.refund(cost)
+		return
 	end
 
-	Reroll.refreshBases(pid, ps)
+	forEachBase(cost.pid, cost.player, resetSkills)
 	local level = ability:GetLevel()
 	if level < 7 then
 		if not _G.test_mode then
@@ -106,14 +131,7 @@ function Reroll.ReRollBuilds(keys)
 	end
 end
 
-function Reroll.ReRollCancel(keys)
-	local pid = keys.caster:GetPlayerOwnerID()
-	local ps = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
-	local lumber = keys.ability:GetManaCost(-1)
-	forEachBase(pid, ps, unlockBase)
-	ps.Lumber = ps.Lumber + lumber
-	keys.ability:EndCooldown()
-end
+Reroll.ReRollCancel = channel.cancel
 
 function Reroll.RemoveX(keys)
 	local pid = keys.target:GetPlayerOwnerID()

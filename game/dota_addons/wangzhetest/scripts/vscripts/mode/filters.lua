@@ -14,88 +14,101 @@ function Filters:DamageFilter(filterTable)
     return CombatSystem:DamageFilter(filterTable)
 end
 
-require("config/armaments")
+local pairsByPart = require("config/armaments")
 
-function HasAnyAvailableInventorySpace(hero)
-    for i = 0, 5 do
-        local item = hero:GetItemInSlot(i)
-        if item == nil then
-            return true
-        end
+local SELL_COST = 300
+local LAST_ACTIVE, LAST_BACKPACK = 5, 8
+
+local function reject(pid, reason)
+    if pid and pid >= 0 and PlayerResource:GetPlayer(pid) then
+        BTFGeneral:ShowError(pid, reason, "General.NoGold")
     end
     return false
 end
 
-function Filters:ExecuteOrderFilter(filterTable)
-    --军备购买条件
-    if filterTable.order_type == 16 then
-        if filterTable.entindex_ability < 23000 or filterTable.entindex_ability > 24000 then
-            return false
-        end
-        local hero = EntIndexToHScript(filterTable.units["0"])
-        if not IsCommander(hero) then
-            BTFGeneral:ShowError(hero:GetPlayerOwnerID(), "#OnlyCommanderCanTakeArmaments", "General.NoGold") --警告信息
-            return false
-        end
-        local itemname_levelup = levelupitemtable[filterTable.entindex_ability] or ""
-        local itemname_s = ItemName[filterTable.entindex_ability] or ""
-        if not hero:HasItemInInventory(itemname_levelup) then
-            if not HasAnyAvailableInventorySpace(hero) then
-                BTFGeneral:ShowError(hero:GetPlayerOwnerID(), "#PurchaseFail", "General.NoGold") --警告信息
-                return false
-            else
-                for i = 0, 5, 1 do
-                    local item = hero:GetItemInSlot(i)
-                    if item then
-                        if LevelItemName[item:GetName()] == itemname_s then
-                            BTFGeneral:ShowError(hero:GetPlayerOwnerID(), "#TeamHasArmaments", "General.NoGold") --警告信息
-                            return false
-                        end
-                    end
-                end
-            end
-        end
-        local heroPlayerPosition = PlayerCalc:GetPlayerPositionByID(hero:GetPlayerOwnerID())
-        local i = 1
-        local iMax = 4
-        if hero:GetTeamNumber() == DOTA_TEAM_BADGUYS then
-            i = 5
-            iMax = 8
-        end
-        for PlayerPosition = i, iMax, 1 do
-            if PlayerS[PlayerPosition].Hero and PlayerPosition ~= heroPlayerPosition then
-                for i = 0, 5, 1 do
-                    local item = PlayerS[PlayerPosition].Hero:GetItemInSlot(i)
-                    if item then
-                        if LevelItemName[item:GetName()] == itemname_s then
-                            BTFGeneral:ShowError(hero:GetPlayerOwnerID(), "#TeamHasArmaments", "General.NoGold") --警告信息
-                            return false
-                        end
-                    end
+-- 移动和出售命令中的物品索引必须能在本人的指挥官槽位中找到。
+local function heldItem(hero, index)
+    for slot = 0, LAST_BACKPACK do
+        local item = hero:GetItemInSlot(slot)
+        if IsValidEntity(item) and item:entindex() == index then return item, slot end
+    end
+end
+
+local function canBuy(hero, pid, id)
+    local family = ItemName[id]
+    if not family then return false end
+    local room, held = false, nil
+    local first = hero:GetTeamNumber() == DOTA_TEAM_BADGUYS and 5 or 1
+    -- 队伍唯一性含旧局背包。自己的主栏恰有一件同系物品时，只允许补齐当前配方。
+    for pos = first, first + 3 do
+        local member = PlayerS[pos] and PlayerS[pos].Hero
+        if IsValidEntity(member) then
+            for slot = 0, LAST_BACKPACK do
+                local item = member:GetItemInSlot(slot)
+                local name = item and item:GetName()
+                local active = member == hero and slot <= LAST_ACTIVE
+                if active and not item then
+                    room = true
+                elseif LevelItemName[name] == family then
+                    if not active or held then return reject(pid, "#TeamHasArmaments") end
+                    held = item
                 end
             end
         end
     end
-    --卖出军备判断
-    if filterTable.order_type == 17 then
-        local hero = EntIndexToHScript(filterTable.units["0"])
-        local PlayerPosition = PlayerCalc:GetPlayerPositionByID(hero:GetPlayerOwnerID())
-        if not IsCommander(hero) then
-            BTFGeneral:ShowError(hero:GetPlayerOwnerID(), "#OnlyCommanderCanTakeArmaments", "General.NoGold") --警告信息
-            return false
+    if held then
+        local name = held:GetName()
+        local pair = pairsByPart[name]
+        local part = pair and id == pair.part
+        local whole = pair and id == pair.whole
+        if not part and not whole and (pair or name ~= levelupitemtable[id]) then
+            return reject(pid, "#TeamHasArmaments")
         end
+        if not held:IsCombineLocked() then return true end
+        -- 锁定时不能原位合成。仅可在空主栏单买互补零件，不能另购同系整件。
+        if not part then return reject(pid, "#PurchaseFail") end
+    end
+    return room or reject(pid, "#PurchaseFail")
+end
 
-        if PlayerPosition then
-            if PlayerS[PlayerPosition].Lumber < 300 then
-                BTFGeneral:ShowError(hero:GetPlayerOwnerID(), "#SellItemLumberEnough", "General.NoGold") --警告信息
-                return false
-            else
-                PlayerS[PlayerPosition].Lumber = PlayerS[PlayerPosition].Lumber - 300
-                return true
-            end
+function Filters:ExecuteOrderFilter(order)
+    local kind = order.order_type
+    if kind ~= DOTA_UNIT_ORDER_PURCHASE_ITEM and kind ~= DOTA_UNIT_ORDER_SELL_ITEM
+        and kind ~= DOTA_UNIT_ORDER_MOVE_ITEM then return true end
+
+    -- 当前客户端右键出售会传空 units。依据下单玩家找指挥官，另核对非空的单位列表。
+    local pid = order.issuer_player_id_const
+    if type(pid) ~= "number" or pid < 0 then return false end
+    local position = PlayerCalc:GetPlayerPositionByID(pid)
+    local player = position and PlayerS[position]
+    local hero = player and player.Hero
+    if not IsValidEntity(hero) or hero:GetPlayerOwnerID() ~= pid or not IsCommander(hero) then
+        return reject(pid, "#OnlyCommanderCanTakeArmaments")
+    end
+    local units = order.units
+    if units and next(units) then
+        for key, entity in pairs(units) do
+            if key ~= "0" or entity ~= hero:entindex() then return reject(pid, "#OnlyCommanderCanTakeArmaments") end
         end
+    elseif kind == DOTA_UNIT_ORDER_PURCHASE_ITEM then
+        return false
     end
 
+    if kind == DOTA_UNIT_ORDER_PURCHASE_ITEM then return canBuy(hero, pid, order.entindex_ability) end
+    local item, slot = heldItem(hero, order.entindex_ability)
+    if not item then return false end
+    if kind == DOTA_UNIT_ORDER_MOVE_ITEM then
+        -- 六个主栏即军备解锁上限。旧局背包只能移回空主栏，不能反向换走锁。
+        local to = order.entindex_target
+        return type(to) == "number" and to >= 0 and to <= LAST_ACTIVE
+            and (slot <= LAST_ACTIVE or not hero:GetItemInSlot(to))
+    end
+
+    if not LevelItemName[item:GetName()] or not item:IsSellable() or not hero:CanSellItems() then
+        return false
+    end
+    if (player.Lumber or 0) < SELL_COST then return reject(pid, "#SellItemLumberEnough") end
+    player.Lumber = player.Lumber - SELL_COST
     return true
 end
 

@@ -1,3 +1,5 @@
+local goldLedger = require("core/gold")
+
 if CrystalShop == nil then
 	CrystalShop = {
 		_catalog = nil,
@@ -208,7 +210,18 @@ local function tryPurchase(pid, position, itemname, cfg, now, keys)
 		return false
 	end
 
-	PlayerResource:SetGold(pid, gold - cfg.gold_cost, false)
+	-- 路线、库存和费用均已通过服务器验证。创建失败时不消耗库存或结算收入。
+	local unit
+	if general then
+		unit = UnitManager:CreateGeneral(pid, itemname)
+	else
+		unit = UnitManager:HireUnit(pid, itemname, way)
+	end
+	if not unit then return false end
+	if not goldLedger.spend(pid, cfg.gold_cost) then
+		UTIL_Remove(unit)
+		return false
+	end
 	player.Lumber = lumber - cfg.lumber_cost
 	player.Income = (player.Income or 0) + cfg.income
 	itemStock.stock = itemStock.stock - 1
@@ -217,10 +230,7 @@ local function tryPurchase(pid, position, itemname, cfg, now, keys)
 	end
 
 	if general then
-		UnitManager:CreateGeneral(pid, itemname)
 		EmitGlobalSound("Hero_LegionCommander.Duel")
-	else
-		UnitManager:HireUnit(pid, itemname, way)
 	end
 	BTFGeneral:ShowError(pid, "", "General.Buy")
 	if general then

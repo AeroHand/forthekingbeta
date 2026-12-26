@@ -1,38 +1,52 @@
 local applyArmaments = require("systems/spawn_armaments")
 local attackMove = require("systems/attack_move")
 
-local function queueAttack(unit, origin, position, team, distance, limit)
+local function queueAttack(unit, origin, team, distance, limit)
 	local offset = team == DOTA_TEAM_GOODGUYS and distance or -distance
 	local order = attackMove.alongLane(unit, origin, offset, limit)
 	unit:SetContextThink(DoUniqueString("order_later"), function()
 		ExecuteOrderFromTable(order)
-		local units = PlayerS[position].Unit
-		if units then table.insert(units, unit) end
 	end, 0)
 end
 
-function UnitManager:CreateUnitByName(sUnitName, vLocation, bFindClearSpace, iPlayerID, iTeamNumber)
-	local hero = PlayerS[PlayerCalc:GetPlayerPositionByID(iPlayerID)].Hero
-	local unit = CreateUnitByName(sUnitName, vLocation, bFindClearSpace, hero, hero, iTeamNumber)
-	if not unit then return nil end
+local function createOwnedUnit(name, point, clear, hero, team)
+	if hero and not IsValidEntity(hero) then return nil end
+	local unit = CreateUnitByName(name, point, clear, hero, hero, team)
+	if not IsValidEntity(unit) then return nil end
 	unit:SetOwner(hero)
 	return unit
 end
+
+function UnitManager:CreateUnitByName(name, point, clear, pid, team)
+	local position = PlayerCalc:GetPlayerPositionByID(pid)
+	local player = position and PlayerS[position]
+	if not player then return nil end
+	-- 附属建筑允许先于指挥官创建，指挥官就绪时由 support.restore 恢复归属。
+	return createOwnedUnit(name, point, clear, player.Hero, team)
+end
+
+local function spawnCombatUnit(name, point, pid, team)
+	local position = PlayerCalc:GetPlayerPositionByID(pid)
+	local player = position and PlayerS[position]
+	if not player or not player.Hero then return nil end
+	local unit = createOwnedUnit(name, point, true, player.Hero, team)
+	if not unit then return nil end
+	CreateAandDSystem(unit, UnitManager:GetAttackTypeFromName(name), UnitManager:GetDefendTypeFromName(name))
+	return unit, position
+end
+
 --从建筑创建单位
 function UnitManager:CreateUnitByBuilding( u_building , s_ability_name)
 	local s_unit_name = u_building:GetUnitName()
 	local v_unit_point = u_building:GetAbsOrigin()
 	local i_playerID = u_building:GetPlayerOwnerID()
 	local i_teamnumber = PlayerResource:GetTeam(i_playerID)
-	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(i_playerID)
 
-	local u_unit = UnitManager:CreateUnitByName( s_unit_name, v_unit_point, true, i_playerID, i_teamnumber)
-	local attack_type_name = UnitManager:GetAttackTypeFromName( s_unit_name )
-	local defend_type_name = UnitManager:GetDefendTypeFromName( s_unit_name )
-	CreateAandDSystem(u_unit,attack_type_name,defend_type_name)
+	local u_unit, position = spawnCombatUnit(s_unit_name, v_unit_point, i_playerID, i_teamnumber)
+	if not u_unit then return nil end
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
-	queueAttack(u_unit, v_unit_point, PlayerPosition, i_teamnumber, 8500, 6400)
-	applyArmaments(u_unit, PlayerPosition, i_teamnumber)
+	queueAttack(u_unit, v_unit_point, i_teamnumber, 8500, 6400)
+	applyArmaments(u_unit, position, i_teamnumber)
 
 	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	if not s_ability_name then
@@ -49,20 +63,24 @@ function UnitManager:CreateUnitByBuilding( u_building , s_ability_name)
 end
 --召唤单位
 function UnitManager:SummonUnit(u_caster,u_unit)
+	if not IsValidEntity(u_caster) or not IsValidEntity(u_unit) then return nil end
 	local i_playerID = u_caster:GetPlayerOwnerID()
+	if not i_playerID or i_playerID < 0 then return nil end
+	local position = PlayerCalc:GetPlayerPositionByID(i_playerID)
+	local player = position and PlayerS[position]
+	if not player or not IsValidEntity(player.Hero) then return nil end
 	local s_unit_name = u_unit:GetUnitName()
 	local v_unit_point = u_unit:GetAbsOrigin()
 	local i_teamnumber = PlayerResource:GetTeam(i_playerID)
-	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(i_playerID)
 
-	u_unit:SetOwner(PlayerS[PlayerPosition].Hero)
+	u_unit:SetOwner(player.Hero)
 	u_unit:SetControllableByPlayer(-1,true)
 	local attack_type_name = UnitManager:GetAttackTypeFromName( s_unit_name )
 	local defend_type_name = UnitManager:GetDefendTypeFromName( s_unit_name )
 	CreateAandDSystem(u_unit,attack_type_name,defend_type_name)
 	AddLabel(u_unit,"SummonUnit")--标记为召唤单位
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
-	queueAttack(u_unit, v_unit_point, PlayerPosition, i_teamnumber, 9500, 5120)
+	queueAttack(u_unit, v_unit_point, i_teamnumber, 9500, 5120)
 
 	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	return u_unit
@@ -93,26 +111,21 @@ function UnitManager:GetHireNameByItemName(s_item)
 end
 function UnitManager:HireUnit(i_playerID,s_item,position)
 	local s_unit_name = UnitManager:GetHireNameByItemName(s_item)
+	local route = PlayerS[position]
+	if not s_unit_name or not route or not route.NewHire then return nil end
 	local i_teamnumber = PlayerResource:GetTeam(i_playerID)
-	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(i_playerID)
-	local v_unit_point = Entities:FindByName(nil, "hire_"..tostring(position)):GetAbsOrigin()+RandomVector(150)
+	local marker = Entities:FindByName(nil, "hire_" .. position)
+	if not IsValidEntity(marker) then return nil end
+	local v_unit_point = marker:GetAbsOrigin() + RandomVector(150)
 
-	local u_unit = UnitManager:CreateUnitByName( s_unit_name,v_unit_point, true, i_playerID, i_teamnumber)
-	local attack_type_name = UnitManager:GetAttackTypeFromName( s_unit_name )
-	local defend_type_name = UnitManager:GetDefendTypeFromName( s_unit_name )
-	CreateAandDSystem(u_unit,attack_type_name,defend_type_name)
+	local u_unit = spawnCombatUnit(s_unit_name, v_unit_point, i_playerID, i_teamnumber)
+	if not u_unit then return nil end
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
 
-	u_unit:SetContextThink(DoUniqueString("order_later"),
-		function()
-			if PlayerS[position].NewHire then
-				table.insert(PlayerS[position].NewHire,u_unit)
-			end
-			if PlayerS[PlayerPosition].Hire then
-				table.insert(PlayerS[PlayerPosition].Hire,u_unit)
-			end
-		end
-	,0)
+	-- 只在出兵路线保留待传送队列。购买者可能在另一条线。
+	u_unit:SetContextThink(DoUniqueString("order_later"), function()
+		if PlayerS[position] == route and route.NewHire then table.insert(route.NewHire, u_unit) end
+	end, 0)
 
 	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	AbilityManager:AddAndSet( u_unit, "kexuanmajia" )
@@ -138,21 +151,16 @@ function UnitManager:GetGeneralNameByItemName(s_item)
 end
 function UnitManager:CreateGeneral(i_playerID,s_item)
 	local s_unit_name = UnitManager:GetGeneralNameByItemName(s_item)
+	if not s_unit_name then return nil end
 	local i_teamnumber = PlayerResource:GetTeam(i_playerID)
-	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(i_playerID)
-	local x = RandomInt(1,7)
-	local v_unit_point
-	if i_teamnumber == DOTA_TEAM_GOODGUYS then
-		v_unit_point = Entities:FindByName(nil,    "l_portal"..tostring(x)):GetAbsOrigin()
-	end
-	if i_teamnumber == DOTA_TEAM_BADGUYS then
-		v_unit_point = Entities:FindByName(nil,    "r_portal"..tostring(x)):GetAbsOrigin()
-	end
+	if i_teamnumber ~= DOTA_TEAM_GOODGUYS and i_teamnumber ~= DOTA_TEAM_BADGUYS then return nil end
+	local prefix = i_teamnumber == DOTA_TEAM_GOODGUYS and "l_portal" or "r_portal"
+	local marker = Entities:FindByName(nil, prefix .. RandomInt(1, 7))
+	if not IsValidEntity(marker) then return nil end
+	local v_unit_point = marker:GetAbsOrigin()
 
-	local u_unit = UnitManager:CreateUnitByName( s_unit_name,v_unit_point, true, i_playerID, i_teamnumber)
-	local attack_type_name = UnitManager:GetAttackTypeFromName( s_unit_name )
-	local defend_type_name = UnitManager:GetDefendTypeFromName( s_unit_name )
-	CreateAandDSystem(u_unit,attack_type_name,defend_type_name)
+	local u_unit = spawnCombatUnit(s_unit_name, v_unit_point, i_playerID, i_teamnumber)
+	if not u_unit then return nil end
 	if s_item == "general_1" then
 		if i_teamnumber == DOTA_TEAM_GOODGUYS then
 			AbilityManager:AddAndSet( u_unit, "jn_king_20_left" )
@@ -162,7 +170,7 @@ function UnitManager:CreateGeneral(i_playerID,s_item)
 		end
 	end
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
-	queueAttack(u_unit, v_unit_point, PlayerPosition, i_teamnumber, 8500, 5120)
+	queueAttack(u_unit, v_unit_point, i_teamnumber, 8500, 5120)
 
 	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	return u_unit

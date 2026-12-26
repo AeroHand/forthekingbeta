@@ -1,4 +1,5 @@
 local Construction = {}
+local goldLedger = require("core/gold")
 
 local function addSaleItem(unit, unitName)
 	if unit:HasItemInInventory("item_Sale_Build")
@@ -79,9 +80,8 @@ function Construction.CancelBuild(keys)
 	local ability = keys.ability
 	local level = ability:GetLevel() - 1
 	local food = ability:GetManaCost(level)
-	local money = PlayerResource:GetGold(pid)
 	local cost = ability:GetGoldCost(level)
-	PlayerResource:SetGold(pid, money + cost, false)
+	goldLedger.credit(pid, cost)
 	PlayerS[position].CurFood = PlayerS[position].CurFood - food
 end
 
@@ -116,18 +116,18 @@ local scoreRequired = {
 	item_score_4 = 12000,
 }
 
-local function unlockFirstSlot(hero, ps)
-	if ps.Score < scoreRequired.item_score_1 then
+function Construction.unlockScoreSlots(hero, ps)
+	if not IsValidEntity(hero) or ps.Score < scoreRequired.item_score_1 then
 		return
 	end
-	for i = 0, 5 do
+	-- 逐个消耗已满足的封印，覆盖测试图的初始兵力及旧局背包。
+	for i = 8, 0, -1 do
 		local item = hero:GetItemInSlot(i)
 		if item then
 			local threshold = scoreRequired[item:GetName()]
 			if threshold and ps.Score >= threshold then
-				ps.ItemNum = ps.ItemNum + 1
+				ps.ItemNum = (ps.ItemNum or 0) + 1
 				hero:RemoveItem(item)
-				return
 			end
 		end
 	end
@@ -173,7 +173,7 @@ local function finishExistingTarget(keys, isHex)
 	else
 		GameRules.LeftScore = GameRules.LeftScore + cost
 	end
-	unlockFirstSlot(hero, ps)
+	Construction.unlockScoreSlots(hero, ps)
 
 	unit:SetMoveCapability(DOTA_UNIT_CAP_MOVE_NONE)
 	unit:SetAttackCapability(DOTA_UNIT_CAP_NO_ATTACK)

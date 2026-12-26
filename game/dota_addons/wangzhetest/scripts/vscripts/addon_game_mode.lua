@@ -14,14 +14,16 @@ require("modifiers/modifier_boss_levelup_aura")
 LinkLuaModifier("modifier_boss_levelup_aura", "modifiers/modifier_boss_levelup_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_boss_levelup_aura_buff", "modifiers/modifier_boss_levelup_aura", LUA_MODIFIER_MOTION_NONE)
 
-_G.test_mode = false
-_G.Rank_mode = true
+-- 重新执行入口时沿用当前局状态。false 的 Rank_mode 不能被默认值覆盖。
+if _G.test_mode == nil then _G.test_mode = false end
+if _G.Rank_mode == nil then _G.Rank_mode = true end
 _G.MaxPlayerCount = 6
-_G.FirstBlood = false
-_G.WinnerTeam = DOTA_TEAM_GOODGUYS
-_G.Match_id = 0
+_G.FirstBlood = _G.FirstBlood or false
+_G.WinnerTeam = _G.WinnerTeam or DOTA_TEAM_GOODGUYS
+_G.Match_id = _G.Match_id or 0
 _G.Vesion = "v1.11"
-_G.PlayerCount = 0
+_G.PlayerCount = _G.PlayerCount or 0
+local goldLedger = require("core/gold")
 
 function Precache(context)
     PrecacheAddonResources(context)
@@ -153,14 +155,9 @@ function CbtfGameMode:InitGameMode()
     Convars:SetInt("dota_render_crop_height", 0)
     Convars:SetInt("dota_render_y_inset", 0)
 
-    --设置游戏准备时间
-    if _G.test_mode then
-        GameRules:SetStartingGold(999999)
-        GameRules:SetPreGameTime(5)
-    else
-        GameRules:SetPreGameTime(30)
-        GameRules:SetStartingGold(700)
-    end
+    -- 各图原本开战均为 700 金。英雄迟到时不抹掉已发的收入。
+    GameRules:SetStartingGold(goldLedger.STARTING_GOLD)
+    GameRules:SetPreGameTime(_G.test_mode and 5 or 30)
     GameRules:SetCustomGameEndDelay(1)
     --重复选择英雄
     GameRules:SetSameHeroSelectionEnabled(true)

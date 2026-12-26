@@ -1,189 +1,116 @@
-function OnStartLeft(trigger) --黑暗方突破
+-- 地图触发器按实际路线引导部队，突破收益和固守状态仍按购买者的位置结算。
+local goldLedger = require("core/gold")
+local attackMove = require("systems/attack_move")
 
-	local nt=trigger.activator:GetTeamNumber() 
-	if not(nt==2) then --不对光明方生效
-	local x  =RandomInt(1,7)
-	local ent = Entities:FindByName(nil,    "r_portal"..tostring(x)) --随机一个right王身后传送点
+local function activeUnit(trigger, team)
+	local unit = trigger and trigger.activator
+	if not IsValidEntity(unit) or not unit:IsAlive() then return end
+	if team and unit:GetTeamNumber() ~= team then return end
+	if GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
+	return unit
+end
 
-	local point=ent:GetAbsOrigin()
-	local pid = trigger.activator:GetPlayerOwnerID()
-	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
-	local money = trigger.activator:GetGoldBounty()*2 or 0
-	local portal_dummy =  PlayerS[PlayerPosition-4].Portal
-			--给突破者钱
-		if PlayerS[PlayerPosition].Abhere == false  then --判断固守状态
-			if money > 0 and not UnitManager:IsHire(trigger.activator) and not HasLabel(trigger.activator,"SummonUnit") then
-				PlayerS[PlayerPosition].MVP_BreakGold = PlayerS[PlayerPosition].MVP_BreakGold + money
-				local Gold = PlayerResource:GetGold(pid) 
-				PlayerResource:SetGold(pid,Gold+money, false)
-				PlayerS[PlayerPosition].MVP_TotalGold = PlayerS[PlayerPosition].MVP_TotalGold + money
-				PopupGoldGain(portal_dummy,money) --金钱特效
-				if PlayerS[PlayerPosition-4].Abhere then
-					local enemypid = PlayerCalc:GetPlayerIDByPosition(PlayerPosition-4)
-					Gold = PlayerResource:GetGold(enemypid) 
-					PlayerResource:SetGold(enemypid,Gold+money/2, false)
-					PlayerS[PlayerPosition-4].MVP_TotalGold = PlayerS[PlayerPosition-4].MVP_TotalGold + money/2
-				end
-			end
-		else
-			trigger.activator:SetHealth(trigger.activator:GetHealth()*0.05)
-		end   
-			--trigger.activator:EmitSound("Portal.Hero_Disappear") 
-			trigger.activator:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
-			FindClearSpaceForUnit(trigger.activator, point, true)  --完成传送
-			trigger.activator:EmitSound("Hero_KeeperOfTheLight.Recall.End") 
-			local OrderPoint=Vector(point.x-8000 , point.y,point.z)
+local function ownerPosition(unit)
+	local pid = unit:GetPlayerOwnerID()
+	if not pid or pid < 0 then return end
+	local position = PlayerCalc:GetPlayerPositionByID(pid)
+	local owner = position and PlayerS[position]
+	if not owner or owner.playerid ~= pid then return end
+	if PlayerResource:GetTeam(pid) ~= unit:GetTeamNumber() then return end
+	return position, owner
+end
 
-			local newOrder = {                                        --发送攻击指令
-					UnitIndex = trigger.activator:entindex(), 
-					OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-					TargetIndex = nil, --Optional.  Only used when targeting units
-					AbilityIndex = 0, --Optional.  Only used when casting abilities
-					Position = OrderPoint, --Optional.  Only used when targeting the ground
-					Queue = 0 --Optional.  Used for queueing up abilities
-			 }
- 
-			ExecuteOrderFromTable(newOrder)
+local function credit(player, amount, target)
+	goldLedger.credit(player.playerid, amount)
+	player.MVP_TotalGold = player.MVP_TotalGold + amount
+	if target and IsValidEntity(target) then PopupGoldGain(target, amount) end
+end
 
-	if _G.FirstBlood == false and not UnitManager:IsHire(trigger.activator) and not HasLabel(trigger.activator,"SummonUnit") then
-		_G.FirstBlood = true
-		EmitGlobalSound("announcer_killing_spree_announcer_1stblood_01")--音效sounds/vo/announcer/ann_custom_first_blood_05.vsnd
-		for _, i in pairs( AllPlayers ) do
-			local playerid = PlayerCalc:GetPlayerIDByPosition(i)
-			if PlayerResource:GetTeam(playerid) == nt then
-				PlayerResource:SetGold(playerid,PlayerResource:GetGold(playerid) +28, false)
-				PlayerS[i].MVP_TotalGold = PlayerS[i].MVP_TotalGold + 28
-				PopupGoldGain(PlayerS[i].Hero,28)
+local function awardFirstBlood(team, message)
+	_G.FirstBlood = true
+	EmitGlobalSound("announcer_killing_spree_announcer_1stblood_01")
+	for _, position in pairs(AllPlayers) do
+		local teammate = PlayerS[position]
+		if PlayerResource:GetTeam(teammate.playerid) == team then
+			credit(teammate, 28, teammate.Hero)
+		end
+	end
+	GameRules:SendCustomMessage(message, -1, 0)
+end
+
+local function crossPortal(trigger, team)
+	local unit = activeUnit(trigger, team)
+	if not unit then return end
+	local position, owner = ownerPosition(unit)
+	if not position then return end
+
+	local left = team == DOTA_TEAM_BADGUYS
+	local exitName = left and "r_portal" or "l_portal"
+	local exit = Entities:FindByName(nil, exitName .. RandomInt(1, 7))
+	if not IsValidEntity(exit) then return end
+	local point = exit:GetAbsOrigin()
+	local eligible = not UnitManager:IsHire(unit) and not HasLabel(unit, "SummonUnit")
+	if owner.Abhere then
+		unit:SetHealth(unit:GetHealth() * 0.05)
+	elseif eligible then
+		local money = (unit:GetGoldBounty() or 0) * 2
+		if money > 0 then
+			-- 空位也有传送门，但只有实际对位玩家固守时才获得半额奖励。
+			local defender = PlayerS[position + (left and -4 or 4)]
+			owner.MVP_BreakGold = owner.MVP_BreakGold + money
+			credit(owner, money, defender and defender.Portal)
+			if defender and defender.playerid and defender.Abhere then
+				credit(defender, money / 2)
 			end
 		end
-		GameRules:SendCustomMessage("#firstblood_right", -1, 0)
 	end
 
-
-
+	-- 沿用左侧入口独有的相位和音效，以及双方出口原本的进攻方向。
+	if left then unit:AddNewModifier(nil, nil, "modifier_phased", {duration = 0.3}) end
+	FindClearSpaceForUnit(unit, point, true)
+	if left then unit:EmitSound("Hero_KeeperOfTheLight.Recall.End") end
+	local target = Vector(point.x + (left and -8000 or 8000), point.y, point.z)
+	ExecuteOrderFromTable(attackMove.order(unit:entindex(), target))
+	if _G.FirstBlood == false and eligible then
+		awardFirstBlood(team, left and "#firstblood_right" or "#firstblood_left")
 	end
 end
 
---
-
-
+function OnStartLeft(trigger)
+	crossPortal(trigger, DOTA_TEAM_BADGUYS)
+end
 
 function OnStartRight(trigger)
-
-	local nt=trigger.activator:GetTeamNumber() 
-	if not(nt==3) then --不对黑暗方生效
-		local x  =RandomInt(1,7)
-		local ent = Entities:FindByName(nil,    "l_portal"..tostring(x)) --随机一个left王身后传送点
-
-		local point=ent:GetAbsOrigin()                                  
-		local pid = trigger.activator:GetPlayerOwnerID()
-		local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
-		local money = trigger.activator:GetGoldBounty()*2 or 0
-		local portal_dummy =  PlayerS[PlayerPosition+4].Portal
-				--给突破者钱
-			if PlayerS[PlayerPosition].Abhere == false  then
-				if money > 0 and not UnitManager:IsHire(trigger.activator) and not HasLabel(trigger.activator,"SummonUnit") then
-					PlayerS[PlayerPosition].MVP_BreakGold = PlayerS[PlayerPosition].MVP_BreakGold + money
-					local Gold = PlayerResource:GetGold(pid)
-					PlayerResource:SetGold(pid,Gold+money, false)
-					PlayerS[PlayerPosition].MVP_TotalGold = PlayerS[PlayerPosition].MVP_TotalGold + money
-					PopupGoldGain(portal_dummy,money) --金钱特效
-					if PlayerS[PlayerPosition+4].Abhere then
-						local enemypid = PlayerCalc:GetPlayerIDByPosition(PlayerPosition+4)
-						Gold = PlayerResource:GetGold(enemypid) 
-						PlayerResource:SetGold(enemypid,Gold+money/2, false)
-						PlayerS[PlayerPosition+4].MVP_TotalGold = PlayerS[PlayerPosition+4].MVP_TotalGold + money/2
-					end
-				end
-			else
-				trigger.activator:SetHealth(trigger.activator:GetHealth()*0.05)
-			end
-
-		FindClearSpaceForUnit(trigger.activator, point, true)  --完成传送
-		local OrderPoint=Vector(point.x+8000 , point.y,point.z)
-		local newOrder = {                                        --发送攻击指令
-						UnitIndex = trigger.activator:entindex(), 
-						OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-						TargetIndex = nil, --Optional.  Only used when targeting units
-						AbilityIndex = 0, --Optional.  Only used when casting abilities
-						Position = OrderPoint, --Optional.  Only used when targeting the ground
-						Queue = 0 --Optional.  Used for queueing up abilities
-						 }
-	 
-		ExecuteOrderFromTable(newOrder)
-
-		if _G.FirstBlood == false and not UnitManager:IsHire(trigger.activator) and not HasLabel(trigger.activator,"SummonUnit") then  --第一滴血
-			_G.FirstBlood = true
-			EmitGlobalSound("announcer_killing_spree_announcer_1stblood_01")--音效sounds/vo/announcer/ann_custom_first_blood_05.vsnd
-			for _, i in pairs( AllPlayers ) do
-				local playerid = PlayerCalc:GetPlayerIDByPosition(i)
-				if PlayerResource:GetTeam(playerid) == nt then
-					PlayerResource:SetGold(playerid,PlayerResource:GetGold(playerid) +28, false)
-					PlayerS[i].MVP_TotalGold = PlayerS[i].MVP_TotalGold + 28
-					PopupGoldGain(PlayerS[i].Hero,28)
-				end
-			end
-			GameRules:SendCustomMessage("#firstblood_left", -1, 0)
-		end
-
-	end
+	crossPortal(trigger, DOTA_TEAM_GOODGUYS)
 end
 
 function StopHero(trigger)
-	if trigger.activator:IsHero() then
-		-- print("hero coming~~")
-		local playerid = trigger.activator:GetPlayerOwnerID()
-		local PlayerPosition = PlayerCalc:GetPlayerPositionByID(playerid)
-		local hero = trigger.activator
-		local player=hero:GetPlayerOwner() 
-		local startpoint = PlayerS[PlayerPosition].StartPoint
-		FindClearSpaceForUnit(hero, startpoint, true)--回到开始点
-		BTFGeneral:ShowError("#StopHeroWarning", playerid) --警告信息
-		hero:Stop()
-	end
-end
---]]
-
-
-
-function order_portal_player (trigger)
-	local nt=trigger.activator:GetTeamNumber() 
-	if nt == 2 then
-		local unit = trigger.activator
-		local ent =  PlayerS[GetUnitLane(unit)+4].Portal
-		if ent then 
-			local OrderPoint = ent:GetAbsOrigin() 
-
-			local newOrder = {                                        --发送攻击指令
-					UnitIndex = unit:entindex(), 
-					OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-					TargetIndex = nil, --Optional.  Only used when targeting units
-					AbilityIndex = 0, --Optional.  Only used when casting abilities
-					Position = OrderPoint + Vector(100, 0, 0), --Optional.  Only used when targeting the ground
-					Queue = 0 --Optional.  Used for queueing up abilities
-				}
-			ExecuteOrderFromTable(newOrder)
-		end
-	end
+	local hero = activeUnit(trigger)
+	if not hero or not hero:IsHero() then return end
+	local _, owner = ownerPosition(hero)
+	if not owner or not owner.StartPoint then return end
+	FindClearSpaceForUnit(hero, owner.StartPoint, true)
+	BTFGeneral:ShowError(owner.playerid, "#StopHeroWarning")
+	hero:Stop()
 end
 
-function order_portal_player2 (trigger)
-	local nt=trigger.activator:GetTeamNumber() 
-	if nt == 3 then
-		local unit = trigger.activator
-		local ent =  PlayerS[GetUnitLane(unit)].Portal
-		if ent then 
-			local OrderPoint = ent:GetAbsOrigin() 
+local function approachPortal(trigger, team)
+	local unit = activeUnit(trigger, team)
+	if not unit then return end
+	local lane = GetUnitLane(unit)
+	if lane < 1 or lane > 4 then return end
+	local right = team == DOTA_TEAM_GOODGUYS
+	local enemy = PlayerS[lane + (right and 4 or 0)]
+	local portal = enemy and enemy.Portal
+	if not IsValidEntity(portal) then return end
+	local point = portal:GetAbsOrigin() + Vector(right and 100 or -100, 0, 0)
+	ExecuteOrderFromTable(attackMove.order(unit:entindex(), point))
+end
 
-			local newOrder = {                                        --发送攻击指令
-					UnitIndex = unit:entindex(), 
-					OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-					TargetIndex = nil, --Optional.  Only used when targeting units
-					AbilityIndex = 0, --Optional.  Only used when casting abilities
-					Position = OrderPoint + Vector(-100, 0, 0), --Optional.  Only used when targeting the ground
-					Queue = 0 --Optional.  Used for queueing up abilities
-				}
-			ExecuteOrderFromTable(newOrder)
-		end
-	end
+function order_portal_player(trigger)
+	approachPortal(trigger, DOTA_TEAM_GOODGUYS)
+end
+
+function order_portal_player2(trigger)
+	approachPortal(trigger, DOTA_TEAM_BADGUYS)
 end

@@ -35,13 +35,16 @@ local function run(cached)
     function env.PlayerCalc:GetPlayerPositionByID(pid) return positions[pid] end
     function env.PlayerResource:GetTeam(pid) return positions[pid] > 4 and 3 or 2 end
     function env.PlayerResource:GetGold(pid) return players[positions[pid]].Gold end
+    env.PlayerResource.GetUnreliableGold = env.PlayerResource.GetGold
+    function env.require(name) return assert(loadfile(root .. name .. ".lua", "t", env))() end
     function env.PlayerResource:SetGold(pid, value, reliable)
         assert(reliable == false)
         players[positions[pid]].Gold = value
         record("gold")
     end
-    function env.UnitManager:HireUnit(pid, name, lane) record(name .. "@" .. lane) end
-    function env.UnitManager:CreateGeneral(pid, name) record(name) end
+    local spawn = false
+    function env.UnitManager:HireUnit(pid, name, lane) record(name .. "@" .. lane) return spawn end
+    function env.UnitManager:CreateGeneral(pid, name) record(name) return spawn end
     function env.EmitGlobalSound(name) record(name) end
     function env.BTFGeneral:ShowError(pid, message, sound)
         assert(sound == (message == "" and "General.Buy" or "General.NoGold"))
@@ -80,10 +83,20 @@ local function run(cached)
         end
     end
 
+    buy("item_hire_12", 2)
+    buy("general_6", 0)
+    expect("item_hire_12@6 general_6")
+    assert(owner.Gold == 100 and owner.Lumber == 100 and owner.Income == 0)
+    for _, name in ipairs({"item_hire_12", "general_6"}) do
+        local stock = owner.ShopStock[name]
+        assert(stock.stock == 1 and stock.next_restock == 0)
+    end
+    spawn = true
+
     -- Consume the last copy. A rejected retry exactly at restock must publish it:
     -- future polls see a full item and will never detect another change.
     buy("item_hire_12", 2)
-    expect("gold item_hire_12@6 buy stock_7" .. afterBuy)
+    expect("item_hire_12@6 gold buy stock_7" .. afterBuy)
     assert(owner.Gold == 96 and owner.Lumber == 60 and owner.Income == 5)
     local previous = stocks.stock_7.item_hire_12
     assert(previous.stock == 0 and previous.next_restock == 16)
@@ -134,7 +147,7 @@ local function run(cached)
     due(5, "general_6", now)
     due(1, "general_6", now)
     buy("general_6", 4)
-    expect("gold general_6 Hero_LegionCommander.Duel buy #Team2GeneralMessage stock_7" .. afterBuy)
+    expect("general_6 gold Hero_LegionCommander.Duel buy #Team2GeneralMessage stock_7" .. afterBuy)
     assert(owner.Gold == 95 and owner.Lumber == 70 and owner.Income == 5)
     assert(stocks.stock_7.general_6.stock == 0 and stocks.stock_7.general_6.next_restock == now + 10)
     assert(stocks.stock_7.item_hire_12.stock == 1)
@@ -147,11 +160,11 @@ local function run(cached)
     -- Missed intervals advance the old deadline. The purchase must not restart it.
     due(5, "item_hire_1", now - 7)
     buy("item_hire_1", 0)
-    expect("gold item_hire_1@5 buy stock_7" .. afterBuy)
+    expect("item_hire_1@5 gold buy stock_7" .. afterBuy)
     local hire = stocks.stock_7.item_hire_1
     assert(hire.stock == 1 and hire.next_restock == now + 5)
     buy("item_hire_12", 1, 9)
-    expect("gold item_hire_12@1 buy stock_9" .. afterBuy)
+    expect("item_hire_12@1 gold buy stock_9" .. afterBuy)
     buy("unknown", 0)
     buy("general_6", 0, 99)
     expect("")
@@ -180,7 +193,7 @@ local function run(cached)
     assert(ally.Gold == 3 and ally.Lumber == 20 and ally.Income == 0)
     ally.Score = 5
     buy("item_hire_1", 0, 3)
-    expect("gold item_hire_1@6 buy stock_3" .. afterBuy)
+    expect("item_hire_1@6 gold buy stock_3" .. afterBuy)
     assert(ally.Gold == 0 and ally.Lumber == 0 and ally.Income == 2)
 end
 

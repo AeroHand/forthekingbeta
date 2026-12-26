@@ -1,0 +1,271 @@
+-- 在热载入前已有 Unit/Hire 数组的对局里，旧兵和已出发的雇佣兵都不应累积。
+local root = "game/dota_addons/wangzhetest/scripts/vscripts/"
+local function noop() end
+local env = setmetatable({
+    DOTA_TEAM_GOODGUYS = 2, DOTA_TEAM_BADGUYS = 3, DOTA_UNIT_ORDER_ATTACK_MOVE = 4,
+    DOTA_GAMERULES_STATE_POST_GAME = 11,
+    IsValidEntity = function(u) return u and not u.removed end,
+    PlayerS = {}, PlayerResource = {}, PlayerCalc = {}, Entities = {}, GameRules = {},
+    CreateAandDSystem = noop, EmitGlobalSound = noop, AddLabel = noop,
+    DoUniqueString = function(name) return name end, RandomInt = function() return 1 end,
+}, {__index = _G})
+env._G = env
+function env.require(name)
+    return assert(loadfile(root .. name .. ".lua", "t", env))()
+end
+env.require("systems/unit_abilities")
+env.require("systems/unit_spawn")
+local deployment = env.require("systems/round_deployment")
+local function vector(x)
+    return setmetatable({x = x}, {__add = function(a, b) return vector(a.x + b.x) end})
+end
+env.Vector = vector
+env.RandomVector = function() return vector(0) end
+for pos = 1, 8 do
+    env.PlayerS[pos] = {Hero = {HasItemInInventory = noop}, NewHire = {}, Unit = {}, Hire = {}}
+end
+local nextFrame, orders, now, serial, phase = {}, {}, 0, 0, 10
+local function schedule(_, _, fn, delay)
+    assert(delay == 0)
+    table.insert(nextFrame, fn)
+end
+local function flush()
+    for _, fn in ipairs(nextFrame) do assert(fn() == nil) end
+    nextFrame = {}
+end
+env.GameRules.SetContextThink = schedule
+function env.GameRules:GetGameTime() return now end
+function env.GameRules:State_Get() return phase end
+function env.GameRules:GetGameModeEntity() return self end
+function env.Entities:FindAllByClassnameWithin() return {} end
+function env.PlayerResource:GetTeam(pid) return pid == 0 and 2 or 3 end
+function env.PlayerCalc:GetPlayerPositionByID(pid)
+    if pid == 0 then return 1 end
+    if pid == 7 then return 5 end
+end
+function env.ExecuteOrderFromTable(order)
+    assert(order.OrderType == 4 and not orders[order.UnitIndex])
+    orders[order.UnitIndex] = order.Position.x
+end
+local unit = {SetContextThink = schedule, AddNewModifier = noop, SetControllableByPlayer = noop,
+    HasAbility = noop, AddAbility = noop, RemoveAbility = noop, RemoveModifierByName = noop}
+function unit:entindex() return self.id end
+function unit:IsAlive() return not self.dead end
+function unit:GetAbsOrigin() return self.origin end
+function unit:GetUnitName() return self.name end
+function unit:GetPlayerOwnerID() return self.pid end
+function unit:FindAbilityByName() return {SetLevel = noop} end
+function unit:SetOwner(hero) self.owner = hero end
+function env.CreateUnitByName(name, origin)
+    serial = serial + 1
+    return setmetatable({name = name, origin = origin, id = serial}, {__index = unit})
+end
+function env.FindClearSpaceForUnit(u, portal)
+    assert(env.IsValidEntity(u) and u:IsAlive() and phase == 10, "invalid deployment")
+    u.origin = portal
+end
+local manager = env.UnitManager
+local function wave(pid, position, direction)
+    local lane = position + 1
+    local portal = vector(-4000 * direction)
+    local base = env.CreateUnitByName("npc_unit_Q1_10_BZ", portal)
+    base.pid = pid
+    function env.Entities:FindByName(_, name)
+        assert(name == "hire_" .. lane or name == (direction == 1 and "l_portal1" or "r_portal1"))
+        return base
+    end
+    local owner, target = env.PlayerS[position], env.PlayerS[lane]
+    local soldier = manager:CreateUnitByBuilding(base)
+    local summon = manager:SummonUnit(base, env.CreateUnitByName("npc_unit_Q1_10_BZ", portal))
+    local general = manager:CreateGeneral(pid, "general_1")
+    local hire = manager:HireUnit(pid, "item_hire_1", lane)
+    assert(not next(orders) and #target.NewHire == 0)
+    flush()
+    assert(orders[soldier.id] == 4500 * direction and orders[summon.id] == 5120 * direction)
+    assert(orders[general.id] == 4500 * direction and not orders[hire.id])
+    assert(#owner.NewHire == 0 and target.NewHire[1] == hire and hire.owner == owner.Hero)
+    deployment.forPlayer(lane, pid, portal)
+    now = now + 1
+    flush()
+    assert(orders[hire.id] == 4500 * direction and #target.NewHire == 0)
+    orders = {}
+end
+for _ = 1, 100 do
+    wave(0, 1, 1)
+    wave(7, 5, -1)
+end
+for _, player in ipairs(env.PlayerS) do
+    assert(#player.Unit == 0 and #player.Hire == 0, "expired units retained by player state")
+end
+print("PASS spawn queues: 100 waves, two teams, cross-lane hire delivery, no historical Unit/Hire entries")
+
+-- 队首失效不能阻塞同队列中的有效单位。回调只属于注册时的玩家和对局。
+local function delayedHire(change)
+    local player = env.PlayerS[2]
+    local hire = env.CreateUnitByName("npc_hire_1_BS", vector(0))
+    player.NewHire = {{removed = true}, {dead = true, IsAlive = unit.IsAlive}, hire}
+    deployment.forPlayer(2, 1, vector(-4000))
+    if change == "replaced" then env.PlayerS[2] = {NewHire = {hire}} end
+    if change == "ended" then phase = 11 end
+    now = now + 1
+    flush()
+    if change then
+        assert(not orders[hire.id] and #env.PlayerS[2].NewHire > 0)
+    else
+        assert(orders[hire.id] == 4500 and #player.NewHire == 0)
+    end
+    env.PlayerS[2], phase, orders = player, 10, {}
+end
+delayedHire()
+delayedHire("replaced")
+delayedHire("ended")
+print("PASS delayed hires: stale, dead, replaced and postgame")
+
+-- 模拟引擎分配失败。单次失败跳过当前单位，不能中断本波剩余出兵。
+local function spawnFailures()
+    local create = env.CreateUnitByName
+    local base = create("npc_unit_Q1_10_BZ", vector(-4000))
+    base.pid = 0
+    env.CreateUnitByName = noop
+    env.Entities.FindByName = function() return base end
+    assert(manager:CreateUnitByBuilding(base) == nil)
+    assert(manager:HireUnit(0, "item_hire_1", 2) == nil)
+    assert(manager:CreateGeneral(0, "general_1") == nil)
+    assert(manager:SummonUnit(base, nil) == nil)
+    assert(manager:SummonUnit({removed = true}, base) == nil)
+    base.pid = -1
+    assert(manager:SummonUnit(base, base) == nil)
+    assert(#nextFrame == 0)
+
+    env.CreateUnitByName = create
+    local hero = env.PlayerS[1].Hero
+    env.PlayerS[1].Hero, base.pid = nil, 0
+    assert(manager:CreateUnitByName("npc_dummy_farmer", base.origin, false, 0, 2))
+    assert(manager:CreateUnitByBuilding(base) == nil)
+    assert(manager:HireUnit(0, "item_hire_1", 2) == nil)
+    assert(manager:CreateGeneral(0, "general_1") == nil)
+    env.PlayerS[1].Hero = hero
+    env.Entities.FindByName = noop
+    assert(manager:HireUnit(0, "item_hire_1", 2) == nil)
+    assert(manager:CreateGeneral(0, "general_1") == nil)
+    assert(#nextFrame == 0)
+
+    local count = 0
+    function env.CreateUnitByName(...)
+        count = count + 1
+        if count ~= 3 then return create(...) end
+    end
+    unit.SetBaseDamageMin, unit.SetBaseDamageMax, unit.SetBaseMaxHealth = noop, noop, noop
+    deployment.guards(1)
+    assert(count == 18 and #nextFrame == 17)
+    flush()
+    env.CreateUnitByName, orders = create, {}
+end
+spawnFailures()
+print("PASS spawn failures: buildings, summons, hires, generals, missing markers and surviving guards")
+
+-- 使用真实传送入口，独立记录入账、移动和指令。pid=0、空对位及跨路均应保留。
+local balances, events = {}, {}
+local function record(tag) table.insert(events, tag) end
+local function credit(pid, amount)
+    balances[pid] = (balances[pid] or 0) + amount
+    record("gold" .. pid)
+end
+local loadModule = env.require
+function env.require(name)
+    if name == "core/gold" then return {credit = credit} end
+    return loadModule(name)
+end
+env.require("CHUANSONG/teleport")
+local positions = {[0] = 1, [1] = 2, [7] = 5, [8] = 6}
+function env.PlayerCalc:GetPlayerPositionByID(pid) return positions[pid] end
+function env.PlayerResource:GetTeam(pid) return pid < 7 and 2 or 3 end
+function env.PopupGoldGain(target) assert(env.IsValidEntity(target)) end
+function env.GameRules:SendCustomMessage(msg) record(msg) end
+function env.HasLabel(u, name) return name == "SummonUnit" and u.summon end
+function env.GetUnitLane(u) return u.lane end
+function unit:GetTeamNumber() return self.team end
+function unit:GetGoldBounty() return 9 end
+function unit:GetHealth() return 100 end
+function unit:SetHealth(value) assert(value == 5) record("hold") end
+function unit:AddNewModifier(_, _, name, opts)
+    assert(name == "modifier_phased" and opts.duration == 0.3)
+    record("phase")
+end
+function unit:EmitSound() record("sound") end
+function env.FindClearSpaceForUnit(u, point) u.origin = point record("move") end
+local issue = env.ExecuteOrderFromTable
+function env.ExecuteOrderFromTable(order) issue(order) record("order") end
+
+local function crossing(team, kind)
+    local left = team == 3
+    local pid, ally, defender = 0, 1, 7
+    if left then pid, ally, defender = 7, 8, 0 end
+    balances, events, orders = {}, {}, {}
+    env.FirstBlood = false
+    env.AllPlayers = {positions[pid], positions[ally]}
+    for id, pos in pairs(positions) do
+        local portal = env.CreateUnitByName("npc_dummy_portal", vector(pos * 1000))
+        env.PlayerS[pos] = {playerid = id, Portal = portal, Hero = {}, Abhere = false,
+            MVP_BreakGold = 0, MVP_TotalGold = 0}
+    end
+    local owner = env.PlayerS[positions[pid]]
+    local other = env.PlayerS[positions[defender]]
+    if kind == "empty" then
+        other.playerid = nil
+    else
+        other.Abhere = true
+        table.insert(env.AllPlayers, positions[defender])
+    end
+    owner.Abhere = kind == "hold"
+    local u = env.CreateUnitByName(kind == "hire" and "npc_hire_1_BS" or "npc_unit_Q1_10_BZ", vector(0))
+    u.pid, u.team, u.lane, u.summon = pid, team, 2, kind == "summon"
+    local trigger = {activator = u}
+    local cross = left and env.OnStartLeft or env.OnStartRight
+    local approach = left and env.order_portal_player2 or env.order_portal_player
+    approach(trigger)
+    assert(orders[u.id] == (left and 1900 or 6100), "approach must follow the actual lane")
+    orders, events = {}, {}
+    local exit = env.CreateUnitByName("point", vector(left and 4000 or -4000))
+    function env.Entities:FindByName(_, name)
+        assert(name == (left and "r_portal1" or "l_portal1"))
+        if kind ~= "missing" then return exit end
+    end
+    if kind == "unowned" then u.pid = -1 end
+    if kind == "wrong" then u.pid = defender end
+    if kind == "removed" then u.removed = true end
+    if kind == "postgame" then phase = 11 end
+    cross(trigger)
+    phase = 10
+    if kind == "unowned" or kind == "wrong" or kind == "removed" or kind == "missing" or kind == "postgame" then
+        assert(not env.FirstBlood and not next(events))
+        return
+    end
+    assert(orders[u.id] == (left and -4000 or 4000) and u.origin == exit.origin)
+    local path = left and "phase,move,sound,order" or "move,order"
+    if kind == "hire" or kind == "summon" then
+        assert(not next(balances) and not env.FirstBlood and table.concat(events, ",") == path)
+        return
+    end
+    local bonus = kind == "hold" and 0 or 18
+    assert(env.FirstBlood and balances[pid] == 28 + bonus and balances[ally] == 28)
+    assert(owner.MVP_BreakGold == bonus and owner.MVP_TotalGold == balances[pid])
+    local prefix = kind == "hold" and "hold," or "gold" .. pid .. ","
+    if kind == "normal" then
+        assert(balances[defender] == 9 and other.MVP_TotalGold == 9)
+        prefix = prefix .. "gold" .. defender .. ","
+    else
+        assert(not balances[defender])
+    end
+    local message = left and "#firstblood_right" or "#firstblood_left"
+    assert(table.concat(events, ",") == prefix .. path .. ",gold" .. pid .. ",gold" .. ally .. "," .. message)
+    orders = {}
+    cross(trigger)
+    assert(balances[pid] == 28 + 2 * bonus and balances[ally] == 28, "duplicate first blood")
+end
+for team = 2, 3 do
+    for _, kind in ipairs({"normal", "empty", "hold", "hire", "summon", "unowned", "wrong", "removed", "missing", "postgame"}) do
+        crossing(team, kind)
+    end
+end
+print("PASS portals: both sides, cross-lane, hold, vacant opponent, first blood and invalid activators")

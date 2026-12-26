@@ -1,7 +1,19 @@
 local EntitiesMode = {}
 local support = require("mode/support_units")
 
-local CustomMessage = false
+-- 前缀 legion_ 同时命中军团指挥官的原生技能。仅保留本图定义的技能。
+local commanderAbilities = {
+    fakabing = true, tunbing_daiming = true, tunbing_chongfeng = true,
+    legion_rerollbuilds = true, legion_zhenya = true, legion_gushou = true,
+    legion_liejiu = true, legion_shengli = true, legion_nice = true,
+}
+
+local tpSlot = DOTA_ITEM_TP_SCROLL or 15
+local function removeFreeScroll(hero)
+    local scroll = hero:GetItemInSlot(tpSlot)
+    if scroll and scroll:GetName() == "item_tpscroll" then UTIL_Remove(scroll) end
+end
+
 --触发事件 单位重生和创建
 function EntitiesMode:OnNPCSpawned(keys)
     local trigger_unit = EntIndexToHScript(keys.entindex)
@@ -37,13 +49,9 @@ function EntitiesMode:OnNPCSpawned(keys)
         PlayerS[PlayerPosition].Hero = trigger_unit
         support.restore(PlayerS[PlayerPosition])
 
-        local tp = trigger_unit:GetItemInSlot(15)
-        if tp then
-            UTIL_Remove(tp)
-        end
-
-        if not CustomMessage then
-            CustomMessage = true
+        removeFreeScroll(trigger_unit)
+        if not self._showedHeader then
+            self._showedHeader = true
             ShowCustomHeaderMessage("#SelectTime", pid, PlayerS[PlayerPosition].Hero:entindex(), 5)
         end
 
@@ -51,11 +59,9 @@ function EntitiesMode:OnNPCSpawned(keys)
         GameRules:GetGameModeEntity():SetContextThink(
             DoUniqueString("telepor_later"),
             function()
-                if IsValidEntity(trigger_unit) then
-                    local lateTp = trigger_unit:GetItemInSlot(15)
-                    if lateTp then
-                        UTIL_Remove(lateTp)
-                    end
+                if IsValidEntity(trigger_unit) and PlayerS[PlayerPosition].Hero == trigger_unit
+                    and GameRules:State_Get() < DOTA_GAMERULES_STATE_POST_GAME then
+                    removeFreeScroll(trigger_unit)
                     FindClearSpaceForUnit(trigger_unit, PlayerS[PlayerPosition].StartPoint, true)
                 end
             end,
@@ -66,7 +72,7 @@ function EntitiesMode:OnNPCSpawned(keys)
         GameRules:GetGameModeEntity():SetContextThink(
             DoUniqueString("camera_later"),
             function()
-                PlayerResource:SetCameraTarget(pid, nil)
+                if PlayerS[PlayerPosition].Hero == trigger_unit then PlayerResource:SetCameraTarget(pid, nil) end
             end,
             2
         )
@@ -77,11 +83,7 @@ function EntitiesMode:OnNPCSpawned(keys)
             local ability = trigger_unit:GetAbilityByIndex(i)
             if ability ~= nil then
                 local abName = ability:GetAbilityName()
-                if
-                    string.find(abName, "special_bonus_") or
-                        (abName ~= "fakabing" and not string.find(abName, "^tunbing_") and
-                            not string.find(abName, "^legion_"))
-                 then
+                if not commanderAbilities[abName] then
                     trigger_unit:RemoveAbility(abName)
                 else
                     ability:SetLevel(1)

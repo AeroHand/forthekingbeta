@@ -61,6 +61,11 @@ for name, method in pairs(after.CbtfGameMode) do
     if name ~= "OnKingKilled" then previousBindings[name] = method end
 end
 equal(before.CbtfGameMode, previousBindings, "CbtfGameMode")
+-- 旧表将 19 号卷轴划到 18，漏掉传送权杖。所有其他映射仍逐项对照。
+before.ItemName[23058] = "item_armament_19"
+before.ItemName[23119] = "item_armament_39"
+before.LevelItemName.item_armament_39 = "item_armament_39"
+before.LevelItemName.item_armament_40 = "item_armament_39"
 for _, key in ipairs({"UnitManager", "DamageManager", "HeroNameTable",
     "AandD_table", "ItemName", "LevelItemName", "levelupitemtable", "NoDeathAnimationUnitNameTable"}) do
     equal(before[key], after[key], key)
@@ -97,6 +102,10 @@ local function reroll(env, mask)
         end,
         RemoveAbility = function(_, name) table.insert(sequence, "remove " .. name) end,
         RemoveModifierByName = function(_, name) table.insert(sequence, "unlock " .. name) end,
+        _openingLock = {
+            IsNull = function() return false end,
+            Destroy = function() table.insert(sequence, "unlock modifier_rerollbuilds") end,
+        },
     }
     env.IsValidEntity = function() return true end
     env.Entities.FindAllByClassnameWithin = function() return {base} end
@@ -125,6 +134,16 @@ end
 for _, count in ipairs({1, 2, 4, 6}) do
     setup(before, count, count == 1)
     setup(after, count, count == 1)
+    for pos, legacy in pairs(before.PlayerS) do
+        -- 旧空数组过去只写不读，改为只持有等待出兵的 NewHire。
+        assert(not next(legacy.Unit) and not next(legacy.Hire))
+        legacy.Unit, legacy.Hire = nil, nil
+        if count == 1 then
+            -- 测试图的选人占位余额由引擎给出，不再伪造一个随后被覆盖的 99999。
+            assert(legacy.Gold == 99999 and after.PlayerS[pos].Gold == nil)
+            legacy.Gold = nil
+        end
+    end
     equal(before.PlayerS, after.PlayerS, "players")
     for seed = 0, 63 do
         equal(settle(before, seed), settle(after, seed), "settlement " .. seed)

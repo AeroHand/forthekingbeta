@@ -197,7 +197,6 @@ item_armament_33 = armaments.item_armament_33
 item_armament_34 = armaments.item_armament_34
 item_armament_35 = armaments.item_armament_35
 item_armament_37 = armaments.item_armament_37
-pudgesfood = nil
 item_armament_39 = armaments.item_armament_39
 item_armament_40 = armaments.item_armament_40
 particle_G3 = raceG.particle_G3

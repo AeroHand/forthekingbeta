@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local attackMove = require("systems/attack_move")
 local M = {}
 
 function M.FilterTarget(keys)
@@ -71,36 +72,36 @@ function M.item_armament_10(keys)
 end
 
 function M.item_armament_13(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	local target = keys.target
-	if not ab then
-		for i=0,5,1 do
-			if caster:GetItemInSlot(i):GetName() == "item_armament_13_level2" then
-				ab = caster:GetItemInSlot(i)
-			end
-		end
-		if not ab then
-			for i=0,5,1 do
-				if caster:GetItemInSlot(i):GetName() == "item_armament_13_level3" then
-					ab = caster:GetItemInSlot(i)
-				end
+	local caster, target, ab = keys.caster, keys.target, keys.ability
+	if not IsValidEntity(target) then return end
+	if keys.Mode == 2 then
+		target:StopSound("Hero_Razor.Storm.Loop")
+		return
+	end
+	if keys.Mode ~= 1 or not IsValidEntity(caster) then return end
+	-- 雷暴可跨越合成或出售。只在原物品消失时查找升级后的实体。
+	if not IsValidEntity(ab) then
+		ab = nil
+		for slot = 0, 5 do
+			local item = caster:GetItemInSlot(slot)
+			local name = item and item:GetName()
+			if name == "item_armament_13_level2" or name == "item_armament_13_level3" then
+				ab = item
+				break
 			end
 		end
 	end
-	if keys.Mode == 1 then
+	if ab then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetAbsOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC, DOTA_UNIT_TARGET_FLAG_NO_INVIS, 0, true)
 		if #targets > 0 then
 			local target_other = targets[RandomInt(1,#targets)]
 			local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_razor_reduced_flash/razor_unstable_current_reduced_flash.vpcf", PATTACH_ABSORIGIN, target_other)
 			ParticleManager:SetParticleControl(particleId, 0, target:GetAbsOrigin()+Vector(0,0,512))
 			ParticleManager:SetParticleControlEnt(particleId, 1, target_other, PATTACH_POINT_FOLLOW, "attach_hitloc", target_other:GetAbsOrigin(), true)
+			ParticleManager:ReleaseParticleIndex(particleId)
 			DamageManager:SpellDamage(caster,target_other,ab:GetSpecialValueFor("damage"))
 			target:EmitSound("Hero_razor.lightning")
 		end
-	end
-	if keys.Mode == 2 then
-		target:StopSound("Hero_Razor.Storm.Loop")
 	end
 end
 
@@ -166,10 +167,11 @@ function M.item_armament_35(keys)
 	for i=0, target:GetAbilityCount() - 1, 1 do
 		local current_ability = target:GetAbilityByIndex(i)
 		if current_ability then
+			current_ability._usedUntil = nil
 			current_ability:EndCooldown()
 		end
 	end
-    target:SetMana(60)
+    target:SetMana(mana)
 end
 
 function M.item_armament_37(keys)
@@ -183,68 +185,67 @@ function M.item_armament_37(keys)
 	end
 end
 
-function M.item_armament_39(keys)
-	local caster = keys.caster
-	local target = keys.target
-		if (caster:HasItemInInventory("item_armament_39")) then
-			for item_index = 0,5,1 do
-				local item = caster:GetItemInSlot(item_index)
-				if item then
-					if item:GetName() == "item_armament_39" then
-						caster:RemoveItem(item)
-						local item = CreateItem("item_armament_40", nil, nil)
-						caster:AddItem(item)
-						--target:AddEffect(EF_NODRAW)
-						--target:SetAbsOrigin(target:GetAbsOrigin()+Vector(0, 0,1000))
-						pudgesfood=target
-						break
-					end
-				end
-			end
-		end
+local function canTeleport(caster, unit)
+	if not IsValidEntity(caster) or not IsValidEntity(unit) or not unit:IsAlive() then return false end
+	local team = caster:GetTeamNumber()
+	return (team == DOTA_TEAM_GOODGUYS or team == DOTA_TEAM_BADGUYS)
+		and unit:GetTeamNumber() == team and not unit:HasAbility("build_base") and not unit:HasAbility("kexuanmajia")
+end
 
+local function addToSlot(caster, item, slot)
+	if not caster:AddItem(item) then return false end
+	local newSlot = item:GetItemSlot()
+	if newSlot ~= slot then caster:SwapItems(slot, newSlot) end
+	return true
+end
+
+-- 只切换实际施法的那件权杖。先建新物品，再取出旧物品，保留购买时间与快捷键槽。
+local function changeStaff(caster, item, expected, name)
+	if not IsValidEntity(caster) or not IsValidEntity(item) or item:GetName() ~= expected then return end
+	local slot = item:GetItemSlot()
+	if slot < 0 or slot > 5 or caster:GetItemInSlot(slot) ~= item then return end
+	local nextItem = CreateItem(name, caster, item:GetPurchaser() or caster)
+	if not IsValidEntity(nextItem) then return end
+	nextItem:SetPurchaseTime(item:GetPurchaseTime())
+	caster:TakeItem(item)
+	if caster:GetItemInSlot(slot) == item then
+		UTIL_Remove(nextItem)
+		return
+	end
+	if not addToSlot(caster, nextItem, slot) then
+		addToSlot(caster, item, slot)
+		UTIL_Remove(nextItem)
+		return
+	end
+	UTIL_Remove(item)
+	return nextItem
+end
+
+function M.item_armament_39(keys)
+	local caster, item, target = keys.caster, keys.ability, keys.target
+	if not canTeleport(caster, target) or not IsValidEntity(item) then return end
+	local readyAt = GameRules:GetGameTime() + item:GetCooldownTimeRemaining()
+	local staff = changeStaff(caster, item, "item_armament_39", "item_armament_40")
+	if staff then
+		staff._transportTarget = target
+		staff._transportReadyAt = readyAt
+	end
 end
 
 function M.item_armament_40(keys)
-	local caster = keys.caster
-	local point = keys.target_points[1]
-	if (caster:HasItemInInventory("item_armament_40")) then
-		for item_index = 0,5,1 do
-			local item = caster:GetItemInSlot(item_index)
-			if item then
-				if item:GetName() == "item_armament_40" then
-					--pudgesfood:RemoveEffect(EF_NODRAW)
-					pudgesfood:SetAbsOrigin(point)
-					i_teamnumber=pudgesfood:GetTeam()
-					if i_teamnumber == DOTA_TEAM_GOODGUYS then
-						v_order = Vector( 8500, 0, 0 )+point
-					end
-					if i_teamnumber == DOTA_TEAM_BADGUYS then
-						v_order = Vector( -8500, 0, 0 )+point
-					end
-					v_order.x = math.min(v_order.x,6400)
-					v_order.x = math.max(v_order.x,-6400)
-
-					local newOrder = {                                        --发送攻击指令
-						UnitIndex = pudgesfood:entindex(),
-						OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-						TargetIndex = nil, --Optional.  Only used when targeting units
-						AbilityIndex = 0, --Optional.  Only used when casting abilities
-						Position = v_order, --Optional.  Only used when targeting the ground
-						Queue = 0 --Optional.  Used for queueing up abilities
-					}
-
-					ExecuteOrderFromTable(newOrder)
-
-					caster:RemoveItem(item)
-					local item = CreateItem("item_armament_39", nil, nil)
-					caster:AddItem(item)
-
-					break
-				end
-			end
-		end
-	end
+	local caster, item = keys.caster, keys.ability
+	if not IsValidEntity(item) then return end
+	local unit, readyAt = item._transportTarget, item._transportReadyAt
+	local staff = changeStaff(caster, item, "item_armament_40", "item_armament_39")
+	if not staff then return end
+	local now = GameRules:GetGameTime()
+	if readyAt and readyAt > now then staff:StartCooldown(readyAt - now) end
+	-- 两段之间可能已死亡、被回收或变更阵营。这些情况仍恢复第一阶段。
+	local point = keys.target_points and keys.target_points[1]
+	if not point or not canTeleport(caster, unit) then return end
+	unit:SetAbsOrigin(point)
+	local offset = unit:GetTeamNumber() == DOTA_TEAM_GOODGUYS and 8500 or -8500
+	ExecuteOrderFromTable(attackMove.alongLane(unit, point, offset, 6400))
 end
 
 return M

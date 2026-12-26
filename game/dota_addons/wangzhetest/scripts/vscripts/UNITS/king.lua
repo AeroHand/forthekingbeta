@@ -1,7 +1,8 @@
 local protection = "modifier_never_dead"
 
 function Ability_holylight_Created(keys)
-    keys.caster:SetModifierStackCount(protection, keys.ability, GameRules.LeftLife)
+    local left = keys.caster:GetTeamNumber() == DOTA_TEAM_GOODGUYS
+    keys.caster:SetModifierStackCount(protection, keys.ability, left and GameRules.LeftLife or GameRules.RightLife)
 end
 
 local function playRevival(king, left)

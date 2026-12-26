@@ -1,6 +1,7 @@
 local Lifecycle = {}
 local bossControl = require("BossControllable")
 local support = require("mode/support_units")
+local reroll = require("building/reroll")
 
 -- 只有确实缺英雄时才返回可补选的玩家。第二个返回值是引擎已分配、可直接授权的英雄。
 local function resolveCommander(pid, state)
@@ -109,8 +110,9 @@ function Lifecycle:OnGameRulesStateChange(keys)
             EnsureCommanderHeroAsync(pid, i)
             support.spawn(i, PlayerS[i])
 
-            for x, v in pairs(PlayerS[i].Build) do
+            for _, v in pairs(PlayerS[i].Build) do
                 if IsValidEntity(v) then
+                    reroll.releaseOpeningLock(v)
                     v:SetBaseManaRegen(20)
                 end
             end

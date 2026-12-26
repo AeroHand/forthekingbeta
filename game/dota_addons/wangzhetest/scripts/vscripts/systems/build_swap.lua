@@ -7,13 +7,6 @@ local OFFMAP_POS = Vector(0, 0, -5000)
 local REMOVE_DELAY = 0.03
 local STONEHOLD_DELAY = 2.6
 
-local SCORE_MILESTONES = {
-	{ threshold = 880, itemName = "item_score_1" },
-	{ threshold = 6000, itemName = "item_score_2" },
-	{ threshold = 9000, itemName = "item_score_3" },
-	{ threshold = 12000, itemName = "item_score_4" },
-}
-
 local function isTruthyFlag(val)
 	return val == true or val == 1 or val == "1"
 end
@@ -36,26 +29,6 @@ local function rollbackOldUnit(oldUnit, buildPoint, hadBuildBase)
 	oldUnit:RemoveNoDraw()
 	if hadBuildBase and not oldUnit:HasAbility("build_base") then
 		AbilityManager:AddAndSet(oldUnit, "build_base")
-	end
-end
-
-local function consumeScoreMilestones(hero, ps)
-	if not IsValidEntity(hero) then
-		return
-	end
-	local score = ps.Score or 0
-	for itemIndex = 0, 5 do
-		local item = hero:GetItemInSlot(itemIndex)
-		if item then
-			local itemName = item:GetName()
-			for _, milestone in ipairs(SCORE_MILESTONES) do
-				if score >= milestone.threshold and itemName == milestone.itemName then
-					ps.ItemNum = (ps.ItemNum or 0) + 1
-					hero:RemoveItem(item)
-					return
-				end
-			end
-		end
 	end
 end
 
@@ -189,7 +162,7 @@ function BuildSwap:Replace(keys)
 		GameRules.LeftScore = (GameRules.LeftScore or 0) + cost
 	end
 
-	consumeScoreMilestones(hero, ps)
+	construction.unlockScoreSlots(hero, ps)
 
 	newUnit:SetMoveCapability(DOTA_UNIT_CAP_MOVE_NONE)
 	newUnit:SetAttackCapability(DOTA_UNIT_CAP_NO_ATTACK)

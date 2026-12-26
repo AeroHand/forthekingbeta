@@ -8,6 +8,7 @@ assert(pipe:close(), "The comparison requires commit baa6c70")
 local function simulate(old, scenario, initialWave, frames)
     local env = setmetatable({
         DOTA_TEAM_GOODGUYS = 2, DOTA_TEAM_BADGUYS = 3, DOTA_UNIT_ORDER_ATTACK_MOVE = 4,
+        DOTA_GAMERULES_STATE_POST_GAME = 11,
         king_left = "left", king_right = "right", AllPlayers = scenario.positions, PlayerS = {},
         PlayerCalc = {}, PlayerResource = {}, GameRules = {}, Entities = {}, AbilityManager = {}, UnitManager = {}
     }, {__index = _G})
@@ -29,6 +30,7 @@ local function simulate(old, scenario, initialWave, frames)
         return tag .. serial
     end
     function env.GameRules:GetGameTime() return now end
+    function env.GameRules:State_Get() return 10 end
     function env.GameRules:GetGameModeEntity() return self end
     function env.GameRules:SetContextThink(key, fn, delay)
         record("timer", self.id, key, delay, now)
@@ -42,6 +44,7 @@ local function simulate(old, scenario, initialWave, frames)
         reads.gold = reads.gold + 1
         return gold[id]
     end
+    env.PlayerResource.GetUnreliableGold = env.PlayerResource.GetGold
     function env.PlayerResource:GetTeam(id)
         reads.team = reads.team + 1
         return teams[id]

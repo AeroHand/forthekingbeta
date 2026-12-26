@@ -22,23 +22,25 @@ _G.GetRandomCommanderName = function()
 end
 
 function Players:OnPlayerDisconnect(keys)
-    GameRules:GetGameModeEntity():SetContextThink(
-        "abandon",
-        function()
-            for _, PlayerPosition in pairs(AllPlayers) do
-                if
-                    not PlayerS[PlayerPosition].Abandon and
-                        PlayerResource:GetConnectionState(PlayerCalc:GetPlayerIDByPosition(PlayerPosition)) ==
-                            DOTA_CONNECTION_STATE_ABANDONED
-                 then
-                    PlayerS[PlayerPosition].Abandon = true
-                    PlayerS[PlayerPosition].AbandonRound = GetRound()
+    -- 引擎会先报告掉线，再判定放弃。所有人重连或判离后停止，不为观众常驻轮询。
+    GameRules:GetGameModeEntity():SetContextThink("abandon", function()
+        if GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
+        local disconnected = false
+        for _, position in ipairs(AllPlayers) do
+            local player = PlayerS[position]
+            if player and not player.Abandon then
+                local state = PlayerResource:GetConnectionState(player.playerid)
+                if state == DOTA_CONNECTION_STATE_ABANDONED then
+                    player.Abandon = true
+                    player.AbandonRound = GetRound()
+                elseif state == DOTA_CONNECTION_STATE_DISCONNECTED or state == DOTA_CONNECTION_STATE_FAILED
+                    or state == DOTA_CONNECTION_STATE_LOADING then
+                    disconnected = true
                 end
             end
-            return 1
-        end,
-        1
-    )
+        end
+        if disconnected then return 1 end
+    end, 1)
 end
 
 function UpdatePlayerSettings(_, keys)
@@ -53,7 +55,7 @@ end
 local builds = require("building/reroll")
 
 function Reroll(index, keys)
-    if GameRules:State_Get() > DOTA_GAMERULES_STATE_PRE_GAME then
+    if GameRules:State_Get() ~= DOTA_GAMERULES_STATE_PRE_GAME then
         return
     end
     local pid = keys.PlayerID
@@ -92,11 +94,9 @@ function Players:InitPlayer(PlayerID, PlayerPosition)
         player.Income = 0 --初始额外收入
         player.Arms = 0 --初始军备
         player.HireRoad = PlayerPosition --玩家默认的雇佣兵进攻路线
-        player.Unit = {} --玩家单位
         player.Farmer = {} --玩家采集者单位
         player.Build = {} --玩家的建筑
         player.NewBuild = {} --未出兵的建筑
-        player.Hire = {} --玩家的佣兵
         player.NewHire = {}
         player.ItemNum = 0 --可拥有道具数量
         player.Abhere = false --固守状态
@@ -129,7 +129,6 @@ function Players:InitPlayer(PlayerID, PlayerPosition)
         player.show_damage_message = false --显示真实伤害
         --测试模式
         if _G.test_mode then
-            player.Gold = 99999
             player.Lumber = 10000
             player.Score = 20000
         end

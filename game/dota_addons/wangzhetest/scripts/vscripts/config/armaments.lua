@@ -126,7 +126,7 @@ ItemName = {
     [23055] = "item_armament_18",
     [23056] = "item_armament_18",
     [23057] = "item_armament_19",
-    [23058] = "item_armament_18",
+    [23058] = "item_armament_19",
     [23059] = "item_armament_19",
     [23060] = "item_armament_19",
     [23061] = "item_armament_19",
@@ -186,7 +186,8 @@ ItemName = {
     [23115] = "item_armament_35",
     [23116] = "item_armament_36",
     [23117] = "item_armament_37",
-    [23118] = "item_armament_38"
+    [23118] = "item_armament_38",
+    [23119] = "item_armament_39"
 }
 LevelItemName = {
     ["item_armament_1"] = "item_armament_1",
@@ -300,5 +301,27 @@ LevelItemName = {
     ["item_armament_35"] = "item_armament_35",
     ["item_armament_36"] = "item_armament_36",
     ["item_armament_37"] = "item_armament_37",
-    ["item_armament_38"] = "item_armament_38"
+    ["item_armament_38"] = "item_armament_38",
+    ["item_armament_39"] = "item_armament_39",
+    -- 传送权杖的第二阶段只计入队伍持有，不能作为独立商品下单。
+    ["item_armament_40"] = "item_armament_39"
 }
+
+-- 每条现役配方都由一个前置和一张卷轴构成。按 KV 反查另一半与整件，避免依赖 ID 排列。
+local pairsByPart = {}
+if LoadKeyValues then
+    local items = LoadKeyValues("scripts/npc/kv/items/armaments.kv") or {}
+    for recipe, data in pairs(items) do
+        local required = data.ItemRequirements
+        if required then
+            local key, component = next(required)
+            local result = items[data.ItemResult]
+            if key and not next(required, key) and items[component] and result then
+                local whole = tonumber(result.ID)
+                pairsByPart[recipe] = { part = tonumber(items[component].ID), whole = whole }
+                pairsByPart[component] = { part = tonumber(data.ID), whole = whole }
+            end
+        end
+    end
+end
+return pairsByPart

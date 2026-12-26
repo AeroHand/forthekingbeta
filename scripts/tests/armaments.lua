@@ -1,0 +1,231 @@
+-- Lua 5.3+，在仓库根运行 lua scripts/tests/armaments.lua。模拟订单和物品生命周期。
+local root = "game/dota_addons/wangzhetest/scripts/"
+package.path = root .. "vscripts/?.lua;" .. package.path
+DOTA_TEAM_GOODGUYS, DOTA_TEAM_BADGUYS = 2, 3
+DOTA_UNIT_ORDER_PURCHASE_ITEM, DOTA_UNIT_ORDER_SELL_ITEM, DOTA_UNIT_ORDER_MOVE_ITEM = 16, 17, 19
+DOTA_UNIT_ORDER_ATTACK_MOVE = 3
+DOTA_ModifyGold_CreepKill, DOTA_ModifyGold_SellItem = 13, 6
+-- 校验实际 KV 中全部物品及升级前置，而非只验证发生过错误的三项。
+local file = assert(io.open(root .. "npc/kv/items/armaments.kv"))
+local kv = file:read("*a"):gsub("//[^\n]*", "")
+file:close()
+local count, recipes = 0, 0
+local items, definitions = {}, {}
+kv = assert(kv:match('"DOTAAbilities"%s*(%b{})')):sub(2, -2)
+for name, body in kv:gmatch('"([%w_]+)"%s*(%b{})') do
+    local id = assert(tonumber(body:match('"ID"%s*"(%d+)"')), name)
+    local result = body:match('"ItemResult"%s*"([%w_]+)"')
+    local previous = body:match('"ItemRequirements"%s*{%s*"01"%s*"([%w_]+)"')
+    definitions[name] = {ID = id, ItemResult = result, ItemRequirements = previous and {["01"] = previous}}
+    items[name], count = id, count + 1
+end
+function LoadKeyValues(path)
+    assert(path == "scripts/npc/kv/items/armaments.kv")
+    return definitions
+end
+local filters = require("mode/filters")
+local spells = require("abilities/armaments")
+for name, id in pairs(items) do
+    local base = name:gsub("item_recipe_", "item_"):gsub("_level%d+$", "")
+    if base == "item_armament_40" then base = "item_armament_39" end
+    assert(LevelItemName[name] == base, name)
+    if name == "item_armament_40" then
+        assert(ItemName[id] == nil, "second stage cannot be bought")
+    else
+        assert(ItemName[id] == base, name .. " / " .. id)
+    end
+    local result = definitions[name].ItemResult
+    if result then
+        local previous = definitions[name].ItemRequirements["01"]
+        assert(items[previous] and levelupitemtable[items[name]] == previous)
+        assert(items[result] and levelupitemtable[items[result]] == previous)
+        recipes = recipes + 1
+    end
+end
+assert(count == 114 and recipes == 37)
+
+local now, nextIndex, order, errors = 10, 500, nil, {}
+GameRules = {GetGameTime = function() return now end}
+function IsValidEntity(e) return e ~= nil and not e.removed end
+function UTIL_Remove(e) e.removed = true end
+function IsCommander(e) return e ~= nil and e.commander end
+function ExecuteOrderFromTable(value) order = value end
+function Vector(x, y, z)
+    return setmetatable({x = x, y = y, z = z}, {
+        __add = function(a, b) return Vector(a.x + b.x, a.y + b.y, a.z + b.z) end
+    })
+end
+function CreateItem(name, _, purchaser)
+    nextIndex = nextIndex + 1
+    local item = {index = nextIndex, name = name, time = now, cooldown = 0}
+    function item:GetName() return self.name end
+    function item:entindex() return self.index end
+    function item:GetItemSlot() return self.slot end
+    function item:GetPurchaser() return purchaser end
+    function item:GetPurchaseTime() return self.time end
+    function item:SetPurchaseTime(t) self.time = t end
+    function item:IsSellable() return not self.unsellable end
+    function item:IsCombineLocked() return self.locked == true end
+    function item:GetCooldownTimeRemaining() return self.cooldown end
+    function item:StartCooldown(t) self.cooldown = t end
+    return item
+end
+local function hero(pid, team)
+    local h = {slots = {}, commander = true}
+    function h:entindex() return 60 + pid end
+    function h:GetPlayerOwnerID() return pid end
+    function h:GetTeamNumber() return team end
+    function h:CanSellItems() return not self.noShop end
+    function h:GetItemInSlot(slot) return self.slots[slot] end
+    function h:HasItemInInventory(name)
+        for _, item in pairs(self.slots) do if item.name == name then return true end end
+        return false
+    end
+    function h:give(slot, name)
+        local item = CreateItem(name, self, self)
+        item.slot, self.slots[slot] = slot, item
+        return item
+    end
+    function h:TakeItem(item) self.slots[item.slot] = nil; return item end
+    function h:RemoveItem(item) UTIL_Remove(self:TakeItem(item)) end
+    function h:AddItem(item)
+        if self.rejectAdd == item.name then return end
+        for i = 0, 8 do
+            if not self.slots[i] then
+                self.slots[i], item.slot = item, i
+                return item
+            end
+        end
+    end
+    function h:SwapItems(i, j)
+        local a, b = self.slots[i], self.slots[j]
+        self.slots[i], self.slots[j] = b, a
+        if a then a.slot = j end
+        if b then b.slot = i end
+    end
+    return h
+end
+local alice, ally, bob = hero(0, 2), hero(1, 2), hero(2, 3)
+PlayerCalc = {GetPlayerPositionByID = function(_, id) return ({1, 2, 5})[id + 1] end}
+PlayerResource = {GetPlayer = function(_, id) return id end}
+BTFGeneral = {ShowError = function(_, _, msg) errors[#errors + 1] = msg end}
+PlayerS = {{Hero = alice, playerid = 0, Lumber = 300, MVP_TotalGold = 0},
+    {Hero = ally, playerid = 1}, {Hero = {removed = true}}, {}, {Hero = bob, playerid = 2}}
+local function issue(kind, ability, destination, pid, unit)
+    return filters:ExecuteOrderFilter({units = unit == false and {} or {["0"] = unit or 60}, order_type = kind,
+        entindex_ability = ability, entindex_target = destination or 0, issuer_player_id_const = pid or 0})
+end
+assert(issue(3, 0, nil, nil, 99), "non-inventory order")
+-- 每条配方都测试先买卷轴、先买前置和原生整购。合成锁绝不能让物品挤入背包。
+for recipe, def in pairs(definitions) do
+    if def.ItemResult then
+        local component, result = def.ItemRequirements["01"], def.ItemResult
+        for _, held in ipairs({component, recipe}) do
+            local missing = held == recipe and component or recipe
+            alice.slots, ally.slots = {}, {}
+            assert(issue(16, items[result]), "buy complete " .. result)
+            local part = alice:give(0, held)
+            for i = 1, 5 do alice:give(i, "item_score_" .. i) end
+            part.locked = true
+            assert(not issue(16, items[missing]) and not issue(16, items[result]), "full locked " .. held)
+            part.locked = false
+            assert(issue(16, items[missing]) and issue(16, items[result]), "combine " .. held)
+            assert(not issue(16, items[held]), "duplicate " .. held)
+            alice.slots[5] = nil
+            part.locked = true
+            assert(issue(16, items[missing]), "reserve spare slot " .. held)
+            assert(not issue(16, items[result]), "locked whole purchase " .. held)
+            alice:give(5, missing)
+            assert(not issue(16, items[result]), "both components already present")
+            alice.slots = {}
+            ally:give(3, held)
+            assert(not issue(16, items[missing]) and not issue(16, items[result]), "teammate " .. held)
+            ally.slots = {}
+            alice:give(7, held)
+            assert(not issue(16, items[missing]), "inactive " .. held)
+        end
+    end
+end
+alice.slots, ally.slots = {}, {}
+alice:give(0, "item_recipe_armament_19_level3")
+assert(not issue(16, 23057) and not issue(16, 23058) and issue(16, 23059), "only exact tier is a component")
+alice.slots = {}
+assert(not issue(16, 23007, nil, nil, 99) and not issue(16, 23007, nil, 1))
+for _, id in ipairs({1, 23000, 23006, 23120, 23999}) do assert(not issue(16, id)) end
+assert(issue(16, 23007) and issue(16, 23119))
+local lock = alice:give(0, "item_score_1")
+assert(not issue(19, lock.index, 6) and not issue(19, lock.index, 9))
+assert(not issue(17, lock.index))
+local old = alice:give(6, "item_armament_2")
+assert(not issue(19, old.index, 0) and issue(19, old.index, 1), "legacy backpack cannot swap out a lock")
+assert(not issue(16, 23009), "cannot use inactive equipment to unlock an extra slot")
+alice:RemoveItem(old)
+local axe = alice:give(1, "item_armament_19")
+assert(issue(19, axe.index, 3) and not issue(19, axe.index, 8))
+ally:give(7, "item_armament_18")
+assert(not issue(16, 23054) and errors[#errors] == "#TeamHasArmaments")
+ally:SwapItems(7, 1)
+ally:give(0, "item_armament_40")
+assert(not issue(16, 23119) and issue(16, 23119, nil, 2, 62))
+for i = 2, 5 do alice:give(i, "item_score_" .. i) end
+assert(not issue(16, 23007) and issue(16, 23058) and issue(16, 23059), "full inventory upgrade")
+assert(not issue(17, 123456) and not issue(17, axe.index, nil, 1))
+assert(not issue(17, axe.index, nil, 1, false), "no unit field and foreign item")
+assert(not issue(17, axe.index, nil, 0, 61), "wrong seller entity")
+axe.unsellable = true
+assert(not issue(17, axe.index))
+axe.unsellable = false
+assert(PlayerS[1].Lumber == 300)
+assert(issue(17, axe.index, nil, 0, false), "right-click sale has no unit in the live order")
+assert(PlayerS[1].Lumber == 0 and not issue(17, axe.index), "charge once and require sufficient crystals")
+assert(filters:ModifyGoldFilter({player_id_const = 0, gold = 30, reason_const = 13}))
+assert(PlayerS[1].MVP_TotalGold == 30)
+
+local function target(index, team)
+    return {SetAbsOrigin = function(self, p) self.point = p end, IsAlive = function(self) return not self.dead end,
+        GetTeamNumber = function() return team end, HasAbility = function() return false end,
+        entindex = function() return index end}
+end
+local function selectTarget(h, unit)
+    h.slots = {}
+    local item = h:give(4, "item_armament_39")
+    item.cooldown = 100
+    spells.item_armament_39({caster = h, target = unit, ability = item})
+    assert(h.slots[4].name == "item_armament_40" and not h.slots[0], "preserve slot")
+end
+local function release(h, x)
+    order = nil
+    spells.item_armament_40({caster = h, target_points = {Vector(x, 0, 0)}, ability = h.slots[4]})
+    assert(h.slots[4].name == "item_armament_39")
+end
+local a, b = target(101, 2), target(202, 3)
+alice.slots = {}
+local original = alice:give(4, "item_armament_39")
+alice.rejectAdd = "item_armament_40"
+spells.item_armament_39({caster = alice, target = a, ability = original})
+assert(alice.slots[4] == original and IsValidEntity(original), "failed staff swap must return original to same slot")
+alice.rejectAdd = nil
+selectTarget(alice, a)
+selectTarget(bob, b)
+now = 15
+release(alice, -99)
+assert(a.point.x == -99 and not b.point and order.UnitIndex == 101 and order.Position.x == 6400)
+assert(alice.slots[4].time == 10 and alice.slots[4].cooldown == 95)
+release(bob, 99)
+assert(b.point.x == 99 and order.UnitIndex == 202 and order.Position.x == -6400)
+selectTarget(alice, a)
+a.dead = true
+release(alice, 40)
+assert(not order and a.point.x == -99, "expired target")
+selectTarget(bob, b)
+b.removed = true
+release(bob, 50)
+assert(not order and b.point.x == 99, "removed target")
+alice:give(4, "item_armament_40")
+release(alice, 20)
+assert(not order, "orphaned second stage")
+local stopped
+spells.item_armament_13({caster = bob, target = {}, Mode = 1})
+spells.item_armament_13({caster = bob, target = {StopSound = function() stopped = true end}, Mode = 2})
+assert(stopped, "stop the loop even if the item was sold")
+print("PASS armaments: 114 KV definitions, 37 recipes, inventory orders, independent teleport targets")

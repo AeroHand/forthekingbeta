@@ -1,13 +1,15 @@
 local deployment = require("systems/round_deployment")
+local goldLedger = require("core/gold")
 local kingSkills = require("config/round").kingSkills
 
-RoundThinker_i = 0
-RoundThinker_wave = 0
-RoundThinker_next = 0
-RoundThinker_lumber_i = 0
+-- script_reload 会重新执行模块。时钟属于当前对局，不从脚本加载时刻重新计算。
+RoundThinker_i = RoundThinker_i or 0
+RoundThinker_wave = RoundThinker_wave or 0
+RoundThinker_next = RoundThinker_next or 0
+RoundThinker_lumber_i = RoundThinker_lumber_i or 0
 RoundThinker_Period = 38
-RoundThinker_Last_time1 = 0
-RoundThinker_Last_time2 = 0
+RoundThinker_Last_time1 = RoundThinker_Last_time1 or 0
+RoundThinker_Last_time2 = RoundThinker_Last_time2 or 0
 
 function GetRound()
 	return RoundThinker_wave
@@ -78,12 +80,12 @@ local function shareAbandonedResources(pid, player)
 	local lumber = player.Lumber
 	local giveGold = gold - gold % count
 	local giveLumber = lumber - lumber % count
-	PlayerResource:SetGold(pid, gold - giveGold, false)
+	if not goldLedger.spend(pid, giveGold) then return end
 	player.Lumber = player.Lumber - giveLumber
 	local goldShare, lumberShare = giveGold / count, giveLumber / count
 	for _, position in pairs(recipients) do
 		local otherID = PlayerCalc:GetPlayerIDByPosition(position)
-		PlayerResource:SetGold(otherID, PlayerResource:GetGold(otherID) + goldShare, false)
+		goldLedger.credit(otherID, goldShare)
 		local other = PlayerS[position]
 		other.Lumber = other.Lumber + lumberShare
 	end
@@ -91,12 +93,11 @@ end
 
 local function settlePlayer(position)
 	local pid = PlayerCalc:GetPlayerIDByPosition(position)
-	local gold = PlayerResource:GetGold(pid)
 	local player = PlayerS[position]
 	local base, income, portal = player.BaseIncome, player.Income, player.StartPoint
 	discountNewBuildings(player)
 
-	PlayerResource:SetGold(pid, gold + base + income, false)
+	goldLedger.credit(pid, base + income)
 	player.MVP_TotalGold = player.MVP_TotalGold + base + income
 	if IsValidEntity(player.Hero) then
 		PopupGoldGain(player.Hero, base)
