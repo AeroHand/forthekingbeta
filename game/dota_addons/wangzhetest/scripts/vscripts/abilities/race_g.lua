@@ -1,4 +1,5 @@
 local common = require("abilities/common")
+local resistance = require("abilities/resistance")
 local M = {}
 
 function M.jn_G2_11(keys)
@@ -43,7 +44,7 @@ end
 function M.jn_G4_00(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -51,7 +52,7 @@ end
 function M.jn_G4_11(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
 		local target
 		local hppercent = 100
@@ -78,19 +79,12 @@ function M.jn_G4_11_removelabel(keys)
 	RemoveLabel(target,"jn_G4_11")
 end
 
-function M.jn_G5_00(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
-		caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
-		ab:StartCooldown(99999)
-	end
-end
+M.jn_G5_00 = common.castOnce
 
 function M.jn_G5_10b(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -113,23 +107,11 @@ function M.jn_G6_11a(keys)
 	ParticleManager:SetParticleControl(pidx, 1, Vector(presymbol, tonumber(number), 0))
 	ParticleManager:SetParticleControl(pidx, 2, Vector(1, digits, 0))
 	ParticleManager:SetParticleControl(pidx, 3, Vector(191,0,191))
+	ParticleManager:ReleaseParticleIndex(pidx)
 end
 
 function M.jn_G6_11b(keys)
-	local ab = keys.ability
-	local target = keys.target
-	if keys.Mode == 1 then
-		local AandD = GetAandDSystem(target)
-		if AandD then
-			AandD:AddAttacktypeResistance("magic",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
-		end
-	end
-	if keys.Mode == 2 then
-		local AandD = GetAandDSystem(target)
-		if AandD then
-			AandD:RemoveAttacktypeResistance("magic",ab:GetAbilityName())
-		end
-	end
+	resistance(keys.target, keys, "magic", "jn_G6_11b")
 end
 
 function M.jn_G7_00(keys)

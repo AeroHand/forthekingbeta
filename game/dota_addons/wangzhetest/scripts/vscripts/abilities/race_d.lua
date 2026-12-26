@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local resistance = require("abilities/resistance")
 local M = {}
 
 function M.jn_D1_00(keys)
@@ -41,15 +42,7 @@ function M.jn_D1_10b(keys)
 end
 
 function M.jn_D2_10b_buff(keys)
-	local caster = keys.target
-	local ab = keys.ability
-	local AandD = GetAandDSystem(caster)
-	if keys.Mode == 1 then
-		AandD:AddAttacktypeResistance("magic",1,ab:GetAbilityName())
-	end
-	if keys.Mode == 2 then
-		AandD:RemoveAttacktypeResistance("magic",ab:GetAbilityName())
-	end
+	resistance(keys.target, keys, "magic", "jn_D2_10b", 1)
 end
 
 function M.jn_D3_00( keys )
@@ -105,10 +98,8 @@ function M.jn_D4_10a(keys)
 end
 
 function M.jn_D4_10c(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	GetAandDSystem(caster):AddAttacktypeResistance("magic",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
-	GetAandDSystem(caster):AddAttacktypeResistance("pierce",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
+	resistance(keys.caster, keys, "magic", "jn_D4_10c")
+	resistance(keys.caster, keys, "pierce", "jn_D4_10c")
 end
 
 function M.jn_D5_00(keys)
@@ -134,7 +125,7 @@ function M.jn_D5_00(keys)
 					iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_1,
 					bProvidesVision = false,
 					bDodgeable = true,
-					bIsAttack = true,
+					bIsAttack = false,
 					bReplaceExisting = false,
 				}
 				ProjectileManager:CreateTrackingProjectile(projectile_info)
@@ -152,7 +143,7 @@ end
 function M.jn_D5_10b(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -160,7 +151,7 @@ end
 function M.jn_D6_00(keys)
 	local caster, ab = targeting.intervalSource(keys)
 	if not ab then return end
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO+DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, FIND_CLOSEST, true)
 		for i = 1, #targets do
 			local unit = targets[i]
@@ -202,7 +193,7 @@ function M.jn_D6_10a(keys)
 					iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_1,
 					bProvidesVision = false,
 					bDodgeable = true,
-					bIsAttack = true,
+					bIsAttack = false,
 					bReplaceExisting = false,
 				}
 				ProjectileManager:CreateTrackingProjectile(projectile_info)
@@ -235,7 +226,7 @@ end
 function M.jn_D6_11a(keys)
 	local caster, ab = targeting.intervalSource(keys)
 	if not ab then return end
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
 		if #targets > 0 then
 			local target = targets[1]
@@ -261,19 +252,23 @@ function M.jn_D7_00(keys)
 end
 
 function M.jn_D7_00_particle(keys)
-	local caster = keys.caster
-	local ab = keys.ability
 	local target = keys.target
-	if keys.Mode == 1 then
-		ab.particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_tusk/tusk_frozen_sigil.vpcf", PATTACH_ABSORIGIN, target)
-		ParticleManager:SetParticleControlEnt(ab.particleId, 0, target, PATTACH_ABSORIGIN_FOLLOW, nil, target:GetOrigin(), true)
-		ParticleManager:SetParticleControlEnt(ab.particleId, 2, caster, PATTACH_ABSORIGIN_FOLLOW, nil, caster:GetOrigin(), true)
-		target:EmitSound("Hero_Tusk.WalrusPunch.Cast")
-	end
+	if not IsValidEntity(target) then return end
 	if keys.Mode == 2 then
-		ParticleManager:DestroyParticle(ab.particleId, true)
 		target:StopSound("Hero_Tusk.WalrusPunch.Cast")
+		return
 	end
+	local caster, ability = keys.caster, keys.ability
+	if not IsValidEntity(caster) or not IsValidEntity(ability) then return end
+	-- 同一个施法者可以冰冻多个目标。将特效交给各自的修饰器管理。
+	local name = "modifier_" .. ability:GetAbilityName() .. "_buff"
+	local buff = target:FindModifierByNameAndCaster(name, caster)
+	if not buff then return end
+	local particle = ParticleManager:CreateParticle("particles/units/heroes/hero_tusk/tusk_frozen_sigil.vpcf", PATTACH_ABSORIGIN, target)
+	ParticleManager:SetParticleControlEnt(particle, 0, target, PATTACH_ABSORIGIN_FOLLOW, "", target:GetOrigin(), true)
+	ParticleManager:SetParticleControlEnt(particle, 2, caster, PATTACH_ABSORIGIN_FOLLOW, "", caster:GetOrigin(), true)
+	buff:AddParticle(particle, true, false, -1, false, false)
+	target:EmitSound("Hero_Tusk.WalrusPunch.Cast")
 end
 
 function M.jn_D7_11(keys)
@@ -286,7 +281,7 @@ function M.jn_D7_11(keys)
 				ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_D7_11_buff", nil)
 				KnockBack(caster,target,(target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized(),0,0.5,0,500,false,0,
 					function()
-						if target:IsAlive() then
+						if IsValidEntity(target) and target:IsAlive() and IsValidEntity(ab) and IsValidEntity(caster) then
 							target:Kill(ab, caster)
 						end
 					end)

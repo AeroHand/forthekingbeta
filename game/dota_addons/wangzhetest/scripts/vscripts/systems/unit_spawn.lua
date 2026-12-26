@@ -35,8 +35,8 @@ local function spawnCombatUnit(name, point, pid, team)
 	return unit, position
 end
 
---从建筑创建单位
-function UnitManager:CreateUnitByBuilding( u_building , s_ability_name)
+-- 返回主单位。可选回调覆盖每个成功出兵的单位，包括 G3 和 Q7 的额外单位。
+function UnitManager:CreateUnitByBuilding(u_building, s_ability_name, onCreated)
 	local s_unit_name = u_building:GetUnitName()
 	local v_unit_point = u_building:GetAbsOrigin()
 	local i_playerID = u_building:GetPlayerOwnerID()
@@ -51,14 +51,15 @@ function UnitManager:CreateUnitByBuilding( u_building , s_ability_name)
 	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	if not s_ability_name then
 		if u_unit:HasAbility("jn_G3_00b") then
-			UnitManager:CreateUnitByBuilding(u_building,"jn_G3_00b")
+			UnitManager:CreateUnitByBuilding(u_building, "jn_G3_00b", onCreated)
 		end
 		if u_unit:HasAbility("jn_Q7_21") then
-			UnitManager:CreateUnitByBuilding(u_building,"jn_Q7_21")
-			UnitManager:CreateUnitByBuilding(u_building,"jn_Q7_21")
-			UnitManager:CreateUnitByBuilding(u_building,"jn_Q7_21")
+			for _ = 1, 3 do
+				UnitManager:CreateUnitByBuilding(u_building, "jn_Q7_21", onCreated)
+			end
 		end
 	end
+	if onCreated then onCreated(u_unit) end
 	return u_unit
 end
 --召唤单位

@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local resistance = require("abilities/resistance")
 local M = {}
 
 function M.jn_E1_10a(keys)
@@ -34,9 +35,7 @@ function M.jn_E2_10a(keys)
 end
 
 function M.jn_E3_00(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	GetAandDSystem(caster):AddAttacktypeResistance("pierce",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
+	resistance(keys.caster, keys, "pierce", "jn_E3_00")
 end
 
 function M.jn_E3_11a(keys)
@@ -58,9 +57,7 @@ function M.jn_E3_11b(keys)
 end
 
 function M.jn_E4_00(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	GetAandDSystem(caster):AddAttacktypeResistance("magic",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
+	resistance(keys.caster, keys, "magic", "jn_E4_00")
 end
 
 function M.jn_E4_10(keys)
@@ -124,8 +121,8 @@ function M.jn_E7_11b(keys)
 end
 
 function M.jn_E2_11(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not caster or not caster:IsAlive() then return end
 	local target = FindUnitsInRadius(
 		caster:GetTeamNumber(),
 		caster:GetAbsOrigin(),
@@ -138,13 +135,14 @@ function M.jn_E2_11(keys)
 		true)
 	local stitch_count=0;
 	for i,targetunit in pairs(target) do
-		if (targetunit) and (targetunit ~= caster) and (targetunit:HasGroundMovementCapability()) and (stitch_count<2) then
+		if IsValidEntity(targetunit) and targetunit:IsAlive() and targetunit ~= caster
+			and targetunit:HasGroundMovementCapability() and stitch_count < 2 then
 			stitch_count=stitch_count+1
 			for i=0,targetunit:GetAbilityCount()-1 do
 				local target_ab=targetunit:GetAbilityByIndex(i)
 				if (target_ab) then
 					local abname=target_ab:GetAbilityName()
-					if string.find(abname, "jn") then
+					if string.find(abname, "jn") and not caster:HasAbility(abname) then
 						AbilityManager:AddAndSet( caster, abname)
 					end
 				end

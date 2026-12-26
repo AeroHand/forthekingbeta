@@ -1,0 +1,351 @@
+-- Lua 5.3+. Exercise the bindings used by DataDriven RunScript.
+package.path = "game/dota_addons/wangzhetest/scripts/vscripts/?.lua;" .. package.path
+require("abilities")
+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_BASIC = 1, 18
+function IsValidEntity(value) return value and not value.removed end
+
+local function shields()
+    for _, tier in ipairs({"10", "00"}) do
+        local name = "jn_F6_" .. tier
+        local buff = "modifier_" .. name .. "_buff"
+        local unit = {mods = {[buff] = true, label_jn_F6_00 = true}}
+        function unit:HasModifier(key) return self.mods[key] end
+        function unit:RemoveModifierByName(key) self.mods[key] = nil end
+        local ab = {GetAbilityName = function() return name end}
+        local limit = tier == "10" and 350 or 200
+        local event = {unit = unit, ability = ab, DamageAbsorb = limit, Damage = limit - 1}
+        jn_F6_00_buff(event)
+        assert(unit.mods[buff] and unit.jn_F6_00_absorb == limit - 1)
+        event.Damage = 1
+        jn_F6_00_buff(event)
+        assert(not unit.mods[buff], "wrong shield removed for " .. name)
+        jn_F6_00_removelabel({target = unit})
+        assert(unit.jn_F6_00_absorb == 0 and not unit.mods.label_jn_F6_00)
+        unit.mods[buff], event.ability, event.Damage = true, nil, limit
+        jn_F6_00_buff(event)
+        assert(not unit.mods[buff], "expired ability left an exhausted shield")
+    end
+end
+
+local function necromancy()
+    local unit, applied, added = {}, {}, 0
+    local function dummy(level)
+        local ab = {level = level}
+        function ab:GetLevel() return self.level end
+        function ab:SetLevel(n) self.level = n end
+        function ab:ApplyDataDrivenModifier(_, target, name)
+            assert(target == unit and self.level == 1)
+            applied[#applied + 1] = name
+        end
+        return ab
+    end
+    function unit:GetOrigin() return 0 end
+    function unit:GetTeamNumber() return 2 end
+    function unit:HasModifier(name) return applied[#applied] == name end
+    function unit:FindAbilityByName(name) assert(name == "ability_dummy"); return self.ab end
+    function unit:AddAbility()
+        added = added + 1
+        if not self.full then self.ab = dummy(0) end
+        return self.ab
+    end
+    function unit:RemoveAbility() self.ab = nil end
+    local aura = {HasAbility = function(_, name) return name == "jn_F4_11b" end}
+    function FindUnitsInRadius() return {aura, aura, aura, aura, aura} end
+    local initial = dummy(1)
+    unit.ab = initial
+    npc_unit_F4_1a_BZ_spawn({caster = unit, UnitCount = 2})
+    assert(unit.ab == initial and added == 0, "replaced an existing ability_dummy")
+    assert(#applied == 2 and applied[2] == "npc_unit_F4_1a_BZ_spawn_4")
+    AddLabel(unit, "jn_F6_00")
+    assert(applied[3] == "label_jn_F6_00")
+    unit.ab = nil
+    npc_unit_F4_1a_BZ_spawn({caster = unit, UnitCount = 1})
+    assert(added == 1 and unit.ab.level == 1)
+    unit.ab.level = 0
+    npc_unit_F4_1a_BZ_spawn({caster = unit, UnitCount = 1})
+    assert(added == 1 and unit.ab.level == 1 and #applied == 5)
+    local event = {caster = unit, unit = {GetUnitName = function() return "npc_unit_F4_10_PZ" end}}
+    for _ = 1, 4 do jn_F4_11a(event) end
+    assert(unit.jn_F4_11a_count == 3 and #applied == 8)
+    npc_unit_F4_10_PZ_death({caster = unit})
+    unit.ab, unit.full = nil, true
+    jn_F4_11a(event)
+    assert(unit.jn_F4_11a_count == 2 and #applied == 8, "failed summon consumed its slot")
+end
+
+local function statues()
+    local base, extra = "modifier_jn_Q6_20b_buff", "modifier_jn_Q6_20b_buff_hidden"
+    local caster = {mods = {}}
+    function caster:GetName() return "statue" end
+    function caster:GetUnitName() return "npc_unit_Q6_20_BS" end
+    function caster:GetPlayerOwnerID() return self.pid or 1 end
+    function caster:HasAbility(name) return name == "build_base" and self.isBase end
+    function caster:HasModifier(name) return self.mods[name] ~= nil end
+    function caster:RemoveModifierByName(name) self.mods[name] = nil end
+    function caster:SetModifierStackCount(name, _, count) self.mods[name] = count end
+    local ab = {count = 3, extracount = 12}
+    function ab:GetSpecialValueFor(name) return self[name] end
+    function ab:ApplyDataDrivenModifier(_, target, name) target.mods[name] = 1 end
+    local own = setmetatable({isBase = true}, {__index = caster})
+    local other = setmetatable({isBase = true, pid = 2}, {__index = caster})
+    Entities = {}
+    for _, row in ipairs({{20, 1, 12}, {6, 1, 3}, {3, 1}, {2}, {3, 1}, {4, 1, 1}}) do
+        local roster = {caster, other}
+        for _ = 1, row[1] do roster[#roster + 1] = own end
+        function Entities:FindAllByName() return roster end
+        jn_Q6_20b({caster = caster, ability = ab})
+        assert(caster.mods[base] == row[2] and caster.mods[extra] == row[3], "stale bonus at " .. row[1])
+    end
+end
+
+function Vector(...) return {...} end
+
+local function bounty()
+    local balance, shown, released = 20, {}, 0
+    PlayerS = {{MVP_TotalGold = 30}}
+    PlayerCalc = {GetPlayerPositionByID = function(_, id) if id == 0 then return 1 end end}
+    PlayerResource = {}
+    function PlayerResource:GetUnreliableGold(id) assert(id == 0); return balance end
+    function PlayerResource:SetGold(id, amount, reliable)
+        assert(id == 0 and not reliable)
+        balance = math.floor(amount)
+    end
+    ParticleManager = {}
+    function ParticleManager:CreateParticleForTeam(_, _, _, team)
+        assert(team == 2)
+        shown[#shown + 1] = {}
+        return #shown
+    end
+    function ParticleManager:SetParticleControl(id, point, vec) shown[id][point] = vec[2] end
+    function ParticleManager:ReleaseParticleIndex(id) assert(id == released + 1); released = id end
+    local attacker = {GetPlayerOwnerID = function() return 0 end, GetTeam = function() return 2 end}
+    local victim = {gold = 5}
+    function victim:GetGoldBounty() return self.gold end
+    function victim:GetUnitName() return self.name or "npc_unit_F4_10_PZ" end
+    local event = {unit = victim, attacker = attacker}
+    jn_F7_00(event)
+    jn_F7_00(event)
+    assert(balance == 34 and PlayerS[1].MVP_TotalGold == 44, "fractional bounty diverged from the ledger")
+    victim.gold = 8
+    jn_F7_00(event)
+    assert(balance == 46 and PlayerS[1].MVP_TotalGold == 56)
+    assert(shown[1][1] == 7 and shown[1][2] == 2 and shown[2][1] == 7)
+    assert(shown[3][1] == 12 and shown[3][2] == 3 and released == 3)
+    victim.name = "npc_unit_huweidui_left_BZ"
+    jn_F7_00(event)
+    victim.name = "npc_unit_huweidui_right_BZ"
+    jn_F7_00(event)
+    victim.name, victim.gold = nil, 0
+    jn_F7_00(event)
+    assert(balance == 46 and #shown == 3)
+end
+
+local function frostArmor()
+    local created, destroyed, released = 0, {}, {}
+    ParticleManager = {}
+    function ParticleManager:CreateParticle() created = created + 1; return created end
+    function ParticleManager:DestroyParticle(id) assert(not destroyed[id]); destroyed[id] = true end
+    function ParticleManager:ReleaseParticleIndex(id)
+        assert(destroyed[id] and not released[id])
+        released[id] = true
+    end
+    function ParticleManager:SetParticleControl() end
+    function ParticleManager:SetParticleControlEnt() end
+    local target = {GetHullRadius = function() return 8 end, GetOrigin = function() return 0 end}
+    function target:HasModifier() return false end
+    local event = {target = target}
+    for _ = 1, 2 do jn_F2_00_particle(event) end
+    for _ = 1, 2 do jn_F2_00_removelabel(event) end
+    assert(not target.jn_F2_00_particle and released[1] and released[2], "frost armor particle leak")
+    jn_F2_00_removelabel({})
+end
+
+local function staleAuras()
+    local caster = {FindAbilityByName = function() return nil end}
+    local target = {GetUnitName = function() return "npc_unit_Q3_10_BZ" end, HasAbility = function() return false end}
+    local event = {caster = caster, target = target, Name1 = "npc_unit_Q3_10_BZ", Mode = 2}
+    jn_Q3_00(event)
+    jn_Q3_00({target = target, Mode = 2})
+    jn_Q2_20b(event)
+    jn_Q2_21b_2(event)
+    AddLabel(caster, "jn_F6_00")
+    assert(not caster.jn_Q3_00_count)
+    local ab = {attackspeed1 = 5, attackspeed2 = 10, maxattackspeed = 50}
+    function ab:GetSpecialValueFor(name) return self[name] end
+    function ab:ApplyDataDrivenModifier() caster.count = 0 end
+    function caster:FindAbilityByName() return ab end
+    function caster:HasModifier() return self.count ~= nil end
+    function caster:SetModifierStackCount(_, _, count) self.count = count end
+    function caster:RemoveModifierByName() self.count = nil end
+    event.ability, event.Mode = ab, "1"
+    jn_Q3_00(event)
+    assert(caster.count == 5)
+    event.Mode = 2
+    jn_Q3_00(event)
+    assert(not caster.count and caster.jn_Q3_00_count == 0)
+end
+
+local function support()
+    local function soldier(health, registered)
+        local u = {mods = {}, active = registered, added = 0}
+        function u:HasAbility(name) return self.kind == name end
+        function u:GetHealthPercent() return health end
+        function u:HasModifier(name) return self.mods[name] end
+        function u:FindAbilityByName(name) assert(name == "ability_dummy"); return self.helper end
+        function u:AddAbility(name)
+            assert(name == "ability_dummy" and self.active)
+            self.added = self.added + 1
+            if self.full then return nil end
+            local helper = {level = 0}
+            function helper:GetLevel() return self.level end
+            function helper:SetLevel(lvl) self.level = lvl end
+            function helper:ApplyDataDrivenModifier(_, target, label)
+                assert(self.level == 1)
+                if not target.reject then target.mods[label] = true end
+            end
+            self.helper = helper
+            return helper
+        end
+        return u
+    end
+    local caster, soldier1, soldier2 = soldier(100, true), soldier(35, true), soldier(52, true)
+    local decoy, full, egg, phantom = soldier(9), soldier(8, true), soldier(11), soldier(10)
+    decoy.kind, full.full, phantom.removed = "majia", true, true
+    local ab = {}
+    function ab:IsCooldownReady() return true end
+    function ab:GetLevel() return 1 end
+    function ab:GetManaCost() return 20 end
+    function ab:GetCastRange() return 500 end
+    function caster:GetMana() return 60 end
+    function caster:GetTeamNumber() return 2 end
+    function caster:GetOrigin() return 0 end
+    function caster:GetPlayerOwnerID() return 0 end
+    function caster:CastAbilityOnTarget(target, ability)
+        assert(ability == ab)
+        self.chosen = target
+    end
+    function IsCommander() return false end
+    function GetAandDSystem(unit) return unit.active end
+    function RandomInt(_, upper) return upper end
+    local event = {attacker = caster, ability = ab, ModifierName = "modifier_jn_F6_10_buff"}
+    function FindUnitsInRadius() return {phantom, full, decoy, caster, soldier1, soldier2, egg} end
+    jn_F6_00(event)
+    assert(caster.chosen == soldier1 and soldier1.mods.label_jn_F6_00, "invalid support candidate selected")
+    jn_F6_00(event)
+    assert(caster.chosen == soldier2 and soldier2.mods.label_jn_F6_00, "duplicate shield")
+    event.ModifierName = "modifier_jn_F5_00_buff"
+    jn_F5_00(event)
+    assert(caster.chosen == soldier2 and soldier2.mods.label_jn_F5_00)
+    assert(soldier1.added == 1 and soldier2.added == 1 and decoy.added + egg.added == 0)
+    caster.chosen, soldier1.reject = nil, true
+    jn_F5_00(event)
+    assert(not caster.chosen, "cast without a label")
+    function FindUnitsInRadius() return {caster} end
+    event.ModifierName = "modifier_jn_F1_00_buff"
+    jn_F1_00(event)
+    assert(caster.chosen == caster and caster.mods.label_jn_F1_00)
+end
+
+function DoUniqueString(name) return name end
+local function clock()
+    GameRules = {now = 0, paused = false}
+    function GameRules:GetGameModeEntity() return self end
+    function GameRules:GetGameTime() return self.now end
+    function GameRules:IsGamePaused() return self.paused end
+    function GameRules:SetContextThink(_, fn, interval) self.tick, self.delay = fn, interval end
+    return GameRules
+end
+
+local function temporaryHealth()
+    local game, timers = clock(), {}
+    local caster = {base = 300, max = 300, healed = 0}
+    function caster:HasModifier() return self.stacks ~= nil end
+    function caster:RemoveModifierByName() self.stacks = nil end
+    function caster:GetModifierStackCount() return self.stacks or 0 end
+    function caster:SetModifierStackCount(_, _, n) assert(n >= 0); self.stacks = n end
+    function caster:GetBaseMaxHealth() return self.base end
+    function caster:SetBaseMaxHealth(n) self.base = n end
+    function caster:GetMaxHealth() return self.max end
+    function caster:SetMaxHealth(n) self.max = n end
+    function caster:Heal(n) self.healed = self.healed + n end
+    function caster:SetContextThink(_, fn, delay) assert(delay == 8); timers[#timers + 1] = fn end
+    local ab = {health = 10, heal = 10, duration = 8}
+    function ab:GetSpecialValueFor(name) assert(not self.removed, "read detached ability"); return self[name] end
+    function ab:ApplyDataDrivenModifier() caster.stacks = 0 end
+    jn_Q5_20({caster = caster, ability = ab})
+    game.now = 1
+    jn_Q5_20({caster = caster, ability = ab})
+    assert(caster.stacks == 2 and caster.base == 320 and caster.max == 320 and caster.healed == 20)
+    ab.removed, game.now, game.paused = true, 8, true
+    assert(timers[1]() > 0 and caster.stacks == 2)
+    game.paused = false
+    assert(timers[1]() == nil and caster.base == 310 and caster.max == 310 and caster.stacks == 1)
+    caster.stacks, game.now = nil, 9
+    assert(timers[2]() == nil and caster.base == 300 and caster.max == 300 and not caster.stacks)
+end
+
+local function multicast()
+    local caster, target = {}, {}
+    local passive = {multicast_2_times = 50, multicast_3_times = 25,
+        multicast_2_times_extra = 100, multicast_3_times_extra = 50, mana = 1}
+    local fire = {multicast_delay = 0.4, stuntime = 3, stuntime_to_king = 0.3}
+    function passive:GetSpecialValueFor(name) return self[name] end
+    function fire:GetSpecialValueFor(name) assert(not self.removed); return self[name] end
+    function fire:GetAbilityName() return "jn_F9_00" end
+    function fire:ApplyDataDrivenModifier(owner, unit, name, params)
+        assert(owner == caster and unit == target and name == "modifier_jn_F9_00_buff")
+        assert(params.Duration == (target.king and 0.3 or 3))
+        self.hits = self.hits + 1
+    end
+    function caster:GiveMana(n) self.mana = n end
+    function target:IsConsideredHero() assert(not self.removed); return self.king end
+    function target:RemoveModifierByName(name) assert(name == "modifier_jn_F9_00_buff") end
+    function EmitSoundOn(sound, unit) assert(unit == caster); caster.sound = sound end
+    jn_F9_10({Mode = 3, attacker = caster, ability = passive})
+    assert(caster.mana == 1)
+    local function cast(mode, roll1, roll2, total, lost)
+        local game, rolls, released, created = clock(), {roll1, roll2}, {}, 0
+        fire.hits, target.king = 0, mode == 2
+        ParticleManager = {}
+        function ParticleManager:CreateParticle() created = created + 1; return created end
+        function ParticleManager:SetParticleControl(id, _, vec) assert(vec[1] == id) end
+        function ParticleManager:DestroyParticle(id) assert(not released[id]) end
+        function ParticleManager:ReleaseParticleIndex(id) assert(not released[id]); released[id] = true end
+        function RandomInt(lo, hi) assert(lo == 0 and hi == 100); return table.remove(rolls, 1) end
+        jn_F9_10({unit = caster, target = target, ability = passive, event_ability = fire, Mode = mode})
+        assert(#rolls == 0)
+        if total == 1 then assert(not game.tick and created == 0); return end
+        assert(game.delay == 0.4 and caster.sound == "Hero_OgreMagi.Fireblast.x" .. (total - 1))
+        game.now = 0.2
+        assert(game.tick() == 0.2 and fire.hits == 0)
+        game.now, game.paused = 0.4, true
+        assert(game.tick() > 0 and fire.hits == 0)
+        game.paused = false
+        if lost then
+            lost.removed = true
+            assert(game.tick() == nil and fire.hits == 0)
+            lost.removed = false
+        else
+            for i = 2, total do
+                assert(game.tick() == (i < total and 0.4 or nil) and fire.hits == i - 1)
+                game.now = game.now + 0.4
+            end
+            assert(created == total)
+        end
+        for id = 1, created do assert(released[id], "multicast particle leak") end
+    end
+    cast(1, 50, nil, 3)
+    cast(1, 51, 100, 2)
+    cast(2, 26, 51, 1)
+    cast(2, 26, 50, 2)
+    cast(2, 25, nil, 3)
+    for _, lost in ipairs({caster, fire, target}) do cast(1, 0, nil, 3, lost) end
+end
+
+local failures = {}
+for _, test in ipairs({shields, necromancy, statues, bounty, frostArmor, staleAuras, support, temporaryHealth, multicast}) do
+    local ok, err = pcall(test)
+    if not ok then failures[#failures + 1] = err end
+end
+assert(#failures == 0, table.concat(failures, "\n"))
+print("combat guards: shields, summons, statues, bounty, armor, auras, support, temporary health and multicast passed")

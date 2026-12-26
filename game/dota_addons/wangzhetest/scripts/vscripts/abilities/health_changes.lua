@@ -1,4 +1,5 @@
 -- 生命值阈值由 DataDriven 的 HealthChangeEvent 指定。
+local castOnce = require("abilities/common").castOnce
 return function()
 	return {
 		jn_Q1_20_passive = function(keys)
@@ -14,14 +15,7 @@ return function()
 				caster:RemoveModifierByName("modifier_jn_Q1_20_passive")
 			end
 		end,
-		jn_Q1_21b = function(keys)
-			local caster = keys.caster
-			local ab = keys.ability
-			if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
-				caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
-				ab:StartCooldown(99999)
-			end
-		end,
+		jn_Q1_21b = castOnce,
 		jn_Q4_10_1 = function(keys)
 			local caster = keys.caster
 			local ab = keys.ability
@@ -62,18 +56,11 @@ return function()
 				ab:ApplyDataDrivenModifier(caster, caster, "modifier_jn_Q4_20_buff2",nil)
 			end
 		end,
-		jn_D2_10b = function(keys)
-			local caster = keys.caster
-			local ab = keys.ability
-			if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
-				caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
-				ab:StartCooldown(99999)
-			end
-		end,
+		jn_D2_10b = castOnce,
 		jn_X2_00b = function(keys)
 			local caster = keys.caster
 			local ab = keys.ability
-			if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+			if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 				caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
 			end
 		end,

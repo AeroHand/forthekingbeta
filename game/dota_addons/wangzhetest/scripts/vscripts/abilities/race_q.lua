@@ -1,12 +1,12 @@
 local bounce = require("abilities/bounce")
-local createSummon = require("abilities/common").createSummon
+local common = require("abilities/common")
 local targeting = require("abilities/targeting")
 local M = {}
 
 function M.jn_Q1_20(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		if caster:GetHealthPercent() <= 35 then
 			caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
 		end
@@ -19,7 +19,7 @@ function M.jn_Q1_21a(keys)
 	local radius = ab:GetSpecialValueFor("radius")
 	local chance = ab:GetSpecialValueFor("chance")
 	local damage = ab:GetSpecialValueFor("damage")
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		if RandomInt(0, 100) <= chance and caster:GetHealthPercent() <= 35 then
 			local particleId = ParticleManager:CreateParticle("particles/econ/items/earthshaker/egteam_set/hero_earthshaker_egset/earthshaker_aftershock_egset.vpcf", PATTACH_WORLDORIGIN, caster)
 			ParticleManager:SetParticleControl(particleId, 0, caster:GetOrigin())
@@ -30,33 +30,21 @@ function M.jn_Q1_21a(keys)
 			for i,target in pairs(targets) do
 				DamageManager:SpellDamage(caster,target,damage)
 			end
-			ab:StartCooldown(ab:GetCooldown(ab:GetLevel()))
+			ab:StartCooldown(ab:GetCooldown(-1))
 		end
 	end
 end
 
-function M.jn_Q2_10(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
-		caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
-		ab:StartCooldown(99999)
-	end
-end
+M.jn_Q2_10 = common.castOnce
 
-function M.jn_Q2_20a(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
-		caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
-		ab:StartCooldown(99999)
-	end
-end
+M.jn_Q2_20a = common.castOnce
 
 function M.jn_Q2_20b(keys)
 	local caster = keys.caster
 	local target = keys.target
+	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
 	local ab = caster:FindAbilityByName("jn_Q2_20b")
+	if not IsValidEntity(ab) then return end
 	if target:GetUnitName() == keys.Name1 and not target:HasAbility("build_base") then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff1", nil)
 	end
@@ -95,7 +83,9 @@ end
 function M.jn_Q2_21b_2(keys)
 	local caster = keys.caster
 	local target = keys.target
+	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
 	local ab = caster:FindAbilityByName("jn_Q2_21b")
+	if not IsValidEntity(ab) then return end
 	local count = caster:GetModifierStackCount("modifier_jn_Q2_21b",caster)
 	if count > 0 and not target:HasAbility("build_base") then
 		if not target:HasModifier("modifier_jn_Q2_21b_buff") then
@@ -108,7 +98,10 @@ end
 function M.jn_Q3_00(keys)
 	local caster = keys.caster
 	local target = keys.target
+	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
 	local ab = caster:FindAbilityByName("jn_Q3_00")
+	if not IsValidEntity(ab) then return end
+	local mode = tonumber(keys.Mode)
 	local attackspeed1 = ab:GetSpecialValueFor("attackspeed1")
 	local attackspeed2 = ab:GetSpecialValueFor("attackspeed2")
 	local maxattackspeed = ab:GetSpecialValueFor("maxattackspeed")
@@ -116,7 +109,7 @@ function M.jn_Q3_00(keys)
 		caster.jn_Q3_00_count = 0
 	end
 	if not target:HasAbility("build_base") then
-		if keys.Mode == 1 then
+		if mode == 1 then
 			if target:GetUnitName() == keys.Name1 then
 				caster.jn_Q3_00_count = caster.jn_Q3_00_count + attackspeed1
 			end
@@ -124,7 +117,7 @@ function M.jn_Q3_00(keys)
 				caster.jn_Q3_00_count = caster.jn_Q3_00_count + attackspeed2
 			end
 		end
-		if keys.Mode == 2 then
+		if mode == 2 then
 			if target:GetUnitName() == keys.Name1 then
 				caster.jn_Q3_00_count = caster.jn_Q3_00_count - attackspeed1
 			end
@@ -148,63 +141,62 @@ end
 function M.jn_Q3_20b(keys)
 	local caster = keys.unit
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) and not caster:HasModifier("modifier_jn_Q3_20b_buff") then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) and not caster:HasModifier("modifier_jn_Q3_20b_buff") then
 		caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
-		ab:StartCooldown(ab:GetCooldown(ab:GetLevel()))
+		ab:StartCooldown(ab:GetCooldown(-1))
 	end
 end
 
 function M.jn_Q3_20z(keys)
 	local caster = keys.caster
+	if not IsValidEntity(caster) then return end
 	local duration = keys.Duration
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(caster:GetPlayerOwnerID())
 	if PlayerS[PlayerPosition] and PlayerS[PlayerPosition].hex_Q3 == true then
-		local crazy = createSummon(caster, caster:GetUnitName(), caster:GetOrigin())
+		local crazy = common.createSummon(caster, caster:GetUnitName(), caster:GetOrigin())
 		if not crazy then return end
 		crazy:RemoveModifierByName("modifier_jn_Q3_20z")
-		crazy:FindAbilityByName("jn_Q3_20z"):ApplyDataDrivenModifier(crazy, crazy, "modifier_jn_Q3_20b_buff", {Duration=duration})
+		local ability = crazy:FindAbilityByName("jn_Q3_20z")
+		if not IsValidEntity(ability) then crazy:RemoveSelf() return end
+		ability:ApplyDataDrivenModifier(crazy, crazy, "modifier_jn_Q3_20b_buff", {duration=duration})
 	end
 end
 
 function M.jn_Q5_10(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
-		if caster:GetHealthPercent() <= 15 then
-			caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
-			ab:StartCooldown(99999)
-		end
-	end
+	if IsValidEntity(keys.caster) and keys.caster:GetHealthPercent() <= 15 then common.castOnce(keys) end
 end
 
 function M.jn_Q5_20(keys)
 	local caster = keys.caster
 	local ab = keys.ability
+	if not IsValidEntity(caster) or not IsValidEntity(ab) then return end
+	-- 每次命中独立计时，技能已被卸下时仍按该次实际增量回收。
 	local health = ab:GetSpecialValueFor("health")
-	if not caster:HasModifier("modifier_jn_Q5_20_buff") then
-		ab:ApplyDataDrivenModifier(caster,caster, "modifier_jn_Q5_20_buff",nil)
+	local buff = "modifier_jn_Q5_20_buff"
+	if not caster:HasModifier(buff) then
+		ab:ApplyDataDrivenModifier(caster, caster, buff, nil)
 	end
-	caster:SetModifierStackCount("modifier_jn_Q5_20_buff",caster,caster:GetModifierStackCount("modifier_jn_Q5_20_buff",caster)+1)
-	caster:SetBaseMaxHealth(caster:GetBaseMaxHealth()+ab:GetSpecialValueFor("health"))
-	caster:SetMaxHealth(caster:GetMaxHealth()+ab:GetSpecialValueFor("health"))
+	caster:SetModifierStackCount(buff, caster, caster:GetModifierStackCount(buff, caster) + 1)
+	caster:SetBaseMaxHealth(caster:GetBaseMaxHealth() + health)
+	caster:SetMaxHealth(caster:GetMaxHealth() + health)
 	caster:Heal(ab:GetSpecialValueFor("heal"), caster)
-	caster:SetContextThink(DoUniqueString("jn_Q5_20"),
-		function()
-			local count = caster:GetModifierStackCount("modifier_jn_Q5_20_buff",caster)-1
-			caster:SetModifierStackCount("modifier_jn_Q5_20_buff",caster,count)
-			if count == 0 then
-				caster:RemoveModifierByName("modifier_jn_Q5_20_buff")
-			end
-			caster:SetBaseMaxHealth(caster:GetBaseMaxHealth()-ab:GetSpecialValueFor("health"))
-			caster:SetMaxHealth(caster:GetMaxHealth()-ab:GetSpecialValueFor("health"))
+	common.scheduleGameTime(caster, "jn_Q5_20", ab:GetSpecialValueFor("duration"), function()
+		if not IsValidEntity(caster) then return end
+		local count = caster:GetModifierStackCount(buff, caster)
+		if count > 1 then
+			caster:SetModifierStackCount(buff, caster, count - 1)
+		elseif count == 1 then
+			caster:RemoveModifierByName(buff)
 		end
-	, ab:GetSpecialValueFor("duration"))
+		caster:SetBaseMaxHealth(caster:GetBaseMaxHealth() - health)
+		caster:SetMaxHealth(caster:GetMaxHealth() - health)
+	end)
 end
 
 function M.jn_Q5_21a(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		if caster:GetHealthPercent() <= 15 then
 			caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
 		end
@@ -233,16 +225,19 @@ function M.jn_Q6_20b(keys)
 	local caster, ab = targeting.intervalSource(keys)
 	if not ab then return end
 	local count = targeting.countOwnedBases(caster)
-	if count >= ab:GetSpecialValueFor("count") then
+	local threshold = ab:GetSpecialValueFor("count")
+	if count >= threshold then
 		if not caster:HasModifier("modifier_jn_Q6_20b_buff") then
 			ab:ApplyDataDrivenModifier(caster, caster, "modifier_jn_Q6_20b_buff", nil)
 		end
-		local extracount = math.min(count - ab:GetSpecialValueFor("count"),ab:GetSpecialValueFor("extracount"))
+		local extracount = math.min(count - threshold, ab:GetSpecialValueFor("extracount"))
 		if extracount > 0 then
 			if not caster:HasModifier("modifier_jn_Q6_20b_buff_hidden") then
 				ab:ApplyDataDrivenModifier(caster, caster, "modifier_jn_Q6_20b_buff_hidden", nil)
 			end
 			caster:SetModifierStackCount("modifier_jn_Q6_20b_buff_hidden", caster, extracount)
+		elseif caster:HasModifier("modifier_jn_Q6_20b_buff_hidden") then
+			caster:RemoveModifierByName("modifier_jn_Q6_20b_buff_hidden")
 		end
 	else
 		caster:RemoveModifierByName("modifier_jn_Q6_20b_buff")
@@ -253,7 +248,7 @@ end
 function M.jn_Q6_21(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		if caster:GetHealthPercent() <= 80 then
 			caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
 		end

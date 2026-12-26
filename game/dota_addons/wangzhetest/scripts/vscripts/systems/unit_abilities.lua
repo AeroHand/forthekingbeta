@@ -50,9 +50,9 @@ function UnitManager:AddDefaultAbility( u_unit )
 	end
 	if s_unit_name == "npc_unit_Q3_20_BZ" then
 		local PlayerPosition = PlayerCalc:GetPlayerPositionByID(u_unit:GetPlayerOwnerID())
-		if PlayerS[PlayerPosition].hex_Q3 == true then
+		if PlayerS[PlayerPosition] and PlayerS[PlayerPosition].hex_Q3 == true then
 			local ab = AbilityManager:AddAndSet(u_unit, "jn_Q3_20z")
-			ab:ApplyDataDrivenModifier(u_unit, u_unit, "modifier_jn_Q3_20z", {})
+			if ab then ab:ApplyDataDrivenModifier(u_unit, u_unit, "modifier_jn_Q3_20z", {}) end
 		end
 	end
 	AbilityManager:AddAndSet(u_unit, "ability_dummy")

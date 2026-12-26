@@ -934,9 +934,9 @@
 					"Target"			"TARGET"
 					"ControlPointEntities"
 					{
-						"TARGET"	"attach_origin"
-						"TARGET"	"attach_origin"
-						"TARGET"	"attach_origin"
+						"TARGET"	"attach_hitloc"
+						"TARGET"	"attach_hitloc"
+						"TARGET"	"attach_hitloc"
 					}
 				}
 			}
@@ -1021,9 +1021,9 @@
 					"Target"			"TARGET"
 					"ControlPointEntities"
 					{
-						"TARGET"	"attach_origin"
-						"TARGET"	"attach_origin"
-						"TARGET"	"attach_origin"
+						"TARGET"	"attach_hitloc"
+						"TARGET"	"attach_hitloc"
+						"TARGET"	"attach_hitloc"
 					}
 				}
 			}
@@ -1031,7 +1031,7 @@
 			{
 				"RunScript"
 				{
-					"ScriptFile"	"scripts/vscripts/abilities"
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
 					"Function"		"Kill"
 					"Attacker"		"TARGET"
 					"Target"		"TARGET"
@@ -1291,9 +1291,9 @@
 					"Target"			"TARGET"
 					"ControlPointEntities"
 					{
-						"TARGET"	"attach_origin"
-						"TARGET"	"attach_origin"
-						"TARGET"	"attach_origin"
+						"TARGET"	"attach_hitloc"
+						"TARGET"	"attach_hitloc"
+						"TARGET"	"attach_hitloc"
 						"TARGET"	"attach_eyeL"
 						"TARGET"	"attach_eyeR"
 					}
@@ -1349,8 +1349,8 @@
 					"ControlPointEntities"
 					{
 						"TARGET"	"attach_hitloc"
-						"ATTACKER"	"attach_origin"
-						"ATTACKER"	"attach_origin"
+						"ATTACKER"	"attach_hitloc"
+						"ATTACKER"	"attach_hitloc"
 					}
 				}
 			}
@@ -1681,6 +1681,7 @@
 			"Properties"
 			{
 				"MODIFIER_PROPERTY_PREATTACK_BONUS_DAMAGE"		"%attackdamage"
+				"MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"		"%armor"
 			}
 		}
 		"modifier_jn_Q6_20b_buff_hidden"

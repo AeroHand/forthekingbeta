@@ -1,32 +1,22 @@
+local channel = require("building/channel_cost")
 local Banner = {}
 
-function Banner.bannaer_remanaStart(keys)
-	local caster = keys.caster
-	local pid = caster:GetPlayerOwnerID()
-	local ps = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
-	local mana = caster:GetManaPercent()
-	local cost = keys.cost
-	if ps.Lumber < cost then
-		BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
-		caster:Stop()
-	elseif ps.Score < 1000 then
-		BTFGeneral:ShowError(pid, "#NoEnoughScore1000", "General.NoGold")
-		caster:Stop()
-	elseif mana == 100 then
-		BTFGeneral:ShowError(pid, "#BannerManaMax", "General.NoGold")
-		caster:Stop()
-	end
-	ps.Lumber = ps.Lumber - cost
+local function manaCost(cost, keys)
+	local amount = tonumber(keys.cost) or cost.ability:GetSpecialValueFor("crycost")
+	if amount <= 0 or cost.player.Lumber < amount then return "#NoEnoughLumber" end
+	if cost.player.Score < 1000 then return "#NoEnoughScore1000" end
+	if keys.caster:GetManaPercent() == 100 then return "#BannerManaMax" end
+	return nil, amount
 end
 
-function Banner.bannaer_remanaCancel(keys)
-	local pid = keys.caster:GetPlayerOwnerID()
-	local ps = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
-	ps.Lumber = ps.Lumber + keys.cost
-	keys.ability:EndCooldown()
+function Banner.bannaer_remanaStart(keys)
+	channel.start(keys, "banner_remana", manaCost)
 end
+
+Banner.bannaer_remanaCancel = channel.cancel
 
 function Banner.bannaer_remanaSuccess(keys)
+	if not channel.finish(keys, "banner_remana") then return end
 	local caster = keys.caster
 	caster:SetMana(caster:GetMana() + 10)
 	caster:EmitSound("Hero_KeeperOfTheLight.ChakraMagic.Target")
@@ -46,16 +36,14 @@ function Banner.banner_haste(keys)
 	end
 end
 
-function Banner.banner_lvlupCancel(keys)
-	local pid = keys.caster:GetPlayerOwnerID()
-	local gold = PlayerResource:GetGold(pid)
-	local ability = keys.ability
-	local cost = ability:GetGoldCost(ability:GetLevel() - 1)
-	PlayerResource:SetGold(pid, gold + cost, false)
-	ability:EndCooldown()
+function Banner.banner_lvlupStart(keys)
+	channel.start(keys, "banner_lvlup")
 end
 
+Banner.banner_lvlupCancel = channel.cancel
+
 function Banner.banner_lvlupSuccess(keys)
+	if not channel.finish(keys, "banner_lvlup") then return end
 	keys.caster:RemoveAbility("banner_lvlup")
 	AbilityManager:AddAndSet(keys.caster, "banner_slow")
 end

@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local attackMove = require("systems/attack_move")
 local M = {}
 
 -- 首次按实际延时唤醒。暂停期间游戏时钟冻结，提前唤醒只补等剩余时间。
@@ -13,6 +14,18 @@ function M.scheduleGameTime(owner, name, delay, callback)
 		if interval then deadline = now + interval end
 		return interval
 	end, delay)
+end
+
+-- 这些被动只在首次满足条件时触发，刷新军备可提前重置。源引擎的
+-- m_flCooldownLength 只能同步到 1024 秒，完整期限保存在本局的技能实体上。
+function M.castOnce(keys)
+	local caster, ability = keys.caster, keys.ability
+	if not IsValidEntity(ability) or not IsValidEntity(caster) or not ability:IsCooldownReady() then return end
+	local now = GameRules:GetGameTime()
+	if (ability._usedUntil or 0) > now or caster:GetMana() < ability:GetManaCost(-1) then return end
+	ability._usedUntil = now + 99999
+	caster:CastAbilityImmediately(ability, caster:GetPlayerOwnerID())
+	if IsValidEntity(ability) then ability:StartCooldown(1024) end
 end
 
 function M.Kill(keys)
@@ -222,51 +235,48 @@ end
 
 --发布攻击命令（用来让释放技能过后的单位继续攻击的命令）
 function M.AttackOrder(keys)
-	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
-	local v_order
-	local team = PlayerResource:GetTeam(u_unit:GetPlayerOwnerID())
-	if team == DOTA_TEAM_GOODGUYS then
-		v_order = Vector( 8500, 0, 0 )+u_unit:GetOrigin()
-	elseif team == DOTA_TEAM_BADGUYS then
-		v_order = Vector( -8500, 0, 0 )+u_unit:GetOrigin()
-	end
-	v_order.x = math.min(v_order.x,6400)
-	v_order.x = math.max(v_order.x,-6400)
-	local t_order =
-		{
-			UnitIndex = u_unit:entindex(),
-			OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-			TargetIndex = nil,
-			AbilityIndex = 0,
-			Position = v_order,
-			Queue = 0
-		}
-	u_unit:SetContextThink(DoUniqueString("order_later"), function() ExecuteOrderFromTable(t_order) end, 0.1)
+	local unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
+	if not IsValidEntity(unit) or not unit:IsAlive() then return end
+	local pid = unit:GetPlayerOwnerID()
+	if not pid or pid < 0 then return end
+	local team = PlayerResource:GetTeam(pid)
+	if team ~= DOTA_TEAM_GOODGUYS and team ~= DOTA_TEAM_BADGUYS then return end
+	local offset = team == DOTA_TEAM_GOODGUYS and 8500 or -8500
+	local order = attackMove.alongLane(unit, unit:GetOrigin(), offset, 6400)
+	unit:SetContextThink(DoUniqueString("order_later"), function()
+		if IsValidEntity(unit) and unit:IsAlive() and unit:GetPlayerOwnerID() == pid then
+			ExecuteOrderFromTable(order)
+		end
+	end, 0.1)
 end
 
---标记单位
-function M.AddLabel(u_unit,Label)
-	if u_unit == nil then
-		return nil
-	end
+-- 只有已登记的战斗单位和显式的死灵召唤者可补建标签技能。
+-- 地图马甲、未孵化的卵等也会出现在 FindUnitsInRadius 的结果里。
+function M.labelAbility(u_unit, summoner)
+	if not IsValidEntity(u_unit) then return end
 	local ab = u_unit:FindAbilityByName("ability_dummy")
-	ab:ApplyDataDrivenModifier(u_unit, u_unit, "label_"..Label, nil)
+	if not IsValidEntity(ab) then
+		if not summoner and not (GetAandDSystem and GetAandDSystem(u_unit)) then return end
+		ab = u_unit:AddAbility("ability_dummy")
+		if not IsValidEntity(ab) then return end
+	end
+	if ab:GetLevel() < 1 then ab:SetLevel(1) end
+	return ab
+end
+
+function M.AddLabel(u_unit,Label)
+	local ab = M.labelAbility(u_unit)
+	if not ab then return false end
+	local name = "label_" .. Label
+	ab:ApplyDataDrivenModifier(u_unit, u_unit, name, nil)
+	return u_unit:HasModifier(name)
 end
 
 function M.HasLabel(u_unit,Label)
-	if u_unit == nil then
-		return false
-	end
-	if u_unit:HasModifier("label_"..Label) then
-		return true
-	end
-	return false
+	return IsValidEntity(u_unit) and u_unit:HasModifier("label_"..Label) or false
 end
 
 function M.RemoveLabel(u_unit,Label)
-	if u_unit == nil then
-		return nil
-	end
 	if HasLabel(u_unit,Label) then
 		u_unit:RemoveModifierByName("label_"..Label)
 	end
@@ -275,7 +285,7 @@ end
 function M.UnitLabel(keys)
 	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	if keys.Label then
-		SetLabel(u_unit,keys.Label)
+		M.AddLabel(u_unit, keys.Label)
 	end
 end
 

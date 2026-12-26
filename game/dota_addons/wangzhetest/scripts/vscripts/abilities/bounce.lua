@@ -2,7 +2,7 @@ local targeting = require("abilities/targeting")
 local scheduleGameTime = require("abilities/common").scheduleGameTime
 local SPEED = 900
 
--- 每跳仍由命中对象计时。投射物仅负责表现，伤害和续跳按原飞行时间结算。
+-- 伤害和续跳按飞行时间结算。脚本投射物没有原生攻击记录，不能标记为普攻。
 return function(config, caster, ability, source, damage, reduction, count, limit, group, effect)
 	count = count + 1
 	table.insert(group, source)
@@ -19,7 +19,7 @@ return function(config, caster, ability, source, damage, reduction, count, limit
 		iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_HITLOCATION,
 		bProvidesVision = false,
 		bDodgeable = true,
-		bIsAttack = true,
+		bIsAttack = false,
 		bReplaceExisting = false,
 	})
 

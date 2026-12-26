@@ -99,6 +99,7 @@ local function projectile()
     function ProjectileManager:CreateTrackingProjectile(info)
         assert(info.iSourceAttachment == DOTA_PROJECTILE_ATTACHMENT_HITLOCATION, "missing hit attachment")
         assert(info.Source == previous and info.Target == target and info.iMoveSpeed == 900)
+        assert(info.bIsAttack == false, "visual projectile must not consume an attack record")
     end
     function GameRules:GetGameTime() return now end
     function target:SetContextThink(_, fn, delay)

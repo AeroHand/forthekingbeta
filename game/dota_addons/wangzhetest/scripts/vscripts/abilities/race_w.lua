@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local resistance = require("abilities/resistance")
 local M = {}
 
 function M.jn_W1_11(keys)
@@ -43,14 +44,8 @@ function M.jn_W2_10a_2(keys)
 end
 
 function M.jn_W2_10b(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	if keys.Mode == 1 then
-		GetAandDSystem(caster):AddAttacktypeResistance("magic",ab:GetSpecialValueFor("resistance")*0.01,ab:GetAbilityName())
-	end
-	if keys.Mode == 2 then
-		GetAandDSystem(caster):RemoveAttacktypeResistance("magic",ab:GetAbilityName())
-	end
+	-- 两个等级使用相同的互斥被动。
+	resistance(keys.caster, keys, "magic", "jn_W2_10b")
 end
 
 function M.jn_W3_10(keys)
@@ -92,7 +87,7 @@ end
 function M.jn_W5_10(keys)
 	local caster, ab = targeting.intervalSource(keys)
 	if not ab then return end
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO+DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
 		for i = 1, #targets do
 			local unit = targets[i]
@@ -107,6 +102,7 @@ end
 
 function M.jn_W5_10_channelfinish(keys)
 	local target = keys.target
+	if not IsValidEntity(target) then return end
 	target:StopSound("Hero_ShadowShaman.Shackles")
 	RemoveLabel(target,"jn_W5_10")
 end
@@ -116,7 +112,7 @@ function M.jn_W6_10(keys)
 	local ab = keys.ability
 	local target = keys.target
 	if keys.Mode == 1 then
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 			caster:CastAbilityOnTarget(target, ab, caster:GetPlayerOwnerID())
 		end
 	end
@@ -185,6 +181,7 @@ function M.jn_W7_10(keys)
 			ParticleManager:SetParticleControl(pidx, 1, Vector(presymbol, tonumber(number), 0))
 			ParticleManager:SetParticleControl(pidx, 2, Vector(1, digits, 0))
 			ParticleManager:SetParticleControl(pidx, 3, Vector(191,0,191))
+			ParticleManager:ReleaseParticleIndex(pidx)
 		end
 	end
 end

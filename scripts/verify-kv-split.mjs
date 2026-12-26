@@ -6,10 +6,14 @@ import { fileURLToPath } from "node:url";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NPC_REL = "game/dota_addons/wangzhetest/scripts/npc";
 const args = process.argv.slice(2);
-if (args.length && (args.length !== 2 || args[0] !== "--from" || !/^[0-9a-f]{7,40}$/i.test(args[1]))) {
-  throw new Error("Usage: node scripts/verify-kv-split.mjs [--from <commit hash>]");
+const contractsOnly = args.length === 1 && args[0] === "--contracts";
+const commit = /^[0-9a-f]{7,40}$/i;
+if (!contractsOnly && args.length && (args[0] !== "--from" || !commit.test(args[1] ?? "") ||
+    !(args.length === 2 || (args.length === 4 && args[2] === "--to" && commit.test(args[3]))))) {
+  throw new Error("Usage: node scripts/verify-kv-split.mjs [--contracts | --from <hash> [--to <hash>]]");
 }
 const baseline = args[1] || "HEAD";
+const targetRef = args[3];
 
 const TARGETS = [
   { file: "npc_units_custom.txt", rootKey: "DOTAUnits", expectDatadriven: 0 },
@@ -164,12 +168,12 @@ function loadWithBases(relPosixPath, expectedRoot, readText, seen = new Set(), s
   return { entries: merged, fileCount, rootBases: doc.bases };
 }
 
-function readHeadText(relPosixPath) {
-  const buf = execFileSync("git", ["show", `${baseline}:${relPosixPath}`], {
+function readAt(ref, relPosixPath) {
+  const buf = execFileSync("git", ["show", `${ref}:${relPosixPath}`], {
     cwd: REPO_ROOT,
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (buf.includes(0)) throw new Error(`NUL byte in ${baseline}:${relPosixPath}`);
+  if (buf.includes(0)) throw new Error(`NUL byte in ${ref}:${relPosixPath}`);
   return new TextDecoder("utf-8", { fatal: true }).decode(buf);
 }
 
@@ -271,14 +275,76 @@ function validateValues(entries) {
   return { fields, levels };
 }
 
+// In addition to strict split comparisons, validate the active engine interfaces
+// even when the requested change intentionally modifies KV data.
+const builtins = new Set(["attack_damage", "AbilityCastPoint", "AbilityDamage", "AbilityDuration", "AbilityManaCost"]);
+const scriptFunctions = new Map();
+function checkScript(file, fn, owner) {
+  if (!/^scripts\/vscripts\/[\w/]+\.lua$/.test(file) || !/^\w+$/.test(fn)) {
+    throw new Error(owner + ": invalid RunScript");
+  }
+  if (!scriptFunctions.has(file)) {
+    const pathParts = ["game", "dota_addons", "wangzhetest", ...file.split("/")];
+    let dir = REPO_ROOT;
+    for (const part of pathParts) {
+      if (!fs.readdirSync(dir).includes(part)) throw new Error(owner + ": check case and path " + file);
+      dir = path.join(dir, part);
+    }
+    const source = fs.readFileSync(dir, "utf8");
+    const names = [...source.matchAll(/^(?:function\s+(\w+)\s*\(|(\w+)\s*=\s*[\w.]+)/gm)];
+    scriptFunctions.set(file, new Set(names.map(m => m[1] ?? m[2])));
+  }
+  if (!scriptFunctions.get(file).has(fn)) throw new Error(owner + ": missing " + fn + " in " + file);
+}
+
+function verifyContracts(target, entries) {
+  let calls = 0, references = 0;
+  const dd = countDatadriven(entries);
+  if (dd !== target.expectDatadriven) throw new Error(target.file + ": unexpected DataDriven count " + dd);
+  for (const [name, pairs] of entries) {
+    if (!Array.isArray(pairs)) continue;
+    const record = Object.fromEntries(pairs);
+    const values = new Map(record.AbilityValues ?? []);
+    for (const key of ["AbilityGoldCost", "AbilityManaCost"]) {
+      if (pairs.filter(([k]) => k === key).length > 1) throw new Error(name + ": duplicate " + key);
+    }
+    for (const key of ["GoldCost", "money"]) {
+      if (values.has(key) && record.AbilityGoldCost && values.get(key) !== record.AbilityGoldCost) {
+        throw new Error(name + ": displayed " + key + " disagrees with AbilityGoldCost");
+      }
+    }
+    function visit(fields) {
+      for (const [key, value] of fields) {
+        if (key === "RunScript") {
+          const call = Object.fromEntries(value);
+          checkScript(call.ScriptFile, call.Function, name);
+          calls++;
+        }
+        if (Array.isArray(value)) visit(value);
+        else if (target.rootKey === "DOTAAbilities") {
+          for (const [, token] of value.matchAll(/%(\w+)/g)) {
+            if (!values.has(token) && !builtins.has(token)) throw new Error(name + ": undefined %" + token);
+            references++;
+          }
+        }
+      }
+    }
+    visit(pairs);
+  }
+  console.log("PASS KV contracts " + target.file + ": " + dd + " DataDriven, " + calls + " callbacks, " + references + " references");
+}
+
 let allOk = true;
-console.log("KV baseline:", baseline);
+if (!contractsOnly) console.log("KV comparison:", baseline, "->", targetRef || "worktree");
 for (const target of TARGETS) {
   const relPath = `${NPC_REL}/${target.file}`;
-  const head = loadWithBases(relPath, target.rootKey, readHeadText);
-  const work = loadWithBases(relPath, target.rootKey, readDiskText);
+  const read = targetRef ? p => readAt(targetRef, p) : readDiskText;
+  const work = loadWithBases(relPath, target.rootKey, read);
 
   const values = validateValues(work.entries);
+  if (!targetRef) verifyContracts(target, work.entries);
+  if (contractsOnly) continue;
+  const head = loadWithBases(relPath, target.rootKey, p => readAt(baseline, p));
   const headMap = groupByKey(projectLegacyFields(head.entries));
   const workMap = groupByKey(work.entries);
 
@@ -322,4 +388,4 @@ for (const target of TARGETS) {
 }
 
 if (!allOk) process.exit(1);
-console.log("PASS KV comparison including event order, repeated keys and every AbilityValues level");
+if (!contractsOnly) console.log("PASS KV comparison including event order, repeated keys and every AbilityValues level");

@@ -4,7 +4,7 @@ local M = {}
 function M.jn_R1_10(keys)
 	local caster, ab = targeting.intervalSource(keys)
 	if not ab then return end
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO+DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
 		for i = 1, #targets do
 			local unit = targets[i]
@@ -26,7 +26,7 @@ end
 function M.jn_R1_11b(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -153,14 +153,14 @@ function M.jn_R4_11(keys)
 					EffectName = "particles/units/heroes/hero_jakiro/jakiro_base_attack_fire.vpcf",
 					iMoveSpeed = 900,
 					vSourceLoc = caster:GetAbsOrigin(),
-					iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_2,
+					iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_HITLOCATION,
 					bProvidesVision = false,
 					bDodgeable = true,
-					bIsAttack = true,
+					bIsAttack = false,
 					bReplaceExisting = false,
 				}
 			ProjectileManager:CreateTrackingProjectile(projectile_info)
-			ab:StartCooldown(ab:GetCooldown(ab:GetLevel()))
+			ab:StartCooldown(ab:GetCooldown(-1))
 		end
 	end
 	if keys.Mode == 2 then
@@ -194,7 +194,7 @@ function M.jn_R6_00(keys)
 	local caster = keys.caster
 	local ab = keys.ability
 	if keys.Mode == 1 then
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 			caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 		end
 	end
@@ -216,7 +216,7 @@ function M.jn_R6_00(keys)
 					iSourceAttachment = randomtable[RandomInt(1, #randomtable)],
 					bProvidesVision = false,
 					bDodgeable = true,
-					bIsAttack = true,
+					bIsAttack = false,
 					bReplaceExisting = false,
 				}
 				ProjectileManager:CreateTrackingProjectile(projectile_info)
@@ -231,78 +231,68 @@ function M.jn_R6_00(keys)
 	end
 end
 
+local missileMark = "modifier_jn_R6_11b_buff"
+
+local function explodeMissile(caster, target, ab)
+	local origin = target:GetOrigin()
+	local targets = FindUnitsInRadius(caster:GetTeamNumber(), origin, nil, ab:GetSpecialValueFor("radius"),
+		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
+	local attack = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+	for _, enemy in ipairs(targets) do
+		if enemy ~= target then
+			DamageManager:CustonDamage(caster, enemy, attack, ab:GetSpecialValueFor("other_damage"), false)
+		end
+	end
+	if target:IsAlive() then
+		if target:GetHealth() <= ab:GetSpecialValueFor("kill_health") then
+			target:Kill(ab, caster)
+		else
+			DamageManager:CustonDamage(caster, target, attack, ab:GetSpecialValueFor("damage"), false)
+		end
+	end
+	EmitSoundOnLocationWithCaster(origin, "Hero_Gyrocopter.CallDown.Damage", caster)
+end
+
 function M.jn_R6_11b(keys)
-	local ab = keys.ability
-	ab.group = ab.group or {}
-	ab.particlegroup = ab.particlegroup or {}
-	if keys.Mode == 1 then
-		local caster = keys.attacker
-		local target = keys.target
-		if UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC,DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,caster:GetTeamNumber()) == UF_SUCCESS then
-			local boolean = true
-			for i,unit in pairs(ab.group) do
-				if unit == target then
-					boolean = false
-					break
-				end
-			end
-			if boolean then
-				local particleId = ParticleManager:CreateParticle("particles/gyro_calldown_first.vpcf", PATTACH_POINT, caster)
-				local randomtable = {"attach_rocket1","attach_rocket2"}
-				ParticleManager:SetParticleControlEnt(particleId, 0, caster, PATTACH_POINT, randomtable[RandomInt(1, #randomtable)], caster:GetOrigin(), true)
-				ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_ABSORIGIN_FOLLOW, nil, target:GetOrigin(), true)
-				ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_R6_11b_buff", {Duration=ab:GetSpecialValueFor("wait_time")})
-				table.insert(ab.group,target)
-				table.insert(ab.particlegroup,particleId)
-			end
-		end
-	end
+	local ab, target = keys.ability, keys.target
+	local caster = keys.Mode == 1 and keys.attacker or keys.caster
 	if keys.Mode == 2 then
-		local caster = keys.caster
-		local target = keys.target
-		for i,unit in pairs(ab.group) do
-			if unit == target then
-				if ab.particlegroup[i] then
-					local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
-					for i,emun in pairs(targets) do
-						if emun ~= target then
-							DamageManager:CustonDamage(caster,emun,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("other_damage"),false)
-						end
-					end
-					if target:IsAlive() then
-						if target:GetHealth() <= ab:GetSpecialValueFor("kill_health") then
-							target:Kill(ab, caster)
-						else
-							DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
-						end
-					end
-					EmitSoundOnLocationWithCaster(target:GetAbsOrigin(), "Hero_Gyrocopter.CallDown.Damage", caster)
-					ParticleManager:ReleaseParticleIndex(ab.particlegroup[i])
-				end
-				if not target:HasModifier("modifier_jn_R6_11b_buff") then
-					target:RemoveModifierByName("modifier_jn_R6_11b_buff_hidden")
-				end
-				table.remove(ab.group,i)
-				table.remove(ab.particlegroup,i)
-				break
-			end
+		-- OnDestroy 可能晚于施法者或技能卸载。先取走记录，防止死亡事件重入重复结算。
+		local pending = IsValidEntity(ab) and ab.missiles
+		local armed = pending and pending[target]
+		if armed then pending[target] = nil end
+		if not IsValidEntity(target) then return end
+		if armed and IsValidEntity(caster) then explodeMissile(caster, target, ab) end
+		if not target:HasModifier(missileMark) then
+			target:RemoveModifierByName(missileMark .. "_hidden")
 		end
+		return
 	end
+	if not IsValidEntity(caster) or not IsValidEntity(ab) then return end
 	if keys.Mode == 3 then
-		local caster = keys.caster
-		for i=#ab.group,1,-1 do
-			local target = ab.group[i]
-			if ab.particlegroup[i] then
-				ParticleManager:DestroyParticle(ab.particlegroup[i], true)
-				ab.particlegroup[i] = nil
-			end
-			if target:HasModifier("modifier_jn_R6_11b_buff") then
-				target:RemoveModifierByNameAndCaster("modifier_jn_R6_11b_buff", caster)
+		-- 移除修饰器会同步触发 OnDestroy。施法者死亡时只撤销自己发射的导弹。
+		local pending = ab.missiles
+		ab.missiles = nil
+		if pending then
+			for unit in pairs(pending) do
+				if IsValidEntity(unit) then unit:RemoveModifierByNameAndCaster(missileMark, caster) end
 			end
 		end
-		ab.particlegroup = nil
-		ab.group = nil
+		return
 	end
+	if keys.Mode ~= 1 or not IsValidEntity(target) then return end
+	if UnitFilter(target, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC,
+		DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO, caster:GetTeamNumber()) ~= UF_SUCCESS then return end
+	ab.missiles = ab.missiles or {}
+	if ab.missiles[target] then return end
+	ab:ApplyDataDrivenModifier(caster, target, missileMark, {duration = ab:GetSpecialValueFor("wait_time")})
+	local mark = target:FindModifierByNameAndCaster(missileMark, caster)
+	if not mark then return end
+	ab.missiles[target] = true
+	local particle = ParticleManager:CreateParticle("particles/gyro_calldown_first.vpcf", PATTACH_POINT, caster)
+	ParticleManager:SetParticleControlEnt(particle, 0, caster, PATTACH_POINT, "attach_rocket" .. RandomInt(1, 2), caster:GetOrigin(), true)
+	ParticleManager:SetParticleControlEnt(particle, 1, target, PATTACH_ABSORIGIN_FOLLOW, "", target:GetOrigin(), true)
+	mark:AddParticle(particle, false, false, -1, false, false)
 end
 
 function M.jn_R7_00(keys)

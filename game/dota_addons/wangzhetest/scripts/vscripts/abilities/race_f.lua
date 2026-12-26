@@ -1,4 +1,6 @@
 local targeting = require("abilities/targeting")
+local common = require("abilities/common")
+local goldLedger = require("core/gold")
 local M = {}
 
 local supportSpells = {
@@ -12,7 +14,8 @@ local supportSpells = {
 local function castSupport(keys, label)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if not ab:IsCooldownReady() or caster:GetMana() < ab:GetManaCost(ab:GetLevel()) then
+	if not IsValidEntity(caster) or not IsValidEntity(ab) then return end
+	if not ab:IsCooldownReady() or caster:GetMana() < ab:GetManaCost(-1) then
 		return
 	end
 
@@ -28,9 +31,10 @@ local function castSupport(keys, label)
 	local first = #targets + 1
 	for i = #targets, 1, -1 do
 		local unit = targets[i]
-		if not IsCommander(unit) and not HasLabel(unit, label) and not HasLabel(unit, "SummonUnit")
-			and unit ~= caster and not unit:HasModifier(keys.ModifierName)
-			and not unit:HasAbility("build_base") and not unit:HasAbility("kexuanmajia") then
+		if IsValidEntity(unit) and unit ~= caster and not IsCommander(unit)
+			and not unit:HasModifier("label_" .. label) and not unit:HasModifier("label_SummonUnit")
+			and not unit:HasModifier(keys.ModifierName) and not unit:HasAbility("build_base")
+			and not unit:HasAbility("kexuanmajia") and not unit:HasAbility("majia") and common.labelAbility(unit) then
 			first = first - 1
 			targets[first] = unit
 			if options.preferInjured then
@@ -51,8 +55,7 @@ local function castSupport(keys, label)
 			target = caster
 		end
 	end
-	if target then
-		AddLabel(target, label)
+	if target and AddLabel(target, label) then
 		caster:CastAbilityOnTarget(target, ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -70,18 +73,25 @@ function M.jn_F2_00(keys)
 	castSupport(keys, "jn_F2_00")
 end
 
+local function releaseFrostArmor(target)
+	local id = target.jn_F2_00_particle
+	if not id then return end
+	target.jn_F2_00_particle = nil
+	ParticleManager:DestroyParticle(id, true)
+	ParticleManager:ReleaseParticleIndex(id)
+end
+
 function M.jn_F2_00_removelabel(keys)
 	local target = keys.target
-	if target.jn_F2_00_particle then
-		ParticleManager:DestroyParticle(target.jn_F2_00_particle, true)
-	end
+	if not IsValidEntity(target) then return end
+	releaseFrostArmor(target)
 	RemoveLabel(target,"jn_F2_00")
 end
 
 function M.jn_F2_00_particle(keys)
-	local caster = keys.caster
-	local ab = keys.ability
 	local target = keys.target
+	if not IsValidEntity(target) then return end
+	releaseFrostArmor(target)
 	target.jn_F2_00_particle = ParticleManager:CreateParticle("particles/units/heroes/hero_lich/lich_frost_armor.vpcf", PATTACH_OVERHEAD_FOLLOW, target)
 	ParticleManager:SetParticleControl(target.jn_F2_00_particle, 1, Vector(target:GetHullRadius(),0,0))
 	ParticleManager:SetParticleControlEnt(target.jn_F2_00_particle, 2, target, PATTACH_CUSTOMORIGIN_FOLLOW, "attach_hitloc", target:GetOrigin(), true)
@@ -118,7 +128,7 @@ function M.jn_F3_11(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
 	local target = keys.target
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityOnPosition(caster:GetAbsOrigin()+(target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized()*300, ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -133,8 +143,11 @@ end
 
 function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
 	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
-	u_unit:AddAbility("ability_dummy")
-	local ab = u_unit:FindAbilityByName("ability_dummy")
+	local amount = tonumber(keys.UnitCount)
+	if not IsValidEntity(u_unit) or not amount or amount < 1 then return false end
+	-- 兵种默认技能也负责标签。重复添加再移除会把已有实例降至 0 级。
+	local ab = common.labelAbility(u_unit, true)
+	if not ab then return false end
 	local modifiername = "npc_unit_F4_1a_BZ_spawn"
 	local targets = FindUnitsInRadius(u_unit:GetTeamNumber(), u_unit:GetOrigin(), nil, 300, DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
 	local count = 0
@@ -147,25 +160,23 @@ function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
 	if count > 0 then
 		modifiername = "npc_unit_F4_1a_BZ_spawn_"..count
 	end
-	for i=1,keys.UnitCount do
+	for i = 1, amount do
 		ab:ApplyDataDrivenModifier(u_unit, u_unit, modifiername, nil)
 	end
-	u_unit:RemoveAbility("ability_dummy")
+	return true
 end
 
 function M.npc_unit_F4_10_PZ_death(keys)
 	local caster = keys.caster
-	if caster then
-		if caster.jn_F4_11a_count ~= nil then
-			caster.jn_F4_11a_count = caster.jn_F4_11a_count - 1
-		end
+	if IsValidEntity(caster) and (caster.jn_F4_11a_count or 0) > 0 then
+		caster.jn_F4_11a_count = caster.jn_F4_11a_count - 1
 	end
 end
 
 function M.jn_F4_00(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityImmediately(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -173,16 +184,12 @@ end
 function M.jn_F4_11a(keys)
 	local caster = keys.caster
 	local unit = keys.unit
-	if unit:GetUnitName() == "npc_unit_F4_10_PZ" then
-		if caster.jn_F4_11a_count == nil then
-			caster.jn_F4_11a_count = 0
-		end
-		if caster.jn_F4_11a_count < 3 then
-			caster.jn_F4_11a_count = caster.jn_F4_11a_count + 1
-			keys.TargetUnit=caster
-			keys.UnitCount=1
-			npc_unit_F4_1a_BZ_spawn(keys)
-		end
+	if not IsValidEntity(caster) or not IsValidEntity(unit) or unit:GetUnitName() ~= "npc_unit_F4_10_PZ" then return end
+	local count = caster.jn_F4_11a_count or 0
+	if count >= 3 then return end
+	caster.jn_F4_11a_count = count + 1
+	if not M.npc_unit_F4_1a_BZ_spawn({caster = caster, UnitCount = 1}) then
+		caster.jn_F4_11a_count = count
 	end
 end
 
@@ -201,47 +208,55 @@ end
 
 function M.jn_F6_00_removelabel(keys)
 	local target = keys.target
+	if not IsValidEntity(target) then return end
 	RemoveLabel(target,"jn_F6_00")
 	target.jn_F6_00_absorb = 0
 end
 
+local baseShield = "modifier_jn_F6_00_buff"
+local upgradedShield = "modifier_jn_F6_10_buff"
+
 function M.jn_F6_00_buff(keys)
-	local caster = keys.unit
-	local damage = keys.Damage
-	local absorb = caster.jn_F6_00_absorb or 0
-	absorb = absorb + damage
-	if absorb >= keys.DamageAbsorb then
-		caster:RemoveModifierByName("modifier_jn_F6_00_buff")
-	else
-		caster.jn_F6_00_absorb = absorb
+	local target = keys.unit
+	local damage, limit = tonumber(keys.Damage), tonumber(keys.DamageAbsorb)
+	if not IsValidEntity(target) or not damage or not limit then return end
+	local absorb = (target.jn_F6_00_absorb or 0) + damage
+	if absorb < limit then
+		target.jn_F6_00_absorb = absorb
+		return
 	end
+	-- 两级护盾共用互斥标签和回调。技能在护盾到期前卸载时按实际增益判定。
+	local shield = keys.ModifierName
+	if shield ~= baseShield and shield ~= upgradedShield then
+		if IsValidEntity(keys.ability) then
+			shield = keys.ability:GetAbilityName() == "jn_F6_10" and upgradedShield or baseShield
+		else
+			shield = target:HasModifier(upgradedShield) and upgradedShield or baseShield
+		end
+	end
+	target.jn_F6_00_absorb = 0
+	target:RemoveModifierByName(shield)
 end
 
 function M.jn_F7_00(keys)
 	local caster = keys.attacker
 	local target = keys.unit
-	if target:GetUnitName() ~= "npc_unit_huweidui_left_BZ" and target:GetUnitName() ~= "npc_unit_huweidui_right_BZ" then
-		local bounty = target:GetGoldBounty()*1.5
-		if bounty ~= 0 then
-			local PlayerPosition = PlayerCalc:GetPlayerPositionByID(caster:GetPlayerOwnerID())
-			PlayerResource:SetGold(caster:GetPlayerOwnerID(), PlayerResource:GetGold(caster:GetPlayerOwnerID())+bounty, false)
-			PlayerS[PlayerPosition].MVP_TotalGold = PlayerS[PlayerPosition].MVP_TotalGold + bounty
-			local particleId = ParticleManager:CreateParticleForTeam("particles/units/heroes/hero_alchemist/alchemist_lasthit_msg_gold.vpcf", PATTACH_ABSORIGIN_FOLLOW, caster, caster:GetTeam())
-			local presymbol = 0
-			local digits = 0
-
-			if bounty ~= nil then
-				digits = #tostring(bounty)
-			end
-			if presymbol ~= nil then
-				digits = digits + 1
-			end
-
-			ParticleManager:SetParticleControl(particleId, 1, Vector(presymbol, tonumber(bounty), 0))
-			ParticleManager:SetParticleControl(particleId, 2, Vector(1, digits, 0))
-			ParticleManager:SetParticleControl(particleId, 3, Vector(255,204,0))
-		end
-	end
+	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
+	local name = target:GetUnitName()
+	if name == "npc_unit_huweidui_left_BZ" or name == "npc_unit_huweidui_right_BZ" then return end
+	-- SetGold 每笔只入账整数。统计和飘字必须使用同一笔实际金额。
+	local bounty = math.floor(target:GetGoldBounty() * 1.5)
+	if bounty <= 0 then return end
+	local pid = caster:GetPlayerOwnerID()
+	local player = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
+	if not player then return end
+	goldLedger.credit(pid, bounty)
+	player.MVP_TotalGold = player.MVP_TotalGold + bounty
+	local particleId = ParticleManager:CreateParticleForTeam("particles/units/heroes/hero_alchemist/alchemist_lasthit_msg_gold.vpcf", PATTACH_ABSORIGIN_FOLLOW, caster, caster:GetTeam())
+	ParticleManager:SetParticleControl(particleId, 1, Vector(0, bounty, 0))
+	ParticleManager:SetParticleControl(particleId, 2, Vector(1, #tostring(bounty) + 1, 0))
+	ParticleManager:SetParticleControl(particleId, 3, Vector(255,204,0))
+	ParticleManager:ReleaseParticleIndex(particleId)
 end
 
 function M.jn_F7_10(keys)
@@ -256,14 +271,14 @@ end
 local function castEnemyDebuff(keys, label)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(
 			caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(),
 			DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
 		for i = 1, #targets do
 			local unit = targets[i]
-			if not HasLabel(unit, label) and not HasLabel(unit, "SummonUnit") and not unit:HasModifier(keys.ModifierName) then
-				AddLabel(unit, label)
+			if IsValidEntity(unit) and not HasLabel(unit, label) and not HasLabel(unit, "SummonUnit")
+				and not unit:HasModifier(keys.ModifierName) and AddLabel(unit, label) then
 				caster:CastAbilityOnTarget(unit, ab, caster:GetPlayerOwnerID())
 				return
 			end
@@ -293,7 +308,7 @@ function M.jn_F9_00(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
 	local target = keys.target
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
 		if #targets > 0 then
 			local target = targets[RandomInt(1, #targets)]
@@ -303,108 +318,73 @@ function M.jn_F9_00(keys)
 end
 
 function M.jn_F9_10_aura(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	local target = keys.target
-	if keys.Mode == 1 then
-		if target:GetUnitName() == "npc_unit_F9_00_MW" then
-			ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_F9_10_buff", nil)
-		end
-	end
-	if keys.Mode == 2 then
+	local caster, target = keys.caster, keys.target
+	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
+	local mode = tonumber(keys.Mode)
+	if mode == 1 and IsValidEntity(keys.ability) and target:GetUnitName() == "npc_unit_F9_00_MW" then
+		keys.ability:ApplyDataDrivenModifier(caster, target, "modifier_jn_F9_10_buff", nil)
+	elseif mode == 2 then
 		target:RemoveModifierByNameAndCaster("modifier_jn_F9_10_buff", caster)
 	end
 end
 
+local function multicastParticle(target, count, final, delay)
+	local particle = ParticleManager:CreateParticle("particles/units/heroes/hero_ogre_magi/ogre_magi_multicast.vpcf", PATTACH_OVERHEAD_FOLLOW, target)
+	if final then
+		ParticleManager:SetParticleControl(particle, 1, Vector(count, 1, delay * count))
+		ParticleManager:ReleaseParticleIndex(particle)
+	else
+		ParticleManager:SetParticleControl(particle, 1, Vector(count, 2, 0))
+		return particle
+	end
+end
+
 function M.jn_F9_10(keys)
-	if keys.Mode == 1 or keys.Mode == 2 then
-		local caster = keys.unit
-		local ab = keys.ability
-		local event_ab = keys.event_ability
-		local target = keys.target
-		if event_ab and event_ab:GetAbilityName() == "jn_F9_00" then
-			local multicast_2_times = ab:GetSpecialValueFor("multicast_2_times_extra")
-			local multicast_3_times = ab:GetSpecialValueFor("multicast_3_times_extra")
-			if keys.Mode == 2 then
-				multicast_2_times = ab:GetSpecialValueFor("multicast_2_times")
-				multicast_3_times = ab:GetSpecialValueFor("multicast_3_times")
-			end
-			local multicast_delay = event_ab:GetSpecialValueFor("multicast_delay")
-			if RandomInt(0, 100) <= multicast_3_times then
-				local times = 1
-				local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_ogre_magi/ogre_magi_multicast.vpcf", PATTACH_OVERHEAD_FOLLOW, target)
-				ParticleManager:SetParticleControl(particleId, 1, Vector(times,2,0))
-				EmitSoundOn("Hero_OgreMagi.Fireblast.x2", caster)
-				local last_time = GameRules:GetGameTime()
-				GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("jn_F9_10"),
-					function()
-						local now = GameRules:GetGameTime()
-						if now - last_time >= multicast_delay then
-							last_time = now
-							times = times + 1
-							local duration = event_ab:GetSpecialValueFor("stuntime")
-							if target:IsConsideredHero() then
-								duration = event_ab:GetSpecialValueFor("stuntime_to_king")
-							end
-							target:RemoveModifierByName("modifier_jn_F9_00_buff")
-							event_ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_F9_00_buff", {Duration=duration})
-							ParticleManager:DestroyParticle(particleId, true)
-							particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_ogre_magi/ogre_magi_multicast.vpcf", PATTACH_OVERHEAD_FOLLOW, target)
-							if times == 3 then
-								ParticleManager:SetParticleControl(particleId, 1, Vector(times,1,multicast_delay*times))
-								return nil
-							else
-								ParticleManager:SetParticleControl(particleId, 1, Vector(times,2,0))
-							end
-						end
-						return 1/30
-					end
-				,1/30)
-			elseif RandomInt(0, 100) <= multicast_2_times then
-				local times = 1
-				local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_ogre_magi/ogre_magi_multicast.vpcf", PATTACH_OVERHEAD_FOLLOW, target)
-				ParticleManager:SetParticleControl(particleId, 1, Vector(times,2,0))
-				EmitSoundOn("Hero_OgreMagi.Fireblast.x1", caster)
-				local last_time = GameRules:GetGameTime()
-				GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("jn_F9_10"),
-					function()
-						local now = GameRules:GetGameTime()
-						if now - last_time >= multicast_delay then
-							last_time = now
-							times = times + 1
-							local duration = event_ab:GetSpecialValueFor("stuntime")
-							if target:IsConsideredHero() then
-								duration = event_ab:GetSpecialValueFor("stuntime_to_king")
-							end
-							target:RemoveModifierByName("modifier_jn_F9_00_buff")
-							event_ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_F9_00_buff", {Duration=duration})
-							ParticleManager:DestroyParticle(particleId, true)
-							particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_ogre_magi/ogre_magi_multicast.vpcf", PATTACH_OVERHEAD_FOLLOW, target)
-							if times == 2 then
-								ParticleManager:SetParticleControl(particleId, 1, Vector(times,1,multicast_delay*times))
-								return nil
-							else
-								ParticleManager:SetParticleControl(particleId, 1, Vector(times,2,0))
-							end
-						end
-						return 1/30
-					end
-				,1/30)
-			end
-		end
+	local ab = keys.ability
+	if not IsValidEntity(ab) then return end
+	local mode = tonumber(keys.Mode)
+	if mode == 3 then
+		if IsValidEntity(keys.attacker) then keys.attacker:GiveMana(ab:GetSpecialValueFor("mana")) end
+		return
 	end
-	if keys.Mode == 3 then
-		local caster = keys.attacker
-		local ab = keys.ability
-		caster:GiveMana(ab:GetSpecialValueFor("mana"))
+	if mode ~= 1 and mode ~= 2 then return end
+	local caster, target, fire = keys.unit, keys.target, keys.event_ability
+	if not IsValidEntity(fire) or fire:GetAbilityName() ~= "jn_F9_00"
+		or not IsValidEntity(caster) or not IsValidEntity(target) then return end
+
+	-- 保留先判三重、未命中再独立判双重的随机序列。
+	local suffix = mode == 1 and "_extra" or ""
+	local total
+	if RandomInt(0, 100) <= ab:GetSpecialValueFor("multicast_3_times" .. suffix) then
+		total = 3
+	elseif RandomInt(0, 100) <= ab:GetSpecialValueFor("multicast_2_times" .. suffix) then
+		total = 2
+	else
+		return
 	end
+	local delay = fire:GetSpecialValueFor("multicast_delay")
+	local count = 1
+	local particle = multicastParticle(target, count, false, delay)
+	EmitSoundOn("Hero_OgreMagi.Fireblast.x" .. (total - 1), caster)
+	common.scheduleGameTime(GameRules:GetGameModeEntity(), "jn_F9_10", delay, function()
+		ParticleManager:DestroyParticle(particle, true)
+		ParticleManager:ReleaseParticleIndex(particle)
+		if not IsValidEntity(caster) or not IsValidEntity(target) or not IsValidEntity(fire) then return end
+		local duration = fire:GetSpecialValueFor(target:IsConsideredHero() and "stuntime_to_king" or "stuntime")
+		target:RemoveModifierByName("modifier_jn_F9_00_buff")
+		fire:ApplyDataDrivenModifier(caster, target, "modifier_jn_F9_00_buff", {Duration = duration})
+		count = count + 1
+		if not IsValidEntity(target) then return end
+		particle = multicastParticle(target, count, count == total, delay)
+		if count < total then return delay end
+	end)
 end
 
 function M.jn_F9_11(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
 	local target = keys.target
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		if UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC,0,caster:GetTeamNumber()) == UF_SUCCESS then
 			caster:CastAbilityOnTarget(target, ab, caster:GetPlayerOwnerID())
 		end

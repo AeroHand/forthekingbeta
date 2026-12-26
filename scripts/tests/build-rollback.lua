@@ -8,6 +8,7 @@ PlayerCalc = { GetPlayerPositionByID = function(_, pid) assert(pid == 0) return 
 PlayerResource = {
 	GetPlayer = function() return {} end, GetTeam = function() return 2 end,
 	GetGold = function() return balance end,
+	GetUnreliableGold = function() return balance end,
 	SetGold = function(_, pid, gold, reliable)
 		assert(pid == 0 and not reliable)
 		balance, refunds = gold, refunds + 1
@@ -82,9 +83,61 @@ restored()
 assert(balance == 575 and refunds == 3 and attempts == 2, "settled reservation was reused")
 sale.SaleBuild({caster = unit})
 restored()
-sale.NiCeSuccess({caster = unit, target = unit})
+local locks = {}
+function unit:RemoveModifierByNameAndCaster(name, caster)
+	assert(name == "modifier_nice_buff" and locks[caster])
+	locks[caster] = nil
+end
+local function reclaim(caster)
+	local skill = {}
+	function skill:GetChannelTime() return 3 end
+	function skill:ApplyDataDrivenModifier(owner, target, name, options)
+		assert(owner == caster and target == unit and name == "modifier_nice_buff")
+		assert(not locks[caster] and options.duration == self:GetChannelTime())
+		locks[caster] = true
+	end
+	function caster:GetPlayerOwnerID() return 0 end
+	function caster:FindAbilityByName(name) if name == "legion_nice" then return skill end end
+	local cast = {caster = caster, target = unit, ability = skill}
+	sale.NiCeStart(cast)
+	return {caster = caster, ability = skill}
+end
+function unit:IsAlive() return true end
+function unit:HasItemInInventory(name) return self.sellable and name == "item_Sale_Build" end
+unit.sellable = true
+local cast = reclaim(player.Hero)
+unit.sellable = false
+sale.NiCeSuccess(cast)
+unit.sellable = true
+cast = reclaim(player.Hero)
+unit._swapping = true
+sale.NiCeSuccess(cast)
+unit._swapping = nil
+cast = reclaim(player.Hero)
+local originalOwner = unit.GetPlayerOwnerID
+function unit:GetPlayerOwnerID() return 1 end
+sale.NiCeSuccess(cast)
+unit.GetPlayerOwnerID = originalOwner
+cast = reclaim(player.Hero)
+player.Lib = {}
+local second = reclaim(player.Lib)
+sale.NiCeCancel({caster = player.Hero, ability = second.ability})
+assert(locks[player.Hero] and locks[player.Lib])
+sale.NiCeCancel(cast)
+assert(not locks[player.Hero] and locks[player.Lib])
+sale.NiCeCancel(second)
+assert(not next(locks))
+sale.NiCeSuccess(cast)
+assert(attempts == 3 and refunds == 3, "reclaim accepted stale or cancelled target")
+cast = reclaim(player.Hero)
+sale.NiCeSuccess(cast)
+sale.NiCeSuccess(cast)
 restored()
 assert(attempts == 4 and refunds == 3 and balance == 575)
+sale.NiCeSuccess(reclaim(player.Lib))
+assert(not next(locks))
+restored()
+assert(attempts == 5 and refunds == 3 and balance == 575, "library reclaim was blocked")
 
 -- 兼容重载前已开始、没有记录预占技能的建造。
 unit._reservedBuild, unit._buildRolledBack = nil, nil
@@ -95,7 +148,7 @@ assert(balance == 575 and refunds == 4, "legacy cancellation rejected")
 unit._reservedBuild, unit._buildRolledBack = nil, nil
 BuildSwap_Replace(keys)
 restored()
-assert(attempts == 5 and refunds == 4, "legacy replacement rejected or refunded an untracked cast")
+assert(attempts == 6 and refunds == 4, "legacy replacement rejected or refunded an untracked cast")
 
 -- R8 升级同时触发人口和固守限制。即使两个 Stop 都同步中断，也只退一次。
 local tower = { caster = unit, ability = buildAbility("R8_10", 400, 2) }

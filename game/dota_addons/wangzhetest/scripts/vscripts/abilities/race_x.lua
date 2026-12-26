@@ -6,7 +6,7 @@ local M = {}
 function M.jn_X1_00a(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -15,7 +15,7 @@ function M.jn_X3_00c(keys)
 	local caster = keys.caster
 	local ab = keys.ability
 	if keys.Mode == 1 then
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) and not caster:IsIllusion() then
+		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) and not caster:IsIllusion() then
 			caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 		end
 	end
@@ -36,7 +36,7 @@ function M.jn_X3_10c(keys)
 	local caster = keys.caster
 	local ab = keys.ability
 	if keys.Mode == 1 then
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) and not caster:IsIllusion() then
+		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) and not caster:IsIllusion() then
 			caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 		end
 	end
@@ -56,7 +56,7 @@ end
 function M.jn_X4_00a(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
 		local target
 		local hppercent = 100
@@ -147,7 +147,7 @@ function M.jn_X5_00a(keys)
 	if keys.Mode == 1 then
 		local caster = keys.attacker
 		local target = keys.target
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 			caster:CastAbilityOnTarget(target, ab, caster:GetPlayerOwnerID())
 		end
 	end
@@ -191,9 +191,9 @@ function M.jn_X5_00c(keys)
 end
 
 function M.jn_X5_10c(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
 	local target = keys.target
+	if not caster or not IsValidEntity(target) or not target:IsAlive() then return end
 	ab:ApplyDataDrivenModifier(caster, target, keys.ModifierName, nil)
 	target:SetContextNum("jn_X5_10c_absorb", ab:GetSpecialValueFor("absorb"), 0)
 end
@@ -201,7 +201,7 @@ end
 function M.jn_X6_00b(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -209,7 +209,7 @@ end
 function M.jn_X8_00b(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -232,7 +232,7 @@ function M.Devour(keys)
 			local target_ab=target[1]:GetAbilityByIndex(i)
 			if (target_ab) then
 				local abname=target_ab:GetAbilityName()
-				if string.find(abname, "jn") and (abname ~= "jn_E2_11") then
+				if string.find(abname, "jn") and abname ~= "jn_E2_11" and not caster:HasAbility(abname) then
 					AbilityManager:AddAndSet( caster, abname)
 				end
 			end
@@ -247,9 +247,8 @@ function M.jn_X7_00b(keys)
 	local ab = keys.ability
 	local target = keys.attacker
 	local damage = keys.Damage
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
-		caster:SpendMana(ab:GetManaCost(ab:GetLevel()), ab)
-		print(damage*ab:GetSpecialValueFor("cleave_damage")*0.01)
+	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
+		caster:SpendMana(ab:GetManaCost(-1), ab)
 		DoCleaveAttack(caster, target, ab, damage*ab:GetSpecialValueFor("cleave_damage")*0.01,150,400, 600,"particles/units/heroes/hero_sven/sven_spell_great_cleave.vpcf")
 	end
 end

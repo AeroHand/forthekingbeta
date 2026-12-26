@@ -976,11 +976,6 @@
 			"ScriptFile"	"scripts/vscripts/building.lua"
 			"Function"		"NiCeStart"
 		}
-		"ApplyModifier"
-		{
-			"ModifierName"	"modifier_nice_buff"
-			"Target"		"TARGET"
-		}
 	}
 
 	"OnChannelSucceeded"
@@ -994,12 +989,12 @@
 
 	}
 
-	"OnChannelFinish"
+	"OnChannelInterrupted"
 	{
-		"RemoveModifier"
+		"RunScript"
 		{
-			"ModifierName"	"modifier_nice_buff"
-			"Target"		"TARGET"
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"NiCeCancel"
 		}
 	}
 
@@ -1257,7 +1252,7 @@
 	"AbilityValues"
 	{
 		"crycost"		"30"
-		"GoldCost"		"70"
+		"GoldCost"		"0"
 	}
 	"OnSpellStart"
 	{
@@ -1505,6 +1500,14 @@
 	"MaxLevel"                  "1"
 	"AbilityGoldCost"         "200" //禄篓路脩陆冒脟庐
 	"AbilityCooldown"		"2"
+	"OnSpellStart"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/building.lua"
+			"Function"		"banner_lvlupStart"
+		}
+	}
 	"OnChannelSucceeded"
 	{ 
 		"RunScript"

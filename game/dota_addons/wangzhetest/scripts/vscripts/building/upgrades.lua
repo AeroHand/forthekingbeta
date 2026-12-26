@@ -1,51 +1,36 @@
+local channel = require("building/channel_cost")
 local Upgrades = {}
 
-local function owner(caster)
-	local pid = caster:GetPlayerOwnerID()
-	local position = PlayerCalc:GetPlayerPositionByID(pid)
-	return pid, PlayerS[position], position
+local function crystalCost(cost)
+	local amount = cost.ability:GetManaCost(cost.level - 1)
+	if cost.player.Lumber < amount then return "#NoEnoughLumber" end
+	return nil, amount
 end
 
-local function reject(caster, pid, reason)
-	BTFGeneral:ShowError(pid, reason, "General.NoGold")
-	caster:Stop()
-end
-
--- 引导被 Stop 打断后，取消回调会退还预扣资源。开始回调即使触发 Stop 也须完成原扣款。
 function Upgrades.startResearch(keys)
-	local pid, ps = owner(keys.caster)
-	local ability = keys.ability
-	local cost = ability:GetManaCost(ability:GetLevel() - 1)
-	if ps.Lumber < cost then
-		reject(keys.caster, pid, "#NoEnoughLumber")
-	end
-	ps.Lumber = ps.Lumber - cost
+	-- 两级科技共用开始回调，完成时按实际技能名区分。
+	channel.start(keys, nil, crystalCost)
 end
 
-function Upgrades.cancelUpgrade(keys)
-	local pid, ps = owner(keys.caster)
-	local gold = PlayerResource:GetGold(pid)
-	local ability = keys.ability
-	local level = ability:GetLevel() - 1
-	local goldCost = ability:GetGoldCost(level)
-	local crystalCost = ability:GetManaCost(level)
-	ps.Lumber = ps.Lumber + crystalCost
-	PlayerResource:SetGold(pid, gold + goldCost, false)
-	ability:EndCooldown()
-end
+Upgrades.cancelUpgrade = channel.cancel
 
 local function replaceAbility(caster, name, nextAbility)
 	caster:RemoveAbility(name)
-	caster:AddAbility(nextAbility)
-	caster:FindAbilityByName(nextAbility):SetLevel(1)
+	AbilityManager:AddAndSet(caster, nextAbility)
 end
 
 local function completeResearch(keys, tier, nextAbility, unlock)
-	local pid, ps = owner(keys.caster)
-	local name = keys.ability:GetAbilityName()
+	local name = "techlevel_" .. tier
+	local cost = channel.finish(keys, name)
+	if not cost then return end
+	local ps = cost.player
 	local hero = ps.Hero
+	if not IsValidEntity(hero) then
+		channel.refund(cost)
+		return
+	end
 	replaceAbility(keys.caster, name, nextAbility)
-	for i = 0, 5 do
+	for i = 0, 8 do
 		local item = hero:GetItemInSlot(i)
 		if item and item:GetName() == unlock then
 			ps.ItemNum = ps.ItemNum + 1
@@ -54,7 +39,7 @@ local function completeResearch(keys, tier, nextAbility, unlock)
 		end
 	end
 	ps.TechLevel = tier
-	BTFGeneral:ShowError(pid, "#UpTechLevel" .. tier, "ui.npe_objective_complete")
+	BTFGeneral:ShowError(cost.pid, "#UpTechLevel" .. tier, "ui.npe_objective_complete")
 end
 
 function Upgrades.UpTechLevelSuccess1(keys)
@@ -65,33 +50,24 @@ function Upgrades.UpTechLevelSuccess2(keys)
 	completeResearch(keys, 2, "legion_nice", "item_score_6")
 end
 
+local function foodCost(cost)
+	local ps = cost.player
+	if ps.FullFood >= 288 then return "#MaxFullFood" end
+	local tier = string.sub(cost.ability:GetAbilityName(), -1)
+	if tier == "2" and ps.TechLevel < 1 then return "#NeedTechLevel1" end
+	if tier == "3" and ps.TechLevel < 2 then return "#NeedTechLevel2" end
+	return crystalCost(cost)
+end
+
 function Upgrades.UpFoodStart(keys)
-	local caster, ability = keys.caster, keys.ability
-	local pid, ps = owner(caster)
-	local lumber = ps.Lumber
-	local cost = ability:GetManaCost(ability:GetLevel() - 1)
-	local tier = string.sub(ability:GetAbilityName(), -1)
-	if ps.FullFood < 288 then
-		if tier == "2" and ps.TechLevel < 1 then
-			reject(caster, pid, "#NeedTechLevel1")
-		end
-		if tier == "3" and ps.TechLevel < 2 then
-			reject(caster, pid, "#NeedTechLevel2")
-		end
-		if lumber < cost then
-			reject(caster, pid, "#NoEnoughLumber")
-		end
-	else
-		reject(caster, pid, "#MaxFullFood")
-	end
-	ps.Lumber = ps.Lumber - cost
+	channel.start(keys, "food", foodCost)
 end
 
 function Upgrades.UpFoodSuccess(keys)
-	local pid, ps = owner(keys.caster)
+	local cost = channel.finish(keys, "food")
+	if not cost then return end
 	local name = keys.ability:GetAbilityName()
-	local level = keys.ability:GetLevel()
-	if level == 7 then
+	if cost.level == 7 then
 		local tier = string.sub(name, -1)
 		if tier == "1" then
 			replaceAbility(keys.caster, name, "Up_Food2")
@@ -99,82 +75,73 @@ function Upgrades.UpFoodSuccess(keys)
 			replaceAbility(keys.caster, name, "Up_Food3")
 		end
 	else
-		keys.ability:SetLevel(level + 1)
+		keys.ability:SetLevel(cost.level + 1)
 	end
-	ps.FullFood = ps.FullFood + keys.upfoodcount
-	BTFGeneral:ShowError(pid, "#UpFoodFinish", "ui.npe_objective_complete")
+	cost.player.FullFood = cost.player.FullFood + keys.upfoodcount
+	BTFGeneral:ShowError(cost.pid, "#UpFoodFinish", "ui.npe_objective_complete")
+end
+
+local function techCost(cost)
+	local ps = cost.player
+	if ps.Tech >= 16 then return "#MaxTechLevel" end
+	if ps.Score <= 2000 then return "#NoEnoughScore2000" end
+	local reason, amount = crystalCost(cost)
+	if reason then return reason end
+	if ps.Tech >= 4 and ps.TechLevel < 1 then return "#NeedTechLevel1" end
+	if ps.Tech >= 8 and ps.TechLevel < 2 then return "#NeedTechLevel2" end
+	return nil, amount
 end
 
 function Upgrades.UpTechStart(keys)
-	local caster, ability = keys.caster, keys.ability
-	local pid, ps = owner(caster)
-	local tech = ps.Tech
-	local cost = ability:GetManaCost(ability:GetLevel() - 1)
-	if tech >= 16 then
-		reject(caster, pid, "#MaxTechLevel")
-	elseif ps.Score <= 2000 then
-		reject(caster, pid, "#NoEnoughScore2000")
-	elseif ps.Lumber < cost then
-		reject(caster, pid, "#NoEnoughLumber")
-	else
-		if tech >= 4 and ps.TechLevel < 1 then
-			reject(caster, pid, "#NeedTechLevel1")
-		end
-		if tech >= 8 and ps.TechLevel < 2 then
-			reject(caster, pid, "#NeedTechLevel2")
-		end
-	end
-	ps.Lumber = ps.Lumber - cost
+	channel.start(keys, "tech", techCost)
 end
 
 function Upgrades.UpTechSuccess(keys)
-	local caster, ability = keys.caster, keys.ability
-	local pid, ps = owner(caster)
-	local name = ability:GetAbilityName()
+	local cost = channel.finish(keys, "tech")
+	if not cost then return end
+	local ps = cost.player
+	local name = keys.ability:GetAbilityName()
 	ps.Tech = ps.Tech + 1
-	ability:SetLevel(ability:GetLevel() + 1)
-	BTFGeneral:ShowError(pid, "#UpTechFinish", "ui.npe_badge")
+	keys.ability:SetLevel(cost.level + 1)
+	BTFGeneral:ShowError(cost.pid, "#UpTechFinish", "ui.npe_badge")
 	-- 原技能链在两个节点都切换到 Up_Tech3。
 	if ps.Tech == 4 or ps.Tech == 8 then
-		caster:RemoveAbility(name)
-		AbilityManager:AddAndSet(caster, "Up_Tech3")
+		replaceAbility(keys.caster, name, "Up_Tech3")
 	end
+end
+
+local function farmerCost(cost)
+	local ps = cost.player
+	if ps.FarmerNum >= 8 then return "#MaxFarmerNum" end
+	if ps.CurFood + 1 > ps.FullFood then return "#NoEnoughFood" end
+	if ps.FarmerNum < 4 then
+		if ps.Score < 600 then return "#NoEnoughScore600" end
+	elseif ps.Score < 1000 then
+		return "#NoEnoughScore1000"
+	end
+	return nil, nil, 1
 end
 
 function Upgrades.UpFarmerStart(keys)
-	local caster = keys.caster
-	local pid, ps = owner(caster)
-	local count = ps.FarmerNum
-	ps.CurFood = ps.CurFood + 1
-	if count >= 8 then
-		reject(caster, pid, "#MaxFarmerNum")
-		ps.FarmerNum = 8
-	elseif ps.CurFood > ps.FullFood then
-		reject(caster, pid, "#NoEnoughFood")
-	elseif count < 4 then
-		if ps.Score < 600 then
-			reject(caster, pid, "#NoEnoughScore600")
-		end
-	elseif ps.Score < 1000 then
-		reject(caster, pid, "#NoEnoughScore1000")
-	end
+	channel.start(keys, "farmer", farmerCost)
 end
 
-function Upgrades.UpFarmerCancel(keys)
-	local pid, ps = owner(keys.caster)
-	local gold = PlayerResource:GetGold(pid)
-	PlayerResource:SetGold(pid, gold + 70, false)
-	ps.CurFood = ps.CurFood - 1
-	keys.ability:EndCooldown()
-end
+Upgrades.UpFarmerCancel = channel.cancel
 
 function Upgrades.UpFarmerSuccess(keys)
-	local pid, ps, position = owner(keys.caster)
+	local cost = channel.finish(keys, "farmer")
+	if not cost then return end
+	local pid, ps = cost.pid, cost.player
 	local count = ps.FarmerNum
+	local spawn = Entities:FindByName(nil, "player_" .. cost.position .. "_farmer_" .. (count + 1))
+	local farmer = IsValidEntity(spawn) and UnitManager:CreateUnitByName(
+		"npc_dummy_farmer", spawn:GetAbsOrigin(), false, pid, PlayerResource:GetTeam(pid))
+	if not farmer or not IsValidEntity(farmer) then
+		channel.refund(cost)
+		return
+	end
 	keys.ability:SetLevel(count)
-	ps.FarmerNum = ps.FarmerNum + 1
-	local spawn = Entities:FindByName(nil, "player_" .. tostring(position) .. "_farmer_" .. tostring(count + 1))
-	local farmer = UnitManager:CreateUnitByName("npc_dummy_farmer", spawn:GetAbsOrigin(), false, pid, PlayerResource:GetTeam(pid))
+	ps.FarmerNum = count + 1
 	table.insert(ps.Farmer, farmer)
 	BTFGeneral:ShowError(pid, "#UpFarmerFinish", "compendium_levelup")
 end

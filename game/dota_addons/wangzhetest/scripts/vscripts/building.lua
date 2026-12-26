@@ -39,6 +39,7 @@ ReRollCancel = reroll.ReRollCancel
 zhenya = commander.zhenya
 NiCeStart = sale.NiCeStart
 NiCeSuccess = sale.NiCeSuccess
+NiCeCancel = sale.NiCeCancel
 gushouStart = commander.gushouStart
 gushou = commander.gushou
 gushouCancel = commander.gushouCancel
@@ -49,6 +50,7 @@ bannaer_remanaStart = banner.bannaer_remanaStart
 bannaer_remanaCancel = banner.bannaer_remanaCancel
 bannaer_remanaSuccess = banner.bannaer_remanaSuccess
 banner_haste = banner.banner_haste
+banner_lvlupStart = banner.banner_lvlupStart
 banner_lvlupCancel = banner.banner_lvlupCancel
 banner_lvlupSuccess = banner.banner_lvlupSuccess
 
