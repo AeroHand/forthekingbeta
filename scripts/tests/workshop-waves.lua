@@ -1,0 +1,82 @@
+-- 工具隔离、名单来源、出兵分批和中途退出。独立于实际 Workshop 的战斗效果检查。
+local vs = "game/dota_addons/wangzhetest/scripts/vscripts/"
+local started, setup, tick, count, cleaned = 0, nil, nil, 0, 0
+local state, map, secondHuman, missing = 2, "testmode", false, false
+local kv = {npc_unit_Q3_2z = {}, npc_unit_R8_00_RT = {}, npc_unit_huweidui_left_BZ = {}, npc_dummy_build_base = {}}
+for i = 1, 9 do kv["npc_unit_Q" .. i .. "_00_BZ"] = {} end
+kv.npc_general_1_LH, kv.npc_hire_3_BZ = {}, {}
+local rules = {
+    GetGameModeEntity = function(self) return self end, State_Get = function() return state end,
+    SetCustomGameSetupAutoLaunchDelay = function(_, delay) assert(delay == 24) started = started + 1 end
+}
+local function schedule(owner, name, delay, callback)
+    assert(owner == rules and name == "wz_wave_check" and delay > 0)
+    tick = callback
+end
+local units = {AbilityTable = {npc_general_1_LH = {"spell"}}}
+local order, last = {}, ""
+function units:CreateUnitByBuilding(building, origin)
+    local name = building:GetUnitName()
+    assert(origin and building:GetAbsOrigin())
+    local id = building:GetPlayerOwnerID()
+    order[id] = order[id] or {}
+    table.insert(order[id], name)
+    count = count + 1
+    return {
+        IsAlive = function() return true end,
+        FindAbilityByName = function(_, skill)
+            assert(name == "npc_general_1_LH" and skill == "spell")
+            if not missing then return {GetLevel = function() return 1 end} end
+        end
+    }
+end
+local env = setmetatable({
+    IsServer = function() return true end, IsInToolsMode = function() return true end,
+    GetMapName = function() return map end, GameRules = rules, UnitManager = units,
+    DOTA_GAMERULES_STATE_CUSTOM_GAME_SETUP = 2, DOTA_GAMERULES_STATE_GAME_IN_PROGRESS = 10,
+    DOTA_CONNECTION_STATE_CONNECTED = 2, AllPlayers = {1, 5},
+    PlayerS = {[1] = {playerid = 0, Hero = {}, StartPoint = {y = 0}}, [5] = {playerid = 1, Hero = {}, StartPoint = {y = 0}}},
+    PlayerResource = {IsFakeClient = function(_, id) return id == 1 and not secondHuman end,
+        GetConnectionState = function() return 2 end},
+    ListenToGameEvent = function(_, cb) assert(not setup) setup = cb return 1 end,
+    Vector = function(x, y, z) return {x, y, z} end, GetGroundPosition = function(v) return v end,
+    IsValidEntity = function(obj) return obj and not obj.removed end,
+    UTIL_Remove = function(unit) assert(not unit.removed) unit.removed = true cleaned = cleaned + 1 end,
+    LoadKeyValues = function(path) assert(path == "scripts/npc/npc_units_custom.txt") return kv end,
+    print = function(...) last = table.concat({...}, " ") end,
+    require = function(name)
+        if name == "core/schedule_game_time" then return schedule end
+        assert(name == "config/round")
+        return dofile(vs .. "config/round.lua")
+    end
+}, {__index = _G})
+local loadProbe = assert(loadfile("scripts/workshop/verify-waves.lua", "t", env))
+loadProbe()
+loadProbe()
+setup()
+assert(started == 0)
+map = "1v1"
+setup()
+assert(started == 1)
+rules:VerifyWzWaves()
+assert(not tick)
+state, secondHuman = 10, true
+rules:VerifyWzWaves()
+assert(not tick)
+secondHuman = false
+rules:VerifyWzWaves()
+assert(tick() == 13 and count == 20 and cleaned == 0)
+rules:VerifyWzWaves()
+assert(last:find("blocked", 1, true))
+for i = 1, 10 do assert(order[0][i] == order[1][11 - i]) end
+assert(tick() == 13 and count == 22 and cleaned == 20)
+assert(tick() == nil and cleaned == count and last == "[WZ_WAVES] PASS 11 22 2 0")
+missing = true
+rules:VerifyWzWaves()
+assert(tick() == 13 and tick() == 13 and not tick() and last == "[WZ_WAVES] FAIL 11 22 0 2")
+rules:VerifyWzWaves()
+assert(tick() == 13)
+secondHuman = true
+assert(not tick() and last == "[WZ_WAVES] ABORT 10 20 0 2" and cleaned == count)
+assert(not rules._wzCheckingWaves)
+print("PASS Workshop waves: exclusions, one human, mirrored batches, missing skills, abort and cleanup")

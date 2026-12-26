@@ -1,6 +1,6 @@
-# 在 Workshop Tools 回归王者 HUD
+# 在 Workshop Tools 回归战斗和 HUD
 
-目标是从干净的新局验证 [HUD 与数据约定](panorama.md)，再把同一套源文件对应的编译资源带回仓库。需要可运行 wangzhetest 的 Dota 2 Workshop Tools、Git、Node.js、Python 3、Lua 5.3 及 luac。等价测试会读取 Git 历史，浅克隆需先确认基线可用。
+从干净的新局验证[引擎兼容性](engine-compatibility.md)和 [HUD 与数据约定](panorama.md)，再把同一套源文件对应的编译资源带回仓库。需要可运行 wangzhetest 的 Dota 2 Workshop Tools、Git、Node.js、Python 3、Lua 5.3 及 luac。等价测试会读取 Git 历史，浅克隆需确认本地有 `baa6c70` 和 `eb742a4`。
 
 ## 1. 核对工作目录
 
@@ -13,9 +13,12 @@ git status --short --branch
 git log -n 10 --oneline
 Get-Item "$dota\content\$addon", "$dota\game\$addon" | Format-List FullName,LinkType,Target
 node scripts/verify-all.mjs
+python scripts/verify-dota-resources.py "$dota"
 ```
 
 两棵目录都要核对。联接指向本仓库时直接编辑仓库。若是独立副本，先比较源端、目标端和上次同步的哈希。传入有改动的源码、脚本、资源和本地化文件，保留目标端独有的工作。避免把旧的 `game` 编译产物反向覆盖 Tools 的新输出。若改过建造费用，用 `python scripts/verify-panorama.py --write-prices` 更新显示价格并审查差异。
+
+默认 KV 检查比较工作区和 HEAD。修改技能事件或数值后，用 `node scripts/verify-kv-split.mjs --contracts` 单查契约并审查预期差异。需要复查旧字段迁移时，运行 `node scripts/verify-kv-split.mjs --from eb742a4 --to a04309c`。这两个提交之间可以逐项对比有序动作、重名键和每级数值。后续修复已调整部分动作的目标作用域。
 
 ## 2. 新建本地测试局
 
@@ -31,6 +34,8 @@ Tools 运行时让引擎按依赖更新素材。不要与运行中的 Dota 并�
 
 ## 3. 检查交互和可见性
 
+- 记录开战前后的地基眩晕、金币分账和已解锁槽位。重载两次，比较路线、指挥官实体、回合和王命。付费升级依次测试资源不足、打断、重试和成功，确认只扣退一次。
+- 在原生商店分别先买部件、先买卷轴，覆盖背包落位、满栏升级与合成锁。右键出售前后对比水晶、金币、近远程友军的属性和光环。国王升级后换装，检查当前生命与总上限的比例。
 - 在准备期修改选择并确认，切换地基、雕像和指挥官，检查技能和头像。建造后分别取消、升级、出售，比较金币、人口和积分。
 - 按住 J 并松开，用 K 打开水晶商店，依次检查雇佣路线、将领补货、强化上限和余额不足。打开原生军备商店，再打开设置和排行。检查互斥、鼠标提示和战场点击。切换小地图方向后重新开关商店，聊天应恢复原位。
 - 暂停数秒并恢复，比较倒计时和补货。切换国王控制者并重连，核对本队控制提示、附属建筑和资源。触发最后一条命的结算，检查只出现一张表，J/K 不能重新打开窗口，离开按钮能返回菜单。
@@ -48,6 +53,16 @@ python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
 该检查验证引用路径、Source 2 资源头和数据块，并逐个比较已引用 JS 的源码与编译内容。它不能判断纹理是否清晰或 CSS 是否正确显示。若提示 `compiled JS differs from source`，核对 Steam 源文件、热载状态和临时探针。对于 XML、CSS 和图片，另查 Tools 编译记录和游戏截图。
 
 独立目录只回收本次修改对应的产物，保留其他文件。回到仓库运行 `node scripts/verify-all.mjs --compiled` 和 `git diff --check`。使用 `git diff --cached --stat` 复核暂存范围，分别记录实机、离线回放和未覆盖的场景。
+
+## Dota 更新后复测数值和出兵（可选）
+
+这两项检查会创建临时单位，交战会影响战场和经济。只用可结束的本地机器人局。脚本在仓库的 [scripts/workshop](../scripts/workshop/) 下，正常运行地图时不会加载。
+
+1. 同步独立测试副本，回到 Tools 菜单。运行 `python scripts/workshop/probes.py "$dota" stage`，确认输出 `STAGED`。工具在副本入口末尾追加带校验的测试代码，遇到目录联接、硬链接或与仓库不同的入口会停止。它不负责同步其他脚本和 KV。
+2. 新开单人 `testmode`。正式开战后通过 `dota_run_lua` 调用 `GameRules:VerifyWzValues()`。控制台的 `[WZ_VALUES]` 依次报告结果、唯一条目、分级读数、费用与距离读数、错误数。按名称读取会合并两条同值的 `jn_E3_00`。配方总价包含前置物品，施法距离在学会技能后读取。
+3. 回到菜单，新开 `1v1`、`2v2` 或 `3v3`。测试脚本把组队阶段延至 24 秒，此时在 VConsole 输入 `dota_bot_populate`。确认只有自己一名真人，选将并等双方指挥官就绪后调用 `GameRules:VerifyWzWaves()`。每批双方各最多 10 种单位，顺序相反，每隔 13 秒游戏时间换一批。`[WZ_WAVES]` 依次报告结果、种类、创建数、已学技能数、错误数。
+4. 在 7052 与当前配置下，参考输出分别为 `PASS 579 1341 695 0` 和 `PASS 196 392 518 0`。缺少终止行、`blocked`、`ABORT`、`EMPTY` 和 `FAIL` 都不能判通过。出兵检查只核对主单位和初始技能。另查同局的 `Script Runtime Error` 和战斗日志，并按第 3 节验证正常购买、额外出兵和技能实际效果。
+5. 退回菜单运行 `python scripts/workshop/probes.py "$dota" restore`，再运行不带动作的 `python scripts/workshop/probes.py "$dota"`，应为 `CLEAN`。如果校验失败，保留副本并人工比较入口。还原后按第 4 节另开干净局验收。
 
 ## 复测网络同步开销（可选）
 
