@@ -7,9 +7,9 @@ PATTACH_POINT_FOLLOW, PATTACH_ABSORIGIN_FOLLOW, PATTACH_POINT, PATTACH_ABSORIGIN
 function IsValidEntity(obj) return obj and not obj.gone end
 function Vector(x, y, z) return {x, y, z} end
 ParticleManager = {}
-function ParticleManager:CreateParticle(path)
+function ParticleManager:CreateParticle(path, mode, unit)
     count = count + 1
-    particles[count] = {path = path, points = {}, controls = {}}
+    particles[count] = {path = path, mode = mode, unit = unit, points = {}, controls = {}}
     return count
 end
 function ParticleManager:SetParticleControlEnt(id, key, unit, mode, name)
@@ -92,4 +92,33 @@ assert(plate.points[6] == "")
 require("popupNumbers")
 for i = 1, 100 do PopupGoldGain(u1, i) end
 assert(released == 100 and count == 105)
-print("PASS particles: native points, stitched models, 35 hits, modifier ownership, rocket fallback and 100 popups")
+
+-- 两级军备 32 共用一个修饰器，装备者与获得效果的兵是两个实体。
+local armament = require("abilities/armaments").item_armament_32
+local hero, item = {}, {}
+for _, native in ipairs({true, false}) do
+    local target, mark = {}, {}
+    function target:FindModifierByNameAndCaster(name, caster)
+        assert(name == "modifier_armament_32_buff" and caster == hero)
+        return mark
+    end
+    function target:ScriptLookupAttachment(point)
+        assert(point == "attach_attack1")
+        return native and 2 or 0
+    end
+    function target:GetOrigin() return 0 end
+    function mark:GetAbility() return item end
+    function mark:AddParticle(id) particles[id].owner = self end
+    local before = count
+    armament({caster = hero, target = target, ability = {}})
+    assert(count == before, "stale item")
+    local args = {caster = hero, target = target, ability = item}
+    armament(args)
+    armament(args)
+    assert(count == before + 1)
+    local effect = particles[count]
+    assert(effect.owner == mark and effect.unit == target and effect.mode == PATTACH_ABSORIGIN_FOLLOW)
+    assert(effect.path == "particles/units/heroes/hero_chaos_knight/chaos_knight_reality_rift_buff.vpcf")
+    assert(effect.points[0] == (native and "attach_attack1" or nil))
+end
+print("PASS particles: native points, stitched models, modifier ownership, armament 32, rocket fallback and 100 popups")

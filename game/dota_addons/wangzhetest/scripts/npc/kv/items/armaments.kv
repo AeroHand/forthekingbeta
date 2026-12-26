@@ -6239,15 +6239,10 @@
 				"IsStunDebuff"		"0"
 				"OnCreated"
 				{
-					"AttachEffect"
+					"RunScript"
 					{
-						"EffectName"		"particles/units/heroes/hero_chaos_knight/chaos_knight_reality_rift_buff.vpcf"
-						"EffectAttachType"	"follow_origin"
-						"Target"			"TARGET"
-						"ControlPointEntities"
-						{
-							"TARGET"	"attach_attack1"
-						}
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"item_armament_32"
 					}
 				}
 				"OnDestroy"
@@ -6339,15 +6334,10 @@
 				"IsBuff"			"1"
 				"OnCreated"
 				{
-					"AttachEffect"
+					"RunScript"
 					{
-						"EffectName"		"particles/units/heroes/hero_chaos_knight/chaos_knight_reality_rift_buff.vpcf"
-						"EffectAttachType"	"follow_origin"
-						"Target"			"TARGET"
-						"ControlPointEntities"
-						{
-							"TARGET"	"attach_attack1"
-						}
+						"ScriptFile"	"scripts/vscripts/abilities.lua"
+						"Function"		"item_armament_32"
 					}
 				}
 				"OnDestroy"

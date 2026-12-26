@@ -18,6 +18,12 @@ for name, body in kv:gmatch('"([%w_]+)"%s*(%b{})') do
     local previous = body:match('"ItemRequirements"%s*{%s*"01"%s*"([%w_]+)"')
     definitions[name] = {ID = id, ItemResult = result, ItemRequirements = previous and {["01"] = previous}}
     items[name], count = id, count + 1
+    if name == "item_armament_32" or name == "item_armament_32_level2" then
+        local buff = assert(body:match('"modifier_armament_32_buff"%s*(%b{})'), name)
+        local created = assert(buff:match('"OnCreated"%s*(%b{})'), name)
+        assert(created:match('"RunScript"%s*%{.-"Function"%s*"item_armament_32"'), name)
+        assert(not created:find('"AttachEffect"', 1, true), "duplicate armament 32 particle")
+    end
 end
 function LoadKeyValues(path)
     assert(path == "scripts/npc/kv/items/armaments.kv")

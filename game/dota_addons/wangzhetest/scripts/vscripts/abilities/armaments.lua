@@ -115,6 +115,21 @@ function M.item_armament_31(keys)
 	target:StopSound("Hero_Juggernaut.BladeFuryStart")
 end
 
+function M.item_armament_32(keys)
+	local caster, target, item = keys.caster, keys.target, keys.ability
+	if not IsValidEntity(caster) or not IsValidEntity(target) or not IsValidEntity(item) then return end
+	local buff = target:FindModifierByNameAndCaster("modifier_armament_32_buff", caster)
+	if not buff or buff:GetAbility() ~= item or buff.wzArmament32FX then return end
+
+	-- 保留原特效的 follow_origin。只有模型提供普攻挂点时才让火焰跟随武器。
+	local id = ParticleManager:CreateParticle("particles/units/heroes/hero_chaos_knight/chaos_knight_reality_rift_buff.vpcf", PATTACH_ABSORIGIN_FOLLOW, target)
+	buff.wzArmament32FX = id
+	buff:AddParticle(id, false, false, -1, false, false)
+	if target:ScriptLookupAttachment("attach_attack1") > 0 then
+		ParticleManager:SetParticleControlEnt(id, 0, target, PATTACH_POINT_FOLLOW, "attach_attack1", target:GetOrigin(), true)
+	end
+end
+
 function M.item_armament_34(keys)
 	local caster, ab, target = keys.caster, keys.ability, keys.target
 	if not IsValidEntity(caster) or not IsValidEntity(ab) or not IsValidEntity(target) then return end

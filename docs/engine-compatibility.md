@@ -43,6 +43,8 @@
 - `Missing Attachment attach_attack1` 来自远程普攻。R4 三档的飞龙和雇佣兵 4 的食人魔有 `attach_hitloc`，没有普攻挂点。[R4 的追加弹道](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/race_r.lua)已使用命中点。核查时从投射物过滤器区分 `is_attack`、来源和技能，再记录飞行时间、命中次数及伤害。给脚本弹道设置挂点不会改变原生普攻。
 - `CDOTA_AttackRecordManager::RemoveRecord` 的索引 1023 警告可由 DataDriven 的 `CleaveAttack` 触发，原生地图单独调用 `DoCleaveAttack` 也会出现。没有副目标时仍可能报警。逐次比较主目标和侧面目标的扣血，并与卸下分裂、等待修饰器移除后的攻击对照。E6 要下正常攻击指令以覆盖 `OnAttackStart`。单独 `ApplyDamage` 即使扣血一致也缺少 `OnCleaveAttackLanded`，按圆形自行选敌还会改变命中边界。保留原生分裂。
 
-### 技能继承时的脚本挂点
+### 脚本特效和技能继承
+
+`CGameParticleManager` 的 `Unable to lookup attachment` 要单独查。[军备 32](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/armaments.lua)的两级火焰在增益创建时采样受益兵的模型。有 `attach_attack1` 时跟随武器，缺少时保持原来的 `follow_origin`。由该兵身上对应装备者、对应物品的修饰器管理特效。不要改变[出兵时的装备筛选和掷骰](../game/dota_addons/wangzhetest/scripts/vscripts/systems/spawn_armaments.lua)或把粒子挂在指挥官身上。
 
 隐藏分支 X8 吞噬和 E2_11 缝合可继承技能，模型挂点仍属于接收者。[被动特效](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/passive_particles.lua)先检查当前模型，眼睛、翅膀和螺旋桨需要整组挂点。护甲与导弹保留反馈，依次回退到命中点和实体原点。常驻粒子由本次修饰器通过 `AddParticle` 管理，限时跳字在设置完控制点后释放索引。`RemoveAbility` 后旧被动仍可能收到事件，此时 `keys.ability` 可能为空。验证时要分别检查技能、修饰器和实体的生命周期。

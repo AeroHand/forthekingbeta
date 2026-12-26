@@ -67,6 +67,12 @@ python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
 
 出兵时还会按兵种在一侧检查一次初始远程模型。`missing attach_attack1` 行给出单位名、模型和命中挂点编号，末尾的 `ranged … missing …` 分别统计远程兵种数和缺普攻挂点的兵种数。将清单与本局真实发射警告逐项比对。未发射、战斗中换模型、继承技能或脚本弹道要另测，见[战斗提示与对照](engine-compatibility.md#战斗中的两类提示)。
 
+## 区分军备火焰和普攻弹道（可选）
+
+单人 `testmode` 里分别给指挥官装备一级、二级军备 32。用 R4 的三档雕像出兵，另用有武器挂点的 R2 对照。军备按概率触发，先确认兵身上有 `modifier_armament_32_buff`，再看火焰、攻击和移除增益后的清理。只统计确实触发的样本。R4 普攻飞出时可能仍有原生投射物提示，创建火焰时不应有[脚本挂点错误](engine-compatibility.md#脚本特效和技能继承)。
+
+单独检查特效时，可让该物品对测试兵直接调用 `ApplyDataDrivenModifier`，依次施加上述增益和 `modifier_armament_32_buff_crit`。移除前者应同时清掉火焰和后者。直接施加只覆盖修饰器及特效，不能验证自然触发率或判断哪些兵种会获得军备。
+
 ## 单独复测技能继承（可选）
 
 两组均为 Tools 单独生成的隐藏分支，不能从正常选兵入口进入。在本地单人 `testmode` 选一块空地，避开正常出兵的路线。用 `CreateUnitByName` 创建独立单位，再用 `AbilityManager:AddAndSet` 赋予下列指定技能。分别检查施法者是否学会了原技能、修饰器层数、控制台的 `Unable to lookup attachment` 和 `Script Runtime Error`。

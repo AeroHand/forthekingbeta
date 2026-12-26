@@ -195,6 +195,7 @@ item_armament_24 = armaments.item_armament_24
 item_armament_25 = armaments.item_armament_25
 item_armament_26 = armaments.item_armament_26
 item_armament_31 = armaments.item_armament_31
+item_armament_32 = armaments.item_armament_32
 item_armament_33 = armaments.item_armament_33
 item_armament_34 = armaments.item_armament_34
 item_armament_35 = armaments.item_armament_35
