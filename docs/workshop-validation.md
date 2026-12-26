@@ -48,3 +48,7 @@ python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
 该检查验证引用路径、Source 2 资源头和数据块，并逐个比较已引用 JS 的源码与编译内容。它不能判断纹理是否清晰或 CSS 是否正确显示。若提示 `compiled JS differs from source`，核对 Steam 源文件、热载状态和临时探针。对于 XML、CSS 和图片，另查 Tools 编译记录和游戏截图。
 
 独立目录只回收本次修改对应的产物，保留其他文件。回到仓库运行 `node scripts/verify-all.mjs --compiled` 和 `git diff --check`。使用 `git diff --cached --stat` 复核暂存范围，分别记录实机、离线回放和未覆盖的场景。
+
+## 复测网络同步开销（可选）
+
+统一检查会对比 [NetTableSync](../scripts/tests/nettable-sync.lua) 和 `baa6c70` 的写表内容、顺序、缓存及已发送对象，覆盖重连、热载和回调重入。要测量开销，在仓库根目录运行 `lua scripts/tests/nettable-sync.lua --benchmark`。脚本模拟六名玩家，交替运行两个版本，分别报告数据不变、部分变化、全部变化时每次调用的耗时和堆增长中位数。采样时暂停 Lua 垃圾回收，读写次数来自模拟接口。不要用这些数字推算专服 CPU、网络带宽或画面帧率。
