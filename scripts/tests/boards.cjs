@@ -41,16 +41,17 @@ class Panel {
     }
     return this;
   }
-  BLoadLayoutSnippet(name) {
+  loadLayout(markup) {
     if (this.layoutFailed === true) return false;
-    const snippet = scoreboard.match(new RegExp('<snippet name="' + name + '">([\\s\\S]*?)</snippet>'));
-    this.load(snippet[1].replace('id="' + this.layoutFailed + '"', 'id="Missing"'));
+    this.load(this.layoutFailed ? markup.replace('id="' + this.layoutFailed + '"', 'id="Missing"') : markup);
     return true;
   }
+  BLoadLayoutSnippet(name) {
+    const snippet = scoreboard.match(new RegExp('<snippet name="' + name + '">([\\s\\S]*?)</snippet>'));
+    return this.loadLayout(snippet[1]);
+  }
   BLoadLayout(url) {
-    if (this.layoutFailed === true) return false;
-    this.load(source("layout", url.split("/").pop()).replace('id="' + this.layoutFailed + '"', 'id="Missing"'));
-    return true;
+    return this.loadLayout(source("layout", url.split("/").pop()));
   }
   FindChild(id) { return this.children.find(child => child.id === id); }
   RemoveAndDeleteChildren() { this.children = []; }

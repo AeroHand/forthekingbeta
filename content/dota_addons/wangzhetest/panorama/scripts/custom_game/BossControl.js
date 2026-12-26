@@ -4,8 +4,16 @@
 	var button = $("#BossControlButton");
 	var cfg = GameUI.CustomUIConfig();
 	var host = $.GetContextPanel();
-	if (host.stopWatching) host.stopWatching();
-	var bindings = cfg.BindHud(host);
+	// Earlier Tools layouts registered the table on the replaceable button.
+	if (host.stopWatching) { host.stopWatching(); host.stopWatching = undefined; }
+	if (button && button.disposeHud) { button.disposeHud(); button.disposeHud = undefined; }
+	var stopWatching;
+	var playerBindings = {};
+	var bindings = cfg.BindHud(host, function () {
+		if (stopWatching) stopWatching();
+		if (playerBindings.disposeHud) playerBindings.disposeHud();
+	});
+	if (!button) return;
 	var owners = cfg.bossControllers || (cfg.bossControllers = {});
 	// Earlier Tools layouts cached just the owner ID, without the team.
 	if (cfg.bossController >= 0) {
@@ -23,10 +31,11 @@
 	}
 
 	function ready(meta) {
-		button.enabled = !!meta && meta.bossbool === 1;
+		if (button.IsValid()) button.enabled = !!meta && meta.bossbool === 1;
 	}
 
 	function display(me, team) {
+		if (!button.IsValid()) return;
 		owner = owners[team] === undefined ? -1 : owners[team];
 		button.SetHasClass("Selected", owner === me);
 		if (hovering) show();
@@ -38,8 +47,9 @@
 		var me = Players.GetLocalPlayer();
 		if (!cfg.IsLocalObserver() && Players.GetTeam(me) === data.team) display(me, data.team);
 	});
-	host.stopWatching = cfg.WatchLocalPlayer(function (me, team) {
-		var active = cfg.BindHud(button);
+	stopWatching = cfg.WatchLocalPlayer(function (me, team) {
+		var active = cfg.BindHud(playerBindings);
+		if (!button.IsValid()) return;
 		button.visible = me >= 0;
 		if (!button.visible) return;
 		display(me, team);
@@ -54,7 +64,7 @@
 		$.DispatchEvent("DOTAHideTitleTextTooltip", button);
 	});
 	button.SetPanelEvent("onactivate", function () {
-		if (!button.enabled || !button.visible || cfg.IsLocalObserver()) return;
+		if (!button.IsValid() || !button.enabled || !button.visible || cfg.IsLocalObserver()) return;
 		cfg.CloseAllWindows();
 		GameEvents.SendCustomGameEventToServer("set_boss_controllable", {});
 	});

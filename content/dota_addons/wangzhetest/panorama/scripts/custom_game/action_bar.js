@@ -87,9 +87,19 @@
 		}
 	}
 
+	function usable(slot)
+	{
+		return !!(slot && slot.IsValid() && slot.BindBuild && slot.UpdateBuild && slot.HideBuildTooltip);
+	}
+
+	function slotsReady()
+	{
+		return slots.length === kinds.length && slots.every(usable);
+	}
+
 	function canChoose()
 	{
-		return showing && choosing && !choice.submitted && !cfg.IsLocalObserver() && Game.GameStateIs(PRE_GAME) &&
+		return showing && choosing && !choice.submitted && slotsReady() && !cfg.IsLocalObserver() && Game.GameStateIs(PRE_GAME) &&
 			player === Players.GetLocalPlayer() && ownsBase(base) && Entities.IsStunned(base);
 	}
 
@@ -136,19 +146,22 @@
 		for (var j = 0; j < kinds.length; j++)
 		{
 			var kind = kinds[j];
-			if (!slots[j])
+			if (!slots[j] || !slots[j].IsValid())
 			{
 				var id = "BuildSlot" + kind;
-				var slot = list.GetChildCount() > j ? list.GetChild(j) : null;
+				// Removing a panel shifts every sibling after it. Bind by stable ID.
+				var next = list.GetChildCount() > j ? list.GetChild(j) : null;
+				var slot = list.FindChild(id);
 				if (!slot) slot = $.CreatePanel("Panel", list, id);
 				else if (!slot.BindBuild && slot.RemoveAndDeleteChildren) slot.RemoveAndDeleteChildren();
-				if (!slot) return false;
+				if (!slot || !slot.IsValid()) return false;
+				if (next && next !== slot) list.MoveChildBefore(slot, next);
 				if (!slot.BindBuild) slot.BLoadLayout("file://{resources}/layout/custom_game/action_bar_ability.xml", false, false);
-				if (!slot.BindBuild || !slot.UpdateBuild || !slot.HideBuildTooltip) return false;
+				if (!usable(slot)) return false;
 				slots[j] = slot;
 			}
 			var slotPanel = slots[j];
-			if (!slotPanel.BindBuild) { slots.length = j; return false; }
+			if (!usable(slotPanel)) { slots.length = j; return false; }
 			// Keep the binding on the host even when the child still runs its previous script.
 			slotPanel.buildBinding = [base, seen[kind], choosing, kind, toggle];
 			slotPanel.BindBuild.apply(null, slotPanel.buildBinding);
@@ -176,7 +189,8 @@
 		if (!showing) return;
 		showing = false;
 		root.SetHasClass("RosterActive", false);
-		for (var i = 0; i < slots.length; i++) slots[i].HideBuildTooltip();
+		for (var i = 0; i < slots.length; i++)
+			if (usable(slots[i])) slots[i].HideBuildTooltip();
 	}
 
 	function refresh()
@@ -195,6 +209,12 @@
 		// On reconnect an unlocked base is only a spell bar, never a second prompt.
 		var locked = unit >= 0 && Entities.IsStunned(unit);
 		var prompt = !choice.submitted && locked;
+		// A child layout may reload independently without an ability or cost event.
+		if (!layoutDirty && !slotsReady())
+		{
+			layoutDirty = true;
+			attempts = 0;
+		}
 		if (unit !== base || prompt !== choosing) layoutDirty = true;
 		base = unit;
 		choosing = prompt;

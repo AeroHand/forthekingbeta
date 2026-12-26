@@ -118,6 +118,7 @@
 	stopWatching = cfg.WatchLocalPlayer(function (player) {
 		key = player < 0 ? null : "p_" + player;
 		misses = 0;
+		nextDiscovery = 0;
 		apply(null);
 		bindGold();
 		if (key) apply(CustomNetTables.GetTableValue("player_state", key));
@@ -125,12 +126,17 @@
 	bindings.event("game_rules_state_change", bindGold);
 	// A late inventory rebuild can outlive the initial retry window. Only rediscover
 	// on a local HUD change, at most once per second while the native label is absent.
+	function discoverGold() {
+		goldRetry = undefined;
+		nextDiscovery = Game.GetGameTime() + 1;
+		bindGold();
+	}
 	function checkInventory() {
 		if (!key || goldRetry !== undefined || (nativeGold && nativeGold.IsValid())) return;
-		var now = Game.GetGameTime();
-		if (now < nextDiscovery) return;
-		nextDiscovery = now + 1;
-		bindGold();
+		var delay = nextDiscovery - Game.GetGameTime();
+		// The last event in a burst may be the one that actually created the label.
+		if (delay > 0) goldRetry = $.Schedule(delay, discoverGold);
+		else discoverGold();
 	}
 	bindings.event("dota_player_update_selected_unit", checkInventory);
 	bindings.event("dota_inventory_changed", checkInventory);

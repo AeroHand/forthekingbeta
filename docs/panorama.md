@@ -10,7 +10,7 @@
 
 [商店适配](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/native_shop.js)从当前面板向上寻找 `CustomUIRoot` 和 `Hud`。原生商店与自定义 HUD 位于不同子树，商店打开时给自定义根发布 `WzNativeShopOpen`。水晶窗口由 `WzCrystalShopOpen` 协调，网络统计通过 `WzNetGraph` 让工具栏下移。容器的显隐交给 CSS，避免子脚本写入 `.visible = true` 后覆盖避让规则。
 
-只有识别到原生新手商店及四组军备行时，才用原生商品替代普通对战推荐。商店布局切换或关闭时撤销本插件设置的样式。升级 Dota 后如行结构失配，应先核对 [shops.txt](../game/dota_addons/wangzhetest/scripts/shops.txt) 和实际面板树，保留引擎的购买、搜索和物品提示。不能通过切换玩家的商店偏好解决问题。
+只有识别到原生新手商店及四组军备行时，才用原生商品替代普通对战推荐。商店布局切换、商品行失效或关闭时撤销本插件设置的样式。升级 Dota 后如行结构失配，应先核对 [shops.txt](../game/dota_addons/wangzhetest/scripts/shops.txt) 和实际面板树，保留引擎的购买、搜索和物品提示。不能通过切换玩家的商店偏好解决问题。
 
 水晶商店展开时按实际宽度和 `HUDFlipped` 为聊天留出空间。切换方向、关窗和热载时用 `ClearPropertyFromCode("margin")` 还原复合属性，单独清除左右边距会使聊天停在上次的位置。原生商店没有通用的关闭事件，每 0.2 秒检查一次缓存的面板状态。打开、重建或切换模式时，对晚到的商店根与商品行各尝试定位至多五次，成功即停。
 
@@ -28,6 +28,8 @@
 | 水晶商店 | `crystal_shop/catalog` 与 `stock_<PlayerID>` | 只提交商品名和路线或强化类别。价格、门槛、补货、收入、强化上限归[服务端商店](../game/dota_addons/wangzhetest/scripts/vscripts/crystalshop.lua)判定。 |
 | 开局重选 | 本地拥有并控制的地基和技能 | 只有地基仍在重选状态才显示选择提示。价格表由 KV 派生，仅用于显示。客户端不提交价格。 |
 | 排行与结算 | 个人排名和 `end_screen_player_states` | [旧排名服务](../game/dota_addons/wangzhetest/scripts/vscripts/mode/settlement.lua)关闭时不补造榜单。总积分仅向本人及观战者显示，是否展示积分列由本局数据决定。 |
+
+重选提交前要确认八个槽位仍然可用。子布局单独热载失败时先隐藏整栏，保留本地选择，等待重新绑定。原生余额标签晚于资源面板加载时先有限重试，此后只在本地 HUD 变化时重查。连续的背包和选中事件合并到一次延迟查找，避免漏掉最后一次创建标签的事件。
 
 计分板遮蔽属于显示规则。现有 NetTable 会复制到客户端，不能把隐藏列当作保密措施。涉及真正私有的数据应另行设计服务端协议。
 

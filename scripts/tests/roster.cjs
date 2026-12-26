@@ -85,11 +85,18 @@ function start(options = {}) {
 
   class Panel {
     constructor() { this.ids = {}; this.classes = {}; this.style = {}; this.visible = true; }
+    IsValid() { return !this.invalid; }
     SetHasClass(key, on) { this.classes[key] = on; stats.writes++; }
     SetPanelEvent(name, fn) { this[name] = fn; }
     SetImage(src) { this.src = src; stats.images++; }
     GetChildCount() { return Object.keys(this.ids).length; }
     GetChild(i) { return Object.values(this.ids)[i]; }
+    FindChild(id) { return this.ids[id]; }
+    MoveChildBefore(panel, other) {
+      const entries = Object.entries(this.ids).filter(([, p]) => p !== panel);
+      entries.splice(entries.findIndex(([, p]) => p === other), 0, [panel.id, panel]);
+      this.ids = Object.fromEntries(entries);
+    }
     RemoveAndDeleteChildren() { this.ids = {}; }
     BLoadLayout(url) {
       if (state.missingSlot && url.includes("action_bar_ability")) return false;
@@ -104,7 +111,7 @@ function start(options = {}) {
         GetContextPanel: () => this, Localize: key => key,
         Schedule(delay, fn) { const task = { fn }; timers.add(task); return task; },
         CancelScheduled: task => timers.delete(task),
-        CreatePanel(type, parent, id) { assert.ok(!parent.ids[id]); return parent.ids[id] = new Panel(); },
+        CreatePanel(type, parent, id) { assert.ok(!parent.ids[id]); return parent.ids[id] = Object.assign(new Panel(), { id }); },
         DispatchEvent(event, button, name, unit) { state.tip = name && [name, unit]; },
       });
       this.template.script.runInNewContext({ ...api, $ });
@@ -320,15 +327,53 @@ assert.equal(decisions, 93);
   t.pick("E");
   delete slot.ids.BuildFood;
   slot.reload();
-  t.emit("dota_ability_changed");
+  t.confirm();
+  assert.deepEqual(t.sent, [], "a missing child cannot submit a hidden pick between refreshes");
   t.tick();
-  assert.equal(t.active(), false);
+  assert.equal(t.active(), false, "a child reload must be noticed without an ability event");
   t.tick();
   assert.equal(t.active(), true);
   assert.equal(t.ui.RosterSlots.GetChildCount(), 8);
   assert.equal(t.slot("E"), slot);
   assert.equal(slot.classes.Marked, true);
   assert.equal(Number(slot.ids.BuildFood.text), costs.E3_00.food);
+  t.finish();
+}
+{
+  const t = start();
+  t.pick("E");
+  t.state.missingField = "BuildFood";
+  delete t.slot("E").ids.BuildFood;
+  t.slot("E").reload();
+  for (let i = 0; i < 12 && t.timers.size; i++) t.tick();
+  assert.equal(t.active(), false);
+  assert.equal(t.timers.size, 0, "a damaged child layout has a finite retry budget");
+  t.confirm();
+  assert.deepEqual(t.sent, []);
+  t.state.missingField = null;
+  t.emit("dota_player_update_selected_unit");
+  t.tick();
+  assert.equal(t.active(), true);
+  t.confirm();
+  assert.equal(t.sent[0][1].E, 1);
+  t.finish();
+}
+{
+  const t = start();
+  t.pick("E");
+  const next = t.slot("D");
+  t.slot("E").invalid = true;
+  delete t.ui.RosterSlots.ids.BuildSlotE;
+  t.confirm();
+  assert.deepEqual(t.sent, []);
+  t.tick();
+  assert.equal(t.ui.RosterSlots.GetChildCount(), 8, "a removed slot must not reuse its neighbor");
+  assert.equal(t.ui.RosterSlots.GetChild(2), t.slot("E"));
+  assert.equal(t.ui.RosterSlots.GetChild(3), next);
+  assert.equal(t.slot("E").classes.Marked, true);
+  t.pick("D");
+  t.confirm();
+  assert.equal(t.sent[0][1].E + t.sent[0][1].D, 2);
   t.finish();
 }
 for (const options of [{ phase: PRE + 1 }, { player: -1 }, { player: 15 }, { spectator: true }, { live: true },

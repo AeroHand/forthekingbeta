@@ -203,6 +203,18 @@ function start(layout) {
   category.SetParent(shop);
   t.tick();
   assert.equal(guide.style.visibility, "collapse", "reapply overrides when the shop root itself is replaced");
+  for (const row of basic.children) row.invalid = true;
+  basic.children = [];
+  t.tick();
+  assert.deepEqual(guide.style, {}, "a partial rebuild must restore the guide until the new grid is recognized");
+  [14, 34, 28, 23].forEach(addRow);
+  t.tick();
+  assert.equal(guide.style.visibility, "collapse");
+  assert.equal(basic.GetChild(0).style.visibility, "visible");
+  assert.equal(basic.GetChild(0).FindChild("ShopItemsHeader").text, "#WzOffensePassive");
+  const scans = shop.lookups;
+  for (let i = 0; i < 20; i++) t.tick();
+  assert.equal(shop.lookups, scans, "an intact grid should only check cached panels");
   shop.AddClass("ShopV2");
   t.tick();
   assert.deepEqual(guide.style, {});
@@ -231,6 +243,36 @@ function start(layout) {
   t.change("player_state", "p_0", { gold: 333 });
   assert.equal(t.ui.FallbackGold.visible, false);
   assert.equal(gold.text, "333");
+}
+
+{
+  const t = start("playerstates");
+  t.load("native_portrait");
+  t.load("playerstates");
+  for (let i = 0; i < 12; i++) t.tick();
+  t.event("dota_player_update_selected_unit");
+  t.tick();
+  t.state.time += 0.4;
+  const gold = new Panel("GoldLabel", new Panel("ShopButton", t.hud));
+  gold.text = "111";
+  const scans = t.hud.lookups;
+  for (let i = 0; i < 50; i++) {
+    t.event("dota_inventory_changed");
+    t.change("player_state", "p_0", { gold: 839 + i });
+  }
+  assert.equal(t.hud.lookups, scans, "inventory bursts must not rescan immediately");
+  assert.equal(t.jobs.size, 1, "coalesce throttled inventory events into one trailing lookup");
+  t.state.time += 0.6;
+  t.tick();
+  assert.equal(t.ui.FallbackGold.visible, false);
+  assert.equal(gold.text, "888");
+  assert.equal(t.jobs.size, 0);
+  gold.invalid = true;
+  t.event("dota_inventory_changed");
+  assert.equal(t.jobs.size, 1);
+  t.state.spectator = true;
+  t.event("player_team");
+  assert.equal(t.jobs.size, 0, "role changes cancel the pending lookup");
 }
 
 {
@@ -349,11 +391,18 @@ function start(layout) {
   t.event("updatebosscontrollable", { team: 3, player: 1 });
   t.load("BossControl");
   assert.equal(button.BHasClass("Selected"), true);
+  button.invalid = true;
+  const replacement = t.ui.BossControlButton = new Panel("BossControlButton", button.parent);
+  t.load("BossControl");
+  assert.equal(t.tables.size, 1, "the host must release subscriptions owned by a replaced button");
+  t.change("scoreboard", "meta", { bossbool: 1 });
+  assert.equal(replacement.enabled, true);
+  assert.equal(button.enabled, false, "the old button must not receive new state");
   t.state.spectator = true;
-  button.onactivate();
+  replacement.onactivate();
   assert.equal(t.sent.length, 1);
   t.event("player_team");
-  assert.equal(button.visible, false);
+  assert.equal(replacement.visible, false);
   assert.equal(t.tables.size, 0);
 }
 

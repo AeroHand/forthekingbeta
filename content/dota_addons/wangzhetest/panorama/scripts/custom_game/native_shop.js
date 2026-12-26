@@ -57,6 +57,10 @@
 		overrides.push({ panel: panel, name: name });
 	}
 
+	function detached(item) {
+		return !item.panel.IsValid();
+	}
+
 	function restoreShop() {
 		overrides.forEach(function (item) {
 			if (item.panel.IsValid()) item.panel.ClearPropertyFromCode(item.name);
@@ -154,7 +158,8 @@
 			shop = hud && hud.IsValid() && hud.FindChildTraverse("shop");
 		}
 		var guide = !!(open && shop && shop.IsValid() && shop.BHasClass("NewHeroShop") && !shop.BHasClass("ShopV2"));
-		if (guide !== lastMode) {
+		// The native shop can rebuild just the rows while keeping its root and mode.
+		if (guide !== lastMode || overrides.some(detached) || titles.some(detached)) {
 			lastMode = guide;
 			restoreShop();
 			retries = retryDelay = 0;
