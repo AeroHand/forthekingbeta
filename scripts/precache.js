@@ -1,6 +1,11 @@
 const fs = require("fs");
 const path = require("path");
 
+const checkOnly = process.argv[2] === "--check";
+if (process.argv.length > (checkOnly ? 3 : 2)) {
+  throw new Error("Usage: node scripts/precache.js [--check]");
+}
+
 const repoRoot = path.resolve(__dirname, "..");
 const addonRoot = path.join(repoRoot, "game", "dota_addons", "wangzhetest", "scripts");
 const scanDirs = [path.join(addonRoot, "npc"), path.join(addonRoot, "vscripts")];
@@ -68,8 +73,14 @@ const lua = [
   "",
 ].join("\n");
 
-fs.writeFileSync(outFile, lua, "utf8");
+if (checkOnly) {
+  if (fs.readFileSync(outFile, "utf8").replace(/\r\n/g, "\n") !== lua) {
+    throw new Error("Stale precache_auto_generate.lua. Run node scripts/precache.js after checking source references.");
+  }
+} else {
+  fs.writeFileSync(outFile, lua, "utf8");
+}
 console.log(
-  `Generated ${path.relative(repoRoot, outFile)}: ` +
+  `${checkOnly ? "PASS" : "Generated"} ${path.relative(repoRoot, outFile)}: ` +
     `${found.particle.size} particles, ${found.model.size} models, ${found.soundfile.size} soundfiles`
 );

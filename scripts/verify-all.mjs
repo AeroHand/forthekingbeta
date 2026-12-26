@@ -35,6 +35,7 @@ for (const file of lua) check("luac", "-p", file);
 console.log("PASS Lua syntax:", lua.length, "files");
 check(node, "scripts/verify-doc-budgets.mjs");
 check(node, "scripts/verify-kv-split.mjs");
+check(node, "scripts/precache.js", "--check");
 check("lua", "scripts/verify-gameplay.lua");
 for (const test of [...sources("scripts/tests")].sort()) {
   if (test.endsWith(".lua")) check("lua", test);
