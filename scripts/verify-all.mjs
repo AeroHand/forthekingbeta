@@ -30,6 +30,7 @@ function* sources(dir) {
 }
 
 const node = process.execPath;
+const python = process.platform === "win32" ? "python" : "python3";
 const lua = [...sources("game/dota_addons/wangzhetest/scripts/vscripts")].filter(f => extname(f) === ".lua");
 for (const file of lua) check("luac", "-p", file);
 console.log("PASS Lua syntax:", lua.length, "files");
@@ -41,4 +42,5 @@ for (const test of [...sources("scripts/tests")].sort()) {
   if (test.endsWith(".lua")) check("lua", test);
   if (test.endsWith(".cjs")) check(node, test);
 }
-check(process.platform === "win32" ? "python" : "python3", "scripts/verify-panorama.py", ...extra);
+check(python, "scripts/verify-dota-resources.py", "--self-test");
+check(python, "scripts/verify-panorama.py", ...extra);

@@ -170,15 +170,7 @@ def references():
     return direct, attachments, groups
 
 
-def verify(dota):
-    direct, attachments, groups = references()
-    available = {p.relative_to(ADDON).as_posix().lower() for p in ADDON.rglob("*_c") if p.is_file()}
-    items = None
-    for game in ("core", "dota"):
-        items = index_vpk(dota / "game" / game / "pak01_dir.vpk", available) or items
-    if not items:
-        raise ValueError(f"No {ITEMS} in the VPK directories")
-
+def check_resources(direct, attachments, available, items):
     errors = []
 
     def missing(what, sites):
@@ -195,30 +187,68 @@ def verify(dota):
         if not record:
             missing(f"Unknown ItemDef {item} in {ITEMS}", sites)
             continue
+        # Wearables can declare particle_create alongside their base model.
+        assets = {compiled(p) for p in record["particles"]}
+        effects.update(assets)
         model = compiled(record.get("model_player", ""))
         if model.endswith(".vmdl_c"):
-            assets = [model]
+            assets.add(model)
             modeled += 1
-            models.update(assets)
-        elif record.get("item_slot") == "ambient_effects" and record["particles"]:
-            # Valve provides particle-only cosmetics with no wearable model.
-            assets = [compiled(p) for p in record["particles"]]
-            effects.update(assets)
-        elif "model_player" in record:
-            missing(f"Invalid ItemDef {item} model_player {record['model_player']!r} in {ITEMS}", sites)
-            continue
-        else:
-            missing(f"ItemDef {item} has no model_player or ambient effect in {ITEMS}", sites)
-            continue
-        for asset in assets:
-            if asset not in available:
-                missing(f"Missing ItemDef {item} attachment {asset}", sites)
+            models.add(model)
+        elif record.get("item_slot") != "ambient_effects" or not assets:
+            # Ambient cosmetics can use particles in place of a wearable model.
+            if "model_player" in record:
+                missing(f"Invalid ItemDef {item} model_player {record['model_player']!r} in {ITEMS}", sites)
+            else:
+                missing(f"ItemDef {item} has no model_player or ambient effect in {ITEMS}", sites)
+        for asset in sorted(assets - available):
+            missing(f"Missing ItemDef {item} attachment {asset}", sites)
+    return errors, modeled, models, effects
 
+
+def self_test():
+    items = b'''"items" {
+        "111" {
+            "model_player" "models/test.vmdl"
+            "visuals" {
+                "asset_modifier" { "type" "particle_create" "modifier" "particles/absent.vpcf" }
+                "asset_modifier1" { "modifier" "particles/absent.vpcf" "type" "particle_create" }
+            }
+        }
+        "112" {
+            "item_slot" "ambient_effects"
+            "visuals" {
+                "asset_modifier" { "modifier" "particles/glow.vpcf" "type" "particle_create" }
+            }
+        }
+    }'''
+    attachments = {"111": ["fixture:1"], "112": ["fixture:2"]}
+    available = {"models/test.vmdl_c", "particles/glow.vpcf_c"}
+    errors, *_ = check_resources({}, attachments, available, items)
+    if errors != ["Missing ItemDef 111 attachment particles/absent.vpcf_c at fixture:1"]:
+        raise ValueError(f"Expected a missing particle on a valid model, got {errors}")
+    available.add("particles/absent.vpcf_c")
+    errors, modeled, models, effects = check_resources({}, attachments, available, items)
+    if errors or modeled != 1 or models | effects != available:
+        raise ValueError(f"Unexpected ItemDef result: {errors}, {modeled}, {models}, {effects}")
+
+
+def verify(dota):
+    direct, attachments, groups = references()
+    available = {p.relative_to(ADDON).as_posix().lower() for p in ADDON.rglob("*_c") if p.is_file()}
+    items = None
+    for game in ("core", "dota"):
+        items = index_vpk(dota / "game" / game / "pak01_dir.vpk", available) or items
+    if not items:
+        raise ValueError(f"No {ITEMS} in the VPK directories")
+
+    errors, modeled, models, effects = check_resources(direct, attachments, available, items)
     kinds = Counter(p.rsplit(".", 1)[1] for p in direct)
     print("Direct paths (overlapping):", ", ".join(f"{g} {len(groups[g])}" for g in (*MANIFESTS, "KV/Lua")))
     print(f"Unique direct paths: {len(direct)}", ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
     print(f"ItemDef references: {sum(map(len, attachments.values()))}, unique IDs {len(attachments)}, "
-          f"modeled IDs {modeled}, unique models {len(models)}, ambient particles {len(effects)}")
+          f"modeled IDs {modeled}, unique models {len(models)}, unique particle_create paths {len(effects)}")
+    print(f"Unique assets (direct and ItemDef): {len(direct.keys() | models | effects)}")
     print("Scope excludes computed paths, sound event names and transitive dependencies of compiled files.")
     for error in errors:
         print(f"FAIL {error}", file=sys.stderr)
@@ -227,11 +257,15 @@ def verify(dota):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dota", type=Path, help="path to the dota 2 beta installation")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("dota", type=Path, nargs="?", help="path to the dota 2 beta installation")
+    mode.add_argument("--self-test", action="store_true", help="check the verifier without a Dota installation")
     args = parser.parse_args()
     try:
-        if verify(args.dota):
+        if args.self_test:
+            self_test()
+        elif verify(args.dota):
             sys.exit(1)
     except (OSError, ValueError, struct.error) as exc:
         sys.exit(f"FAIL {exc}")
-    print("PASS Dota resource references")
+    print("PASS Dota resource self-test" if args.self_test else "PASS Dota resource references")
