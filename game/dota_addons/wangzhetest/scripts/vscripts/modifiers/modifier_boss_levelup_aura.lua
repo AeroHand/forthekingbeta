@@ -1,6 +1,8 @@
 -- Pure-Lua replacement for BossLevelup's 1s UpdateModifier polling loop (crystalshop.lua).
 -- Damage and regeneration use modifier properties. Creature health is adjusted by delta on aura events.
 
+local applyHealthBonus = require("systems/health_bonus")
+
 local UNIT_LEVEL_BONUS = {
 	npc_king_left_LC = { dmg = 10, hp = 350, regen = 3.5 },
 	npc_king_right_LC = { dmg = 10, hp = 350, regen = 3.5 },
@@ -188,12 +190,7 @@ function modifier_boss_levelup_aura_buff:_ApplyHealthBonus(newHpBonus)
 	if not IsValidEntity(target) then
 		return
 	end
-	local pct = target:GetHealthPercent()
-	local newBaseMax = math.max(1, target:GetBaseMaxHealth() + delta)
-	local newMax = math.max(1, target:GetMaxHealth() + delta)
-	target:SetBaseMaxHealth(newBaseMax)
-	target:SetMaxHealth(newMax)
-	target:SetHealth(math.max(1, math.floor(newMax * pct * 0.01 + 0.5)))
+	applyHealthBonus(target, delta)
 	self._appliedHpBonus = newHpBonus or 0
 end
 

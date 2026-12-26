@@ -1,13 +1,14 @@
 local targeting = require("abilities/targeting")
 local attackMove = require("systems/attack_move")
+local applyHealthBonus = require("systems/health_bonus")
 local M = {}
 
 function M.FilterTarget(keys)
 	local caster = targeting.resolve(keys, keys.Caster, keys.caster)
 	local target = targeting.resolve(keys, keys.TargetUnit, keys.caster)
-	if target then
+	if IsValidEntity(target) then
 		if target:HasAbility("build_base") or target:HasAbility("kexuanmajia") then
-			if caster then
+			if IsValidEntity(caster) then
 				caster:Interrupt()
 				BTFGeneral:ShowError(caster:GetPlayerOwnerID(),"#CantTarget","General.NoGold")
 			end
@@ -19,22 +20,25 @@ local function applyOwnerAura(keys, aura, buff, rangedOnly)
 	local caster = keys.caster
 	local target = keys.target
 	if keys.Mode == 0 then
+		if not IsValidEntity(caster) then return end
+		local owner = caster:GetPlayerOwnerID()
 		local flags = DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE
 		if rangedOnly then flags = flags + DOTA_UNIT_TARGET_FLAG_RANGED_ONLY end
 		local targets = FindUnitsInRadius(
 			caster:GetTeamNumber(), caster:GetOrigin(), nil, 99999, DOTA_UNIT_TARGET_TEAM_FRIENDLY,
 			DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC, flags, 0, true)
 		for _, unit in pairs(targets) do
-			if unit:GetPlayerOwnerID() == caster:GetPlayerOwnerID() and unit:HasModifier(aura) then
+			if IsValidEntity(unit) and unit:GetPlayerOwnerID() == owner and unit:HasModifier(aura) then
 				unit:RemoveModifierByName(aura)
 			end
 		end
 	elseif keys.Mode == 1 then
+		if not IsValidEntity(target) or not IsValidEntity(caster) or not IsValidEntity(keys.ability) then return end
 		local owner = target:GetPlayerOwnerID()
 		if owner and caster:GetPlayerOwnerID() == owner then
 			keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
 		end
-	elseif keys.Mode == 2 and target:HasModifier(buff) then
+	elseif keys.Mode == 2 and IsValidEntity(target) and target:HasModifier(buff) then
 		target:RemoveModifierByName(buff)
 	end
 end
@@ -44,30 +48,28 @@ function M.item_armament_4(keys)
 end
 
 function M.item_armament_5(keys)
-	local caster = keys.caster
-	local ab = keys.ability
 	local target = keys.target
+	if not IsValidEntity(target) then return end
+	-- 记录实加量。物品出售或合成后，销毁回调不再依赖原物品。
+	local key = "item_armament_5_health"
+	local previous = tonumber(target:GetContext(key)) or 0
 	if keys.Mode == 1 then
-		target:SetModelScale(target:GetModelScale()+0.25)
-		local healthpercent = target:GetHealthPercent()*0.01
-		local health = ab:GetSpecialValueFor("health")
-		target:SetBaseMaxHealth(target:GetBaseMaxHealth()+ab:GetSpecialValueFor("health"))
-		target:SetMaxHealth(target:GetMaxHealth()+ab:GetSpecialValueFor("health"))
-		target:SetHealth(target:GetMaxHealth()*healthpercent)
-		target:SetContextNum("item_armament_5_health", health, 0)
-	end
-	if keys.Mode == 2 then
-		target:SetModelScale(target:GetModelScale()-0.25)
-		local healthpercent = target:GetHealthPercent()*0.01
-		local health = target:GetContext("item_armament_5_health")
-		target:SetBaseMaxHealth(target:GetBaseMaxHealth()-health)
-		target:SetMaxHealth(target:GetMaxHealth()-health)
-		target:SetHealth(target:GetMaxHealth()*healthpercent)
+		if previous > 0 or not IsValidEntity(keys.ability) or not target:IsAlive() then return end
+		local health = keys.ability:GetSpecialValueFor("health")
+		if not health or health <= 0 then return end
+		target:SetContextNum(key, health, 0)
+		target:SetModelScale(target:GetModelScale() + 0.25)
+		applyHealthBonus(target, health)
+	elseif keys.Mode == 2 and previous > 0 then
+		target:SetContextNum(key, 0, 0)
+		target:SetModelScale(target:GetModelScale() - 0.25)
+		applyHealthBonus(target, -previous)
 	end
 end
 
 function M.item_armament_10(keys)
 	local target = keys.target
+	if not IsValidEntity(target) then return end
 	target:StopSound("Hero_Alchemist.AcidSpray")
 end
 
@@ -115,6 +117,7 @@ end
 
 function M.item_armament_20(keys)
 	local target = keys.target
+	if not IsValidEntity(target) then return end
 	target:StopSound("Hero_Phoenix.SunRay.Loop")
 end
 
@@ -136,6 +139,7 @@ end
 
 function M.item_armament_31(keys)
 	local target = keys.target
+	if not IsValidEntity(target) then return end
 	target:StopSound("Hero_Juggernaut.BladeFuryStart")
 end
 
@@ -144,24 +148,23 @@ function M.item_armament_33(keys)
 end
 
 function M.item_armament_34(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	local target = keys.target
+	local caster, ab, target = keys.caster, keys.ability, keys.target
+	if not IsValidEntity(caster) or not IsValidEntity(ab) or not IsValidEntity(target) then return end
 	local bounty = target:GetGoldBounty() + ab:GetSpecialValueFor("extra_gold")
 	if target:GetHealth() < ab:GetSpecialValueFor("health_value") then
 		target:SetMaximumGoldBounty(bounty)
 		target:SetMinimumGoldBounty(bounty)
 		local particleId = ParticleManager:CreateParticle("particles/items2_fx/hand_of_midas.vpcf", PATTACH_CUSTOMORIGIN_FOLLOW, target)
 		ParticleManager:SetParticleControlEnt(particleId, 1, caster, PATTACH_POINT_FOLLOW, "attach_hitloc",caster:GetOrigin(), true)
+		ParticleManager:ReleaseParticleIndex(particleId)
 		target:EmitSound("DOTA_Item.Hand_Of_Midas")
 		target:Kill(ab,caster)
 	end
 end
 
 function M.item_armament_35(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	local target = keys.target
+	local ab, target = keys.ability, keys.target
+	if not IsValidEntity(ab) or not IsValidEntity(target) then return end
 	local mana = ab:GetSpecialValueFor("mana")
 
 	for i=0, target:GetAbilityCount() - 1, 1 do
@@ -171,13 +174,12 @@ function M.item_armament_35(keys)
 			current_ability:EndCooldown()
 		end
 	end
-    target:SetMana(mana)
+	target:SetMana(mana)
 end
 
 function M.item_armament_37(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	local target = keys.target
+	local caster, ab, target = keys.caster, keys.ability, keys.target
+	if not IsValidEntity(caster) or not IsValidEntity(ab) or not IsValidEntity(target) then return end
 	target:SetMana(0)
 	target:Purge(true, false, false, false, false)
 	if HasLabel(target,"SummonUnit") then
