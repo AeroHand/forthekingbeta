@@ -205,12 +205,14 @@ assert(not issue(17, axe.index) and PlayerS[1].Lumber == 299 and not saleThink)
 PlayerS[1].Lumber = 600
 assert(issue(17, axe.index, nil, 0, false), "right-click sale has no unit in the live order")
 assert(not issue(17, axe.index) and PlayerS[1].Lumber == 300, "only one reservation per item")
+assert(not issue(16, 23058) and not issue(16, 23059), "cannot consume the reserved component in an upgrade")
 paused = true
 assert(saleThink() and PlayerS[1].Lumber == 300)
 paused = false
 alice:SwapItems(1, 3)
 settleSale()
 assert(PlayerS[1].Lumber == 600, "engine declined the sale, release crystals even if the item moved")
+assert(issue(16, 23058), "declined sale must release item for combination")
 assert(issue(17, axe.index))
 alice:RemoveItem(axe)
 settleSale()
@@ -240,6 +242,11 @@ alice.slots = {}
 -- 引擎拒售后，复核时权杖可能已切换施法阶段并替换了实体。
 PlayerS[1].Lumber = 600
 local staff = alice:give(4, "item_armament_39")
+-- 脚本重载前的布尔标记仍由旧回调释放。不能换走被它核验的原物品。
+staff._salePending = true
+spells.item_armament_39({caster = alice, target = a, ability = staff})
+assert(alice.slots[4] == staff and IsValidEntity(staff))
+staff._salePending = nil
 assert(issue(17, staff.index))
 spells.item_armament_39({caster = alice, target = a, ability = staff})
 assert(alice.slots[4].name == "item_armament_40" and not IsValidEntity(staff))

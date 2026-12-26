@@ -107,6 +107,15 @@ begin(upgrade.UpTechStart, denied.ability)
 assert(gold == 5100 and caster.stops == 2 and not caster._upgradeCost, "100 gold wave income hid a fresh payment")
 
 reset()
+player.Lumber = 40
+local old = ability("Up_Food1", 30, 60)
+old._upgradeRefusal = {pid = 0, time = 99, balance = 5000}
+upgrade.UpFoodStart({caster = caster, ability = old})
+assert(gold == 5000 and caster.stops == 0, "replaying a pre-reload refusal credited another refund")
+begin(upgrade.UpFoodStart, old)
+assert(gold == 5000 and caster.stops == 1)
+
+reset()
 player.Lumber = 0
 begin(upgrade.UpFoodStart, ability("Up_Food2", 65, 130), upgrade.cancelUpgrade)
 assert(caster.stops == 1 and lastMessage == "#NeedTechLevel1" and gold == 5000)

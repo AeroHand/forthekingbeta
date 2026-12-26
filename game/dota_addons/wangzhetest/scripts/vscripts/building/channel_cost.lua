@@ -34,9 +34,10 @@ function Channel.start(keys, kind, validate)
 	local pid = caster:GetPlayerOwnerID()
 	-- 这里的扣金升级在 OnSpellStart 前已进入冷却，退款会清除冷却。
 	-- 重放不会重新启动冷却，同帧收入也不会影响真正的再次施法。
-	if ability._upgradeRefunded then
+	if ability._upgradeRefunded or ability._upgradeRefusal then
 		if ability:IsCooldownReady() then return end
 		ability._upgradeRefunded = nil
+		ability._upgradeRefusal = nil -- 热载前已结算的拒付记录
 	end
 	local pending = caster._upgradeCost
 	if pending then

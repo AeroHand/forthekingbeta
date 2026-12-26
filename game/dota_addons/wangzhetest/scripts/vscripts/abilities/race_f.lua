@@ -366,7 +366,13 @@ function M.jn_F9_10(keys)
 		local receiver = mode == 3 and keys.attacker or keys.unit
 		if mode == 1 or not IsValidEntity(receiver) then return end
 		local aura = receiver:FindModifierByName(multicastAura)
-		ab = aura and aura:GetAbility()
+		if not aura then return end
+		ab = aura:GetAbility()
+		-- 交接的首帧，光环已有新施法者，技能句柄可能晚一帧才同步。
+		if not IsValidEntity(ab) then
+			local owner = aura:GetCaster()
+			if IsValidEntity(owner) then ab = owner:FindAbilityByName("jn_F9_10") end
+		end
 		if not IsValidEntity(ab) then return end
 	end
 	if mode == 3 then

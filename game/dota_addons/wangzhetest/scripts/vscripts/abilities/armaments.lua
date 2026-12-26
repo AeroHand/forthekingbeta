@@ -172,6 +172,8 @@ end
 -- 只切换实际施法的那件权杖。先建新物品，再取出旧物品，保留购买时间与快捷键槽。
 local function changeStaff(caster, item, expected, name)
 	if not IsValidEntity(caster) or not IsValidEntity(item) or item:GetName() ~= expected then return end
+	-- 热载前若只记录了布尔值，旧结算回调仍须核对原实体。
+	if item._salePending == true then return end
 	local slot = item:GetItemSlot()
 	if slot < 0 or slot > 5 or caster:GetItemInSlot(slot) ~= item then return end
 	local nextItem = CreateItem(name, caster, item:GetPurchaser() or caster)

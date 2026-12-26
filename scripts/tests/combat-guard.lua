@@ -432,6 +432,17 @@ local function multicast()
     caster.aura = {GetAbility = function() return passive end}
     jn_F9_10({Mode = 3, attacker = caster, ability = stale})
     assert(caster.mana == 1, "the surviving donor should still grant mana")
+    -- 7052 实测在交接首帧，原生光环的施法者已切换，关联技能仍为空。
+    local nextDonor = {ability = passive}
+    function nextDonor:FindAbilityByName(name) assert(name == "jn_F9_10"); return self.ability end
+    caster.aura = {GetCaster = function() return nextDonor end, GetAbility = function() return nil end}
+    caster.mana = 0
+    jn_F9_10({Mode = 3, attacker = caster})
+    assert(caster.mana == 1, "lost mana during the first frame of aura handoff")
+    caster.mana, nextDonor.removed = 0, true
+    jn_F9_10({Mode = 3, attacker = caster})
+    assert(caster.mana == 0, "removed donor still granted mana")
+    nextDonor.removed = false
     local function cast(mode, roll1, roll2, total, lost, source)
         local game, rolls, released, created = clock(), {roll1, roll2}, {}, 0
         fire.hits, target.king = 0, mode == 2
