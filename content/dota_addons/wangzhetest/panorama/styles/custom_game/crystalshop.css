@@ -11,7 +11,8 @@
 	horizontal-align: right;
 	vertical-align: bottom;
 	margin-right: 8px;
-	margin-bottom: 206px;
+	/* Ledger offset + height + a 3px seam for independent Panorama pixel rounding. */
+	margin-bottom: 209px;
 }
 
 .HUDFlipped #CrystalShopPanel
@@ -28,7 +29,6 @@
 
 #CrystalShop_Button
 {
-	width: 220px;
 	height: 44px;
 	flow-children: right;
 	padding: 0px 10px;
@@ -42,6 +42,8 @@
 	transition-property: brightness, border;
 	transition-duration: 0.1s;
 }
+
+.AspectRatio4x3 #CrystalShop_Button { padding: 0px 6px; }
 
 .HUDFlipped #CrystalShop_Button
 {

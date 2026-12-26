@@ -6,7 +6,6 @@
 
 #ResourceDock
 {
-	width: 220px;
 	height: 152px;
 	flow-children: down;
 	align: right bottom;
@@ -116,6 +115,8 @@
 	transition-duration: 0.12s;
 }
 
+.AspectRatio4x3 .Resource { padding: 0px 5px 0px 1px; }
+.AspectRatio4x3 #CommanderRankWrap { padding: 0px 6px; }
 .HUDFlipped .Resource { tooltip-position: right left top; }
 
 .Resource:hover,

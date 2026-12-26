@@ -112,7 +112,7 @@
 				</Panel>
 				<Label id="ShopWaiting" text="#WzShopWaiting" />
 			</Panel>
-			<Button id="CrystalShop_Button">
+			<Button id="CrystalShop_Button" class="WzResourceColumn">
 				<Image class="ShopEmblem" hittest="false" src="file://{images}/custom_game/regalia/crystal.png" />
 				<Panel class="ShopLaunchTitle" hittest="false"><Label class="ShopLaunchLabel" hittest="false" text="#WzCrystalShop" /></Panel>
 				<Panel class="ShopLaunchKey" hittest="false"><Label hittest="false" text="K" /></Panel>

@@ -189,6 +189,10 @@
 	transition-duration: 0.1s;
 }
 
+/* The launcher sits flush with the ledger. At 4:3 the native portrait starts 227px from the edge. */
+.WzResourceColumn { width: 220px; }
+.AspectRatio4x3 .WzResourceColumn { width: 208px; }
+
 .WzTextGold { color: wzGold; }
 .WzTextPrimary { color: wzText; }
 .WzTextMuted { color: #8a9ca3; }

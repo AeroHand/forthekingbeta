@@ -47,4 +47,6 @@
 
 原生资源用已核实的 `s2r://` 路径。新增图像的可编辑来源放在 [regalia](../content/dota_addons/wangzhetest/panorama/images/custom_game/regalia/)，通过 `file://{images}/custom_game/regalia/…` 引用。图标保留透明通道，文字由本地化文件提供。自定义新词使用 `Wz` 前缀，避免与旧的资源语言包同名。两侧面板响应 `HUDFlipped`，布局按父面板的逻辑尺寸计算，测量时用 `actuallayoutwidth / actualuiscale_x` 换算。
 
+商店入口和资源栏共用 `WzResourceColumn`。在 4∶3 下用较窄的列宽避开原生头像和物品栏。两者由不同布局定位，入口的底边距要加上资源栏的底边距、高度及少量像素取整余量。改动后分别测量左右翻转下 `ResourceDock`、`CrystalShop_Button` 与原生 `center_with_stats` 的边界。
+
 强化光环的修饰器从 `images/spellicons/custom/bosslevelup.png` 解析图标。替换 `regalia/crown.png` 时同步更新此副本，两个路径都需要独立的编译纹理。

@@ -11,7 +11,7 @@
 	</scripts>
 	<Panel class="PlayerStatesPanel" hittest="false">
 		<Image id="WzFoundation" src="file://{images}/custom_game/regalia/foundation.png" visibility="collapse" hittest="false" />
-		<Panel id="ResourceDock" hittest="false">
+		<Panel id="ResourceDock" class="WzResourceColumn" hittest="false">
 			<Panel id="CommanderRankWrap" hittestchildren="false">
 				<Label id="LevelNumber" />
 				<Label id="RankingAppellation" />
