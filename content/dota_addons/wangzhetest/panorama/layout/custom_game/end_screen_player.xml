@@ -2,28 +2,44 @@
 	<styles>
 		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
 		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
+		<include src="file://{resources}/styles/custom_game/board_shared.css" />
 		<include src="file://{resources}/styles/custom_game/end_screen.css" />
 	</styles>
-	<scripts />
-	<!-- Keep exact child order (0..11) for end_screen.js GetChild() indexing -->
-	<Panel class="Playerinfo">
-		<Image class="PlayerMVPInfo" />
-		<Panel class="PlayerAvatarImageAndName">
-			<DOTAAvatarImage class="AvatarImage" />
-			<Panel class="PlayerNameAndAppellation">
-				<Label class="Name" />
-				<Label class="Appellation" />
+	<Panel class="BoardRow ResultRow">
+		<Panel id="BoardIdentity" hittestchildren="false">
+			<Panel class="BoardPortrait">
+				<Image class="BoardAvatarFallback" src="s2r://panorama/images/control_icons/24px/profile.vsvg" />
+				<DOTAHeroImage id="CommanderImage" heroimagestyle="icon" visibility="collapse" />
+				<DOTAAvatarImage id="BoardAvatar" nocompendiumborder="true" />
+			</Panel>
+			<Panel class="BoardNames">
+				<Label id="BoardName" />
+				<Label id="BoardTitle" />
 			</Panel>
 		</Panel>
-		<Label class="PlayerDamageToKing" />
-		<Label class="PlayerBreakGold" />
-		<Label class="PlayerKillCount" />
-		<Label class="PlayerScore" />
-		<Label class="PlayerGold" />
-		<Label class="PlayerLumber" />
-		<Label class="PlayerIncome" />
-		<Label class="PlayerArmaments" />
-		<Image class="PlayerMVP" />
-		<Label class="PlayerMMR" />
+		<Panel class="ResultKing">
+			<Label id="KingShare" class="BoardStat" />
+			<Panel id="DamageTrack">
+				<Panel id="DamageFill" />
+			</Panel>
+		</Panel>
+		<Label id="BreakReward" class="BoardStat ResultBreak" />
+		<Label id="Kills" class="BoardStat ResultKills" />
+		<Label id="Troops" class="BoardStat BoardScore" />
+		<Label id="TotalGold" class="BoardStat ResultGold" />
+		<Label id="Crystals" class="BoardStat ResultCrystal" />
+		<Label id="BonusIncome" class="BoardStat BoardIncome" />
+		<Label id="Armaments" class="BoardStat BoardGear" />
+		<Panel class="ResultRating">
+			<Panel id="Stars">
+				<Image id="Star1" class="RatingStar" src="s2r://panorama/images/control_icons/24px/star.vsvg" />
+				<Image id="Star2" class="RatingStar" src="s2r://panorama/images/control_icons/24px/star.vsvg" />
+				<Image id="Star3" class="RatingStar" src="s2r://panorama/images/control_icons/24px/star.vsvg" />
+				<Image id="Star4" class="RatingStar" src="s2r://panorama/images/control_icons/24px/star.vsvg" />
+				<Image id="Star5" class="RatingStar" src="s2r://panorama/images/control_icons/24px/star.vsvg" />
+			</Panel>
+			<Label id="MVP" text="MVP" />
+		</Panel>
+		<Label id="MatchPoints" class="BoardStat ResultPoints" />
 	</Panel>
 </root>

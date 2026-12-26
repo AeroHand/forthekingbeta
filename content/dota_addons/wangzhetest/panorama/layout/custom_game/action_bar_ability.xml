@@ -2,38 +2,32 @@
 	<styles>
 		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
 		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
-		<include src="file://{resources}/styles/custom_game/action_bar.css" />
 		<include src="file://{resources}/styles/custom_game/ability_shared.css" />
 	</styles>
 	<scripts>
 		<include src="file://{resources}/scripts/custom_game/action_bar_ability.js" />
 	</scripts>
-	<Panel class="AbilityPanel">
-		<Panel id="ButtonAndLevel">
-			<Panel id="UpgradeBorder">
-				<Panel id="AbilityStatusBorder">
-					<Button id="AbilityButton"
-						onmouseover="AbilityShowTooltip()"
-						onmouseout="AbilityHideTooltip()"
-						onactivate="ActivateAbility()"
-						ondblclick="DoubleClickAbility()"
-						oncontextmenu="RightClickAbility()">
-						<Image id="X_Ability" src="file://{images}/custom_game/X_ability.png" hittest="false" />
-						<DOTAAbilityImage id="AbilityImage" />
-						<Panel id="Cooldown" hittest="false">
-							<Panel id="CooldownOverlay" hittest="false" />
-							<Label id="CooldownTimer" hittest="false" />
-						</Panel>
-						<Panel id="ActiveAbility" hittest="false" />
-						<Label id="GoldCost" hittest="false" />
-						<Label id="ManaCost" hittest="false" />
-					</Button>
+	<Panel class="WzBuildSlot" hittest="false">
+		<Button id="BuildButton" hittestchildren="false">
+			<Panel id="BuildFrame" class="WzSlotFrame">
+				<Image id="BuildImage" />
+				<Image class="BuildBevel" src="s2r://panorama/images/hud/reborn/ability_bevel_psd.vtex" />
+				<Panel id="BuildCooldown">
+					<Panel id="BuildCooldownFill" />
+					<Label id="BuildCooldownTime" />
+				</Panel>
+				<Image id="BuildActive" src="s2r://panorama/images/hud/reborn/active_ability_border_psd.vtex" />
+				<Label id="BuildHotkey" />
+				<Panel id="BuildMarked">
+					<Image src="s2r://panorama/images/control_icons/24px/reroll.vsvg" />
 				</Panel>
 			</Panel>
-			<Panel hittest="false" id="AbilityLevelContainer" />
-		</Panel>
-		<Panel id="Hotkey" hittest="false">
-			<Label id="HotkeyText" hittest="false" />
-		</Panel>
+			<Panel id="BuildCost">
+				<Image class="BuildCoin" src="s2r://panorama/images/hud/reborn/gold_small_psd.vtex" />
+				<Label id="BuildGold" />
+				<Image class="BuildFoodIcon" src="file://{images}/custom_game/regalia/food.png" />
+				<Label id="BuildFood" />
+			</Panel>
+		</Button>
 	</Panel>
 </root>

@@ -7,22 +7,28 @@
 	<scripts>
 		<include src="file://{resources}/scripts/custom_game/action_bar.js" />
 	</scripts>
-	<Panel class="AbilityOverlayRoot WzPanel" hittest="false">
-		<Panel id="Enter">
-			<Button id="EnterInset" class="WzSlotFrame" onactivate="Enter_active(Players.GetLocalPlayer())" />
-			<Label id="EnterTime" text="80" />
-		</Panel>
-		<Panel id="ability">
-			<Panel id="ability_list" class="WzInset" />
-			<Panel id="reroll">
-				<Button id="X1" class="X" onactivate="X_active(Players.GetLocalPlayer(),1)" />
-				<Button id="X2" class="X" onactivate="X_active(Players.GetLocalPlayer(),2)" />
-				<Button id="X3" class="X" onactivate="X_active(Players.GetLocalPlayer(),3)" />
-				<Button id="X4" class="X" onactivate="X_active(Players.GetLocalPlayer(),4)" />
-				<Button id="X5" class="X" onactivate="X_active(Players.GetLocalPlayer(),5)" />
-				<Button id="X6" class="X" onactivate="X_active(Players.GetLocalPlayer(),6)" />
-				<Button id="X7" class="X" onactivate="X_active(Players.GetLocalPlayer(),7)" />
-				<Button id="X8" class="X" onactivate="X_active(Players.GetLocalPlayer(),8)" />
+	<Panel class="WzRosterRoot" hittest="false">
+		<Panel id="RosterSurface" class="WzRoster WzPanel" hittest="false">
+			<Panel id="RosterHeading" class="WzHeader" hittest="false" hittestchildren="false">
+				<Image class="RosterMark" src="s2r://panorama/images/control_icons/24px/reroll.vsvg" />
+				<Label id="RosterTitle" text="#WzRosterTitle" />
+				<Label id="RosterHint" text="#WzRosterHint" />
+				<Label id="RosterCount" />
+			</Panel>
+			<Panel id="RosterBody" hittest="false">
+				<Panel id="RosterSlots" class="WzInset" hittest="false" />
+				<Panel id="RosterActions" hittest="false">
+					<Panel id="RosterClock" hittest="false" hittestchildren="false">
+						<Image class="RosterMark" src="s2r://panorama/images/control_icons/24px/timer.vsvg" />
+						<Label id="RosterTime" />
+					</Panel>
+					<Button id="RosterConfirm" class="WzButtonGold" hittestchildren="false">
+						<Panel id="ConfirmContents">
+							<Image id="ConfirmMark" src="s2r://panorama/images/control_icons/24px/check.vsvg" />
+							<Label id="ConfirmText" text="#WzRosterKeep" />
+						</Panel>
+					</Button>
+				</Panel>
 			</Panel>
 		</Panel>
 	</Panel>

@@ -7,48 +7,39 @@
 	<scripts>
 		<include src="file://{resources}/scripts/custom_game/custom_loading_screen.js" />
 	</scripts>
-	<Panel class="GameLoadingRoot">
-		<Panel id="seq">
-			<Image id="seq_bg" src="file://{images}/custom_game/loading_screen/loading_seq_bg.png" />
-			<Image id="seq_commanders" src="file://{images}/custom_game/loading_screen/loading_seq_commanders.png" />
-			<Image id="seq_creeps" src="file://{images}/custom_game/loading_screen/loading_seq_creeps.png" />
-			<Panel id="LoadingVignette" hittest="false" />
-		</Panel>
-
-		<Panel id="AnouncePanel" class="WzPanel">
-			<Panel class="WzHeader">
-				<Label id="AnnounceTitle" class="WzHeaderTitle" text="#addon_game_announcement" />
-			</Panel>
-			<Panel class="AnnounceBody">
-				<Label id="AnnounceLine1" class="AnnounceText" text="#addon_game_announcement_content_1" />
-				<Label id="AnnounceLine2" class="AnnounceText" text="#addon_game_announcement_content_2" />
+	<Panel class="GameLoadingRoot" hittest="false">
+		<Panel id="Landscape">
+			<Panel id="LoadingArt">
+				<Panel class="LandscapeEdge" />
 			</Panel>
 		</Panel>
-
-		<Panel id="TitlePanel">
-			<Label id="GameTitle" text="#addon_game_name" />
-			<Panel class="WzDivider TitleDivider" />
-			<Label id="WebAndEmile" text="E-mail: zhuzes@gmail.com  |  http://www.dota2rpg.com" />
+		<Panel class="LoadingVignette" />
+		<Panel class="LoadingTitle">
+			<Label id="GameTitle" class="TitleFont" text="#addon_game_name" />
+			<Panel class="LoadingRule" />
+			<Label id="LoadGoal" text="#WzLoadGoal" />
 		</Panel>
-
-		<Panel id="TipPanel" class="WzPanelSubtle" hittest="false">
-			<Label id="Tip" text="" hittest="false" />
+		<Panel id="FieldGuide">
+			<Label class="GuideTitle" text="#WzLoadHint" />
+			<Label id="Tip" />
+			<Label class="GuideLine" text="#WzLoadBuild" />
+			<Label class="GuideLine" text="#WzLoadIncome" />
+			<Panel class="QuickKeys">
+				<Label class="KeyCap" text="J" />
+				<Label class="Shortcut" text="#WzKeyHintJ" />
+				<Label class="KeyCap" text="K" />
+				<Label class="Shortcut" text="#WzKeyHintK" />
+			</Panel>
 		</Panel>
-
-		<Panel id="Developers" class="WzPanel">
-			<Label class="DevRoleLabel" text="#Creator" />
-			<Panel id="Creator" class="column">
-				<DOTAAvatarImage class="avatar" steamid="76561198078603652" />
-				<DOTAAvatarImage class="avatar" steamid="76561198064763681" />
-				<DOTAAvatarImage class="avatar" steamid="76561198047021815" />
-				<DOTAAvatarImage class="avatar" steamid="76561198098649665" />
-				<DOTAAvatarImage class="avatar" steamid="76561198072158954" />
-			</Panel>
-			<Panel class="WzDivider DevDivider" />
-			<Label class="DevRoleLabel" text="#Mapper" />
-			<Panel id="Mapper" class="column">
-				<DOTAAvatarImage class="avatar" steamid="76561198132023205" />
-			</Panel>
+		<Panel id="Developers">
+			<Label class="DevRole" text="#Creator" />
+			<DOTAAvatarImage class="Avatar" steamid="76561198078603652" />
+			<DOTAAvatarImage class="Avatar" steamid="76561198064763681" />
+			<DOTAAvatarImage class="Avatar" steamid="76561198047021815" />
+			<DOTAAvatarImage class="Avatar" steamid="76561198098649665" />
+			<DOTAAvatarImage class="Avatar" steamid="76561198072158954" />
+			<Label class="DevRole" text="#Mapper" />
+			<DOTAAvatarImage class="Avatar" steamid="76561198132023205" />
 		</Panel>
 	</Panel>
 </root>

@@ -1,54 +1,44 @@
 "use strict";
 
-var PlayerPanels = [];
-
-function OpenRankboard()
-{
-	$.GetContextPanel().SetHasClass("show_rank_board", true);
-	$("#PlayersRank").SetFocus();
-	RefreshRankboard();
-}
-
-function CloseRankboard()
-{
-	$.GetContextPanel().SetHasClass("show_rank_board", false);
-}
-
-function OnClickRankboardButton()
-{
-	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.ToggleWindow === "function")
-	{
-		cfg.ToggleWindow("rank_board", OpenRankboard, CloseRankboard);
-	}
-	else if ($.GetContextPanel().BHasClass("show_rank_board"))
-	{
-		CloseRankboard();
-	}
-	else
-	{
-		OpenRankboard();
-	}
-}
-
-function RefreshRankboard()
-{
-	// $.AsyncWebRequest was removed in modern Dota 2 Panorama and the legacy dota2rpg.com endpoint is offline.
-	return;
-}
-
 (function()
 {
-	for (var i = 0; i < 50; i++)
+	var personal = $("#PersonalRank");
+	var place = $("#LadderPlace");
+	var points = $("#LadderPoints");
+	var score = $("#LadderValue");
+	var setPlayer = BindBoardPlayer(personal);
+	var pid;
+
+	// Global ladder HTTP is disabled. The only possible live rank is the local
+	// player's server-issued value; a zero default does not represent a placing.
+	function update(data)
 	{
-		var PlayerPanel = $.CreatePanel("Panel", $("#PlayersRank"), "top_" + (i + 1));
-		PlayerPanel.BLoadLayoutSnippet("PlayerRank");
-		PlayerPanels.push(PlayerPanel);
+		var rank = data && Number(data.ranking_rank);
+		var hasRank = rank > 0 && !Players.IsSpectator(pid);
+		personal.visible = hasRank;
+		if (!hasRank) return;
+		personal.SetHasClass("Podium", rank <= 3);
+		place.text = rank;
+		points.visible = data.ranking_score != null;
+		if (data.ranking_score != null) score.text = data.ranking_score;
+		setPlayer(pid, data.ranking_level, data.ranking_appellation);
 	}
-	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.RegisterWindow === "function")
+
+	function readSnapshot()
 	{
-		cfg.RegisterWindow("rank_board", OpenRankboard, CloseRankboard);
+		pid = Players.GetLocalPlayer();
+		update(CustomNetTables.GetTableValue("player_state", "p_" + pid));
 	}
-	RefreshRankboard();
+
+	function changed(tableName, key, data)
+	{
+		if (key === "p_" + pid) update(data);
+	}
+
+	$("#OpenPlayerStats").SetPanelEvent("onactivate", function()
+	{
+		GameUI.CustomUIConfig().OpenWindow("flyout_scoreboard");
+	});
+	RegisterBoardWindow("rank_board", $("#RankboardButton"), $("#Rankboard"),
+		$("#RankClose"), "player_state", readSnapshot, changed);
 })();

@@ -1,59 +1,75 @@
-var RoundProgressBarPanel;
-var g_RoundNumber = 0;
-var g_RoundStartTime = 0;
-var g_RoundPeriod = 38;
-var g_TimerScheduled = false;
+"use strict";
 
-function ApplyRoundState(data)
-{
-	if (!data) return;
-	g_RoundNumber = data.round || 0;
-	g_RoundStartTime = data.start_time || 0;
-	g_RoundPeriod = data.period || 38;
-	$("#RoundNumber").text = g_RoundNumber;
-	RenderRoundProgress();
-}
-
-function RenderRoundProgress()
-{
-	if (!RoundProgressBarPanel) return;
-	var elapsed = Math.max(0, Game.GetGameTime() - g_RoundStartTime);
-	var period = g_RoundPeriod > 0 ? g_RoundPeriod : 38;
-	var clamped = Math.min(elapsed, period);
-	var percent = clamped / period;
-	$("#RoundProgressBarTime").text = $.Localize("#QuestTimer") + Math.floor(clamped) + "/" + period;
-	RoundProgressBarPanel.style.width = (percent * 100) + "%";
-	RoundProgressBarPanel.style.backgroundSize = (percent <= 0 ? "100% 100%" : (1 / percent) * 100 + "% 100%");
-	$("#RoundProgressBar").SetHasClass("full", percent >= 0.99);
-}
-
-function TickRoundProgress()
-{
-	RenderRoundProgress();
-	$.Schedule(0.2, TickRoundProgress);
-}
-
-function OnRoundStateChanged(tableName, key, data)
-{
-	if (key === "current")
-	{
-		ApplyRoundState(data);
+(function () {
+	var clock = $("#WaveClock");
+	var number = $("#RoundNumber");
+	var digits = $("#RoundProgressBarTime");
+	var progress = $("#RoundProgressBarOverlay");
+	var state, task, last, fraction;
+	var phase = $("#Round");
+	var pregame = DOTA_GameState.DOTA_GAMERULES_STATE_PRE_GAME;
+	function prepare() {
+		task = undefined;
+		if (state || !Game.GameStateIs(pregame)) return;
+		if (last === undefined) {
+			phase.text = $.Localize("#WzPrepare");
+			number.visible = false;
+		}
+		var remaining = Math.ceil(Math.max(0, -Game.GetDOTATime(false, true)));
+		if (last !== remaining) display(remaining);
+		task = $.Schedule(0.25, prepare);
 	}
-}
 
-(function()
-{
-	RoundProgressBarPanel = $("#RoundProgressBarOverlay");
-	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));
-	var initial = CustomNetTables.GetTableValue("round_state", "current");
-	if (initial)
-	{
-		ApplyRoundState(initial);
+	function display(remaining) {
+		digits.text = Math.floor(remaining / 60) + ":" + ("0" + (remaining % 60)).slice(-2);
+		clock.SetHasClass("Urgent", remaining <= 5);
+		last = remaining;
 	}
-	CustomNetTables.SubscribeNetTableListener("round_state", OnRoundStateChanged);
-	if (!g_TimerScheduled)
-	{
-		g_TimerScheduled = true;
-		TickRoundProgress();
+
+	function tick() {
+		task = undefined;
+		if (!state || Game.GetState() >= DOTA_GameState.DOTA_GAMERULES_STATE_POST_GAME) return;
+		var elapsed = Math.min(state.period, Math.max(0, Game.GetGameTime() - state.start_time));
+		var remaining = Math.ceil(state.period - elapsed);
+		if (last !== remaining) display(remaining);
+		var width = (elapsed * 100 / state.period).toFixed(1);
+		if (fraction !== width) {
+			progress.style.width = width + "%";
+			fraction = width;
+		}
+		if (remaining > 0) task = $.Schedule(0.2, tick);
 	}
+
+	function apply(data) {
+		if (!data || !(data.period > 0)) return;
+		if (!state) {
+			phase.text = $.Localize("#Round");
+			number.visible = true;
+		}
+		state = data;
+		number.text = data.round;
+		if (task !== undefined) $.CancelScheduled(task);
+		tick();
+	}
+
+	clock.SetPanelEvent("onmouseover", function () {
+		if (!state) return;
+		var elapsed = Math.min(state.period, Math.max(0, Math.floor(Game.GetGameTime() - state.start_time)));
+		$.DispatchEvent("DOTAShowTextTooltip", clock, $.Localize("#QuestTimer") + " " + elapsed + " / " + state.period);
+	});
+	clock.SetPanelEvent("onmouseout", function () { $.DispatchEvent("DOTAHideTextTooltip", clock); });
+	var bindings = GameUI.CustomUIConfig().BindHud($.GetContextPanel(), function () {
+		if (task !== undefined) $.CancelScheduled(task);
+	});
+	bindings.table("round_state", function (_, key, data) {
+		if (key === "current") apply(data);
+	});
+	bindings.event("game_rules_state_change", function () {
+		if (Game.GameStateIs(pregame) && !state) {
+			if (task !== undefined) $.CancelScheduled(task);
+			prepare();
+		}
+	});
+	prepare();
+	apply(CustomNetTables.GetTableValue("round_state", "current"));
 })();

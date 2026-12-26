@@ -1,57 +1,37 @@
-/* Event Banner Notification — Native Dota 2 Harmonized */
-
 .ShowMessageRoot
 {
-	vertical-align: top;
-	horizontal-align: center;
-	margin-top: 168px;
 	width: 100%;
-	z-index: 15;
+	height: 100%;
+}
+
+#Notice
+{
+	horizontal-align: center;
+	margin-top: 94px;
+	max-width: 60%;
+	padding: 7px 46px;
+	background-color: gradient(linear, 0% 0%, 100% 0%, from(#10161a00), color-stop(0.16, #10161ae6), color-stop(0.84, #10161ae6), to(#10161a00));
+	opacity: 0;
+	transform: translateY(-7px);
+	transition-property: opacity, transform;
+	transition-duration: 0.17s;
+}
+
+#Notice.Show
+{
+	opacity: 1;
+	transform: translateY(0px);
+	transition-duration: 0.08s;
 }
 
 #Message
 {
-	horizontal-align: center;
-	vertical-align: center;
-	text-align: center;
-	min-width: 420px;
-	max-width: 960px;
-	padding: 10px 44px;
-	font-size: 28px;
+	font-size: 23px;
 	font-weight: bold;
-	letter-spacing: 1px;
-	color: #f8e4a0;
-	text-shadow: 0px 2px 6px 2 #000000ee;
-	background-color: gradient( linear, 0% 0%, 100% 0%, from( #0e131900 ), color-stop( 0.18, #0e1319d8 ), color-stop( 0.82, #0e1319d8 ), to( #0e131900 ) );
-	border-top: 1px solid #a7864288;
-	border-bottom: 1px solid #a7864288;
-	opacity: 0;
-	transition-property: transform, opacity;
-	transition-duration: 0.18s;
-	transition-timing-function: ease-out;
-	transform: scaleX( 0.96 ) scaleY( 0.96 );
+	text-align: center;
+	color: #f5ddab;
+	text-shadow: 0px 1px 3px 2 #000000ee;
 }
 
-.Russian #Message
-{
-	font-family: Radiance;
-	font-size: 24px;
-}
-
-.show #Message
-{
-	opacity: 1;
-	transition-property: transform, opacity;
-	transition-duration: 0.9s;
-	transition-timing-function: ease-out;
-	transform: scaleX( 1 ) scaleY( 1 );
-}
-
-.time #Message
-{
-	opacity: 1;
-	transition-property: transform, opacity;
-	transition-duration: 0.15s;
-	transition-timing-function: ease-out;
-	transform: scaleX( 1.08 ) scaleY( 1.08 );
-}
+.Error #Message { color: #ffa191; }
+.Success #Message { color: #b7df8f; }

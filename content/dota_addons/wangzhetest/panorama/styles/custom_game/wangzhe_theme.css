@@ -1,104 +1,67 @@
-/* Wangzhe / For The King — Native Dota 2 Harmonized Theme Tokens & Utilities */
-/* 100% Panorama CSS (Source 2). No trailing commas before '{'. */
+/* Source 2 resolves @define only inside this sheet. Share classes across layouts. */
+@define wzSteel: #364248;
+@define wzRim: #687982;
+@define wzShadow: #070b0e;
+@define wzGold: #e7c47b;
+@define wzText: #e3e5df;
+@define wzHighlight: #b4d9e5;
 
-@define wzBgVoid: #090c10;
-@define wzBgObsidian: #0e1319;
-@define wzBgSlateDark: #11171f;
-@define wzBgSlate: #171f28;
-@define wzBgSlateMid: #1f2934;
-@define wzBgSlateLight: #283441;
-@define wzBgHeaderTop: #242f3b;
-@define wzBgHeaderBot: #151c24;
-@define wzBgInsetTop: #090d11;
-@define wzBgInsetBot: #121820;
-
-@define wzBorderSubtle: #2e3a47;
-@define wzBorderSteel: #3d4c5c;
-@define wzBorderBevelTop: #56697c;
-@define wzBorderBevelBot: #090c10;
-@define wzBorderGoldDim: #6f5930;
-@define wzBorderGold: #a78642;
-@define wzBorderGoldBright: #d8b566;
-
-@define wzGold: #e6c267;
-@define wzGoldBright: #f6dc8d;
-@define wzGoldDim: #a88d4f;
-@define wzCrystal: #5ca9ff;
-@define wzCrystalBright: #8ac4ff;
-@define wzIncome: #e8b85c;
-@define wzWorker: #67bfe2;
-@define wzFood: #cf9661;
-@define wzScore: #df8aa6;
-
-@define wzTeam1Accent: #e6c267;
-@define wzTeam1Soft: #c9a64d;
-@define wzTeam1BgTop: #2d2616f0;
-@define wzTeam1BgBot: #18140df0;
-
-@define wzTeam2Accent: #a98ae6;
-@define wzTeam2Soft: #8568bf;
-@define wzTeam2BgTop: #231a30f0;
-@define wzTeam2BgBot: #130f1cf0;
-
-@define wzTextPrimary: #e5ebf0;
-@define wzTextSecondary: #b6c2ce;
-@define wzTextMuted: #82909e;
-@define wzTextDim: #5c6875;
-
-@define wzDanger: #d4524a;
-@define wzDangerBright: #ff6e66;
-@define wzSuccess: #6cc268;
-@define wzWarning: #e6a844;
-
-@define wzFontNum: Radiance;
-
-/* ---------- Panel Surfaces ---------- */
+.WzPanel,
+.WzPanelSubtle,
+.WzHeader,
+.WzButton,
+.WzButtonGold,
+.WzBadge,
+.WzToolButton,
+.WzSlotFrame
+{
+	border: 1px solid wzSteel;
+	border-top-color: wzRim;
+	border-bottom-color: wzShadow;
+}
 
 .WzPanel
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #1b232df2 ), to( #0e1319f5 ) );
-	border: 1px solid wzBorderSteel;
-	border-top-color: wzBorderBevelTop;
-	border-bottom-color: wzBorderBevelBot;
-	border-radius: 3px;
-	box-shadow: fill #000000b8 0px 4px 16px 0px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#222c31fa), to(#0e1417fc));
+	background-image: url("s2r://panorama/images/hud/reborn/bg_scoreboard_psd.vtex");
+	background-size: 100% 100%;
+	box-shadow: fill #000000bd 0px 5px 16px 1px;
 }
 
-.WzPanelSubtle
+.WzPanelSubtle,
+.WzBadge
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #182029e8 ), to( #0f141be8 ) );
-	border: 1px solid wzBorderSubtle;
-	border-top-color: #465768;
-	border-bottom-color: #080b0f;
-	border-radius: 2px;
-	box-shadow: fill #00000088 0px 2px 8px 0px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#1d262ae8), to(#0d1216ee));
+	box-shadow: fill #00000088 0px 2px 6px 0px;
+}
+
+.WzBadge
+{
+	padding: 2px 8px;
 }
 
 .WzInset
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( wzBgInsetTop ), to( wzBgInsetBot ) );
-	border: 1px solid #222b35;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#080d10), to(#12191d));
+	border: 1px solid #20292e;
 	border-top-color: #06090c;
-	border-bottom-color: #2f3b47;
-	border-radius: 2px;
-	box-shadow: inset #000000c0 0px 1px 4px 0px;
+	border-bottom-color: #435159;
+	box-shadow: inset #000000bd 0px 1px 4px 0px;
 }
-
-/* ---------- Headers & Dividers ---------- */
 
 .WzHeader
 {
 	width: 100%;
 	padding: 6px 10px;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( wzBgHeaderTop ), to( wzBgHeaderBot ) );
-	border-bottom: 1px solid wzBorderGoldDim;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#344046), to(#1b252b));
+	border-width: 0px 0px 1px;
 }
 
 .WzHeaderTitle
 {
-	color: wzGold;
-	font-size: 16px;
-	font-weight: medium;
+	color: wzText;
+	font-size: 20px;
+	font-weight: bold;
 	letter-spacing: 1px;
 	text-transform: uppercase;
 	text-shadow: 0px 1px 3px 1.5 #000000dd;
@@ -108,164 +71,127 @@
 {
 	width: 100%;
 	height: 1px;
-	background-color: gradient( linear, 0% 0%, 100% 0%, from( #6f593000 ), color-stop( 0.5, #8e723d ), to( #6f593000 ) );
+	background-color: gradient(linear, 0% 0%, 100% 0%, from(#62757a00), color-stop(0.5, #62757a), to(#62757a00));
 }
 
-/* ---------- Buttons ---------- */
-
-.WzButton
+.WzButton,
+.WzButtonGold,
+.WzSlotFrame
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #2a3542 ), to( #171e26 ) );
-	border: 1px solid wzBorderSteel;
-	border-top-color: wzBorderBevelTop;
-	border-bottom-color: wzBorderBevelBot;
-	border-radius: 2px;
+	box-shadow: fill #00000091 0px 2px 5px 0px;
+	transition-property: brightness, border;
+	transition-duration: 0.1s;
+}
+
+.WzButton,
+.WzButtonGold
+{
 	padding: 5px 12px;
-	box-shadow: fill #00000080 0px 2px 6px 0px;
-	transition-property: background-color, border, brightness;
-	transition-duration: 0.12s;
-	transition-timing-function: ease-in-out;
-}
-
-.WzButton:hover
-{
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #354354 ), to( #1e2731 ) );
-	border-color: wzBorderGold;
-	border-top-color: wzBorderGoldBright;
-	brightness: 1.08;
-}
-
-.WzButton:active
-{
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #141a21 ), to( #1e2731 ) );
-	border-color: wzBorderGoldDim;
-	brightness: 0.94;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#37464e), to(#1b252b));
 }
 
 .WzButtonGold
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #463a22 ), to( #241d11 ) );
-	border: 1px solid wzBorderGold;
-	border-top-color: wzBorderGoldBright;
-	border-bottom-color: #141009;
-	border-radius: 2px;
-	padding: 5px 14px;
-	box-shadow: fill #00000099 0px 2px 8px 0px;
-	transition-property: background-color, border, brightness;
-	transition-duration: 0.12s;
-	transition-timing-function: ease-in-out;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#74562c), to(#3d2e1b));
+	border-color: #97733e;
+	border-top-color: #e9c179;
+	border-bottom-color: #1c140c;
+}
+
+.WzSlotFrame
+{
+	background-color: wzShadow;
+	background-image: url("s2r://panorama/images/hud/reborn/ability_bg_psd.vtex");
+	background-size: 100% 100%;
+}
+
+.WzButton:hover,
+.WzButtonGold:hover,
+.WzSlotFrame:hover
+{
+	brightness: 1.28;
+	border-top-color: wzHighlight;
 }
 
 .WzButtonGold:hover
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #5a4a2b ), to( #2f2616 ) );
-	border-color: wzBorderGoldBright;
-	brightness: 1.12;
+	border-top-color: #ffdb8c;
 }
 
-.WzButtonGold:active
+.WzButton:active,
+.WzButtonGold:active,
+.WzToolButton:active,
+.WzCloseButton:active
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #211a0f ), to( #332917 ) );
-	border-color: wzBorderGoldDim;
-	brightness: 0.95;
+	brightness: 0.77;
 }
 
-/* ---------- Badges ---------- */
-
-.WzBadge
+.WzButton:disabled,
+.WzButtonGold:disabled,
+.WzToolButton:disabled
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #182029e8 ), to( #0e1319ee ) );
-	border: 1px solid wzBorderSubtle;
-	border-top-color: #465768;
-	border-bottom-color: #080b0f;
-	border-radius: 2px;
-	padding: 2px 8px;
+	saturation: 0.2;
+	brightness: 0.55;
 }
 
-.WzBadgeGold
+.WzToolButton
 {
-	border-left: 2px solid wzGold;
-}
-
-.WzBadgeCrystal
-{
-	border-left: 2px solid wzCrystal;
-}
-
-.WzBadgeIncome
-{
-	border-left: 2px solid wzIncome;
-}
-
-.WzBadgeWorker
-{
-	border-left: 2px solid wzWorker;
-}
-
-.WzBadgeFood
-{
-	border-left: 2px solid wzFood;
-}
-
-.WzBadgeScore
-{
-	border-left: 2px solid wzScore;
-}
-
-/* ---------- Typography Helpers ---------- */
-
-.WzTextPrimary
-{
-	color: wzTextPrimary;
-	text-shadow: 0px 1px 2px 1 #000000cc;
-}
-
-.WzTextMuted
-{
-	color: wzTextMuted;
-	text-shadow: 0px 1px 2px 1 #000000cc;
-}
-
-.WzTextGold
-{
-	color: wzGold;
-	text-shadow: 0px 1px 3px 1.2 #000000dd;
-}
-
-.WzTextCrystal
-{
-	color: wzCrystalBright;
-	text-shadow: 0px 1px 3px 1.2 #000000dd;
-}
-
-.WzTextDanger
-{
-	color: wzDangerBright;
-	text-shadow: 0px 1px 2px 1 #000000cc;
-}
-
-.WzTextSuccess
-{
-	color: wzSuccess;
-	text-shadow: 0px 1px 2px 1 #000000cc;
-}
-
-/* ---------- Slot Frames ---------- */
-
-.WzSlotFrame
-{
-	background-color: #0c1015;
-	border: 1px solid wzBorderGoldDim;
-	border-top-color: wzBorderGold;
-	border-bottom-color: #1c160b;
-	border-radius: 3px;
-	box-shadow: fill #000000aa 0px 2px 6px 0px;
-	transition-property: border, brightness;
+	horizontal-align: right;
+	margin-top: 6px;
+	width: 48px;
+	height: 42px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#283339eb), to(#10171bee));
+	border-right-color: #172126;
+	tooltip-position: bottom left;
+	transition-property: brightness, background-color;
 	transition-duration: 0.1s;
 }
 
-.WzSlotFrame:hover
+.WzNetGraph .WzToolButton { margin-top: 46px; }
+
+.WzToolIcon
 {
-	border-color: wzBorderGoldBright;
-	brightness: 1.1;
+	width: 24px;
+	height: 24px;
+	align: center center;
+	wash-color: #b4c4ca;
+	img-shadow: 0px 1px 2px 1.5 #000000cc;
 }
+
+.WzToolButton:hover,
+.WzCloseButton:hover
+{
+	brightness: 1.52;
+}
+
+.WzToolButton.Selected
+{
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#0a1214), to(#384d56));
+	border-bottom-color: wzHighlight;
+}
+
+.WzToolButton.Selected .WzToolIcon
+{
+	wash-color: #f8f8ee;
+}
+
+.WzCloseButton
+{
+	width: 32px;
+	height: 32px;
+	align: right center;
+	background-image: url("s2r://panorama/images/control_icons/x_close_png.vtex");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 16px 16px;
+	wash-color: #b3c1c6;
+	transition-property: brightness;
+	transition-duration: 0.1s;
+}
+
+.WzTextGold { color: wzGold; }
+.WzTextPrimary { color: wzText; }
+.WzTextMuted { color: #8a9ca3; }
+.WzTextCrystal { color: #8fd6f1; }
+.WzTextDanger { color: #f68872; }
+.WzTextSuccess { color: #9bcd78; }

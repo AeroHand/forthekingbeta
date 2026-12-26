@@ -1,112 +1,131 @@
-function GetStarImage(count,mvp)
-{
-	if (mvp >= 0 && mvp < 5*count)
-		return "file://{images}/custom_game/EndScreen/Star0.psd";
-	if (mvp >= 5*count && mvp < 10*count)
-		return "file://{images}/custom_game/EndScreen/Star1.psd";
-	if (mvp >= 10*count && mvp < 15*count)
-		return "file://{images}/custom_game/EndScreen/Star2.psd";
-	if (mvp >= 15*count && mvp < 20*count)
-		return "file://{images}/custom_game/EndScreen/Star3.psd";
-	if (mvp >= 20*count && mvp < 25*count)
-		return "file://{images}/custom_game/EndScreen/Star4.psd";
-	if (mvp >= 25*count)
-		return "file://{images}/custom_game/EndScreen/Star5.psd";
-}
-function EndGame(data)
-{
-	$.GetContextPanel().SetHasClass("show", true);
-	$.Schedule(0.5,function(){$.GetContextPanel().SetHasClass("endgame", true);})
-	var winningTeamId = Game.GetGameWinner();
-	var winningTeamDetails = Game.GetTeamDetails( winningTeamId );
-	var endScreenVictory = $( "#EndScreenVictory" );
-	if ( endScreenVictory )
-	{
-		endScreenVictory.SetDialogVariable( "winning_team_name", $.Localize( winningTeamDetails.team_name ) );
+"use strict";
 
-		if ( GameUI.CustomUIConfig().team_colors )
-		{
-			var teamColor = GameUI.CustomUIConfig().team_colors[ winningTeamId ];
-			teamColor = teamColor.replace( ";", "" );
-			endScreenVictory.style.color = teamColor + ";";
-		}
-	}
-	var winningTeamLogo = $( "#WinningTeamLogo" );
-	if ( winningTeamLogo )
-	{
-		var logo_xml = GameUI.CustomUIConfig().team_logo_large_xml;
-		if ( logo_xml )
-		{
-			winningTeamLogo.SetAttributeInt( "team_id", winningTeamId );
-			winningTeamLogo.BLoadLayout( logo_xml, false, false );
-		}
-	}
-	var count = data.playercount;
-	for (var i = 1; i <= count; i++)
-	{
-		var Panel;
-		var damagetoking_team;
-		if (data.team[i] == DOTATeam_t.DOTA_TEAM_GOODGUYS)
-		{
-			Panel = $("#Team1");
-			damagetoking_team = data.damagetoking1;
-		}
-		else
-		{
-			Panel = $("#Team2");
-			damagetoking_team = data.damagetoking2;
-		}
-		if (Panel.GetChildCount()<=4)
-		{
-			var CPanel = $.CreatePanel( "Panel", Panel, "" );
-			CPanel.BLoadLayout( "file://{resources}/layout/custom_game/end_screen_player.xml", false, false );
-			CPanel.SetHasClass("badguys", (data.playerposition[i] > 4));
-			CPanel.GetChild(1).GetChild(0).steamid = data.steamid[i];
-			CPanel.GetChild(1).GetChild(1).GetChild(0).text = Players.GetPlayerName(data.playerid[i]);
-			CPanel.GetChild(1).GetChild(1).GetChild(1).text = $.Localize("#Level")+data.rankinglevel[i]+" "+$.Localize("#ranking_level_appellation_"+data.rankingappellation[i]);
-			if (damagetoking_team == 0)
-			{
-				CPanel.GetChild(2).text = "0%";
-			}
-			else
-			{
-				CPanel.GetChild(2).text = Math.round((data.damagetoking[i]/damagetoking_team)*100)+"%";
-			}
-			CPanel.GetChild(3).text = data.breakgold[i];
-			CPanel.GetChild(4).text = data.killcount[i];
-			CPanel.GetChild(5).text = data.score[i];
-			CPanel.GetChild(6).text = data.gold[i];
-			CPanel.GetChild(7).text = data.lumber[i];
-			CPanel.GetChild(8).text = data.income[i];
-			CPanel.GetChild(9).text = data.armaments[i];
-			CPanel.GetChild(10).SetImage(GetStarImage(count,data.mvp[i]));
-			if (data.mvpplayerposition == data.playerposition[i])
-			{
-				CPanel.GetChild(0).SetImage("file://{images}/custom_game/EndScreen/MVP.psd");
-			}
-			if (data.rank_mode)
-			{
-				$.GetContextPanel().SetHasClass("rank_mode", true);
-				var rank_sign = "+";
-				CPanel.GetChild(11).style.color = "#00ff00";
-				if (data.rankingaddscore[i] < 0)
-				{
-					rank_sign = "-";
-					CPanel.GetChild(11).style.color = "#ff0000";
-				}
-				if (Players.GetLocalPlayer() == data.playerid[i] || Players.IsSpectator(Players.GetLocalPlayer()))
-				{
-					CPanel.GetChild(11).text = data.rankingscore[i]+"("+rank_sign+Math.abs(data.rankingaddscore[i])+")";
-				}
-				else
-				{
-					CPanel.GetChild(11).text = rank_sign+Math.abs(data.rankingaddscore[i]);
-				}
-			}
-		}
-	}
-}
 (function()
 {
-	GameEvents.Subscribe("end_screen_player_states", EndGame);
+	var cfg = GameUI.CustomUIConfig();
+	var windowPanel = $("#EndScreenWindow");
+	var victory = $("#EndScreenVictory");
+	var results = $("#MatchResults");
+	var unavailable = $("#NoResults");
+	var teams = [null, $("#Team1"), $("#Team2")];
+	var good = DOTATeam_t.DOTA_TEAM_GOODGUYS;
+	var bad = DOTATeam_t.DOTA_TEAM_BADGUYS;
+	var received = false;
+
+	function showWinner()
+	{
+		var winner = Game.GetGameWinner();
+		if (winner !== good && winner !== bad) return false;
+		windowPanel.SetHasClass("DireVictory", winner === bad);
+		victory.SetDialogVariable("team", $.Localize(winner === good ? "#Team1Name" : "#Team2Name"));
+		victory.text = $.Localize("#WzTeamWins", victory);
+		return true;
+	}
+
+	function showRow(panel, data, i, count, side, ranked)
+	{
+		function field(key) { return data[key] && data[key][i]; }
+		function cell(id) { return panel.FindChildTraverse(id); }
+		function number(id, key)
+		{
+			var value = field(key);
+			cell(id).text = value == null ? "—" : value;
+		}
+
+		var pid = Number(field("playerid"));
+		var localID = Players.GetLocalPlayer();
+		panel.SetHasClass("BoardLocal", pid === localID);
+		panel.SetHasClass("DireRow", side === 2);
+		panel.SetHasClass("Ranked", ranked);
+		var setPlayer = BindBoardPlayer(panel);
+		setPlayer(pid, field("rankinglevel"), field("rankingappellation"), field("steamid"));
+
+		var teamDamage = Number(side === 1 ? data.damagetoking1 : data.damagetoking2);
+		var share = teamDamage === 0 ? 0 : Math.round(Number(field("damagetoking")) / teamDamage * 100);
+		cell("KingShare").text = isFinite(share) ? share + "%" : "—";
+		cell("DamageFill").style.width = (isFinite(share) ? Math.max(0, Math.min(100, share)) : 0) + "%";
+		number("BreakReward", "breakgold");
+		number("Kills", "killcount");
+		number("Troops", "score");
+		number("TotalGold", "gold");
+		number("Crystals", "lumber");
+		number("BonusIncome", "income");
+		number("Armaments", "armaments");
+
+		// One star per 5 × player count, with the winning MVP specified by the server.
+		var rating = Number(field("mvp"));
+		cell("Stars").visible = isFinite(rating) && rating >= 0;
+		for (var star = 1; star <= 5; star++)
+			cell("Star" + star).SetHasClass("Earned", rating >= star * 5 * count);
+		cell("MVP").visible = Number(data.mvpplayerposition) === Number(field("playerposition"));
+
+		var points = cell("MatchPoints");
+		points.text = "";
+		if (!ranked) return;
+		var delta = Number(field("rankingaddscore"));
+		if (!isFinite(delta))
+		{
+			points.text = "—";
+			return;
+		}
+		var change = (delta >= 0 ? "+" : "") + delta;
+		var showTotal = pid === localID || Players.IsSpectator(localID);
+		points.text = showTotal && field("rankingscore") != null ? field("rankingscore") + " (" + change + ")" : change;
+		points.SetHasClass("PointsGained", delta > 0);
+		points.SetHasClass("PointsLost", delta < 0);
+	}
+
+	function render(data)
+	{
+		if (!windowPanel.IsValid()) return;
+		received = true;
+		var ranked = data.rank_mode === true || data.rank_mode === "true" || Number(data.rank_mode) === 1;
+		var count = Math.min(8, Number(data.playercount) || 0);
+		var used = [0, 0, 0];
+		windowPanel.SetHasClass("Ranked", ranked);
+		for (var i = 1; i <= count; i++)
+		{
+			var team = Number(data.team && data.team[i]);
+			if ((team !== good && team !== bad) || !data.playerid || data.playerid[i] == null) continue;
+			var side = team === good ? 1 : 2;
+			if (used[side] >= 4) continue;
+			var id = "ResultSlot" + side + "_" + (++used[side]);
+			var row = teams[side].FindChild(id);
+			if (!row)
+			{
+				row = $.CreatePanel("Panel", teams[side], id);
+				row.BLoadLayout("file://{resources}/layout/custom_game/end_screen_player.xml", false, false);
+			}
+			row.visible = true;
+			showRow(row, data, i, count, side, ranked);
+		}
+		for (var sideID = 1; sideID <= 2; sideID++)
+		{
+			teams[sideID].visible = used[sideID] > 0;
+			for (var slot = used[sideID] + 1; slot <= 4; slot++)
+			{
+				var extra = teams[sideID].FindChild("ResultSlot" + sideID + "_" + slot);
+				if (extra) extra.visible = false;
+			}
+		}
+		results.visible = used[1] + used[2] > 0;
+		unavailable.visible = used[1] + used[2] === 0;
+		showWinner();
+		windowPanel.SetHasClass("Ready", true);
+	}
+
+	results.visible = false;
+	unavailable.visible = false;
+	cfg.RegisterEndScreen(render);
+	// Keep exit available if a rejoining client missed the one-shot stats event.
+	if (!received || !showWinner())
+	{
+		$.Schedule(0.45, function()
+		{
+			if (!windowPanel.IsValid()) return;
+			showWinner();
+			if (!received) unavailable.visible = true;
+			windowPanel.SetHasClass("Ready", true);
+		});
+	}
 })();

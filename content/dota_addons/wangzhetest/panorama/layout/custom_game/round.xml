@@ -8,14 +8,16 @@
 		<include src="file://{resources}/scripts/custom_game/round.js" />
 	</scripts>
 	<Panel class="RoundRoot" hittest="false">
-		<Panel class="RoundPanel WzPanel" hittest="false">
-			<Label id="Round" text="#Round" hittest="false" />
-			<Label id="RoundNumber" text="0" hittest="false" />
-		</Panel>
-		<Panel class="RoundProgressBarPanel WzPanelSubtle" hittest="false">
-			<Label id="RoundProgressBarTime" text="" hittest="false" />
-			<Panel id="RoundProgressBar" class="WzInset" hittest="false">
-				<Panel id="RoundProgressBarOverlay" hittest="false" />
+		<Panel id="WaveClock" hittestchildren="false">
+			<Panel id="ClockFace">
+				<Panel class="WaveTitle">
+					<Label id="Round" text="#Round" />
+					<Label id="RoundNumber" text="—" />
+				</Panel>
+				<Label id="RoundProgressBarTime" class="MonoNumbersFont" text="–:––" />
+				<Panel id="RoundProgressBar">
+					<Panel id="RoundProgressBarOverlay" />
+				</Panel>
 			</Panel>
 		</Panel>
 	</Panel>

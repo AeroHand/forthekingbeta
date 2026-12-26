@@ -1,126 +1,78 @@
-var m_GeneralName = "";
-var m_GeneralGoldCost = 0;
-var m_GeneralLumberCost = 0;
-var m_GeneralNeedScore = 0;
-var m_GeneralIncome = 0;
-var m_GeneralStock = 0;
-var m_GeneralMaxStock = 1;
-var m_GeneralStockTime = 180;
-var m_NextRestock = 0;
-var m_GeneralId = -1;
-var m_way = 0;
-var m_Gold = 0;
-var m_Crystal = 0;
-var m_CooldownRunning = false;
+"use strict";
 
-function RenderGeneral()
+// The king's levels are team-wide. General requirements use the local player's troop score.
+function CreateKingUpgrades(config, generals, bindAction)
 {
-	$("#GeneralStock").text = m_GeneralStock;
-	$("#GeneralGoldCost").text = m_GeneralGoldCost;
-	$("#GeneralLumberCost").text = m_GeneralLumberCost;
-	$("#GeneralGoldCost").visible = (m_GeneralGoldCost > 0);
-	$("#GeneralLumberCost").visible = (m_GeneralLumberCost > 0);
-
-	$.GetContextPanel().SetHasClass("not_enough_states", (m_Gold < m_GeneralGoldCost || m_Crystal < m_GeneralLumberCost));
-	$.GetContextPanel().SetHasClass("no_stock", (m_GeneralStock <= 0));
-
-	var remaining = Math.max(0, m_NextRestock - Game.GetGameTime());
-	if (m_GeneralStock <= 0 && remaining > 0)
+	var requirement = $("#GeneralRequirement");
+	var score = $("#GeneralScore");
+	var scoreLow;
+	var threshold = generals.length ? generals[0].need_score : 0;
+	for (var i = 1; i < generals.length; ++i)
 	{
-		$("#Cooldown").visible = true;
-		var denom = m_GeneralStockTime > 0 ? m_GeneralStockTime : 1;
-		$("#CooldownTimer").text = Math.ceil(remaining);
-		$("#CooldownOverlay").style.width = Math.min(100, Math.ceil(100 * remaining / denom)) + "%";
-		if (!m_CooldownRunning)
+		if (generals[i].need_score !== threshold) threshold = 0;
+	}
+	requirement.visible = threshold > 0;
+	score.text = "≥ " + threshold;
+	$("#KingIncome").text = "+" + config.income;
+
+	function bindUpgrade(id, field, label, detail)
+	{
+		var button = $("#BossLevelup_" + id);
+		var level = $("#" + id + "_Level");
+		var fill = $("#" + id + "_Fill");
+		var cost = config.lumber_cost;
+		var max = config.max_level;
+		var current = -1;
+		var shortfall;
+		var name = $.Localize(label);
+		$("#" + id + "_Cost").text = cost;
+
+		var refreshTip = bindAction(button, name, function()
 		{
-			m_CooldownRunning = true;
-			$.Schedule(0.25, CooldownTick);
+			var text = $.Localize(detail) + "<br>" + $.Localize("#Level") + " " + current + " / " + max;
+			if (current >= max) return text + "<br>" + $.Localize("#WzShopMax");
+			text += "<br>" + $.Localize("#Crystal") + " " + cost + " · " + $.Localize("#Income") + " +" + config.income;
+			return shortfall ? text + "<br>" + $.Localize("#NoEnoughLumber") : text;
+		}, function()
+		{
+			GameEvents.SendCustomGameEventToServer("boss_levelup", { LevelUpType: id.toLowerCase() });
+		});
+
+		return function(state, animate)
+		{
+			var next = state[field] || 0;
+			var lack = state.crystal < cost && next < max;
+			if (next === current && lack === shortfall) return;
+			if (next !== current)
+			{
+				if (animate && current >= 0 && next > current) button.TriggerClass("ShopPurchased");
+				current = next;
+				level.text = current + " / " + max;
+				fill.style.width = Math.min(100, current * 100 / Math.max(1, max)) + "%";
+				button.SetHasClass("AtCap", current >= max);
+			}
+			shortfall = lack;
+			button.SetHasClass("CrystalShort", lack);
+			refreshTip();
+		};
+	}
+
+	var upgrades = [
+		bindUpgrade("AttackDamage", "bossadlevel", "#WzShopAttack", "#WzKingAttack"),
+		bindUpgrade("Health", "bosshlevel", "#WzShopHealth", "#WzKingHealth"),
+		bindUpgrade("HealthRegen", "bosshrlevel", "#WzShopRegen", "#WzKingRegen")
+	];
+
+	return {
+		commonRequirement: threshold,
+		update: function(state, animate)
+		{
+			if (scoreLow !== (state.score < threshold))
+			{
+				scoreLow = state.score < threshold;
+				requirement.SetHasClass("ScoreShort", scoreLow);
+			}
+			for (var i = 0; i < upgrades.length; ++i) upgrades[i](state, animate);
 		}
-	}
-	else
-	{
-		$("#Cooldown").visible = false;
-	}
+	};
 }
-
-function CooldownTick()
-{
-	m_CooldownRunning = false;
-	if (m_GeneralStock <= 0 && m_NextRestock > Game.GetGameTime())
-	{
-		RenderGeneral();
-	}
-	else
-	{
-		$("#Cooldown").visible = false;
-	}
-}
-
-function GeneralShowTooltip()
-{
-	var Panel = $("#GeneralButton");
-	Panel.SetDialogVariableInt("gold", m_GeneralGoldCost);
-	Panel.SetDialogVariableInt("crystal", m_GeneralLumberCost);
-	Panel.SetDialogVariableInt("needscore", m_GeneralNeedScore);
-	Panel.SetDialogVariableInt("income", m_GeneralIncome);
-	var str = $.Localize("#" + m_GeneralName + "_Description", Panel);
-	str = str.replace(/'/g, "\\'");
-	$.DispatchEvent("DOTAShowTitleTextTooltip", $.GetContextPanel(), $.Localize("#" + m_GeneralName), str);
-}
-
-function GeneralHideTooltip()
-{
-	$.DispatchEvent("DOTAHideTitleTextTooltip", $.GetContextPanel());
-}
-
-function SetWay(way)
-{
-	m_way = way;
-}
-
-function BuyGeneral()
-{
-	GameEvents.SendCustomGameEventToServer("item_purchased", { ItemName: m_GeneralName, Way: m_way });
-}
-
-function UpdateStock(stock, nextRestock)
-{
-	m_GeneralStock = (stock !== undefined) ? stock : m_GeneralStock;
-	m_NextRestock = nextRestock || 0;
-	RenderGeneral();
-}
-
-function UpdatePlayerState(data)
-{
-	if (!data) return;
-	m_Gold = data.gold || 0;
-	m_Crystal = data.crystal || 0;
-	RenderGeneral();
-}
-
-function SetGeneralState(GeneralName, GeneralGoldCost, GeneralLumberCost, GeneralNeedScore, GeneralIncome, GeneralStock, GeneralMaxStock, GeneralStockTime, GeneralId)
-{
-	m_GeneralName = GeneralName;
-	m_GeneralGoldCost = GeneralGoldCost;
-	m_GeneralLumberCost = GeneralLumberCost;
-	m_GeneralNeedScore = GeneralNeedScore;
-	m_GeneralIncome = GeneralIncome;
-	m_GeneralStock = GeneralStock;
-	m_GeneralMaxStock = GeneralMaxStock;
-	m_GeneralStockTime = GeneralStockTime;
-	m_GeneralId = GeneralId;
-	m_way = 0;
-	if (m_GeneralName)
-	{
-		$("#GeneralImage").SetImage("file://{images}/generals/" + m_GeneralName + ".png");
-	}
-	RenderGeneral();
-}
-
-(function()
-{
-	$.GetContextPanel().SetGeneralState = SetGeneralState;
-	$.GetContextPanel().UpdateStock = UpdateStock;
-	$.GetContextPanel().UpdatePlayerState = UpdatePlayerState;
-	$.GetContextPanel().SetWay = SetWay;
-})();

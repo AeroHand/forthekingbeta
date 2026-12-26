@@ -1,0 +1,253 @@
+.BoardRoot
+{
+	width: 100%;
+	height: 100%;
+	z-index: 10;
+}
+
+.WzNetGraph .BoardDrawer { margin-top: 100px; }
+
+.BoardDrawer
+{
+	horizontal-align: right;
+	margin-right: 8px;
+	margin-top: 88px;
+	flow-children: down;
+	visibility: collapse;
+	opacity: 0;
+	transform: translateY( -6px );
+	transition-property: opacity, transform;
+	transition-duration: 0.12s;
+	transition-timing-function: ease-out;
+}
+
+.BoardDrawer.BoardOpen
+{
+	visibility: visible;
+	opacity: 1;
+	transform: translateY( 0px );
+}
+
+/* The expanded spectator camera and replay controls occupy the rightmost 272 logical pixels. */
+.WzSpectator #FlyoutScoreboardPanel { margin-top: 82px; margin-right: 330px; }
+.WzSpectator #RankboardButton { margin-top: 82px; margin-right: 282px; }
+.WzSpectator .BoardDrawer { margin-top: 130px; margin-right: 282px; }
+
+.BoardHeader
+{
+	width: 100%;
+	height: 50px;
+	padding: 0px 10px 0px 16px;
+	flow-children: right;
+}
+
+.BoardHeaderIcon
+{
+	width: 22px;
+	height: 22px;
+	margin-right: 10px;
+	vertical-align: center;
+	wash-color: #b8c8ca;
+}
+
+.BoardHeading
+{
+	width: fill-parent-flow( 1 );
+	vertical-align: center;
+	color: #e3e5df;
+	font-size: 21px;
+	font-weight: bold;
+	text-shadow: 0px 2px 4px 1.4 #000000cc;
+	white-space: nowrap;
+	text-overflow: shrink;
+}
+
+.BoardHeader .WzCloseButton
+{
+	vertical-align: center;
+}
+
+.BoardTeam
+{
+	width: 100%;
+	flow-children: down;
+}
+
+.BoardColumns,
+.BoardRow
+{
+	width: 100%;
+	flow-children: right;
+	padding: 0px 14px;
+}
+
+.BoardColumns
+{
+	height: 40px;
+	border-top: 1px solid #ffffff18;
+	border-bottom: 1px solid #020405;
+}
+
+.BoardTeam1 .BoardColumns
+{
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #574325 ), color-stop( 0.38, #232523 ), to( #171e20 ) );
+}
+
+.BoardTeam2 .BoardColumns
+{
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #433754 ), color-stop( 0.38, #24252e ), to( #171e20 ) );
+}
+
+.BoardTeamLabel
+{
+	width: fill-parent-flow( 1 );
+	vertical-align: center;
+	flow-children: right;
+}
+
+.BoardKing
+{
+	width: 30px;
+	height: 30px;
+	margin-right: 10px;
+	vertical-align: center;
+	border: 1px solid #070a0b;
+	box-shadow: fill #00000077 0px 1px 4px 0px;
+}
+
+.BoardTeam1 .BoardKing
+{
+	background-image: url( "file://{images}/custom_game/Boss/Boss1.psd" );
+	background-size: 100% 100%;
+}
+
+.BoardTeam2 .BoardKing
+{
+	background-image: url( "file://{images}/custom_game/Boss/Boss2.psd" );
+	background-size: 100% 100%;
+}
+
+.BoardTeamName
+{
+	width: fill-parent-flow( 1 );
+	vertical-align: center;
+	font-size: 18px;
+	font-weight: bold;
+	text-shadow: 0px 1px 3px 1.8 #000000cf;
+	white-space: nowrap;
+	text-overflow: shrink;
+}
+
+.BoardTeam1 .BoardTeamName { color: #efd396; }
+.BoardTeam2 .BoardTeamName { color: #c8b7ec; }
+
+.BoardRow
+{
+	height: 58px;
+	background-color: #0d1418b8;
+	border-bottom: 1px solid #ffffff0d;
+	transition-property: background-color;
+	transition-duration: 0.09s;
+}
+
+.BoardRow.BoardLocal
+{
+	background-color: #34474f8c;
+}
+
+.BoardRow:hover
+{
+	background-color: #43555bb0;
+}
+
+#BoardIdentity
+{
+	width: fill-parent-flow( 1 );
+	height: 100%;
+	flow-children: right;
+}
+
+.BoardPortrait
+{
+	width: 40px;
+	height: 40px;
+	vertical-align: center;
+	background-color: #090e11;
+	border: 1px solid #38444a;
+	box-shadow: fill #000000aa 0px 1px 3px 0px;
+}
+
+.BoardLocal .BoardPortrait
+{
+	border-color: #96b1b5;
+}
+
+.BoardAvatarFallback
+{
+	width: 69%;
+	height: 69%;
+	horizontal-align: center;
+	vertical-align: center;
+	wash-color: #677779;
+}
+
+#BoardAvatar,
+#CommanderImage
+{
+	width: 100%;
+	height: 100%;
+}
+
+.BoardNames
+{
+	width: fill-parent-flow( 1 );
+	margin: 0px 8px 0px 11px;
+	flow-children: down;
+	vertical-align: center;
+}
+
+#BoardName,
+#BoardTitle
+{
+	width: 100%;
+	white-space: nowrap;
+	text-align: left;
+	text-overflow: shrink min( 14px ) ellipsis;
+}
+
+#BoardName
+{
+	color: #e3e5df;
+	font-size: 18px;
+	font-weight: medium;
+	text-shadow: 0px 1px 2px 1 #00000099;
+}
+
+#BoardTitle
+{
+	margin-top: 2px;
+	color: #a3b2b5;
+	font-size: 14px;
+}
+
+.BoardStat
+{
+	vertical-align: center;
+	font-size: 19px;
+	font-weight: medium;
+	color: #e3e5df;
+	text-align: center;
+	max-height: 28px;
+	text-overflow: shrink;
+}
+
+.BoardColumns .BoardStat
+{
+	color: #b1bfc0;
+	font-size: 15px;
+	font-weight: medium;
+}
+
+.BoardRow .BoardIncome { color: #e7c47b; }
+.BoardRow .BoardScore { color: #e4b6ac; }
+.BoardRow .BoardGear { color: #c2cfd1; }

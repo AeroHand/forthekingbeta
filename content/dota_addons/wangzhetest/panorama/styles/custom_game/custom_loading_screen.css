@@ -1,211 +1,169 @@
-/* Custom Loading Screen — Native Dota 2 Harmonized */
-
-@define TotalLength: 32s;
-@define TimingFunc: ease-in-out;
-@define IterationCount: infinite;
-
-.GameLoadingRoot
-{
-	width: 100%;
-	height: 100%;
-	background-color: #090c10;
-	overflow: clip;
-}
-
-#seq
+.GameLoadingRoot,
+#Landscape,
+#LoadingArt,
+.LoadingVignette
 {
 	width: 100%;
 	height: 100%;
 }
 
-#seq_bg,
-#seq_creeps
+#Landscape { background-color: #0a1015; }
+
+#LoadingArt
+{
+	vertical-align: center;
+	background-image: url("file://{images}/custom_game/regalia/sundering.png");
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+
+/* During team setup Dota covers the right edge with its own team picker. */
+.TeamSetup #Landscape { margin-right: 396px; }
+.TeamSetup #LoadingArt { height: width-percentage(56.25%); }
+
+.TeamSetup .LandscapeEdge
 {
 	width: 100%;
 	height: 100%;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#0a1015), color-stop(0.14, #0a101500), color-stop(0.82, #0a101500), to(#0a1015));
+}
+.TeamSetup .LoadingTitle { margin-right: 400px; }
+.TeamSetup #Developers { margin-right: 430px; }
+
+.LoadingVignette
+{
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#05090dd1), color-stop(0.24, #05090d24), color-stop(0.54, #05090d00), color-stop(0.80, #05090dc2), to(#070b0efc));
 }
 
-#seq_commanders
+.GameLoadingRoot Label
 {
-	width: 100%;
-	height: 100%;
-	animation-name: seq_commanders_anim;
-	animation-duration: TotalLength;
-	animation-timing-function: TimingFunc;
-	animation-iteration-count: IterationCount;
+	color: #ecece3;
+	text-shadow: 0px 2px 4px 2 #050709ed;
 }
 
-#LoadingVignette
+.LoadingTitle
 {
-	width: 100%;
-	height: 100%;
-	background-color: gradient( linear, 0% 0%, 100% 0%, from( #070a0ee0 ), color-stop( 0.42, #070a0e55 ), color-stop( 0.85, #070a0e22 ), to( #070a0ecc ) );
-}
-
-#AnouncePanel
-{
-	horizontal-align: left;
-	vertical-align: top;
-	margin-top: 84px;
-	margin-left: 56px;
-	width: 480px;
-	flow-children: down;
-	border-left: 3px solid #a78642;
-	overflow: clip;
-}
-
-#AnnounceTitle
-{
-	font-size: 16px;
-	letter-spacing: 1px;
-}
-
-.AnnounceBody
-{
-	padding: 12px 16px;
+	width: 80%;
+	margin-top: 6%;
+	horizontal-align: center;
 	flow-children: down;
 }
 
-.AnnounceText
+.LoadingTitle Label
 {
-	font-size: 15px;
-	color: #b6c2ce;
-	margin-bottom: 6px;
-	text-shadow: 0px 1px 2px 1 #000000dd;
-}
-
-#TitlePanel
-{
-	horizontal-align: left;
-	vertical-align: bottom;
-	margin-bottom: 132px;
-	margin-left: 56px;
-	max-width: 720px;
-	flow-children: down;
+	horizontal-align: center;
+	text-align: center;
+	text-overflow: shrink;
 }
 
 #GameTitle
 {
-	text-transform: uppercase;
-	font-size: 56px;
+	font-size: 72px;
+	font-weight: bold;
+	letter-spacing: 4px;
+	color: gradient(linear, 0% 0%, 0% 100%, from(#fffced), color-stop(0.55, #edd7a3), to(#b08347));
+}
+
+.LoadingRule
+{
+	width: 580px;
+	height: 2px;
+	margin: 6px 0px 12px 0px;
+	horizontal-align: center;
+	background-color: gradient(linear, 0% 0%, 100% 0%, from(#daaf6000), color-stop(0.50, #ffe8a5), to(#daaf6000));
+}
+
+#LoadGoal
+{
+	font-size: 26px;
+	font-weight: medium;
+	letter-spacing: 1px;
+}
+
+#FieldGuide
+{
+	align: left bottom;
+	margin: 0px 0px 8% 6%;
+	width: 66%;
+	max-width: 1050px;
+	flow-children: down;
+}
+
+#FieldGuide .GuideTitle
+{
+	color: #edc77f;
+	font-size: 18px;
 	font-weight: bold;
 	letter-spacing: 2px;
-	color: gradient( linear, 0% 0%, 0% 100%, from( #f8e5a2 ), color-stop( 0.55, #e2b857 ), to( #9c7224 ) );
-	text-shadow: 0px 3px 12px 2.5 #000000ee;
-}
-
-.TitleDivider
-{
-	margin-top: 8px;
-	margin-bottom: 8px;
-}
-
-#WebAndEmile
-{
-	font-size: 14px;
-	color: #82909e;
-	letter-spacing: 0.5px;
-	text-shadow: 0px 1px 3px 1 #000000ee;
-}
-
-#TipPanel
-{
-	horizontal-align: center;
-	vertical-align: bottom;
-	margin-bottom: 56px;
-	padding: 8px 24px;
-	min-width: 480px;
-	max-width: 960px;
-	border-left: 2px solid #a78642;
-	border-right: 2px solid #a78642;
-}
-
-.AspectRatio16x10 #TipPanel
-{
-	max-width: 820px;
-}
-
-.AspectRatio4x3 #TipPanel
-{
-	max-width: 620px;
+	text-transform: uppercase;
 }
 
 #Tip
 {
-	horizontal-align: center;
-	vertical-align: center;
+	width: 100%;
+	margin: 5px 0px 12px 0px;
+	font-size: 25px;
+	font-weight: medium;
+}
+
+#FieldGuide .GuideLine
+{
+	width: 100%;
+	margin-bottom: 2px;
+	font-size: 19px;
+	color: #cad4d5;
+}
+
+.QuickKeys,
+#Developers { flow-children: right; }
+
+.QuickKeys { margin-top: 20px; }
+.QuickKeys Label { vertical-align: center; }
+
+.KeyCap
+{
+	width: 34px;
+	height: 30px;
 	text-align: center;
-	font-size: 17px;
-	color: #e5ebf0;
-	text-shadow: 0px 1px 3px 1.2 #000000ee;
+	font-size: 21px;
+	font-weight: bold;
+	border: 1px solid #586469;
+	border-top-color: #a0a8a7;
+	border-bottom: 2px solid #151b1f;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#374349), to(#192328));
+}
+
+.TeamSetup .QuickKeys { max-width: 600px; }
+.TeamSetup .Shortcut { max-width: 190px; text-overflow: shrink; white-space: nowrap; }
+.TeamSetup #FieldGuide { margin-left: 4%; }
+.AspectRatio4x3 .TeamSetup #Developers { margin-right: 408px; }
+.AspectRatio4x3 .TeamSetup .Shortcut { max-width: 154px; }
+
+.Shortcut
+{
+	font-size: 20px;
+	margin: 0px 28px 0px 9px;
 }
 
 #Developers
 {
-	horizontal-align: left;
+	align: right bottom;
+	margin: 0px 5% 8% 0px;
+}
+
+#Developers .DevRole
+{
+	font-size: 15px;
+	margin: 0px 9px 0px 22px;
 	vertical-align: center;
-	margin-left: 0px;
-	padding: 10px 8px;
-	flow-children: down;
-	border-top-left-radius: 0px;
-	border-bottom-left-radius: 0px;
+	color: #b1bec1;
 }
 
-.DevRoleLabel
+.Avatar
 {
-	font-size: 11px;
-	font-weight: medium;
-	letter-spacing: 0.5px;
-	text-transform: uppercase;
-	color: #e6c267;
-	horizontal-align: center;
-	margin-bottom: 6px;
-	text-shadow: 0px 1px 2px 1 #000000ee;
-}
-
-.DevDivider
-{
-	margin-top: 8px;
-	margin-bottom: 8px;
-}
-
-.column
-{
-	flow-children: down;
-	horizontal-align: center;
-}
-
-.avatar
-{
-	width: 38px;
-	height: 38px;
-	margin-bottom: 4px;
-	background-color: #090c10;
-	border: 1px solid #3d4c5c;
-	border-radius: 2px;
-	horizontal-align: center;
-}
-
-@keyframes 'seq_commanders_anim'
-{
-	0%
-	{
-		transform: translateX( -12px ) translateY( -6px );
-	}
-	25%
-	{
-		transform: translateX( 0px ) translateY( 0px );
-	}
-	50%
-	{
-		transform: translateX( 12px ) translateY( 4px );
-	}
-	75%
-	{
-		transform: translateX( 0px ) translateY( -2px );
-	}
-	100%
-	{
-		transform: translateX( -12px ) translateY( -6px );
-	}
+	width: 34px;
+	height: 34px;
+	margin-right: 3px;
+	border: 1px solid #535b5c;
 }

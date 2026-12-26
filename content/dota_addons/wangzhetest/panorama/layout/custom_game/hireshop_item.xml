@@ -1,29 +1,29 @@
 <root>
 	<styles>
 		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
-		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
-		<include src="file://{resources}/styles/custom_game/crystalshop.css" />
+		<include src="file://{resources}/styles/custom_game/general.css" />
 	</styles>
-	<scripts>
-		<include src="file://{resources}/scripts/custom_game/hireshop_item.js" />
-	</scripts>
-	<Panel class="ItemPanel">
-		<Button id="ItemButton"
-			onmouseover="ItemShowTooltip()"
-			onmouseout="ItemHideTooltip()"
-			oncontextmenu="BuyItem()">
-			<Image hittest="false" id="ItemImage" />
-			<Label hittest="false" class="Stock" id="ItemStock" />
-			<Panel hittest="false" id="ItemCost">
-				<Label hittest="false" class="Cost" id="ItemGoldCost" />
-				<Label hittest="false" class="Cost" id="ItemLumberCost" />
-			</Panel>
-			<Panel id="ItemBorder" hittest="false">
-				<Panel id="Cooldown" hittest="false">
-					<Panel id="CooldownOverlay" hittest="false" />
-					<Label id="CooldownTimer" hittest="false" />
+	<Panel class="ShopUnit ItemPanel" hittest="false">
+		<Button id="Offer" hittestchildren="false">
+			<Panel class="UnitFace">
+				<Image id="Portrait" />
+				<Panel class="FaceShading" />
+				<Label id="Stock" />
+				<Panel class="UnitCountdown"><Label id="RestockTime" /></Panel>
+				<Panel id="RestockFill" />
+				<Panel class="UnitPrice">
+					<Label id="GoldCost" />
+					<Panel id="CrystalPrice">
+						<Image src="file://{images}/custom_game/regalia/crystal.png" />
+						<Label id="CrystalCost" />
+					</Panel>
+					<Panel id="IncomeGain">
+						<Image src="file://{images}/custom_game/regalia/income.png" />
+						<Label id="IncomeValue" />
+					</Panel>
 				</Panel>
 			</Panel>
+			<Panel class="UnitCaption"><Label id="UnitName" /></Panel>
 		</Button>
 	</Panel>
 </root>

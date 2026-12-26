@@ -1,174 +1,277 @@
 "use strict";
 
-var m_AbilityPanels = []; // created up to a high-water mark, but reused when selection changes
-var X_number = [];
-var Enter = false;
-var last_time = 0;
-var time = 30;
-function X_active(player,number)
-{
-	if (Players.GetLocalPlayer() == player)
-	{
-		X_number[player] = X_number[player] || 0;
-		var bool = $("#X"+number).BHasClass("choosed");
-		if (bool)
-		{
-			X_number[player] -= 1;
-			$("#X"+number).SetHasClass("choosed", ! bool);
-			$("#ability_list").GetChild(number-1).SetHasClass("X_ability", ! bool);
-		}
-		else
-		{
-			if (X_number[player] < 3)
-			{
-				X_number[player] += 1;
-				$("#X"+number).SetHasClass("choosed", ! bool);
-				$("#ability_list").GetChild(number-1).SetHasClass("X_ability", ! bool);
-			}
-		}
-	}
-}
-function Enter_active(player)
-{
-	if (Enter || ! Players.IsValidPlayerID(player))
-	{
-		return;
-	}
-	if (Players.GetLocalPlayer() == player)
-	{
-		Enter = true;
-		$.GetContextPanel().SetHasClass("HideReroll",true);
-		GameEvents.SendCustomGameEventToServer("reroll", {
-			Q:$("#X1").BHasClass("choosed"),
-			W:$("#X2").BHasClass("choosed"),
-			E:$("#X3").BHasClass("choosed"),
-			D:$("#X4").BHasClass("choosed"),
-			F:$("#X5").BHasClass("choosed"),
-			G:$("#X6").BHasClass("choosed"),
-			R:$("#X7").BHasClass("choosed"),
-			X:$("#X8").BHasClass("choosed")
-		});
-		// $.Msg({
-		// 	Q:$("#X1").BHasClass("choosed"),
-		// 	W:$("#X2").BHasClass("choosed"),
-		// 	E:$("#X3").BHasClass("choosed"),
-		// 	D:$("#X4").BHasClass("choosed"),
-		// 	F:$("#X5").BHasClass("choosed"),
-		// 	G:$("#X6").BHasClass("choosed"),
-		// 	R:$("#X7").BHasClass("choosed"),
-		// 	X:$("#X8").BHasClass("choosed")
-		// });
-		$("#X1").SetHasClass("choosed", false);
-		$("#X2").SetHasClass("choosed", false);
-		$("#X3").SetHasClass("choosed", false);
-		$("#X4").SetHasClass("choosed", false);
-		$("#X5").SetHasClass("choosed", false);
-		$("#X6").SetHasClass("choosed", false);
-		$("#X7").SetHasClass("choosed", false);
-		$("#X8").SetHasClass("choosed", false);
-		for (var i =  $("#ability_list").GetChildCount()-1; i >= 0; i--)
-		{
-			$("#ability_list").GetChild(i).SetHasClass("X_ability", false);
-		}
-	}
-}
-function UpdateRerollTime()
-{
-	var now = Game.GetGameTime();
-	time = 90 - (now - last_time);
-	if (Game.GameStateIsAfter(DOTA_GameState.DOTA_GAMERULES_STATE_PRE_GAME))
-	{
-		time = -1;
-	}
-	$("#EnterTime").text = Math.ceil(Math.abs(time));
-	if (time >= 0)
-	{
-		$.Schedule(1/30,UpdateRerollTime);
-	}
-	else
-	{
-		for (var i = 0; i < Players.GetMaxPlayers(); i++)
-		{
-			Enter_active(i);
-		}
-	}
-}
-function UpdateAbilityList()
-{
-	var abilityListPanel = $( "#ability_list" );
-	if ( !abilityListPanel )
-		return;
-
-	if (Game.GameStateIsAfter(DOTA_GameState.DOTA_GAMERULES_STATE_PRE_GAME))
-	{
-		$.GetContextPanel().style.opacity = "0";
-		return;
-	}
-
-	var queryUnit = Players.GetLocalPlayerPortraitUnit();
-	if (Entities.GetUnitName(queryUnit)!="npc_dummy_build_base")
-	{
-		$.GetContextPanel().style.opacity = "0";
-		return;
-	}
-	else
-	{
-		$.GetContextPanel().style.opacity = "1";
-	}
-
-	$.GetContextPanel().SetHasClass("HideReroll",Enter || ! Entities.IsControllableByPlayer(queryUnit,Players.GetLocalPlayer()) || time < 0);
-	// see if we can level up
-	var nRemainingPoints = Entities.GetAbilityPoints( queryUnit );
-	var bPointsToSpend = ( nRemainingPoints > 0 );
-	var bControlsUnit = Entities.IsControllableByPlayer( queryUnit, Game.GetLocalPlayerID() );
-	$.GetContextPanel().SetHasClass( "could_level_up", ( bControlsUnit && bPointsToSpend ) );
-
-	// update all the panels
-	var nUsedPanels = 0;
-	for ( var i = 0; i < Entities.GetAbilityCount( queryUnit ); ++i )
-	{
-		var ability = Entities.GetAbility( queryUnit, i );
-		if ( ability == -1 )
-			continue;
-
-		if ( !Abilities.IsDisplayedAbility(ability) )
-			continue;
-		
-		if ( nUsedPanels >= m_AbilityPanels.length )
-		{
-			// create a new panel
-			var abilityPanel = $.CreatePanel( "Panel", abilityListPanel, "" );
-			abilityPanel.BLoadLayout( "file://{resources}/layout/custom_game/action_bar_ability.xml", false, false );
-			m_AbilityPanels.push( abilityPanel );
-		}
-
-		// update the panel for the current unit / ability
-		var abilityPanel = m_AbilityPanels[ nUsedPanels ];
-		abilityPanel.SetAbility( ability, queryUnit, Game.IsInAbilityLearnMode() );
-		
-		nUsedPanels++;
-	}
-
-	// clear any remaining panels
-	for ( var i = nUsedPanels; i < m_AbilityPanels.length; ++i )
-	{
-		var abilityPanel = m_AbilityPanels[ i ];
-		abilityPanel.SetAbility( -1, -1, false );
-	}
-}
-
 (function()
 {
-	last_time = Game.GetGameTime();
-	$.GetContextPanel().visible = false;
+	var host = $.GetContextPanel();
+	if (host.disposeRoster) host.disposeRoster();
+	// Panorama may retain the old root classes across a live layout reload.
+	host.SetHasClass("WzPanel", false);
+	host.SetHasClass("WzRoster", false);
+	var root = $("#RosterSurface");
+	if (!root) return;
+	var showing = false;
+	root.SetHasClass("RosterActive", false);
 
-	GameEvents.Subscribe( "dota_portrait_ability_layout_changed", UpdateAbilityList );
-	GameEvents.Subscribe( "dota_player_update_selected_unit", UpdateAbilityList );
-	GameEvents.Subscribe( "dota_player_update_query_unit", UpdateAbilityList );
-	GameEvents.Subscribe( "dota_ability_changed", UpdateAbilityList );
-	GameEvents.Subscribe( "dota_hero_ability_points_changed", UpdateAbilityList );
-	
-	UpdateAbilityList(); // initial update
-	UpdateRerollTime();
+	var PRE_GAME = DOTA_GameState.DOTA_GAMERULES_STATE_PRE_GAME;
+	var kinds = ["Q", "W", "E", "D", "F", "G", "R", "X"];
+	// Generated from build_abilities.kv (AbilityGoldCost). Display only, never sent to the server.
+	var openingPrices = {
+		Q1_00: 125, Q2_00: 75, Q3_00: 70, Q4_00: 70, Q5_00: 80, Q6_00: 125, Q7_00: 75, Q8_00: 70,
+		W1_00: 110, W2_00: 75, W3_00: 65, W4_00: 90, W5_00: 70, W6_00: 70, W7_00: 110,
+		E1_00: 275, E2_00: 240, E3_00: 300, E4_00: 300, E5_00: 220, E6_00: 300, E7_00: 225,
+		D1_00: 280, D2_00: 320, D3_00: 300, D4_00: 275, D5_00: 325, D6_00: 185, D7_00: 340, D8_00: 270,
+		F1_00: 115, F2_00: 190, F3_00: 150, F4_00: 150, F5_00: 255, F6_00: 150, F7_00: 235, F8_00: 225, F9_00: 220,
+		G1_00: 325, G2_00: 255, G3_00: 210, G4_00: 205, G5_00: 230, G6_00: 205, G7_00: 285, G8_00: 215,
+		R1_00: 285, R2_00: 210, R3_00: 300, R4_00: 270, R5_00: 300, R6_00: 280, R7_00: 300, R8_00: 200,
+		X1_00: 590, X2_00: 625, X3_00: 650, X4_00: 625, X5_00: 620, X6_00: 590, X7_00: 600, X8_00: 650
+	};
+	var maxPicks = 3;
+	var discoveryLimit = 8;
+	var list = $("#RosterSlots");
+	var clock = $("#RosterTime");
+	var countLabel = $("#RosterCount");
+	var hint = $("#RosterHint");
+	var confirm = $("#RosterConfirm");
+	var confirmText = $("#ConfirmText");
+	var slots = [];
+	var subscriptions = [];
+	var timer = null;
+	var playerListener = null;
+	var playerState;
+	var player = -1;
+	var base = -1;
+	var attempts = 0;
+	var choosing = false;
+	var layoutDirty = true;
+	var costsDirty = true;
+	var seen = {};
+	var syncedTime = -1;
+	var choice = host.rosterChoice || { picks: {}, submitted: false };
+	host.rosterChoice = choice;
+
+	function ownsBase(unit)
+	{
+		return unit >= 0 && Entities.IsValidEntity(unit) &&
+			Entities.GetUnitName(unit) === "npc_dummy_build_base" &&
+			Entities.GetPlayerOwnerID(unit) === player &&
+			Entities.IsControllableByPlayer(unit, player) && Entities.IsAlive(unit);
+	}
+
+	// Bases spawn unselected and all of a player's bases share the opening roster.
+	// Discover one during initial replication only. Never change the player's selection.
+	function findBase(portrait)
+	{
+		if (ownsBase(portrait)) return portrait;
+		if (choice.submitted) return -1;
+		if (ownsBase(base)) return base;
+		if (attempts >= discoveryLimit) return -1;
+		var units = Entities.GetAllCreatureEntities();
+		for (var i = 0; i < units.length; i++)
+			if (ownsBase(units[i])) return units[i];
+		return -1;
+	}
+
+	function updateChoices()
+	{
+		var count = Object.keys(choice.picks).length;
+		countLabel.text = count + " / " + maxPicks;
+		hint.text = $.Localize(count === maxPicks ? "#WzRosterLimit" : "#WzRosterHint");
+		confirmText.text = $.Localize(count ? "#WzRosterConfirm" : "#WzRosterKeep");
+		root.SetHasClass("HasPicks", count > 0);
+		for (var i = 0; i < slots.length; i++)
+		{
+			var picked = !!choice.picks[kinds[i]];
+			slots[i].SetHasClass("Marked", choosing && picked);
+			slots[i].SetHasClass("AtLimit", choosing && !picked && count === maxPicks);
+		}
+	}
+
+	function canChoose()
+	{
+		return showing && choosing && !choice.submitted && Game.GameStateIs(PRE_GAME) &&
+			player === Players.GetLocalPlayer() && ownsBase(base) && Entities.IsStunned(base);
+	}
+
+	function toggle(kind)
+	{
+		if (!canChoose() || !seen[kind]) return;
+		if (choice.picks[kind]) delete choice.picks[kind];
+		else if (Object.keys(choice.picks).length < maxPicks) choice.picks[kind] = true;
+		else return;
+		updateChoices();
+	}
+
+	function submit()
+	{
+		if (!canChoose()) return;
+		var payload = {};
+		for (var i = 0; i < kinds.length; i++)
+		{
+			var kind = kinds[i];
+			payload[kind] = seen[kind] && choice.picks[kind] ? 1 : 0;
+		}
+		// Only an explicit click consumes the one pre-game choice, including "keep all".
+		choice.submitted = true;
+		hide();
+		GameEvents.SendCustomGameEventToServer("reroll", payload);
+		invalidate();
+	}
+
+	function bindSlots()
+	{
+		// Entity layout includes a hidden ability and can lose X. Never map picks by index.
+		seen = {};
+		var count = Entities.GetAbilityCount(base);
+		for (var i = 0; i < count; i++)
+		{
+			var ability = Entities.GetAbility(base, i);
+			if (!(ability >= 0)) continue;
+			var name = Abilities.GetAbilityName(ability);
+			var match = /^([QWEDFGRX])\d+_00$/i.exec(name);
+			if (match) seen[match[1].toUpperCase()] = { id: ability, name: name, gold: openingPrices[name.toUpperCase()] };
+		}
+		var ready = Object.keys(seen).length;
+		if (!ready || (choosing && ready < kinds.length)) return false;
+		for (var j = 0; j < kinds.length; j++)
+		{
+			var kind = kinds[j];
+			if (!slots[j])
+			{
+				var id = "BuildSlot" + kind;
+				var slot = list.GetChildCount() > j ? list.GetChild(j) : null;
+				if (!slot)
+				{
+					slot = $.CreatePanel("Panel", list, id);
+					slot.BLoadLayout("file://{resources}/layout/custom_game/action_bar_ability.xml", false, false);
+				}
+				slots[j] = slot;
+			}
+			slots[j].BindBuild(base, seen[kind], choosing, kind, toggle);
+		}
+		root.SetHasClass("Choosing", choosing);
+		updateChoices();
+		layoutDirty = false;
+		costsDirty = true;
+		return true;
+	}
+
+	function updateClock()
+	{
+		var time = -Game.GetDOTATime(false, true);
+		if (time <= 0) time = Game.GetStateTransitionTime() - Game.GetGameTime();
+		var seconds = Math.max(0, Math.ceil(time));
+		if (syncedTime === seconds) return;
+		syncedTime = seconds;
+		clock.text = Math.floor(seconds / 60) + ":" + (seconds % 60 < 10 ? "0" : "") + (seconds % 60);
+		root.SetHasClass("EndingSoon", seconds <= 5);
+	}
+
+	function hide()
+	{
+		if (!showing) return;
+		showing = false;
+		root.SetHasClass("RosterActive", false);
+		for (var i = 0; i < slots.length; i++) slots[i].HideBuildTooltip();
+	}
+
+	function refresh()
+	{
+		timer = null;
+		if (!Game.GameStateIs(PRE_GAME))
+		{
+			if (Game.GameStateIsAfter(PRE_GAME)) dispose();
+			return;
+		}
+
+		var portrait = Players.GetLocalPlayerPortraitUnit();
+		var unit = findBase(portrait);
+		// The server stuns bases with modifier_rerollbuilds until the roster is confirmed.
+		// On reconnect an unlocked base is only a spell bar, never a second prompt.
+		var locked = unit >= 0 && Entities.IsStunned(unit);
+		var prompt = !choice.submitted && locked;
+		if (unit !== base || prompt !== choosing) layoutDirty = true;
+		base = unit;
+		choosing = prompt;
+		if (base < 0 || (!choosing && portrait !== base) || (layoutDirty && !bindSlots()))
+		{
+			hide();
+			if (attempts < discoveryLimit && (!choice.submitted || base >= 0))
+			{
+				attempts++;
+				timer = $.Schedule(0.3, refresh);
+			}
+			return;
+		}
+
+		if (!showing)
+		{
+			showing = true;
+			root.SetHasClass("RosterActive", true);
+		}
+		if (choosing) updateClock();
+
+		if (!choosing || costsDirty)
+		{
+			var active = choosing ? -1 : Abilities.GetLocalPlayerActiveAbility();
+			var learning = !choosing && Game.IsInAbilityLearnMode();
+			for (var i = 0; i < slots.length; i++)
+			{
+				if (!seen[kinds[i]]) continue;
+				if (!slots[i].UpdateBuild(playerState, locked, active, learning)) layoutDirty = true;
+			}
+			costsDirty = false;
+		}
+		timer = $.Schedule(choosing ? 0.25 : 0.2, refresh);
+	}
+
+	function invalidate()
+	{
+		if (layoutDirty && timer !== null) return;
+		layoutDirty = true;
+		if (timer !== null) $.CancelScheduled(timer);
+		timer = $.Schedule(0, refresh);
+	}
+
+	function dispose()
+	{
+		hide();
+		if (timer !== null) $.CancelScheduled(timer);
+		timer = null;
+		for (var i = 0; i < subscriptions.length; i++) GameEvents.Unsubscribe(subscriptions[i]);
+		subscriptions = [];
+		if (playerListener !== null) CustomNetTables.UnsubscribeNetTableListener(playerListener);
+		playerListener = null;
+	}
+
+	function enter()
+	{
+		if (Game.GameStateIsAfter(PRE_GAME)) return dispose();
+		if (!Game.GameStateIs(PRE_GAME) || playerListener !== null) return;
+		player = Players.GetLocalPlayer();
+		if (GameUI.CustomUIConfig().IsLocalObserver() || !Players.IsValidPlayerID(player)) return;
+		var playerKey = "p_" + player;
+		playerListener = CustomNetTables.SubscribeNetTableListener("player_state", function(table, key, data)
+		{
+			if (key !== playerKey) return;
+			playerState = data;
+			costsDirty = true;
+		});
+		playerState = CustomNetTables.GetTableValue("player_state", playerKey);
+		// If entity replication ran late, a new local selection can retry discovery once.
+		// Global ability broadcasts must never restart the initial eight-scan loop.
+		subscriptions.push(GameEvents.Subscribe("dota_player_update_selected_unit", function()
+		{
+			if (base < 0 && !choice.submitted && attempts >= discoveryLimit) attempts = discoveryLimit - 1;
+			invalidate();
+		}));
+		["dota_portrait_ability_layout_changed",
+			"dota_player_update_query_unit", "dota_ability_changed", "dota_hero_ability_points_changed"]
+			.forEach(function(event) { subscriptions.push(GameEvents.Subscribe(event, invalidate)); });
+		refresh();
+	}
+
+	host.disposeRoster = dispose;
+	confirm.SetPanelEvent("onactivate", submit);
+	subscriptions.push(GameEvents.Subscribe("game_rules_state_change", enter));
+	enter();
 })();
-

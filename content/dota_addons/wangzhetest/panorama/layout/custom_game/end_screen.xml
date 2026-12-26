@@ -2,52 +2,63 @@
 	<styles>
 		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
 		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
+		<include src="file://{resources}/styles/custom_game/board_shared.css" />
 		<include src="file://{resources}/styles/custom_game/end_screen.css" />
 	</styles>
 	<scripts>
+		<include src="file://{resources}/scripts/custom_game/board_shared.js" />
 		<include src="file://{resources}/scripts/custom_game/end_screen.js" />
 	</scripts>
 
-	<Panel hittest="false" class="EndScreenRoot">
-		<Panel hittest="false" class="EndScreenWindow">
-			<Panel id="VictoryRow">
-				<Panel id="WinningTeamLogo" />
-				<Label id="EndScreenVictory" text="#custom_end_screen_victory_message" />
+	<Panel class="EndScreenRoot" hittest="false">
+		<Panel id="EndScreenWindow" hittest="false">
+			<Panel id="VictoryBanner" hittest="false">
+				<Panel class="VictoryRule" />
+				<Image id="VictoryCrown" src="file://{images}/custom_game/regalia/crown.png" />
+				<Panel class="VictoryRule VictoryRuleRight" />
 			</Panel>
-			<Panel class="WzDivider EndScreenDivider" />
-			<Panel id="Team1" class="Team WzPanel">
-				<Panel id="Team1_info" class="Teaminfo">
-					<Label class="TeamName" text="#Team1Name" />
-					<Label class="TeamDamageToKing" text="#DamageToKing" />
-					<Label class="TeamBreakGold" text="#BreakGold" />
-					<Label class="TeamKillCount" text="#KillCount" />
-					<Label class="TeamScore" text="#Score" />
-					<Label class="TeamGold" text="#Gold" />
-					<Label class="TeamLumber" text="#Crystal" />
-					<Label class="TeamIncome" text="#Income" />
-					<Label class="TeamArmaments" text="#DOTA_HUDShop" />
-					<Label class="TeamMVP" text="" />
-					<Label class="TeamMMR" text="#MMR" />
+			<Label id="EndScreenVictory" text="#WzResultTitle" hittest="false" />
+			<Panel id="MatchResults" class="WzPanel">
+				<Panel id="Team1" class="BoardTeam BoardTeam1">
+					<Panel class="BoardColumns">
+						<Panel class="BoardTeamLabel">
+							<Panel class="BoardKing" />
+							<Label class="BoardTeamName" text="#Team1Name" />
+						</Panel>
+						<Label class="BoardStat ResultKing" text="#WzKingShare" />
+						<Label class="BoardStat ResultBreak" text="#WzBreakGold" />
+						<Label class="BoardStat ResultKills" text="#WzKillCount" />
+						<Label class="BoardStat BoardScore" text="#Score" />
+						<Label class="BoardStat ResultGold" text="#WzTotalGold" />
+						<Label class="BoardStat ResultCrystal" text="#WzTotalCrystal" />
+						<Label class="BoardStat BoardIncome" text="#WzBonusIncome" />
+						<Label class="BoardStat BoardGear" text="#WzArmaments" />
+						<Label class="BoardStat ResultRating" text="#WzPerformance" />
+						<Label class="BoardStat ResultPoints" text="#WzMatchPoints" />
+					</Panel>
+				</Panel>
+				<Panel id="Team2" class="BoardTeam BoardTeam2">
+					<Panel class="BoardColumns">
+						<Panel class="BoardTeamLabel">
+							<Panel class="BoardKing" />
+							<Label class="BoardTeamName" text="#Team2Name" />
+						</Panel>
+						<Label class="BoardStat ResultKing" text="#WzKingShare" />
+						<Label class="BoardStat ResultBreak" text="#WzBreakGold" />
+						<Label class="BoardStat ResultKills" text="#WzKillCount" />
+						<Label class="BoardStat BoardScore" text="#Score" />
+						<Label class="BoardStat ResultGold" text="#WzTotalGold" />
+						<Label class="BoardStat ResultCrystal" text="#WzTotalCrystal" />
+						<Label class="BoardStat BoardIncome" text="#WzBonusIncome" />
+						<Label class="BoardStat BoardGear" text="#WzArmaments" />
+						<Label class="BoardStat ResultRating" text="#WzPerformance" />
+						<Label class="BoardStat ResultPoints" text="#WzMatchPoints" />
+					</Panel>
 				</Panel>
 			</Panel>
-			<Panel id="Space" />
-			<Panel id="Team2" class="Team WzPanel">
-				<Panel id="Team2_info" class="Teaminfo">
-					<Label class="TeamName" text="#Team2Name" />
-					<Label class="TeamDamageToKing" text="#DamageToKing" />
-					<Label class="TeamBreakGold" text="#BreakGold" />
-					<Label class="TeamKillCount" text="#KillCount" />
-					<Label class="TeamScore" text="#Score" />
-					<Label class="TeamGold" text="#Gold" />
-					<Label class="TeamLumber" text="#Crystal" />
-					<Label class="TeamIncome" text="#Income" />
-					<Label class="TeamArmaments" text="#DOTA_HUDShop" />
-					<Label class="TeamMVP" text="" />
-					<Label class="TeamMMR" text="#MMR" />
-				</Panel>
-			</Panel>
-			<Button id="CloseButton" class="WzButtonGold" onactivate="Game.FinishGame();">
-				<Label text="#CustomEndScreenClose" hittest="false" />
+			<Label id="NoResults" text="#WzResultsUnavailable" hittest="false" />
+			<Button id="CloseButton" class="WzButtonGold" hittestchildren="false" onactivate="Game.FinishGame();">
+				<Label text="#WzExitMatch" />
 			</Button>
 		</Panel>
 	</Panel>

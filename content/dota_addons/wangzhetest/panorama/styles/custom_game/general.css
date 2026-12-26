@@ -1,134 +1,209 @@
-/* Duty General Shop Tile — Native Dota 2 Harmonized */
-
-.GeneralPanel
+/* Shared by both recruitment layouts. Artwork occupies the left 85px of each 64px-tall source. */
+.ShopUnit
 {
-	width: 112px;
-	height: 82px;
-	margin: 4px;
-	horizontal-align: center;
+	width: 100%;
+	height: 92px;
+	padding: 3px;
 }
 
-#GeneralButton
+#Offer
 {
 	width: 100%;
 	height: 100%;
-	background-color: #090c10;
-	border-radius: 3px;
-	transition-property: brightness;
-	transition-duration: 0.1s;
+	background-color: #0b1012;
+	border: 1px solid #05090b;
+	border-top-color: #4e6064;
+	flow-children: down;
+	tooltip-position: left right;
+	transition-property: brightness, border;
+	transition-duration: 0.09s;
 }
 
-#GeneralButton:hover
+.HUDFlipped #Offer
 {
-	brightness: 1.15;
+	tooltip-position: right left;
 }
 
-#GeneralImage
+#Offer:hover
 {
-	width: 100%;
-	height: 100%;
+	border-color: #879da2;
+	brightness: 1.22;
 }
 
-#GeneralBorder
+#Offer:active
 {
-	width: 100%;
-	height: 100%;
-	border: 1px solid #a78642;
-	border-top-color: #d8b566;
-	border-bottom-color: #241b0b;
-	border-radius: 3px;
+	brightness: 0.83;
 }
 
-.not_enough_states #GeneralBorder
+#Offer Label
 {
-	border-color: #d4524a;
-	border-top-color: #ff6e66;
+	font-weight: medium;
+	white-space: nowrap;
+	text-overflow: shrink;
+	text-shadow: 0px 1px 2px 1.5 #000000ee;
 }
 
-.no_stock #GeneralBorder
-{
-	border-color: #36404a;
-}
-
-.no_stock #GeneralImage
-{
-	saturation: 0.15;
-	brightness: 0.55;
-}
-
-.Stock
-{
-	font-family: Radiance;
-	font-size: 13px;
-	font-weight: bold;
-	color: #e5ebf0;
-	background-color: #090c10e0;
-	padding: 1px 5px;
-	border-bottom-right-radius: 2px;
-	text-shadow: 0px 1px 2px 1 #000000;
-}
-
-#GeneralStock
-{
-	vertical-align: top;
-	horizontal-align: left;
-	z-index: 2;
-}
-
-#GeneralCost
+.UnitFace
 {
 	width: 100%;
-	height: 100%;
-	z-index: 2;
+	height: 61px;
+	overflow: clip;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#1b272c), to(#0c1418));
 }
 
-.Cost
+#Portrait
 {
-	font-family: Radiance;
-	font-size: 12px;
-	font-weight: bold;
-	background-color: #090c10e6;
-	padding: 1px 5px;
-	text-shadow: 0px 1px 2px 1 #000000;
-}
-
-#GeneralGoldCost
-{
-	color: #f6dc8d;
-	vertical-align: bottom;
-	horizontal-align: left;
-	border-top-right-radius: 2px;
-}
-
-#GeneralLumberCost
-{
-	color: #8ac4ff;
-	vertical-align: bottom;
-	horizontal-align: right;
-	border-top-left-radius: 2px;
-}
-
-#Cooldown
-{
-	width: 100%;
-	height: 100%;
-	visibility: collapse;
-	z-index: 3;
-}
-
-#CooldownOverlay
-{
-	height: 100%;
-	background-color: #05070acc;
-}
-
-#CooldownTimer
-{
-	color: #e5ebf0;
-	font-family: Radiance;
-	font-size: 20px;
-	font-weight: bold;
-	text-shadow: 0px 1px 4px 2 #000000;
-	horizontal-align: center;
+	width: 124px;
+	height: 64px;
 	vertical-align: center;
+	brightness: 1.14;
+}
+
+.GeneralPanel #Portrait
+{
+	width: 128px;
+}
+
+.FaceShading
+{
+	width: 100%;
+	height: 100%;
+	background-color: gradient(linear, 0% 0%, 100% 0%, from(#0c1a232b), color-stop(0.39, #0c141800), color-stop(0.6, #101a1eee), to(#0c141800));
+	box-shadow: inset #04070988 0px 0px 6px 1px;
+}
+
+#Stock
+{
+	vertical-align: bottom;
+	min-width: 20px;
+	padding: 0px 4px;
+	background-color: #070e12df;
+	color: #e3e5df;
+	text-align: center;
+	font-size: 16px;
+}
+
+.UnitPrice
+{
+	flow-children: down;
+	vertical-align: center;
+	horizontal-align: right;
+	margin-right: 5px;
+}
+
+#IncomeGain,
+#CrystalPrice
+{
+	flow-children: right;
+	horizontal-align: right;
+}
+
+.UnitPrice Image
+{
+	width: 16px;
+	height: 16px;
+	vertical-align: center;
+	margin-right: 3px;
+}
+
+#GoldCost,
+#IncomeValue,
+#TroopGate,
+#CrystalCost
+{
+	horizontal-align: right;
+	vertical-align: center;
+	font-size: 16px;
+}
+
+#CrystalCost
+{
+	color: #93dbf5;
+	font-weight: bold;
+	font-size: 18px;
+}
+
+#GoldCost,
+#IncomeValue
+{
+	color: #e7c47b;
+}
+
+#TroopGate
+{
+	color: #b2c5c5;
+}
+
+.UnitCaption
+{
+	width: 100%;
+	height: fill-parent-flow(1);
+	padding: 1px 3px 0px 3px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#243037), to(#10171c));
+	border-top: 1px solid #35444a;
+}
+
+#UnitName
+{
+	max-width: 100%;
+	align: center center;
+	font-size: 16px;
+	color: #dde3e0;
+}
+
+.CrystalShort #CrystalCost,
+.GoldShort #GoldCost,
+.ScoreShort #TroopGate
+{
+	color: #ff8b74;
+}
+
+.Unavailable #Portrait
+{
+	saturation: 0.56;
+	brightness: 0.8;
+}
+
+.OutOfStock #Portrait
+{
+	saturation: 0.12;
+	brightness: 0.4;
+}
+
+.OutOfStock #UnitName,
+.OutOfStock .UnitPrice
+{
+	brightness: 0.75;
+}
+
+.UnitCountdown
+{
+	width: 80px;
+	height: 100%;
+}
+
+#RestockTime
+{
+	align: center center;
+	color: #edf5f4;
+	font-size: 21px;
+}
+
+#RestockFill
+{
+	height: 2px;
+	vertical-align: bottom;
+	background-color: #86b8cf;
+}
+
+#Offer.ShopPurchased
+{
+	animation-name: RecruitPurchased;
+	animation-duration: 0.3s;
+}
+
+@keyframes 'RecruitPurchased'
+{
+	0% { brightness: 1.7; border-color: #efce81; }
+	100% { brightness: 1; border-color: #05090b; }
 }

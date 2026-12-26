@@ -5,72 +5,52 @@
 		<include src="file://{resources}/styles/custom_game/playerstates.css" />
 	</styles>
 	<scripts>
+		<include src="file://{resources}/scripts/custom_game/native_shop.js" />
+		<include src="file://{resources}/scripts/custom_game/native_portrait.js" />
 		<include src="file://{resources}/scripts/custom_game/playerstates.js" />
 	</scripts>
 	<Panel class="PlayerStatesPanel" hittest="false">
-		<Panel id="CommanderRankWrap" hittest="false">
-			<Panel id="RankingLevel">
+		<Image id="WzFoundation" src="file://{images}/custom_game/regalia/foundation.png" visibility="collapse" hittest="false" />
+		<Panel id="ResourceDock" hittest="false">
+			<Panel id="CommanderRankWrap" hittestchildren="false">
 				<Label id="LevelNumber" />
+				<Label id="RankingAppellation" />
+				<Panel id="FallbackGold" visibility="collapse">
+					<Image src="s2r://panorama/images/hud/reborn/gold_small_psd.vtex" />
+					<Label id="Gold_count" />
+				</Panel>
+				<Label id="Rank" />
 			</Panel>
-			<Panel id="PlayerRandkInfo"
-				onmouseover="PlayerRandkInfoShowTooltip()"
-				onmouseout="PlayerRandkInfoHideTooltip()">
-				<Panel id="RankingAppellationAndName">
-					<Label id="RankingAppellation" />
-				</Panel>
-				<Panel id="RankingScoreAndRank">
-					<Label id="RankingScore" />
-					<Label id="Rank" />
-				</Panel>
-			</Panel>
-		</Panel>
-		<Panel id="PlayerStates" class="WzPanel" hittest="false">
-			<Panel class="StateRow" hittest="false">
-				<Panel id="Crystal" class="StatePill WzBadge WzBadgeCrystal"
-					onmouseover="CrystalShowTooltip()"
-					onmouseout="CrystalHideTooltip()">
-					<Button id="Crystal_image" class="StateIcon" />
-					<Label id="Crystal_count" class="Crystal_number" text="-1" />
-				</Panel>
-				<Panel id="Income" class="StatePill WzBadge WzBadgeIncome"
-					onmouseover="IncomeShowTooltip()"
-					onmouseout="IncomeHideTooltip()">
-					<Button id="Income_image" class="StateIcon" />
-					<Label id="Income_count" class="Income_number" text="-1" />
-				</Panel>
-			</Panel>
-			<Panel class="StateRow" hittest="false">
-				<Panel id="Worker" class="StatePill WzBadge WzBadgeWorker"
-					onmouseover="WorkerShowTooltip()"
-					onmouseout="WorkerHideTooltip()">
-					<Button id="Worker_image" class="StateIcon" />
-					<Panel class="StatePair" hittest="false">
-						<Label id="Worker_count" class="Worker_number" text="-1" />
-						<Label id="Worker_virgule" class="Virgule" text="|" />
-						<Label id="Tech_count" class="Tech_number" text="-1" />
+			<Panel class="Ledger" hittest="false">
+				<Panel class="ResourceLine" hittest="false">
+					<Panel id="Crystal" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/crystal.png" />
+						<Label id="Crystal_count" text="—" />
+					</Panel>
+					<Panel id="Income" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/income.png" />
+						<Label id="Income_count" text="—" />
 					</Panel>
 				</Panel>
-				<Panel id="Food" class="StatePill WzBadge WzBadgeFood"
-					onmouseover="FoodShowTooltip()"
-					onmouseout="FoodHideTooltip()">
-					<Button id="Food_image" class="StateIcon" />
-					<Panel class="StatePair" hittest="false">
-						<Label id="Food_count" class="Food_number" text="-1" />
-						<Label id="Food_virgule" class="Virgule" text="/" />
-						<Label id="Food_max" class="Food_number" text="-1" />
+				<Panel class="ResourceLine" hittest="false">
+					<Panel id="Worker" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/worker.png" />
+						<Label id="Worker_count" text="—" />
+					</Panel>
+					<Panel id="Tech" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="s2r://panorama/images/control_icons/24px/crafting_hammer.vsvg" />
+						<Label id="Tech_count" text="—" />
 					</Panel>
 				</Panel>
-			</Panel>
-			<Panel class="StateRow" hittest="false">
-				<Panel id="Score" class="StatePill WzBadge WzBadgeScore"
-					onmouseover="ScoreShowTooltip()"
-					onmouseout="ScoreHideTooltip()">
-					<Button id="Score_image" class="StateIcon" />
-					<Label id="Score_count" class="Score_number" text="-1" />
-				</Panel>
-				<Panel id="Gold" class="StatePill WzBadge WzBadgeGold" hittest="false">
-					<Panel class="GoldPip" hittest="false" />
-					<Label id="Gold_count" class="Gold_number" text="-1" />
+				<Panel class="ResourceLine" hittest="false">
+					<Panel id="Food" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/food.png" />
+						<Label id="Food_count" text="—" />
+					</Panel>
+					<Panel id="Score" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/score.png" />
+						<Label id="Score_count" text="—" />
+					</Panel>
 				</Panel>
 			</Panel>
 		</Panel>

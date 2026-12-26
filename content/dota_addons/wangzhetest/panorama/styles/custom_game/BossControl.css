@@ -1,54 +1,25 @@
-/* King / Boss Control Button — Native Dota 2 Harmonized */
-
 .BossControlRoot
 {
-	vertical-align: top;
-	horizontal-align: right;
-	margin-top: 6px;
-	margin-right: 212px;
-	z-index: 8;
-}
-
-.AspectRatio16x10 .BossControlRoot
-{
-	margin-right: 196px;
-}
-
-.AspectRatio4x3 .BossControlRoot
-{
-	margin-top: 52px;
-	margin-right: 16px;
+	width: 100%;
+	height: 94px;
 }
 
 #BossControlButton
 {
-	height: 36px;
-	min-width: 142px;
-	padding: 0px 16px;
+	margin-right: 152px;
 }
 
-#BossControlButton:hover #BossControlButton_Label
+.Crown
 {
-	color: #fff2c4;
+	align: center center;
+	width: 34px;
+	height: 34px;
+	img-shadow: 0px 2px 3px 1.5 #000000cc;
 }
 
-#BossControlButton_Label
+#BossControlButton.Selected
 {
-	font-size: 13px;
-	font-weight: bold;
-	letter-spacing: 0.6px;
-	text-transform: uppercase;
-	color: #f6dc8d;
-	text-align: center;
-	vertical-align: center;
-	horizontal-align: center;
-	text-shadow: 0px 1px 3px 1.2 #000000ee;
-	tooltip-position: bottom;
-	tooltip-body-position: 50% 50%;
+	border-bottom-color: #dcb15b;
 }
 
-.Russian #BossControlButton_Label
-{
-	font-family: Radiance;
-	font-size: 12px;
-}
+.Selected .Crown { brightness: 1.26; }

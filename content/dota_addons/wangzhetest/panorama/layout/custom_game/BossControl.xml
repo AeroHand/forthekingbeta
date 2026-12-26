@@ -8,11 +8,8 @@
 		<include src="file://{resources}/scripts/custom_game/BossControl.js" />
 	</scripts>
 	<Panel class="BossControlRoot" hittest="false">
-		<Button id="BossControlButton" class="WzButtonGold"
-			onmouseover="BossControlShowTooltip()"
-			onmouseout="BossControlHideTooltip()"
-			onactivate="BossControl()">
-			<Label id="BossControlButton_Label" text="#GetBossControl" hittest="false" />
+		<Button id="BossControlButton" class="WzToolButton" hittestchildren="false">
+			<Image class="Crown" src="file://{images}/spellicons/custom/bosslevelup.png" />
 		</Button>
 	</Panel>
 </root>

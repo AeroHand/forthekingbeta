@@ -1,0 +1,50 @@
+# 在 Workshop Tools 回归王者 HUD
+
+目标是从干净的新局验证 [HUD 与数据约定](panorama.md)，再把同一套源文件对应的编译资源带回仓库。需要可运行 wangzhetest 的 Dota 2 Workshop Tools、Git、Node.js、Python 3、Lua 5.3 及 luac。等价测试会读取 Git 历史，浅克隆需先确认基线可用。
+
+## 1. 核对工作目录
+
+在仓库根目录运行以下 PowerShell 命令。把 `$dota` 改成本机实际 Steam 库路径。
+
+```powershell
+$dota = 'E:\SteamLibrary\steamapps\common\dota 2 beta'
+$addon = 'dota_addons\wangzhetest'
+git status --short --branch
+git log -n 10 --oneline
+Get-Item "$dota\content\$addon", "$dota\game\$addon" | Format-List FullName,LinkType,Target
+node scripts/verify-all.mjs
+```
+
+两棵目录都要核对。联接指向本仓库时直接编辑仓库。若是独立副本，先比较源端、目标端和上次同步的哈希。传入有改动的源码、脚本、资源和本地化文件，保留目标端独有的工作。避免把旧的 `game` 编译产物反向覆盖 Tools 的新输出。若改过建造费用，用 `python scripts/verify-panorama.py --write-prices` 更新显示价格并审查差异。
+
+## 2. 新建本地测试局
+
+用 Dota MCP 的 `dota_status` 和 VConsole 的 `status` 确认当前 Addon 和地图。若状态为 unknown，结合加载的 spawngroup、服务端 `GetMapName()` 与 `GameRules:State_Get()` 判定。先保留他人正在使用的局。在 Tools 菜单运行以下命令。
+
+```text
+dota_launch_custom_game wangzhetest testmode
+```
+
+在 VConsole 检查 `OnForcedHUDSkinChanged`、`Runtime Error`、`PanoramaScript` 和缺失资源。选将后在 Panorama Debugger 比较原生头像、小地图和自定义根的位置。检查是否仍显示装扮皮肤和第二套顶栏。保留一张没有打开工具窗的截图。重新进入新局再检查一次。若有另一台装有 HUD 皮肤的客户端，记录它进入前、局内、实断重连和离局后的状态。
+
+Tools 运行时让引擎按依赖更新素材。不要与运行中的 Dota 并发写同一批资源，也不要对布局树做强制递归编译。只在自己可结束的测试局用 `dota_disconnect` 退回菜单。
+
+## 3. 检查交互和可见性
+
+- 在准备期修改选择并确认，切换地基、雕像和指挥官，检查技能和头像。建造后分别取消、升级、出售，比较金币、人口和积分。
+- 按住 J 并松开，用 K 打开水晶商店，依次检查雇佣路线、将领补货、强化上限和余额不足。打开原生军备商店，再打开设置和排行。检查互斥、鼠标提示和战场点击。切换小地图方向后重新开关商店，聊天应恢复原位。
+- 暂停数秒并恢复，比较倒计时和补货。切换国王控制者并重连，核对本队控制提示、附属建筑和资源。触发最后一条命的结算，检查只出现一张表，J/K 不能重新打开窗口，离开按钮能返回菜单。
+- 用相同入口切换 `1v1`、`2v2` 和 `3v3`。多人局加入旁观者或机器人，检查每个参战者的线路与阵营，对比对方数据开放前后的表格。没有排行服务时应见空状态。
+- 记录客户端实际尺寸和 HUD 根节点宽高。至少比较 720p、1366×768、1600×900、1080p、1440p、16∶10、4∶3、21∶9、大地图和网络统计。只调整面板尺寸或替换标签的测试应单列，不能代替客户端分辨率和语言切换。
+
+## 4. 验证交付资源
+
+使用无探针、无临时开局延时的仓库源码再进一局，打开各动态布局至结算。独立目录先检查 Tools 的实际输出。
+
+```powershell
+python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
+```
+
+该检查验证引用路径、Source 2 资源头和数据块，并逐个比较已引用 JS 的源码与编译内容。它不能判断纹理是否清晰或 CSS 是否正确显示。若提示 `compiled JS differs from source`，核对 Steam 源文件、热载状态和临时探针。对于 XML、CSS 和图片，另查 Tools 编译记录和游戏截图。
+
+独立目录只回收本次修改对应的产物，保留其他文件。回到仓库运行 `node scripts/verify-all.mjs --compiled` 和 `git diff --check`。使用 `git diff --cached --stat` 复核暂存范围，分别记录实机、离线回放和未覆盖的场景。

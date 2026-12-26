@@ -1,7 +1,23 @@
-// Disable built-in top scoreboard in favor of multiteam_top_scoreboard.xml
-GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_TOP_HEROES, false );
-GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_INVENTORY_PROTECT, false );
-GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_INVENTORY_QUICKBUY, false );
-GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_INVENTORY_COURIER, false );
-GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_SHOP_SUGGESTEDITEMS, true );
-GameUI.SetDefaultUIEnabled( DotaDefaultUIElement_t.DOTA_DEFAULT_UI_ENDGAME, false );
+"use strict";
+
+(function () {
+	// The top menu, chat, shop button and inventory remain native.
+	var disabled = [
+		"TOP_HEROES", "TOP_TIMEOFDAY", "TOP_BAR_BACKGROUND", "TOP_BAR_SCORE",
+		"FLYOUT_SCOREBOARD", "QUICK_STATS", "FIGHT_RECAP",
+		"INVENTORY_PROTECT", "INVENTORY_QUICKBUY", "INVENTORY_COURIER",
+		"SHOP_SUGGESTEDITEMS", "ENDGAME"
+	];
+	disabled.forEach(function (key) {
+		var id = DotaDefaultUIElement_t["DOTA_DEFAULT_UI_" + key];
+		if (typeof id === "number") GameUI.SetDefaultUIEnabled(id, false);
+	});
+
+	GameUI.CustomUIConfig().GetNativeHud = function (panel) {
+		for (var i = 0; i < 12 && panel; i++, panel = panel.GetParent()) {
+			if (panel.id === "Hud") return panel;
+			if (panel.id === "DotaHud") return panel.FindChildTraverse("Hud");
+		}
+		return null;
+	};
+})();

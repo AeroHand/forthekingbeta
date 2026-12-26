@@ -7,7 +7,9 @@
 	<scripts>
 		<include src="file://{resources}/scripts/custom_game/showmessage.js" />
 	</scripts>
-	<Panel class="ShowMessageRoot" hittest="false">
-		<Label id="Message" hittest="false" />
+	<Panel class="ShowMessageRoot" hittest="false" hittestchildren="false">
+		<Panel id="Notice" hittest="false">
+			<Label id="Message" hittest="false" />
+		</Panel>
 	</Panel>
 </root>

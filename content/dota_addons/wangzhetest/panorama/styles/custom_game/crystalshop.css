@@ -1,391 +1,495 @@
-/* Crystal Shop, Boss Upgrades & Hire Shop — Native Dota 2 Harmonized */
-
+/* The shop and the resource ledger share one edge opposite the minimap. */
 .CrystalShopRoot
 {
-	vertical-align: top;
-	horizontal-align: right;
-	z-index: 6;
 	width: 100%;
 	height: 100%;
 }
 
 #CrystalShopPanel
 {
-	vertical-align: bottom;
-	horizontal-align: right;
-	margin-right: 12px;
-	margin-bottom: 186px;
 	flow-children: down;
+	horizontal-align: right;
+	vertical-align: bottom;
+	margin-right: 8px;
+	margin-bottom: 206px;
 }
 
-/* ---------- Toggle Button ---------- */
+.HUDFlipped #CrystalShopPanel
+{
+	horizontal-align: left;
+	margin-left: 8px;
+	margin-right: 0px;
+}
+
+.WzNativeShopOpen #CrystalShopPanel
+{
+	visibility: collapse;
+}
 
 #CrystalShop_Button
 {
-	vertical-align: bottom;
+	width: 220px;
+	height: 44px;
+	flow-children: right;
+	padding: 0px 10px;
 	horizontal-align: right;
-	margin-top: 8px;
-	width: 148px;
-	height: 36px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#3d5360), color-stop(0.48, #243943), to(#12212b));
+	border: 1px solid #3d5865;
+	border-top-color: #81a4ae;
+	border-bottom-color: #080d10;
+	box-shadow: fill #030605bb 0px 1px 6px 1px;
+	tooltip-position: left right top;
+	transition-property: brightness, border;
+	transition-duration: 0.1s;
 }
 
-#CrystalShop_Button_Open,
-#CrystalShop_Button_Close
+.HUDFlipped #CrystalShop_Button
 {
-	width: 100%;
+	horizontal-align: left;
+	tooltip-position: right left top;
+}
+
+#CrystalShop_Button:hover
+{
+	brightness: 1.28;
+}
+
+#CrystalShop_Button:active
+{
+	brightness: 0.8;
+}
+
+#CrystalShop_Button.Selected
+{
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#192b35), to(#335266));
+	border-top-color: #9de0f4;
+}
+
+.ShopEmblem
+{
+	width: 32px;
+	height: 32px;
+	vertical-align: center;
+	img-shadow: 0px 2px 3px 1.5 #000000ee;
+}
+
+.ShopLaunchLabel,
+.ShopLaunchKey Label,
+#CrystalShop Label
+{
+	white-space: nowrap;
+	text-overflow: shrink;
+	text-shadow: 0px 1px 2px 1.5 #000000cc;
+}
+
+.ShopLaunchTitle
+{
+	width: fill-parent-flow(1);
 	height: 100%;
-	horizontal-align: right;
-	vertical-align: center;
-	padding: 0px 12px;
+	margin: 0px 6px;
 }
 
-#CrystalShop_Button_Close
+.ShopLaunchLabel
 {
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #63512b ), to( #332915 ) );
-	border-color: #d8b566;
-}
-
-#CrystalShop_Button_Open_Label,
-#CrystalShop_Button_Close_Label
-{
-	color: #f6dc8d;
-	font-size: 14px;
+	max-width: 100%;
+	align: center center;
+	font-size: 20px;
 	font-weight: bold;
-	letter-spacing: 0.8px;
-	text-transform: uppercase;
-	text-shadow: 0px 1px 3px 1.2 #000000ee;
-	vertical-align: center;
-	horizontal-align: center;
+	color: #dfedf0;
 }
 
-/* ---------- Shop Windows Container ---------- */
+.ShopLaunchKey
+{
+	width: 26px;
+	height: 25px;
+	vertical-align: center;
+	background-color: #0c1419;
+	border: 1px solid #050a0d;
+	border-bottom-color: #66818c;
+}
+
+.ShopLaunchKey Label
+{
+	align: center center;
+	font-size: 17px;
+	font-weight: bold;
+	color: #c8d3d4;
+}
 
 #CrystalShop
 {
+	width: 630px;
+	height: 666px;
+	margin-bottom: 6px;
+	padding: 0px;
+	flow-children: down;
+	opacity: 0;
+	transform: translateY(8px);
+	transition-property: opacity, transform;
+	transition-duration: 0.1s;
+	transition-timing-function: ease-out;
+}
+
+.AspectRatio4x3 #CrystalShop
+{
+	width: 614px;
+}
+
+#CrystalShop.CrystalShopOpen
+{
+	opacity: 1;
+	transform: translateY(0px);
+}
+
+.ShopTitleBar
+{
+	width: 100%;
+	height: 50px;
+	padding: 0px 8px 0px 17px;
 	flow-children: right;
-	vertical-align: bottom;
-	horizontal-align: right;
 }
 
-#BossLevelupAndGenerals,
-#hireshop
+.ShopTitle
 {
-	width: 274px;
-	height: 600px;
-	flow-children: down;
-	overflow: clip;
+	width: fill-parent-flow(1);
+	color: #e3e5df;
+	font-size: 24px;
+	font-weight: bold;
+	vertical-align: center;
 }
 
-#hireshop
+#PurchaseHint
 {
-	margin-left: 8px;
+	vertical-align: center;
+	margin-right: 14px;
+	font-size: 17px;
+	color: #c1cbcb;
 }
 
-.AspectRatio4x3 #BossLevelupAndGenerals,
-.AspectRatio4x3 #hireshop
+#CloseShop
 {
-	width: 248px;
-	height: 540px;
+	vertical-align: center;
 }
 
-.ShopHeader
+#PurchaseHint.ShopHintPulse
 {
-	padding: 8px 12px;
+	animation-name: ShopHint;
+	animation-duration: 0.45s;
 }
 
-#BossLevelup_tittle,
-#Generals_tittle,
-#hireshop_tittle
+@keyframes 'ShopHint'
+{
+	0% { color: #f9d484; brightness: 1.8; }
+	100% { color: #c1cbcb; brightness: 1; }
+}
+
+#ShopWaiting
+{
+	color: #b0bfc2;
+	align: center center;
+	font-size: 19px;
+}
+
+#ShopContent
 {
 	width: 100%;
-	font-size: 14px;
-	text-align: center;
-	horizontal-align: center;
+	height: fill-parent-flow(1);
+	flow-children: right;
 }
 
-/* ---------- Boss Level-Up Section ---------- */
+.ShopSide
+{
+	width: fill-parent-flow(1);
+	height: 100%;
+	padding: 0px 8px 8px 8px;
+	flow-children: down;
+}
 
-#BossLevelup
+#KingSide
+{
+	border-right: 1px solid #060a0d;
+}
+
+#HireSide
+{
+	border-left: 1px solid #374248;
+}
+
+.ShopHeading
 {
 	width: 100%;
-	flow-children: down;
-	border-bottom: 1px solid #2e3a47;
+	height: 46px;
+	flow-children: right;
+	padding: 0px 4px;
+}
+
+.ShopHeadingText
+{
+	width: fill-parent-flow(1);
+	vertical-align: center;
+	color: #e7c47b;
+	font-weight: medium;
+	font-size: 19px;
+}
+
+.ShopBenefit,
+#HireRoutes
+{
+	flow-children: right;
+	vertical-align: center;
+}
+
+.BenefitName,
+#KingIncome,
+#GeneralScore
+{
+	vertical-align: center;
+	font-size: 16px;
+	font-weight: medium;
+}
+
+.BenefitName
+{
+	margin-right: 5px;
+	color: #a7b6b9;
+}
+
+.ShopResource
+{
+	width: 19px;
+	height: 19px;
+	margin-right: 3px;
+	vertical-align: center;
+}
+
+#KingIncome
+{
+	color: #e7c47b;
+}
+
+#GeneralScore
+{
+	color: #d5dcda;
+}
+
+.ScoreShort #GeneralScore
+{
+	color: #ff8b74;
+}
+
+.ShopRoute
+{
+	width: 29px;
+	height: 29px;
+	margin-left: 2px;
+	background-color: #0b1014;
+	border: 1px solid #080b0d;
+	border-bottom-color: #405159;
+	tooltip-position: top;
+	transition-property: brightness, background-color;
+	transition-duration: 0.1s;
+}
+
+#hire_way0
+{
+	width: 55px;
+}
+
+.ShopRoute Label
+{
+	max-width: 100%;
+	align: center center;
+	color: #a7b6b9;
+	font-size: 16px;
+	font-weight: bold;
+}
+
+.ShopRoute:hover
+{
+	brightness: 1.4;
+	background-color: #26353d;
+}
+
+.ShopRoute.Selected
+{
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#3b555f), to(#1c303c));
+	border-top-color: #6b8892;
+	border-bottom-color: #9ecbd5;
+}
+
+.ShopRoute.Selected Label
+{
+	color: #e0f4f7;
+}
+
+.ShopRoute:active
+{
+	brightness: 0.85;
 }
 
 #BossLevelup_States
 {
-	padding: 12px 14px;
-	horizontal-align: center;
-	flow-children: right;
+	width: 100%;
+	height: 230px;
+	padding: 0px 3px;
+	flow-children: down;
 }
 
-.BossUpgradeBtn
-{
-	width: 72px;
-	height: 72px;
-	margin: 0px 5px;
-	background-size: 100% 100%;
-	background-repeat: no-repeat;
-	border: 1px solid #a78642;
-	border-top-color: #d8b566;
-	border-bottom-color: #241b0b;
-	border-radius: 3px;
-}
-
-#BossLevelup_AttackDamage
-{
-	background-image: url("file://{images}/custom_game/LvlupAttackDamage.png");
-}
-
-#BossLevelup_Health
-{
-	background-image: url("file://{images}/custom_game/LvlupHealth.png");
-}
-
-#BossLevelup_HealthRegen
-{
-	background-image: url("file://{images}/custom_game/LvlupHealthRegen.png");
-}
-
-.UpgradeLevelBadge
-{
-	font-family: Radiance;
-	font-size: 12px;
-	font-weight: bold;
-	color: #e5ebf0;
-	background-color: #0b0f14dc;
-	padding: 1px 4px;
-	border-bottom-right-radius: 2px;
-	vertical-align: top;
-	horizontal-align: left;
-	text-shadow: 0px 1px 2px 1 #000000ee;
-	z-index: 1;
-}
-
-.UpgradeCostBadge
-{
-	font-family: Radiance;
-	font-size: 12px;
-	font-weight: bold;
-	color: #8ac4ff;
-	background-color: #0b0f14e6;
-	padding: 1px 5px;
-	border-top-left-radius: 2px;
-	vertical-align: bottom;
-	horizontal-align: right;
-	text-shadow: 0px 1px 2px 1 #000000ee;
-	z-index: 1;
-}
-
-.not_enough_states #BossLevelup_AttackDamage,
-.not_enough_states #BossLevelup_Health,
-.not_enough_states #BossLevelup_HealthRegen
-{
-	border-color: #d4524a;
-	brightness: 0.72;
-}
-
-.max_level1 #BossLevelup_AttackDamage,
-.max_level2 #BossLevelup_Health,
-.max_level3 #BossLevelup_HealthRegen
-{
-	border-color: #36404a;
-	saturation: 0.2;
-	brightness: 0.7;
-}
-
-/* ---------- Hire Way Selector ---------- */
-
-#hireshop_changeway
+.KingUpgrade
 {
 	width: 100%;
-	padding: 8px 12px;
+	height: 70px;
+	margin: 3px 0px;
+	padding: 0px 10px 0px 5px;
 	flow-children: right;
-	background-color: #0d1218cc;
-	border-bottom: 1px solid #2e3a47;
+	background-color: gradient(linear, 0% 0%, 100% 0%, from(#0a1013), color-stop(0.36, #29353b), to(#121b1e));
+	border: 1px solid #0a0e11;
+	border-top-color: #48585d;
+	tooltip-position: left right;
+	transition-property: brightness, border;
+	transition-duration: 0.1s;
 }
 
-#hireshop_nowway
+.HUDFlipped .KingUpgrade
 {
-	font-size: 13px;
-	color: #82909e;
-	vertical-align: center;
-	margin-right: 8px;
+	tooltip-position: right left;
 }
 
-#hireshop_chooseway
+.KingUpgrade:hover
 {
-	vertical-align: center;
-	horizontal-align: right;
-	width: fill-parent-flow( 1.0 );
-	height: 28px;
-	font-size: 13px;
-	background-color: #1f2934;
-	border: 1px solid #3d4c5c;
-	border-radius: 2px;
-	padding: 2px 8px;
+	border-top-color: #9aacad;
+	brightness: 1.27;
 }
 
-/* ---------- Scrollable Item & General Grids ---------- */
+.KingUpgrade:active
+{
+	brightness: 0.82;
+}
 
-#Generals,
-#hireshop_items
+.UpgradeIcon
+{
+	width: 58px;
+	height: 58px;
+	vertical-align: center;
+	img-shadow: 0px 2px 4px 1 #000000cc;
+}
+
+.UpgradeInfo
+{
+	width: fill-parent-flow(1);
+	vertical-align: center;
+	margin: 0px 10px;
+	flow-children: down;
+}
+
+.UpgradeTitle
 {
 	width: 100%;
-	height: fill-parent-flow( 1.0 );
-	padding: 10px 8px;
+	font-size: 18px;
+	font-weight: medium;
+	color: #e3e5df;
+}
+
+.UpgradeProgress
+{
 	flow-children: right;
-	horizontal-align: center;
+	width: 100%;
+	margin-top: 2px;
+}
+
+.UpgradeLevel
+{
+	width: 56px;
+	vertical-align: center;
+	font-size: 16px;
+	color: #b7c4c6;
+}
+
+.UpgradeTrack
+{
+	width: fill-parent-flow(1);
+	height: 6px;
+	vertical-align: center;
+	background-color: #080e11;
+	border-bottom: 1px solid #48565a;
+}
+
+.UpgradeFill
+{
+	height: 100%;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#eccf93), to(#a38247));
+	transition-property: width;
+	transition-duration: 0.15s;
+}
+
+.UpgradePrice
+{
+	vertical-align: center;
+	flow-children: right;
+}
+
+.UpgradeCost
+{
+	color: #93dbf5;
+	font-size: 19px;
+	font-weight: bold;
+	vertical-align: center;
+}
+
+.CrystalShort .UpgradeCost
+{
+	color: #ff8b74;
+}
+
+.CrystalShort .UpgradeIcon,
+.AtCap .UpgradeIcon
+{
+	saturation: 0.45;
+	brightness: 0.77;
+}
+
+.UpgradeMax
+{
+	visibility: collapse;
+	width: 64px;
+	font-size: 16px;
+	text-align: right;
+	vertical-align: center;
+	color: #bfcfab;
+}
+
+.AtCap .UpgradeMax
+{
+	visibility: visible;
+}
+
+.AtCap .UpgradePrice
+{
+	visibility: collapse;
+}
+
+.KingUpgrade.ShopPurchased
+{
+	animation-name: KingUpgradeApplied;
+	animation-duration: 0.35s;
+}
+
+@keyframes 'KingUpgradeApplied'
+{
+	0% { brightness: 1.75; border-top-color: #f2d294; }
+	100% { brightness: 1; border-top-color: #48585d; }
+}
+
+.ShopGrid
+{
+	width: 100%;
+	height: fill-parent-flow(1);
+	flow-children: right;
 	overflow: squish scroll;
 }
 
 .ShopGridCol
 {
-	width: fill-parent-flow( 1.0 );
+	width: fill-parent-flow(1);
 	flow-children: down;
-	horizontal-align: center;
-}
-
-/* ---------- Shared Hire Item Tile (hireshop_item.xml) ---------- */
-
-.ItemPanel
-{
-	width: 112px;
-	height: 82px;
-	margin: 4px;
-	horizontal-align: center;
-}
-
-#ItemButton
-{
-	width: 100%;
-	height: 100%;
-	background-color: #090c10;
-	border-radius: 3px;
-	transition-property: brightness;
-	transition-duration: 0.1s;
-}
-
-#ItemButton:hover
-{
-	brightness: 1.15;
-}
-
-#ItemImage
-{
-	width: 100%;
-	height: 100%;
-}
-
-#ItemBorder
-{
-	width: 100%;
-	height: 100%;
-	border: 1px solid #a78642;
-	border-top-color: #d8b566;
-	border-bottom-color: #241b0b;
-	border-radius: 3px;
-}
-
-.not_enough_states #ItemBorder
-{
-	border-color: #d4524a;
-	border-top-color: #ff6e66;
-}
-
-.no_stock #ItemBorder
-{
-	border-color: #36404a;
-}
-
-.no_stock #ItemImage
-{
-	saturation: 0.15;
-	brightness: 0.55;
-}
-
-.Stock
-{
-	font-family: Radiance;
-	font-size: 13px;
-	font-weight: bold;
-	color: #e5ebf0;
-	background-color: #090c10e0;
-	padding: 1px 5px;
-	border-bottom-right-radius: 2px;
-	text-shadow: 0px 1px 2px 1 #000000;
-}
-
-#ItemStock
-{
-	vertical-align: top;
-	horizontal-align: left;
-	z-index: 2;
-}
-
-#ItemCost
-{
-	width: 100%;
-	height: 100%;
-	z-index: 2;
-}
-
-.Cost
-{
-	font-family: Radiance;
-	font-size: 12px;
-	font-weight: bold;
-	background-color: #090c10e6;
-	padding: 1px 5px;
-	text-shadow: 0px 1px 2px 1 #000000;
-}
-
-#ItemGoldCost
-{
-	color: #f6dc8d;
-	vertical-align: bottom;
-	horizontal-align: left;
-	border-top-right-radius: 2px;
-}
-
-#ItemLumberCost
-{
-	color: #8ac4ff;
-	vertical-align: bottom;
-	horizontal-align: right;
-	border-top-left-radius: 2px;
-}
-
-#Cooldown
-{
-	width: 100%;
-	height: 100%;
-	visibility: collapse;
-	z-index: 3;
-}
-
-#CooldownOverlay
-{
-	height: 100%;
-	background-color: #05070acc;
-}
-
-#CooldownTimer
-{
-	color: #e5ebf0;
-	font-family: Radiance;
-	font-size: 20px;
-	font-weight: bold;
-	text-shadow: 0px 1px 4px 2 #000000;
-	horizontal-align: center;
-	vertical-align: center;
-}
-
-.Russian #CrystalShop_Button_Open_Label,
-.Russian #CrystalShop_Button_Close_Label,
-.Russian #hireshop_tittle,
-.Russian #BossLevelup_tittle,
-.Russian #Generals_tittle
-{
-	font-family: Radiance;
 }

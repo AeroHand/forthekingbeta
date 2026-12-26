@@ -3,13 +3,12 @@
 		<include src="file://{resources}/scripts/custom_game/init.js" />
 		<include src="file://{resources}/scripts/custom_game/custom_ui_manifest.js" />
 	</scripts>
- 
+
 	<Panel>
-		<!-- Use the Valve-authored multi-team-compatible scoreboard, instead of the default Dota 2-team scoreboard. -->
-		<CustomUIElement type="Hud"	layoutfile="file://{resources}/layout/custom_game/flyout_scoreboard.xml" />
-		<CustomUIElement type="Hud"	layoutfile="file://{resources}/layout/custom_game/bosshealthbar.xml" />
-		<CustomUIElement type="Hud"	layoutfile="file://{resources}/layout/custom_game/round.xml" />
-		<CustomUIElement type="Hud"	layoutfile="file://{resources}/layout/custom_game/BossControl.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/flyout_scoreboard.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/bosshealthbar.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/round.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/BossControl.xml" />
 		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/action_bar.xml" />
 		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/PlayerTools.xml" />
 		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/rank_board.xml" />

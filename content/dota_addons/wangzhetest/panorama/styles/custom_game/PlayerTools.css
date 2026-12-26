@@ -1,74 +1,58 @@
-/* Player Tools / Settings Popover — Native Dota 2 Harmonized */
-
 .PlayerToolsPanel
 {
-	margin-top: 6px;
-	margin-right: 16px;
-	vertical-align: top;
 	horizontal-align: right;
+	margin-right: 8px;
 	flow-children: down;
-	z-index: 12;
-}
-
-#PlayerToolsButton
-{
-	vertical-align: top;
-	horizontal-align: right;
-	width: 36px;
-	height: 36px;
-	padding: 0px;
-	background-image: url("s2r://panorama/images/control_icons/gear_png.vtex");
-	background-size: 20px 20px;
-	background-repeat: no-repeat;
-	background-position: 50% 50%;
-	wash-color: #b6c2ce;
-	tooltip-position: bottom;
-}
-
-#PlayerToolsButton:hover
-{
-	wash-color: #f6dc8d;
-}
-
-#PlayerToolsButton:active
-{
-	wash-color: #e6c267;
-	sound: "ui_settings_multi";
 }
 
 #PlayerTools
 {
-	margin-top: 8px;
-	width: 286px;
+	margin-top: 14px;
+	margin-right: 1px;
+	width: 390px;
 	flow-children: down;
 	visibility: collapse;
-	overflow: clip;
+	opacity: 0;
+	transform: translateY(-6px);
+	transition-property: opacity, transform;
+	transition-duration: 0.12s;
 }
 
-.show_tools #PlayerTools
+#PlayerTools.Open
 {
 	visibility: visible;
+	opacity: 1;
+	transform: translateY(0px);
+}
+
+#PlayerTools .WzHeaderTitle
+{
+	vertical-align: center;
+	max-width: 320px;
+	white-space: nowrap;
+	text-overflow: shrink;
 }
 
 .PlayerToolsBody
 {
 	width: 100%;
-	padding: 12px 14px;
+	padding: 17px 20px 19px 20px;
 	flow-children: down;
 }
 
-#CameraDistanceSlider
-{
-	width: 100%;
-}
-
-.PlayerToolsDivider
-{
-	margin-top: 10px;
-	margin-bottom: 10px;
-}
-
+#CameraDistanceSlider,
 #ShowRealDamageToggle
 {
 	width: 100%;
 }
+
+.SettingHint
+{
+	margin-top: 7px;
+	font-size: 16px;
+	color: #a6b6bd;
+}
+
+.PlayerToolsDivider { margin: 14px 0px; }
+#ShowRealDamageToggle Label { color: #dae3e3; }
+#ShowRealDamageToggle:selected Label { color: #b3d79d; }

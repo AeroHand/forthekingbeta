@@ -1,29 +1,26 @@
 <root>
 	<styles>
 		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
-		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
 		<include src="file://{resources}/styles/custom_game/general.css" />
 	</styles>
-	<scripts>
-		<include src="file://{resources}/scripts/custom_game/general.js" />
-	</scripts>
-	<Panel class="GeneralPanel">
-		<Button id="GeneralButton"
-			onmouseover="GeneralShowTooltip()"
-			onmouseout="GeneralHideTooltip()"
-			oncontextmenu="BuyGeneral()">
-			<Image hittest="false" id="GeneralImage" />
-			<Label hittest="false" class="Stock" id="GeneralStock" />
-			<Panel hittest="false" id="GeneralCost">
-				<Label hittest="false" class="Cost" id="GeneralGoldCost" />
-				<Label hittest="false" class="Cost" id="GeneralLumberCost" />
-			</Panel>
-			<Panel id="GeneralBorder" hittest="false">
-				<Panel id="Cooldown" hittest="false">
-					<Panel id="CooldownOverlay" hittest="false" />
-					<Label id="CooldownTimer" hittest="false" />
+	<Panel class="ShopUnit GeneralPanel" hittest="false">
+		<Button id="Offer" hittestchildren="false">
+			<Panel class="UnitFace">
+				<Image id="Portrait" />
+				<Panel class="FaceShading" />
+				<Label id="Stock" />
+				<Panel class="UnitCountdown"><Label id="RestockTime" /></Panel>
+				<Panel id="RestockFill" />
+				<Panel class="UnitPrice">
+					<Label id="GoldCost" />
+					<Panel id="CrystalPrice">
+						<Image src="file://{images}/custom_game/regalia/crystal.png" />
+						<Label id="CrystalCost" />
+					</Panel>
+					<Label id="TroopGate" />
 				</Panel>
 			</Panel>
+			<Panel class="UnitCaption"><Label id="UnitName" /></Panel>
 		</Button>
 	</Panel>
 </root>

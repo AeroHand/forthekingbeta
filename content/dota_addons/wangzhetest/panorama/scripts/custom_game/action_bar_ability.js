@@ -1,152 +1,155 @@
 "use strict";
 
-var m_Ability = -1;
-var m_QueryUnit = -1;
-var m_bInLevelUp = false;
-
-function SetAbility( ability, queryUnit, bInLevelUp )
-{
-	var bChanged = ( ability !== m_Ability || queryUnit !== m_QueryUnit );
-	m_Ability = ability;
-	m_QueryUnit = queryUnit;
-	m_bInLevelUp = bInLevelUp;
-	
-	var canUpgradeRet = Abilities.CanAbilityBeUpgraded( m_Ability );
-	var canUpgrade = ( canUpgradeRet == AbilityLearnResult_t.ABILITY_CAN_BE_UPGRADED );
-	
-	$.GetContextPanel().SetHasClass( "no_ability", ( ability == -1 ) );
-	$.GetContextPanel().SetHasClass( "learnable_ability", bInLevelUp && canUpgrade );
-
-	RebuildAbilityUI();
-	UpdateAbility();
-}
-
-function AutoUpdateAbility()
-{
-	UpdateAbility();
-	$.Schedule( 0.1, AutoUpdateAbility );
-}
-
-function UpdateAbility()
-{
-	var abilityButton = $( "#AbilityButton" );
-	var abilityName = Abilities.GetAbilityName( m_Ability );
-
-	var isControllable =  Entities.IsControllableByPlayer(m_QueryUnit, Players.GetLocalPlayer());
-	var isEnemy = Entities.IsEnemy(m_QueryUnit);
-	var noLevel =( 0 == Abilities.GetLevel( m_Ability ) || isEnemy);
-	var isCastable = !Abilities.IsPassive( m_Ability ) && !noLevel && isControllable;
-	var manaCost = Abilities.GetManaCost( m_Ability );
-	var goldCost = Abilities.GetSpecialValueFor( m_Ability , "GoldCost");
-	var hotkey = Abilities.GetKeybind( m_Ability, m_QueryUnit );
-	var unitMana = Entities.GetMana( m_QueryUnit );
-
-	$.GetContextPanel().SetHasClass( "no_level", noLevel );
-	$.GetContextPanel().SetHasClass( "is_passive", !isCastable );
-	$.GetContextPanel().SetHasClass( "no_mana_cost", ( 0 == manaCost || isEnemy) );
-	$.GetContextPanel().SetHasClass( "no_gold_cost", ( 0 == goldCost || isEnemy) );
-	$.GetContextPanel().SetHasClass( "insufficient_mana", !Abilities.IsOwnersManaEnough(m_Ability) );
-	$.GetContextPanel().SetHasClass( "auto_cast_enabled", Abilities.GetAutoCastState(m_Ability) );
-	$.GetContextPanel().SetHasClass( "toggle_enabled", Abilities.GetToggleState(m_Ability) );
-	$.GetContextPanel().SetHasClass( "is_active", ( m_Ability == Abilities.GetLocalPlayerActiveAbility() ) );
-
-	abilityButton.enabled = ( isCastable || m_bInLevelUp );
-	
-	$( "#HotkeyText" ).text = hotkey;
-	if (hotkey != "")
-	{
-		$.GetContextPanel().SetHasClass("no_hotkey",false);
-	}
-	
-	$( "#AbilityImage" ).abilityname = abilityName;
-	$( "#AbilityImage" ).contextEntityIndex = m_Ability;
-	
-	$( "#ManaCost" ).text = manaCost;
-	$( "#GoldCost" ).text = goldCost;
-	
-	if ( Abilities.IsCooldownReady( m_Ability ) )
-	{
-		$.GetContextPanel().SetHasClass( "cooldown_ready", true );
-		$.GetContextPanel().SetHasClass( "in_cooldown", false );
-	}
-	else
-	{
-		$.GetContextPanel().SetHasClass( "cooldown_ready", false );
-		$.GetContextPanel().SetHasClass( "in_cooldown", true );
-		var cooldownLength = Abilities.GetCooldownLength( m_Ability );
-		var cooldownRemaining = Abilities.GetCooldownTimeRemaining( m_Ability );
-		var cooldownPercent = Math.ceil( 100 * cooldownRemaining / cooldownLength );
-		$( "#CooldownTimer" ).text = Math.ceil( cooldownRemaining );
-		$( "#CooldownOverlay" ).style.width = cooldownPercent+"%";
-	}
-	
-}
-
-function AbilityShowTooltip()
-{
-	var abilityButton = $( "#AbilityButton" );
-	var abilityName = Abilities.GetAbilityName( m_Ability );
-	if (Entities.IsEnemy(m_QueryUnit))
-		// If you don't have an entity, you can still show a tooltip that doesn't account for the entity
-		$.DispatchEvent( "DOTAShowAbilityTooltip", abilityButton, abilityName );
-	else
-		// If you have an entity index, this will let the tooltip show the correct level / upgrade information
-		$.DispatchEvent( "DOTAShowAbilityTooltipForEntityIndex", abilityButton, abilityName, m_QueryUnit );
-}
-
-function AbilityHideTooltip()
-{
-	var abilityButton = $( "#AbilityButton" );
-	$.DispatchEvent( "DOTAHideAbilityTooltip", abilityButton );
-}
-
-function ActivateAbility()
-{
-	if ( m_bInLevelUp )
-	{
-		Abilities.AttemptToUpgrade( m_Ability );
-		return;
-	}
-	Abilities.ExecuteAbility( m_Ability, m_QueryUnit, false );
-}
-
-function DoubleClickAbility()
-{
-	// Handle double-click like a normal click - ExecuteAbility will either double-tap (self cast) or normal toggle as appropriate
-	ActivateAbility();
-}
-
-function RightClickAbility()
-{
-	if ( m_bInLevelUp )
-		return;
-
-	if ( Abilities.IsAutocast( m_Ability ) )
-	{
-		Game.PrepareUnitOrders( { OrderType: dotaunitorder_t.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO, AbilityIndex: m_Ability } );
-	}
-}
-
-function RebuildAbilityUI()
-{
-	var abilityLevelContainer = $( "#AbilityLevelContainer" );
-	abilityLevelContainer.RemoveAndDeleteChildren();
-	if (!Entities.IsEnemy(m_QueryUnit) && Entities.IsHero(m_QueryUnit))
-	{
-		var currentLevel = Abilities.GetLevel( m_Ability );
-		for ( var lvl = 0; lvl < Abilities.GetLevel( m_Ability ); lvl++ )
-		{
-			var levelPanel = $.CreatePanel( "Panel", abilityLevelContainer, "" );
-			levelPanel.AddClass( "LevelPanel" );
-			levelPanel.SetHasClass( "active_level", ( lvl < currentLevel ) );
-			levelPanel.SetHasClass( "next_level", ( lvl == currentLevel ) );
-		}
-	}
-}
-
 (function()
 {
-	$.GetContextPanel().SetAbility = SetAbility;
-	GameEvents.Subscribe( "dota_ability_changed", RebuildAbilityUI ); // major rebuild
-	AutoUpdateAbility(); // initial update of dynamic state
+	var root = $.GetContextPanel();
+	var button = $("#BuildButton");
+	var image = $("#BuildImage");
+	var hotkey = $("#BuildHotkey");
+	var gold = $("#BuildGold");
+	var food = $("#BuildFood");
+	var timer = $("#BuildCooldownTime");
+	var fill = $("#BuildCooldownFill");
+	var unit = -1;
+	var ability = -1;
+	var name = "";
+	var kind;
+	var toggle;
+	var choosing;
+	var goldCost;
+	var foodCost;
+	var hovered = false;
+	var lastPercent = -1;
+	var flags = {};
+
+	function flag(key, value)
+	{
+		if (flags[key] === value) return;
+		flags[key] = value;
+		root.SetHasClass(key, value);
+	}
+
+	function current()
+	{
+		return ability >= 0 && Entities.IsValidEntity(unit) && Entities.GetAbilityByName(unit, name) === ability;
+	}
+
+	function hideTooltip()
+	{
+		if (hovered) $.DispatchEvent("DOTAHideAbilityTooltip", button);
+		hovered = false;
+	}
+
+	function showTooltip()
+	{
+		if (!current()) return;
+		hovered = true;
+		$.DispatchEvent("DOTAShowAbilityTooltipForEntityIndex", button, name, unit);
+	}
+
+	function bind(base, skill, isChoosing, slotKind, toggleChoice)
+	{
+		kind = slotKind;
+		toggle = toggleChoice;
+		choosing = isChoosing;
+		if (!skill)
+		{
+			hideTooltip();
+			ability = -1;
+			root.visible = false;
+			return;
+		}
+
+		var changed = unit !== base || ability !== skill.id || name !== skill.name;
+		var reshow = changed && hovered;
+		if (changed) hideTooltip();
+		if (name !== skill.name)
+		{
+			// The addon's compiled spell icons use lower-case filenames without the legacy KV "custom/" prefix.
+			image.SetImage("s2r://panorama/images/spellicons/" + skill.name.toLowerCase() + "_png.vtex");
+		}
+		root.visible = true;
+		ability = skill.id;
+		unit = base;
+		name = skill.name;
+		if (reshow) showTooltip();
+
+		var key = choosing ? "" : Abilities.GetKeybind(ability);
+		hotkey.visible = !!key;
+		if (key) hotkey.text = key;
+		// Current DataDriven abilities return zero via both custom and special values.
+		var price = typeof Abilities.GetCustomValueFor === "function" ? Number(Abilities.GetCustomValueFor(ability, "AbilityGoldCost")) : 0;
+		goldCost = price > 0 ? price : skill.gold;
+		// building/construction.lua reserves population using AbilityManaCost.
+		foodCost = Abilities.GetManaCost(ability);
+		gold.text = goldCost === undefined ? "—" : String(goldCost);
+		food.text = foodCost;
+	}
+
+	function updateCooldown()
+	{
+		var ready = Abilities.IsCooldownReady(ability);
+		flag("Cooling", !ready);
+		if (ready) return;
+		var remaining = Abilities.GetCooldownTimeRemaining(ability);
+		var length = Abilities.GetCooldownLength(ability);
+		var percent = length > 0 ? Math.min(100, Math.ceil(100 * remaining / length)) : 0;
+		if (lastPercent !== percent)
+		{
+			fill.style.height = percent + "%";
+			lastPercent = percent;
+		}
+		var seconds = String(Math.ceil(remaining));
+		if (timer.text !== seconds) timer.text = seconds;
+	}
+
+	function update(state, locked, active, learning)
+	{
+		if (!Entities.IsValidEntity(ability)) return false;
+		flag("ShortGold", !!state && state.gold < goldCost);
+		flag("ShortFood", !!state && state.food_max - state.food_count < foodCost);
+		if (choosing) return true;
+
+		var canLearn = learning && Abilities.CanAbilityBeUpgraded(ability, false) === AbilityLearnResult_t.ABILITY_CAN_BE_UPGRADED;
+		flag("Learnable", canLearn);
+		flag("Unavailable", !canLearn && (locked || Abilities.GetLevel(ability) === 0 ||
+			Abilities.IsPassive(ability) || !Abilities.IsOwnersManaEnough(ability)));
+		flag("CastActive", ability === active || Abilities.GetAutoCastState(ability) || Abilities.GetToggleState(ability));
+		updateCooldown();
+		return true;
+	}
+
+	function controlsUnit()
+	{
+		return Game.GameStateIs(DOTA_GameState.DOTA_GAMERULES_STATE_PRE_GAME) && current() &&
+			Players.GetLocalPlayerPortraitUnit() === unit && Entities.IsControllableByPlayer(unit, Players.GetLocalPlayer()) &&
+			!Entities.IsStunned(unit);
+	}
+
+	function cast()
+	{
+		if (!controlsUnit()) return;
+		if (Game.IsInAbilityLearnMode()) Abilities.AttemptToUpgrade(ability);
+		else if (!Abilities.IsPassive(ability) && Abilities.GetLevel(ability) > 0) Abilities.ExecuteAbility(ability, unit, false);
+	}
+
+	button.SetPanelEvent("onmouseover", showTooltip);
+	button.SetPanelEvent("onmouseout", hideTooltip);
+	button.SetPanelEvent("onactivate", function()
+	{
+		if (choosing) toggle(kind);
+		else cast();
+	});
+	button.SetPanelEvent("ondblclick", function()
+	{
+		if (!choosing) cast();
+	});
+	button.SetPanelEvent("oncontextmenu", function()
+	{
+		if (choosing || !controlsUnit() || Game.IsInAbilityLearnMode() || !Abilities.IsAutocast(ability)) return;
+		Game.PrepareUnitOrders({ OrderType: dotaunitorder_t.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO, AbilityIndex: ability });
+	});
+	root.BindBuild = bind;
+	root.UpdateBuild = update;
+	root.HideBuildTooltip = hideTooltip;
 })();

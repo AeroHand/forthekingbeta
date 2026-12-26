@@ -1,209 +1,108 @@
-/* Leaderboard / Rankboard Drawer — Native Dota 2 Harmonized */
-
-.RankboardRoot
-{
-	width: 100%;
-	height: 100%;
-	z-index: 10;
-}
-
 #RankboardButton
 {
 	horizontal-align: right;
-	vertical-align: top;
-	margin-top: 6px;
-	margin-right: 60px;
-	height: 36px;
-	padding: 0px 12px;
-	flow-children: right;
+	margin-right: 56px;
 }
 
-.AspectRatio16x10 #RankboardButton
+#Rankboard { width: 420px; }
+
+#PersonalRank
 {
-	margin-right: 58px;
+	height: 72px;
+	border-bottom: 1px solid #52626a;
 }
 
-.AspectRatio4x3 #RankboardButton
+#LadderPlace
 {
-	margin-top: 6px;
-	margin-right: 58px;
-}
-
-#RankboardButtonText
-{
-	font-size: 13px;
-	font-weight: medium;
-	letter-spacing: 0.5px;
-	color: #e5ebf0;
+	width: 66px;
+	margin-right: 6px;
 	vertical-align: center;
-	text-shadow: 0px 1px 2px 1 #000000cc;
-}
-
-#RankboardButton:hover #RankboardButtonText
-{
-	color: #f6dc8d;
-}
-
-#RankboardButtonArrow
-{
-	vertical-align: center;
-	margin-left: 8px;
-	background-image: url("file://{images}/custom_game/FlyoutScoreboard/openbutton.psd");
-	background-size: 100% 100%;
-	width: 14px;
-	height: 14px;
-	wash-color: #e6c267;
-}
-
-.show_rank_board #RankboardButtonArrow
-{
-	background-image: url("file://{images}/custom_game/FlyoutScoreboard/closebutton.psd");
-	background-size: 100% 100%;
-}
-
-#Rankboard
-{
-	horizontal-align: right;
-	vertical-align: top;
-	width: 610px;
-	height: 620px;
-	margin-top: 50px;
-	margin-right: 16px;
-	flow-children: down;
-	visibility: collapse;
-	overflow: clip;
-}
-
-.AspectRatio4x3 #Rankboard
-{
-	width: 560px;
-	height: 540px;
-}
-
-.show_rank_board #Rankboard
-{
-	visibility: visible;
-}
-
-#RankTitle
-{
-	width: 100%;
-	height: 36px;
-	padding: 0px 12px;
-	flow-children: right;
-}
-
-.RankColHeader
-{
-	font-size: 12px;
-	font-weight: medium;
-	letter-spacing: 0.6px;
-	text-transform: uppercase;
-	color: #e6c267;
-	vertical-align: center;
-	text-shadow: 0px 1px 2px 1 #000000dd;
-}
-
-#PlayersRank
-{
-	width: 100%;
-	height: fill-parent-flow( 1.0 );
-	padding: 4px 0px;
-	flow-children: down;
-	overflow: squish scroll;
-}
-
-.PlayerRankRoot
-{
-	width: 100%;
-	height: 46px;
-	padding: 0px 12px;
-	flow-children: right;
-	border-bottom: 1px solid #1e2731;
-	transition-property: background-color;
-	transition-duration: 0.1s;
-}
-
-.PlayerRankRoot:hover
-{
-	background-color: #25313e88;
-}
-
-.RankInNum
-{
-	width: 10%;
-	vertical-align: center;
-	text-align: center;
 	font-family: Radiance;
-	font-size: 15px;
+	font-size: 25px;
 	font-weight: bold;
-	color: #f6dc8d;
+	color: #d4dedb;
+	text-overflow: shrink;
+	white-space: nowrap;
 }
 
-.Player
+.Podium #LadderPlace { color: #e7c47b; }
+
+#LadderPoints
 {
-	width: 34%;
+	width: 80px;
 	vertical-align: center;
-	text-align: left;
-	padding-left: 8px;
-	color: #e5ebf0;
+	flow-children: down;
 }
 
-.PlayerNameAndImage
+#LadderValue,
+#LadderCaption
 {
-	width: 34%;
-	height: 100%;
-	vertical-align: center;
-	padding-left: 4px;
+	width: 100%;
+	text-align: right;
+	text-overflow: shrink;
 }
 
-.AvatarImage
+#LadderValue
 {
-	horizontal-align: left;
-	vertical-align: center;
-	width: 34px;
-	height: 34px;
-	border: 1px solid #3d4c5c;
-	border-radius: 2px;
-}
-
-.PlayerName
-{
-	height: 20px;
-	horizontal-align: left;
-	vertical-align: center;
-	margin-left: 44px;
-	font-size: 14px;
-	color: #e5ebf0;
-	text-overflow: ellipsis;
-}
-
-.RankScore
-{
-	width: 19%;
-	vertical-align: center;
-	text-align: center;
+	color: #e3e5df;
 	font-family: Radiance;
-	font-size: 14px;
-	color: #e5ebf0;
+	font-size: 21px;
+	font-weight: medium;
 }
 
-.RankGameTms
+#LadderCaption
 {
-	width: 18%;
-	vertical-align: center;
-	text-align: center;
-	font-family: Radiance;
+	color: #a3b2b5;
 	font-size: 14px;
-	color: #b6c2ce;
 }
 
-.RankWinRate
+#LadderEmpty
 {
-	width: 19%;
-	vertical-align: center;
+	width: 100%;
+	flow-children: down;
+	padding: 22px 16px 24px 16px;
+	background-color: gradient( radial, 50% 20%, 0% 0%, 65% 80%, from( #46555b5c ), to( #0b111300 ) );
+}
+
+#LadderSeal
+{
+	width: 66px;
+	height: 66px;
+	horizontal-align: center;
+	saturation: 0.4;
+}
+
+#LadderMessage
+{
+	width: 100%;
+	margin: 9px 0px 18px 0px;
+	color: #c8d1d0;
+	font-size: 18px;
 	text-align: center;
-	font-family: Radiance;
-	font-size: 14px;
-	color: #6cc268;
+	text-overflow: shrink;
+}
+
+#OpenPlayerStats
+{
+	horizontal-align: center;
+	height: 39px;
+	padding: 0px 18px;
+	flow-children: right;
+}
+
+#OpenPlayerStats Image
+{
+	width: 18px;
+	height: 18px;
+	margin-right: 8px;
+	vertical-align: center;
+	wash-color: #bdced0;
+}
+
+#OpenPlayerStats Label
+{
+	vertical-align: center;
+	color: #e3e5df;
+	font-size: 17px;
+	font-weight: medium;
 }

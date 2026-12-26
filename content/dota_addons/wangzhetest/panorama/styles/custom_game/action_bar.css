@@ -1,259 +1,182 @@
-/* Pre-Game Reroll Action Bar — Native Dota 2 Harmonized */
+/* The engine controls the manifest host's visibility. Only show its inner surface. */
+.WzRosterRoot
+{
+	width: 100%;
+	height: 100%;
+}
 
-.AbilityOverlayRoot
+#RosterSurface
+{
+	visibility: collapse;
+}
+
+#RosterSurface.RosterActive
+{
+	visibility: visible;
+}
+
+.WzNativeShopOpen #RosterSurface.RosterActive,
+.WzCrystalShopOpen #RosterSurface.RosterActive
+{
+	visibility: collapse;
+}
+
+/* The pre-game roster sits above the tallest portrait row, independent of minimap side. */
+.WzRoster
 {
 	horizontal-align: center;
 	vertical-align: bottom;
-	margin-bottom: 8px;
-	padding: 6px;
-	flow-children: right;
-	border-color: #6f5930;
-	border-top-color: #a78642;
-	z-index: 5;
+	margin-bottom: 218px;
+	flow-children: down;
 }
 
-#Enter
+.AspectRatio4x3 .WzRoster
 {
-	width: 78px;
-	height: 112px;
-	margin-right: 6px;
-	padding: 4px;
-	flow-children: down;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #1b222c ), to( #0f141b ) );
-	border: 1px solid #2e3a47;
-	border-radius: 2px;
+	margin-bottom: 242px;
+}
+
+.WzRoster Label
+{
+	vertical-align: center;
+	color: #e3e5df;
+	text-shadow: 0px 1px 3px 1.5 #000000dd;
+	text-overflow: shrink;
+	white-space: nowrap;
+}
+
+#RosterHeading,
+#RosterActions
+{
+	visibility: collapse;
+}
+
+.Choosing #RosterHeading,
+.Choosing #RosterActions
+{
 	visibility: visible;
 }
 
-.HideReroll #Enter
+#RosterHeading
 {
-	visibility: collapse;
+	flow-children: right;
+	height: 36px;
+	padding: 0px 13px;
 }
 
-.HideReroll #EnterInset,
-.HideReroll #EnterTime,
-.HideReroll .X
+.RosterMark
 {
-	visibility: collapse;
+	width: 20px;
+	height: 20px;
+	vertical-align: center;
+	wash-color: #b4c8cc;
 }
 
-#EnterInset
+#RosterTitle
+{
+	max-width: 175px;
+	margin-left: 8px;
+	font-size: 19px;
+	font-weight: bold;
+}
+
+#RosterHint
+{
+	width: fill-parent-flow(1);
+	margin-left: 15px;
+	margin-right: 10px;
+	color: #b4c3ca;
+	font-size: 17px;
+}
+
+#RosterCount
+{
+	width: 65px;
+	padding-left: 13px;
+	border-left: 1px solid #516068;
+	font-size: 19px;
+	font-weight: bold;
+	color: #b4c3ca;
+}
+
+.HasPicks #RosterCount
+{
+	color: #f4ce80;
+}
+
+#RosterBody
+{
+	padding: 7px 9px;
+	flow-children: right;
+}
+
+#RosterSlots
+{
+	flow-children: right;
+	padding: 4px 3px 2px 3px;
+}
+
+#RosterActions
+{
+	width: 158px;
+	margin-left: 9px;
+	vertical-align: center;
+	flow-children: down;
+}
+
+#RosterClock
+{
+	height: 42px;
+	flow-children: right;
+	horizontal-align: center;
+	margin-bottom: 4px;
+}
+
+#RosterTime
+{
+	margin-left: 7px;
+	min-width: 55px;
+	font-size: 28px;
+	font-weight: bold;
+}
+
+.EndingSoon #RosterTime
+{
+	color: #ffab75;
+}
+
+.EndingSoon #RosterClock .RosterMark
+{
+	wash-color: #ffab75;
+}
+
+#RosterConfirm
 {
 	width: 100%;
-	height: 68px;
-	background-image: url("file://{images}/custom_game/Enter.png");
-	background-size: 100% 100%;
-	background-repeat: no-repeat;
-	border: 1px solid #a78642;
-	border-top-color: #d8b566;
-	border-radius: 2px;
-	transition-property: border, brightness;
-	transition-duration: 0.1s;
+	height: 44px;
+	padding: 0px 7px;
 }
 
-#EnterInset:hover
+#ConfirmContents
 {
-	border-color: #d8b566;
-	brightness: 1.15;
+	horizontal-align: center;
+	vertical-align: center;
+	flow-children: right;
 }
 
-#EnterInset:active
+#ConfirmMark
 {
-	border-color: #e6c267;
-	brightness: 0.92;
+	width: 21px;
+	height: 21px;
+	margin-right: 6px;
+	vertical-align: center;
+	wash-color: #ffe0a3;
 }
 
-#EnterTime
+#ConfirmText
 {
-	margin-top: 4px;
-	font-family: Radiance;
-	font-size: 24px;
+	max-width: 113px;
+	font-size: 18px;
 	font-weight: bold;
-	text-shadow: 0px 1px 3px 1.5 #000000ee;
-	color: gradient( linear, 0% 0%, 0% 100%, from( #f8e4a0 ), to( #b58832 ) );
-	vertical-align: center;
-	horizontal-align: center;
-}
-
-#ability
-{
-	flow-children: down;
-}
-
-#ability_list
-{
-	padding: 6px 6px 4px 6px;
-	flow-children: right;
-	min-width: 560px;
-	height: 84px;
-}
-
-.AbilityPanel
-{
-	margin-left: 2px;
-	margin-right: 2px;
-	vertical-align: center;
-}
-
-.AbilityPanel.no_ability
-{
-	visibility: collapse;
-}
-
-#ButtonAndLevel
-{
-	flow-children: down;
-}
-
-#AbilityButton
-{
-	width: 64px;
-	height: 64px;
-	border: 1px solid #3d4c5c;
-	border-top-color: #56697c;
-	border-bottom-color: #080b0f;
-	border-radius: 2px;
-	background-color: #090c10;
-	transition-property: border, brightness;
-	transition-duration: 0.1s;
-}
-
-.is_passive #AbilityButton
-{
-	border-color: #252f3a;
-}
-
-#UpgradeBorder
-{
-	background-color: transparent;
-}
-
-.learnable_ability #UpgradeBorder
-{
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #f8e4a0 ), color-stop( 0.5, #cfa142 ), to( #7d5b1f ) );
-	border-radius: 2px;
-}
-
-#AbilityButton:hover
-{
-	border-color: #d8b566;
-	brightness: 1.12;
-}
-
-#AbilityButton:active
-{
-	border-color: #e6c267;
-	brightness: 0.92;
-}
-
-#X_Ability
-{
-	width: 64px;
-	height: 64px;
-	visibility: collapse;
-	z-index: 2;
-}
-
-.X_ability #X_Ability
-{
-	visibility: visible;
-}
-
-.no_level DOTAAbilityImage
-{
-	saturation: 0.05;
-	wash-color: #2c3540cc;
-}
-
-.insufficient_mana DOTAAbilityImage
-{
-	saturation: 0.1;
-	wash-color: #1f5ca8cc;
-}
-
-.potential_upgrade.no_level DOTAAbilityImage
-{
-	saturation: 1;
-	wash-color: #ffffff;
-}
-
-#AbilityStatusBorder
-{
-	border: 2px solid transparent;
-	border-radius: 2px;
-}
-
-.auto_cast_enabled #AbilityStatusBorder
-{
-	border: 2px solid #e6a844;
-}
-
-.toggle_enabled #AbilityStatusBorder
-{
-	border: 2px solid #6cc268;
-}
-
-#AbilityLevelContainer
-{
-	horizontal-align: center;
-	flow-children: right;
-	margin-top: 2px;
-}
-
-.LevelPanel
-{
-	width: 10px;
-	height: 6px;
-	margin: 0px 1px;
-	border-radius: 1px;
-	background-color: #161a20;
-	border: 1px solid #303942;
-}
-
-.active_level.LevelPanel
-{
-	background-color: #e6c267;
-	border-color: #7d5d20;
-}
-
-#reroll
-{
-	margin-top: 4px;
-	min-width: 560px;
-	height: 24px;
-	flow-children: right;
-	padding-left: 6px;
-	padding-right: 6px;
-}
-
-.X
-{
-	background-image: url("file://{images}/custom_game/X.png");
-	background-size: 100% 100%;
-	height: 22px;
-	width: 22px;
-	margin-left: 23px;
-	margin-right: 23px;
-	border: 1px solid #2e3a47;
-	border-radius: 2px;
-	transition-property: border, brightness;
-	transition-duration: 0.1s;
-}
-
-.X:hover
-{
-	border-color: #d8b566;
-	brightness: 1.15;
-}
-
-.X:active
-{
-	border-color: #e6c267;
-	brightness: 0.9;
-}
-
-.choosed.X
-{
-	background-image: url("file://{images}/custom_game/X_choosed.png");
-	border-color: #ff6e66;
+	color: #ffe9bb;
+	text-align: center;
 }

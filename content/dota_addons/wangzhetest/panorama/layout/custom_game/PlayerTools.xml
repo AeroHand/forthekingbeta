@@ -8,22 +8,23 @@
 		<include src="file://{resources}/scripts/custom_game/PlayerTools.js" />
 	</scripts>
 	<Panel class="PlayerToolsPanel" hittest="false">
-		<Button id="PlayerToolsButton" class="WzButton"
-			onactivate="ShowPlayerTools()"
-			onmouseover="DOTAShowTitleTextTooltip( #ftk_settings, #ftk_settings_description )"
-			onmouseout="DOTAHideTitleTextTooltip()" />
+		<Button id="PlayerToolsButton" class="WzToolButton" hittestchildren="false"
+			onmouseover="DOTAShowTitleTextTooltip( #WzSettingsTitle, #WzSettingsTip )"
+			onmouseout="DOTAHideTitleTextTooltip()">
+			<Image class="WzToolIcon" src="s2r://panorama/images/control_icons/24px/settings.vsvg" />
+		</Button>
 		<Panel id="PlayerTools" class="WzPanel">
 			<Panel class="WzHeader">
-				<Label class="WzHeaderTitle" text="#ftk_settings" />
+				<Label class="WzHeaderTitle" text="#WzSettingsTitle" />
+				<Button id="CloseSettings" class="WzCloseButton" />
 			</Panel>
 			<Panel class="PlayerToolsBody">
 				<DOTASettingsSlider id="CameraDistanceSlider" text="#CameraDistance" min="1134" max="2134" convar="dota_camera_distance" />
+				<Label class="SettingHint" text="#WzCameraTip" />
 				<Panel class="WzDivider PlayerToolsDivider" />
-				<ToggleButton id="ShowRealDamageToggle" selected="false" text="#ShowRealDamage"
-					onmouseover="DOTAShowTextTooltip( #ShowRealDamageTooltip )"
-					onmouseout="DOTAHideTextTooltip()"
-					onselect="ShowRealDamage(1)"
-					ondeselect="ShowRealDamage(0)" />
+				<ToggleButton id="ShowRealDamageToggle" selected="false" text="#WzDamage"
+					onmouseover="DOTAShowTextTooltip( #WzToggleHint )"
+					onmouseout="DOTAHideTextTooltip()" />
 			</Panel>
 		</Panel>
 	</Panel>

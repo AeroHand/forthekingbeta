@@ -1,134 +1,104 @@
-var Ps_Gold = 0;
-var Ps_Crystal = 0;
-var Ps_BaseIncome = 0;
-var Ps_Income = 0;
-var Ps_Score = 0;
-var Ps_Worker = 0;
-var Ps_Tech = 0;
-var Ps_Food_count = 0;
-var Ps_Food_max = 0;
-var Ps_Ranking_level = 1;
-var Ps_Ranking_appellation = 1;
-var Ps_Ranking_score = 0;
-var Ps_Ranking_rank = 0;
+"use strict";
 
-function PlayerRandkInfoShowTooltip()
-{
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#PlayerRandkInfo"),Players.GetPlayerName(Players.GetLocalPlayer()),"<font color=\\'#ffffff\\'>"+$.Localize("#Level")+Ps_Ranking_level+"("+$.Localize("#ranking_level_appellation_"+Ps_Ranking_appellation)+")<br>"+$.Localize("#Ranking_score")+Ps_Ranking_score+"<br>"+$.Localize("#Ranking_rank")+Ps_Ranking_rank);
-}
-function PlayerRandkInfoHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#PlayerRandkInfo"));
-}
-function MapInfoShowTooltip()
-{
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#MapInfo_button"),"#MapInfo","#MapInfo_Description");
-}
-function MapInfoHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#MapInfo_button"));
-}
-function CrystalShowTooltip()
-{
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#Crystal"),"#Crystal","<font color=\\'#4294f8\\'>"+Ps_Crystal+"</font>");
-}
-function CrystalHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#Crystal"));
-}
-function IncomeShowTooltip()
-{
-	var Panel = $("#Income");
-	Panel.SetDialogVariableInt( "baseincome", Ps_BaseIncome );
-	Panel.SetDialogVariableInt( "extraincome", Ps_Income );
-	var str = $.Localize("#Income_Description",Panel);
-	str = str.replace(/'/g,"\\'");
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#Income"),"#Income",str);
-}
-function IncomeHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#Income"));
-}
-function ScoreShowTooltip()
-{
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#Score"),"#Score","<font color=\\'#ff7eac\\'>"+Ps_Score+"</font>");
-}
-function ScoreHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#Score"));
-}
-function WorkerShowTooltip()
-{
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#Worker"),"#Worker","<font color=\\'#1E90FF\\'>"+Ps_Worker+"</font>"+"|<font color=\\'#1E90FF\\'>"+Ps_Tech+"</font>");
-}
-function WorkerHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#Worker"));
-}
-function FoodShowTooltip()
-{
-	$.DispatchEvent( "DOTAShowTitleTextTooltip",$("#Food"),"#Food","<font color=\\'#ac704f\\'>"+Ps_Food_count+"</font>"+"/<font color=\\'#ac704f\\'>"+Ps_Food_max+"</font>");
-}
-function FoodHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTitleTextTooltip",$("#Food"));
-}
+(function () {
+	var player = Players.GetLocalPlayer();
+	var cfg = GameUI.CustomUIConfig();
+	var host = $.GetContextPanel();
+	var releasePortrait;
+	var bindings = cfg.BindHud(host, function () { if (releasePortrait) releasePortrait(); });
+	releasePortrait = BindFoundationPortrait(host, cfg, bindings);
+	if (cfg.IsLocalObserver()) return;
+	var key = "p_" + player;
+	var dock = $("#ResourceDock");
+	var rank = $("#CommanderRankWrap");
+	var title = $("#RankingAppellation");
+	var level = $("#LevelNumber");
+	var place = $("#Rank");
+	var fallback = $("#FallbackGold");
+	var gold = $("#Gold_count");
+	var nativeGold;
+	var state;
+	var fields = {};
 
-function ApplyPlayerState(data)
-{
-	if (!data) return;
-	Ps_Gold = data.gold || 0;
-	Ps_Crystal = data.crystal || 0;
-	Ps_BaseIncome = data.baseincome || 0;
-	Ps_Income = data.income || 0;
-	Ps_Score = data.score || 0;
-	Ps_Worker = data.woker || 0;
-	Ps_Tech = data.tech || 0;
-	Ps_Food_count = data.food_count || 0;
-	Ps_Food_max = data.food_max || 0;
-	Ps_Ranking_level = data.ranking_level || 1;
-	Ps_Ranking_appellation = data.ranking_appellation || 1;
-	Ps_Ranking_score = data.ranking_score || 0;
-	Ps_Ranking_rank = data.ranking_rank || 0;
-	$("#Gold_count").text = Ps_Gold;
-	$("#Crystal_count").text = Ps_Crystal;
-	$("#Income_count").text = Ps_Income + Ps_BaseIncome;
-	$("#Score_count").text = Ps_Score;
-	$("#Worker_count").text = Ps_Worker;
-	$("#Tech_count").text = Ps_Tech;
-	$("#Food_count").text = Ps_Food_count;
-	$("#Food_max").text = Ps_Food_max;
-	$("#LevelNumber").text = Ps_Ranking_level;
-	$("#RankingAppellation").text = $.Localize("#ranking_level_appellation_"+Ps_Ranking_appellation);
-	$("#RankingScore").text = $.Localize("#Ranking_score")+Ps_Ranking_score;
-	$("#Rank").text = $.Localize("#Ranking_rank")+Ps_Ranking_rank;
-}
-
-function OnPlayerStateChanged(tableName, key, data)
-{
-	var localPid = Players.GetLocalPlayer();
-	if (key === "p_" + localPid)
-	{
-		ApplyPlayerState(data);
+	function tooltip(target, heading, body) {
+		target.SetPanelEvent("onmouseover", function () {
+			if (state) $.DispatchEvent("DOTAShowTitleTextTooltip", target, heading(), body());
+		});
+		target.SetPanelEvent("onmouseout", function () { $.DispatchEvent("DOTAHideTitleTextTooltip", target); });
 	}
-}
 
-function ChangeSelectedUnit()
-{
-	var queryunit = Players.GetLocalPlayerPortraitUnit();
-	var name = Entities.GetUnitName(queryunit);
-	$.GetContextPanel().SetHasClass("is_not_commander", name !== "npc_dota_hero_legion_commander" && name !== "npc_dota_hero_furion" && name !== "npc_dota_hero_kunkka");
-}
-
-(function()
-{
-	var localPid = Players.GetLocalPlayer();
-	var initial = CustomNetTables.GetTableValue("player_state", "p_" + localPid);
-	if (initial)
-	{
-		ApplyPlayerState(initial);
+	function field(name, token, format) {
+		var hit = $("#" + name);
+		var value = $("#" + name + "_count");
+		fields[name] = { hit: hit, value: value };
+		tooltip(hit, function () { return $.Localize(token); }, format || function () { return value.text; });
 	}
-	CustomNetTables.SubscribeNetTableListener("player_state", OnPlayerStateChanged);
-	GameEvents.Subscribe("dota_player_update_selected_unit", ChangeSelectedUnit);
-	GameEvents.Subscribe("dota_player_update_query_unit", ChangeSelectedUnit);
+
+	function set(name, amount) {
+		var f = fields[name];
+		if (f.last === amount) return;
+		f.value.text = String(amount);
+		f.last = amount;
+	}
+
+	function bindGold() {
+		// Only the shop launcher's child represents the player's spendable gold.
+		var hud = cfg.GetNativeHud && cfg.GetNativeHud(dock);
+		var shop = hud && hud.FindChildTraverse("ShopButton");
+		nativeGold = shop && shop.FindChildTraverse("GoldLabel");
+		fallback.visible = !nativeGold;
+		place.visible = !!nativeGold;
+		if (state) updateGold(state.gold);
+	}
+
+	function updateGold(amount) {
+		if (nativeGold && !nativeGold.IsValid()) {
+			nativeGold = null;
+			fallback.visible = true;
+			place.visible = false;
+		}
+		var target = nativeGold || gold;
+		if (target.text !== String(amount)) target.text = String(amount);
+	}
+
+	function apply(data) {
+		if (!data) { dock.RemoveClass("HasState"); state = null; return; }
+		var old = state || {};
+		state = data;
+		if (old.crystal === undefined) dock.AddClass("HasState");
+		set("Crystal", data.crystal);
+		set("Income", data.income + data.baseincome);
+		set("Worker", data.woker);
+		set("Tech", data.tech);
+		set("Score", data.score);
+		if (old.food_count !== data.food_count || old.food_max !== data.food_max) {
+			set("Food", data.food_count + "/" + data.food_max);
+			fields.Food.hit.SetHasClass("AtCap", data.food_max > 0 && data.food_count >= data.food_max);
+		}
+		if (old.ranking_level !== data.ranking_level) level.text = "Lv. " + data.ranking_level;
+		if (old.ranking_appellation !== data.ranking_appellation) title.text = $.Localize("#ranking_level_appellation_" + data.ranking_appellation);
+		if (old.ranking_rank !== data.ranking_rank) place.text = $.Localize("#Ranking_rank") + (data.ranking_rank > 0 ? data.ranking_rank : "—");
+		updateGold(data.gold);
+	}
+
+	field("Crystal", "#Crystal");
+	field("Income", "#Income", function () {
+		var panel = fields.Income.hit;
+		panel.SetDialogVariableInt("baseincome", state.baseincome);
+		panel.SetDialogVariableInt("extraincome", state.income);
+		return $.Localize("#Income_Description", panel);
+	});
+	field("Worker", "#WzWorkers");
+	field("Tech", "#WzTech");
+	field("Food", "#WzPopulation");
+	field("Score", "#WzShopScore");
+	tooltip(rank, function () { return level.text + "  " + title.text; }, function () {
+		return $.Localize("#Ranking_score") + state.ranking_score + "<br>" + place.text;
+	});
+	bindGold();
+	bindings.event("game_rules_state_change", bindGold);
+	bindings.table("player_state", function (_, row, data) {
+		if (row === key) apply(data);
+	});
+	apply(CustomNetTables.GetTableValue("player_state", key));
 })();

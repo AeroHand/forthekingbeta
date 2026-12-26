@@ -1,121 +1,131 @@
-var bool = [];
-var playerid = [];
-var player_income = [];
-var player_worker_count = [];
-var player_tech = [];
-var player_score = [];
-var player_armaments = [];
-var player_ranking_level = [];
-var player_ranking_appellation = [];
-var showtoother = false;
-
-function UpdatePlayer()
-{
-	var localPid = Players.GetLocalPlayer();
-	var isSpec = Players.IsSpectator(localPid);
-	for (var i = 1; i <= 8; i++)
-	{
-		var avatarRow = $("#player"+i+"_avatarimageandname");
-		if (!avatarRow) continue;
-		avatarRow.GetChild(0).steamid = 0;
-		avatarRow.GetChild(1).GetChild(0).text = "";
-		avatarRow.GetChild(1).GetChild(1).text = "";
-		$("#player"+i+"_income").text = "";
-		$("#player"+i+"_worker_count").text = "";
-		$("#player"+i+"_worker_virgule").text = "";
-		$("#player"+i+"_tech").text = "";
-		$("#player"+i+"_score").text = "";
-		$("#player"+i+"_armaments").text = "";
-		if (bool[i])
-		{
-			var info = Game.GetPlayerInfo(playerid[i]);
-			if (info) avatarRow.GetChild(0).steamid = info.player_steamid;
-			avatarRow.GetChild(1).GetChild(0).text = Players.GetPlayerName(playerid[i]);
-			avatarRow.GetChild(1).GetChild(1).text = $.Localize("#Level")+player_ranking_level[i]+" "+$.Localize("#ranking_level_appellation_"+player_ranking_appellation[i]);
-			var sameSide = (localPid == playerid[1] || localPid == playerid[2] || localPid == playerid[3] || localPid == playerid[4]);
-			if (i > 4)
-			{
-				sameSide = (localPid == playerid[5] || localPid == playerid[6] || localPid == playerid[7] || localPid == playerid[8]);
-			}
-			if (sameSide || isSpec || showtoother)
-			{
-				$("#player"+i+"_income").text = player_income[i];
-				$("#player"+i+"_worker_count").text = player_worker_count[i];
-				$("#player"+i+"_worker_virgule").text = "|";
-				$("#player"+i+"_tech").text = player_tech[i];
-				$("#player"+i+"_score").text = player_score[i];
-				$("#player"+i+"_armaments").text = player_armaments[i];
-			}
-		}
-	}
-}
-
-function ApplyScoreboardEntry(key, data)
-{
-	if (!data) return;
-	if (key === "meta")
-	{
-		showtoother = (data.showtoother == 1);
-		return;
-	}
-	var pos = data.position;
-	if (!pos || pos < 1 || pos > 8) return;
-	playerid[pos] = data.playerid;
-	player_income[pos] = data.income;
-	player_score[pos] = data.score;
-	player_worker_count[pos] = data.woker;
-	player_tech[pos] = data.tech;
-	player_armaments[pos] = data.armaments;
-	player_ranking_level[pos] = data.ranking_level;
-	player_ranking_appellation[pos] = data.ranking_appellation;
-	bool[pos] = true;
-}
-
-function OnScoreboardChanged(tableName, key, data)
-{
-	ApplyScoreboardEntry(key, data);
-	UpdatePlayer();
-}
-
-function FlyoutScoreboardButtonShowTooltip()
-{
-	$.DispatchEvent( "DOTAShowTextTooltip",$("#FlyoutScoreboardPanel"),"#FlyoutScoreboardKey");
-}
-function FlyoutScoreboardButtonHideTooltip()
-{
-	$.DispatchEvent( "DOTAHideTextTooltip",$("#FlyoutScoreboardPanel"));
-}
-function OnFlyoutScoreboardButtonPressed()
-{
-	$.GetContextPanel().SetHasClass("flyout_scoreboard_visible", true);
-}
-function OnFlyoutScoreboardButtonReleased()
-{
-	$.GetContextPanel().SetHasClass("flyout_scoreboard_visible", false);
-}
-function OnClickFlyoutScoreboardButton()
-{
-	if ($.GetContextPanel().BHasClass("flyout_scoreboard_visible")) OnFlyoutScoreboardButtonReleased();
-	else OnFlyoutScoreboardButtonPressed();
-}
+"use strict";
 
 (function()
 {
-	for (var i = 1; i <= 8; i++)
+	var waiting = $("#ScoreWaiting");
+	var teams = [null, $("#Team1"), $("#Team2")];
+	var containers = [null, $("#Team1Rows"), $("#Team2Rows")];
+	var rows = [];
+	var entries = [];
+	var reveal = false;
+
+	// Positions 1–4 and 5–8 are the two server-assigned sides, independent of player IDs.
+	function sideOf(position)
 	{
-		bool[i] = false;
+		return position <= 4 ? 1 : 2;
 	}
-	var all = CustomNetTables.GetAllTableValues("scoreboard");
-	if (all)
+
+	function bindRow(panel)
 	{
-		for (var idx = 0; idx < all.length; idx++)
+		return {
+			panel: panel,
+			player: BindBoardPlayer(panel),
+			income: panel.FindChildTraverse("Income"),
+			workers: panel.FindChildTraverse("Workers"),
+			tech: panel.FindChildTraverse("Tech"),
+			score: panel.FindChildTraverse("Score"),
+			gear: panel.FindChildTraverse("Armaments")
+		};
+	}
+
+	function createRow(position)
+	{
+		var side = sideOf(position);
+		var parent = containers[side];
+		var panel = $.CreatePanel("Panel", parent, "ScoreSlot" + position);
+		panel.BLoadLayoutSnippet("ScoreLine");
+		// A reconnect can deliver a lower-numbered slot after its teammates.
+		for (var next = position + 1; next <= side * 4; next++)
 		{
-			ApplyScoreboardEntry(all[idx].key, all[idx].value);
+			if (!rows[next]) continue;
+			parent.MoveChildBefore(panel, rows[next].panel);
+			break;
+		}
+		return bindRow(panel);
+	}
+
+	function refresh(changed)
+	{
+		var localID = Players.GetLocalPlayer();
+		var allVisible = reveal || Players.IsSpectator(localID);
+		var ownSide = 0;
+		var counts = [0, 0, 0];
+		for (var pos = 1; pos <= 8; pos++)
+		{
+			if (!entries[pos]) continue;
+			counts[sideOf(pos)]++;
+			if (Number(entries[pos].playerid) === localID) ownSide = sideOf(pos);
+		}
+		waiting.visible = counts[1] + counts[2] === 0;
+		for (var side = 1; side <= 2; side++)
+		{
+			teams[side].visible = counts[side] > 0;
+			teams[side].SetHasClass("StatsHidden", !allVisible && side !== ownSide);
+		}
+		for (var i = 1; i <= 8; i++)
+		{
+			var data = entries[i];
+			var row = rows[i];
+			if (!data)
+			{
+				if (row) row.panel.visible = false;
+				continue;
+			}
+			var allowed = allVisible || ownSide === sideOf(i);
+			if (changed && changed !== i && row && row.allowed === allowed) continue;
+			if (!row) row = rows[i] = createRow(i);
+			var pid = Number(data.playerid);
+			row.panel.visible = true;
+			row.panel.SetHasClass("BoardLocal", pid === localID);
+			row.player(pid, data.ranking_level, data.ranking_appellation);
+			row.allowed = allowed;
+			row.income.text = allowed ? data.income : "";
+			row.workers.text = allowed ? data.woker : "";
+			row.tech.text = allowed ? data.tech : "";
+			row.score.text = allowed ? data.score : "";
+			row.gear.text = allowed ? data.armaments : "";
 		}
 	}
-	UpdatePlayer();
-	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));
-	CustomNetTables.SubscribeNetTableListener("scoreboard", OnScoreboardChanged);
+
+	function changed(tableName, key, data)
+	{
+		if (key === "meta")
+		{
+			var next = !!data && Number(data.showtoother) === 1;
+			if (next !== reveal)
+			{
+				reveal = next;
+				refresh();
+			}
+			return;
+		}
+		var pos = Number(data && data.position || key.slice(4));
+		if (!(pos >= 1 && pos <= 8)) return;
+		entries[pos] = data && data.playerid != null ? data : null;
+		refresh(pos);
+	}
+
+	function readSnapshot()
+	{
+		entries = [];
+		reveal = false;
+		var snapshot = CustomNetTables.GetAllTableValues("scoreboard") || [];
+		for (var i = 0; i < snapshot.length; i++)
+		{
+			var data = snapshot[i].value;
+			if (!data) continue;
+			if (snapshot[i].key === "meta") reveal = Number(data.showtoother) === 1;
+			else if (data.position && data.playerid != null) entries[data.position] = data;
+		}
+		refresh();
+	}
+
+	// A script reload can leave panels for players no longer in the snapshot.
+	for (var slot = 1; slot <= 8; slot++)
+	{
+		var previous = containers[sideOf(slot)].FindChild("ScoreSlot" + slot);
+		if (previous) rows[slot] = bindRow(previous);
+	}
+	RegisterBoardWindow("flyout_scoreboard", $("#FlyoutScoreboardPanel"), $("#PlayerStates"),
+		$("#ScoreClose"), "scoreboard", readSnapshot, changed);
 })();
-Game.AddCommand( "+FlyoutScoreboard", OnFlyoutScoreboardButtonPressed, "", 0 );
-Game.AddCommand( "-FlyoutScoreboard", OnFlyoutScoreboardButtonReleased, "", 0 );

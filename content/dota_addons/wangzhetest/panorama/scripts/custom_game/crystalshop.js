@@ -1,253 +1,338 @@
 "use strict";
 
-function CrystalShopShowTooltip()
-{
-	$.DispatchEvent("DOTAShowTextTooltip", $("#CrystalShop_Button_Open"), "#CrystalShopKey");
-}
-function CrystalShopHideTooltip()
-{
-	$.DispatchEvent("DOTAHideTextTooltip", $("#CrystalShop_Button_Open"));
-}
-function ShowCrystalshopPanel()
-{
-	if ($("#CrystalShop_Button_Open").visible)
-	{
-		$("#CrystalShop_Button_Open").visible = false;
-		$("#CrystalShop_Button_Open").hittest = false;
-		$("#CrystalShop_Button_Close").visible = true;
-		$("#CrystalShop_Button_Close").hittest = true;
-		$("#CrystalShop").visible = true;
-		Game.EmitSound("Shop.PanelUp");
-	}
-}
-function HideCrystalshopPanel()
-{
-	if (!$("#CrystalShop_Button_Open").visible)
-	{
-		$("#CrystalShop_Button_Open").visible = true;
-		$("#CrystalShop_Button_Open").hittest = true;
-		$("#CrystalShop_Button_Close").visible = false;
-		$("#CrystalShop_Button_Close").hittest = false;
-		$("#CrystalShop").visible = false;
-		Game.EmitSound("Shop.PanelDown");
-	}
-}
-function OpenCrystalshop()
-{
-	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.OpenWindow === "function")
-		cfg.OpenWindow("crystal_shop", ShowCrystalshopPanel, HideCrystalshopPanel);
-	else
-		ShowCrystalshopPanel();
-}
-function CloseCrystalshop()
-{
-	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.CloseWindow === "function")
-		cfg.CloseWindow("crystal_shop");
-	else
-		HideCrystalshopPanel();
-}
-function OnCrystalShopButtonPressed()
-{
-	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.ToggleWindow === "function")
-		cfg.ToggleWindow("crystal_shop", ShowCrystalshopPanel, HideCrystalshopPanel);
-	else if ($("#CrystalShop_Button_Open").visible)
-		ShowCrystalshopPanel();
-	else
-		HideCrystalshopPanel();
-}
-function OnCrystalShopButtonReleased() {}
-
-Game.AddCommand("+CrystalShop", OnCrystalShopButtonPressed, "", 0);
-Game.AddCommand("-CrystalShop", OnCrystalShopButtonReleased, "", 0);
-
-var m_HireShopPanelsByName = {};
-var m_HireShopPanels = [];
-var m_GeneralsShopPanelsByName = {};
-var m_CatalogBuilt = false;
-var m_BossCost = 58;
-var m_BossMaxLevel = 20;
-var adlevel = 0;
-var hlevel = 0;
-var hrlevel = 0;
-var Lumber = 0;
-
-function AttackDamageShowTooltip()
-{
-	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevelup_AttackDamage"), "#BossLevelup_AttackDamage", "#BossLevelup_AttackDamage_Description");
-}
-function AttackDamageHideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevelup_AttackDamage")); }
-function HealthShowTooltip()
-{
-	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevelup_Health"), "#BossLevelup_Health", "#BossLevelup_Health_Description");
-}
-function HealthHideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevelup_Health")); }
-function HealthRegenShowTooltip()
-{
-	$.DispatchEvent("DOTAShowTitleTextTooltip", $("#BossLevelup_HealthRegen"), "#BossLevelup_HealthRegen", "#BossLevelup_HealthRegen_Description");
-}
-function HealthRegenHideTooltip() { $.DispatchEvent("DOTAHideTitleTextTooltip", $("#BossLevelup_HealthRegen")); }
-
-function LevelupAttackDamage()
-{
-	GameEvents.SendCustomGameEventToServer("boss_levelup", { LevelUpType: "attackdamage" });
-}
-function LevelupHealth()
-{
-	GameEvents.SendCustomGameEventToServer("boss_levelup", { LevelUpType: "health" });
-}
-function LevelupHealthRegen()
-{
-	GameEvents.SendCustomGameEventToServer("boss_levelup", { LevelUpType: "healthregen" });
-}
-
-function UpdateBossLevelUpPanel()
-{
-	$("#AttackDamage_Level").text = "Lv." + adlevel;
-	$("#Health_Level").text = "Lv." + hlevel;
-	$("#HealthRegen_Level").text = "Lv." + hrlevel;
-	$("#BossLevelup_States").SetHasClass("not_enough_states", (Lumber < m_BossCost));
-	$.GetContextPanel().SetHasClass("max_level1", (adlevel >= m_BossMaxLevel));
-	$.GetContextPanel().SetHasClass("max_level2", (hlevel >= m_BossMaxLevel));
-	$.GetContextPanel().SetHasClass("max_level3", (hrlevel >= m_BossMaxLevel));
-}
-
-function ApplyPlayerState(data)
-{
-	if (!data) return;
-	Lumber = data.crystal || 0;
-	adlevel = data.bossadlevel || 0;
-	hlevel = data.bosshlevel || 0;
-	hrlevel = data.bosshrlevel || 0;
-	UpdateBossLevelUpPanel();
-	for (var name in m_HireShopPanelsByName)
-	{
-		m_HireShopPanelsByName[name].UpdatePlayerState(data);
-	}
-	for (var gname in m_GeneralsShopPanelsByName)
-	{
-		m_GeneralsShopPanelsByName[gname].UpdatePlayerState(data);
-	}
-}
-
-function SortedEntries(mapObj)
-{
-	var list = [];
-	if (!mapObj) return list;
-	for (var name in mapObj)
-	{
-		list.push(mapObj[name]);
-	}
-	list.sort(function(a, b) { return (a.order || 99) - (b.order || 99); });
-	return list;
-}
-
-function BuildCatalog(catalog)
-{
-	if (!catalog || m_CatalogBuilt) return;
-	m_CatalogBuilt = true;
-	if (catalog.boss_levelup)
-	{
-		m_BossCost = catalog.boss_levelup.lumber_cost || 58;
-		m_BossMaxLevel = catalog.boss_levelup.max_level || 20;
-	}
-
-	var generals = SortedEntries(catalog.generals);
-	for (var i = 0; i < generals.length; i++)
-	{
-		var g = generals[i];
-		var colId = (g.col == 2) ? "#generals_column_2" : "#generals_column_1";
-		var panel = $.CreatePanel("Panel", $(colId), "");
-		panel.BLoadLayout("file://{resources}/layout/custom_game/general.xml", false, false);
-		panel.SetGeneralState(g.name, g.gold_cost, g.lumber_cost, g.need_score, g.income, g.max_stock, g.max_stock, g.stock_time, i + 1);
-		m_GeneralsShopPanelsByName[g.name] = panel;
-	}
-
-	var hires = SortedEntries(catalog.hires);
-	for (var j = 0; j < hires.length; j++)
-	{
-		var h = hires[j];
-		var hColId = (h.col == 2) ? "#hireshop_items_column_2" : "#hireshop_items_column_1";
-		var hPanel = $.CreatePanel("Panel", $(hColId), "");
-		hPanel.BLoadLayout("file://{resources}/layout/custom_game/hireshop_item.xml", false, false);
-		hPanel.SetItemState(h.name, h.gold_cost, h.lumber_cost, h.need_score, h.income, h.max_stock, h.max_stock, h.stock_time, j + 1);
-		m_HireShopPanelsByName[h.name] = hPanel;
-		m_HireShopPanels.push(hPanel);
-	}
-
-	var localPid = Players.GetLocalPlayer();
-	var ps = CustomNetTables.GetTableValue("player_state", "p_" + localPid);
-	if (ps) ApplyPlayerState(ps);
-	var st = CustomNetTables.GetTableValue("crystal_shop", "stock_" + localPid);
-	if (st) ApplyStocks(st);
-}
-
-function ApplyStocks(stockTable)
-{
-	if (!stockTable) return;
-	for (var name in stockTable)
-	{
-		var st = stockTable[name];
-		if (m_HireShopPanelsByName[name])
-		{
-			m_HireShopPanelsByName[name].UpdateStock(st.stock, st.next_restock);
-		}
-		if (m_GeneralsShopPanelsByName[name])
-		{
-			m_GeneralsShopPanelsByName[name].UpdateStock(st.stock, st.next_restock);
-		}
-	}
-}
-
-function ChangeWay()
-{
-	var selected = $("#hireshop_chooseway").GetSelected();
-	if (!selected) return;
-	var wayid = selected.id;
-	var way = 0;
-	if (wayid == "hire_way1") way = 1;
-	else if (wayid == "hire_way2") way = 2;
-	else if (wayid == "hire_way3") way = 3;
-	else if (wayid == "hire_way4") way = 4;
-	for (var i = 0; i < m_HireShopPanels.length; i++)
-	{
-		m_HireShopPanels[i].SetWay(way);
-	}
-}
-
 (function()
 {
-	$("#CrystalShop_Button_Open").visible = true;
-	$("#CrystalShop_Button_Open").hittest = true;
-	$("#CrystalShop_Button_Close").visible = false;
-	$("#CrystalShop_Button_Close").hittest = false;
-	$("#CrystalShop").visible = false;
-
-	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.RegisterWindow === "function")
+	var root = $.GetContextPanel();
+	if (root.disposeShop)
 	{
-		cfg.RegisterWindow("crystal_shop", ShowCrystalshopPanel, HideCrystalshopPanel);
+		root.disposeShop();
+		// Tools may retain an inline visibility override from an older layout.
+		var surface = $("#CrystalShopPanel");
+		if (surface && surface.ClearPropertyFromCode) surface.ClearPropertyFromCode("visibility");
 	}
 
-	UpdateBossLevelUpPanel();
-	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));
+	var cfg = GameUI.CustomUIConfig();
+	var name = "crystal_shop";
+	var button = $("#CrystalShop_Button");
+	var shop = $("#CrystalShop");
+	var body = $("#ShopContent");
+	var waiting = $("#ShopWaiting");
+	var hint = $("#PurchaseHint");
+	var routes = $("#HireRoutes").Children();
+	var selectedRoute = 0;
+	var routeTeam, routeOffset;
+	var routeListener = null;
+	var offers = {};
+	var upgrades;
+	var catalogDirty = true;
+	var player, stocks;
+	var playerKey, stockKey;
+	var opened = false;
+	var clock = null;
+	var restocking = [];
+	var closeTimer = null;
+	var tooltip = null;
+	var hideEvent;
+	var stateListener = null;
 
-	var catalog = CustomNetTables.GetTableValue("crystal_shop", "catalog");
-	if (catalog) BuildCatalog(catalog);
-
-	var localPid = Players.GetLocalPlayer();
-	var initialPs = CustomNetTables.GetTableValue("player_state", "p_" + localPid);
-	if (initialPs) ApplyPlayerState(initialPs);
-
-	CustomNetTables.SubscribeNetTableListener("crystal_shop", function(tableName, key, data)
+	function clearTooltip()
 	{
-		if (key === "catalog") BuildCatalog(data);
-		else if (key === "stock_" + Players.GetLocalPlayer()) ApplyStocks(data);
-	});
-	CustomNetTables.SubscribeNetTableListener("player_state", function(tableName, key, data)
+		if (!tooltip) return;
+		$.DispatchEvent(hideEvent, tooltip);
+		tooltip = null;
+	}
+
+	function bindHint(target, token)
 	{
-		if (key === "p_" + Players.GetLocalPlayer()) ApplyPlayerState(data);
-	});
+		target.SetPanelEvent("onmouseover", function()
+		{
+			tooltip = target;
+			hideEvent = "DOTAHideTextTooltip";
+			$.DispatchEvent("DOTAShowTextTooltip", target, token);
+		});
+		target.SetPanelEvent("onmouseout", function() { if (tooltip === target) clearTooltip(); });
+	}
+
+	function bindAction(target, title, details, purchase)
+	{
+		function showDetails()
+		{
+			if (!opened) return;
+			tooltip = target;
+			hideEvent = "DOTAHideTitleTextTooltip";
+			$.DispatchEvent("DOTAShowTitleTextTooltip", target, title, details());
+		}
+
+		target.SetPanelEvent("onmouseover", showDetails);
+		target.SetPanelEvent("onmouseout", function()
+		{
+			if (tooltip === target) clearTooltip();
+		});
+		target.SetPanelEvent("onactivate", function() { hint.TriggerClass("ShopHintPulse"); });
+		target.SetPanelEvent("oncontextmenu", function()
+		{
+			// Costs and stock are hints. Only the server can accept or reject a purchase.
+			if (opened && player && stocks && cfg.CanOpenCrystalShop()) purchase();
+		});
+		return function() { if (tooltip === target) showDetails(); };
+	}
+
+	function selectRoute(index)
+	{
+		routes[selectedRoute].RemoveClass("Selected");
+		selectedRoute = index;
+		routes[index].AddClass("Selected");
+	}
+
+	function getRoute() { return selectedRoute; }
+
+	function bindRoute(route, index)
+	{
+		route.SetHasClass("Selected", index === selectedRoute);
+		route.SetPanelEvent("onactivate", function() { selectRoute(index); });
+		bindHint(route, "#way" + index);
+	}
+
+	function setRouteAvailable(index, entry)
+	{
+		var available = !!entry && entry.playerteam === routeTeam;
+		if (routes[index].visible !== available) routes[index].visible = available;
+		if (!available && tooltip === routes[index]) clearTooltip();
+		if (!available && selectedRoute === index) selectRoute(0);
+	}
+
+	function refreshRoutes()
+	{
+		routeTeam = Players.GetTeam(Players.GetLocalPlayer());
+		routeOffset = routeTeam === DOTATeam_t.DOTA_TEAM_BADGUYS ? 4 : 0;
+		for (var i = 1; i < routes.length; ++i)
+		{
+			setRouteAvailable(i, CustomNetTables.GetTableValue("scoreboard", "pos_" + (routeOffset + i)));
+		}
+	}
+
+	function onRouteData(table, key, data)
+	{
+		// Roster rows can arrive after the shop on reconnect. Ignore all other scoreboard fields.
+		if (!opened || key.indexOf("pos_") !== 0) return;
+		var index = Number(key.slice(4)) - routeOffset;
+		if (index > 0 && index < routes.length) setRouteAvailable(index, data);
+	}
+
+	function ordered(section)
+	{
+		var list = [];
+		for (var key in section) list.push(section[key]);
+		list.sort(function(a, b) { return a.order - b.order; });
+		return list;
+	}
+
+	function buildCatalog(catalog)
+	{
+		if (!catalog || !catalog.boss_levelup) return;
+		clearTooltip();
+		offers = {};
+		var generals = ordered(catalog.generals);
+		upgrades = CreateKingUpgrades(catalog.boss_levelup, generals, bindAction);
+		function addUnits(items, general, prefix)
+		{
+			var columns = [$(prefix + "1"), $(prefix + "2")];
+			columns[0].RemoveAndDeleteChildren();
+			columns[1].RemoveAndDeleteChildren();
+			for (var i = 0; i < items.length; ++i)
+			{
+				var item = items[i];
+				var column = columns[item.col === 2 ? 1 : 0];
+				offers[item.name] = CreateRecruit(column, item, general, upgrades.commonRequirement, getRoute, bindAction);
+			}
+		}
+		addUnits(generals, true, "#generals_column_");
+		addUnits(ordered(catalog.hires), false, "#hireshop_items_column_");
+		catalogDirty = false;
+	}
+
+	function stopClock()
+	{
+		if (clock !== null) $.CancelScheduled(clock);
+		clock = null;
+		restocking.length = 0;
+	}
+
+	function tick()
+	{
+		clock = null;
+		if (!opened) return;
+		var now = Game.GetGameTime();
+		for (var i = restocking.length - 1; i >= 0; --i)
+		{
+			if (!restocking[i].updateTime(now)) restocking.splice(i, 1);
+		}
+		if (restocking.length) clock = $.Schedule(0.5, tick);
+	}
+
+	function updatePlayer(data, animate)
+	{
+		if (!data || !upgrades) return;
+		var prev = player;
+		player = data;
+		var priceChanged = !prev || prev.gold !== data.gold || prev.crystal !== data.crystal || prev.score !== data.score;
+		if (priceChanged)
+		{
+			for (var key in offers) offers[key].updatePlayer(data);
+		}
+		if (priceChanged || prev.bossadlevel !== data.bossadlevel || prev.bosshlevel !== data.bosshlevel || prev.bosshrlevel !== data.bosshrlevel)
+			upgrades.update(data, animate);
+	}
+
+	function updateStocks(data, animate)
+	{
+		stopClock();
+		stocks = data;
+		if (!data || !upgrades) return;
+		var now = Game.GetGameTime();
+		for (var key in data)
+		{
+			var item = offers[key];
+			if (!item) continue;
+			item.updateStock(data[key], animate);
+			if (item.updateTime(now)) restocking.push(item);
+		}
+		if (restocking.length) clock = $.Schedule(0.5, tick);
+	}
+
+	function updateVisibility()
+	{
+		var ready = !!(upgrades && player && stocks);
+		if (body.visible === ready && waiting.visible === !ready) return;
+		body.visible = ready;
+		waiting.visible = !ready;
+	}
+
+	function readSnapshot()
+	{
+		var pid = Players.GetLocalPlayer();
+		playerKey = "p_" + pid;
+		stockKey = "stock_" + pid;
+		player = stocks = null;
+		if (catalogDirty) buildCatalog(CustomNetTables.GetTableValue("crystal_shop", "catalog"));
+		updatePlayer(CustomNetTables.GetTableValue("player_state", playerKey), false);
+		updateStocks(CustomNetTables.GetTableValue("crystal_shop", stockKey), false);
+		updateVisibility();
+	}
+
+	function onShopData(table, key, data)
+	{
+		if (key === "catalog")
+		{
+			catalogDirty = true;
+			if (opened) readSnapshot();
+		}
+		else if (opened && key === stockKey)
+		{
+			updateStocks(data, true);
+			updateVisibility();
+		}
+	}
+
+	function onPlayerData(table, key, data)
+	{
+		if (!opened || key !== playerKey) return;
+		updatePlayer(data, true);
+		updateVisibility();
+	}
+
+	function show()
+	{
+		if (opened) return;
+		if (!cfg.CanOpenCrystalShop())
+		{
+			// Undo the registry toggle so the next K press can open the shop normally.
+			cfg.CloseWindow(name);
+			return;
+		}
+		if (closeTimer !== null) $.CancelScheduled(closeTimer);
+		closeTimer = null;
+		clearTooltip();
+		opened = true;
+		shop.visible = true;
+		shop.hittest = shop.hittestchildren = true;
+		shop.AddClass("CrystalShopOpen");
+		button.AddClass("Selected");
+		stateListener = CustomNetTables.SubscribeNetTableListener("player_state", onPlayerData);
+		routeListener = CustomNetTables.SubscribeNetTableListener("scoreboard", onRouteData);
+		refreshRoutes();
+		readSnapshot();
+		Game.EmitSound("Shop.PanelUp");
+	}
+
+	function releaseWindow()
+	{
+		opened = false;
+		if (stateListener !== null) CustomNetTables.UnsubscribeNetTableListener(stateListener);
+		if (routeListener !== null) CustomNetTables.UnsubscribeNetTableListener(routeListener);
+		stateListener = routeListener = null;
+		stopClock();
+		clearTooltip();
+	}
+
+	function hide()
+	{
+		if (!opened) return;
+		releaseWindow();
+		button.RemoveClass("Selected");
+		shop.RemoveClass("CrystalShopOpen");
+		shop.hittest = shop.hittestchildren = false;
+		closeTimer = $.Schedule(0.12, function()
+		{
+			shop.visible = false;
+			closeTimer = null;
+		});
+		Game.EmitSound("Shop.PanelDown");
+	}
+
+	function isPlaying()
+	{
+		return !cfg.IsLocalObserver() &&
+			Game.GetState() < DOTA_GameState.DOTA_GAMERULES_STATE_POST_GAME;
+	}
+
+	function updateViewer()
+	{
+		var pid = Players.GetLocalPlayer();
+		// The outer panel's visibility is owned by the native-shop exclusion rule.
+		button.visible = isPlaying();
+		if (!button.visible) clearTooltip();
+		if (!opened) return;
+		if (!button.visible) cfg.CloseWindow(name);
+		else
+		{
+			refreshRoutes();
+			if (playerKey !== "p_" + pid) readSnapshot();
+		}
+	}
+
+	cfg.CanOpenCrystalShop = function()
+	{
+		return isPlaying() && !(typeof Game.IsShopOpen === "function" && Game.IsShopOpen());
+	};
+	button.SetPanelEvent("onactivate", function() { if (cfg.CanOpenCrystalShop()) cfg.ToggleWindow(name); });
+	bindHint(button, "#WzShopKey");
+	$("#CloseShop").SetPanelEvent("onactivate", function() { cfg.CloseWindow(name); });
+	for (var i = 0; i < routes.length; ++i) bindRoute(routes[i], i);
+	shop.visible = body.visible = false;
+	updateViewer();
+
+	var shopListener = CustomNetTables.SubscribeNetTableListener("crystal_shop", onShopData);
+	var viewerListener = GameEvents.Subscribe("game_rules_state_change", updateViewer);
+	root.disposeShop = function()
+	{
+		releaseWindow();
+		CustomNetTables.UnsubscribeNetTableListener(shopListener);
+		GameEvents.Unsubscribe(viewerListener);
+		if (closeTimer !== null) $.CancelScheduled(closeTimer);
+	};
+
+	// init.js owns the shared +CrystalShop / -CrystalShop hotkeys and window exclusion.
+	cfg.RegisterWindow(name, show, hide);
+	if (cfg.IsWindowOpen(name)) show();
 })();

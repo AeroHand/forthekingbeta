@@ -1,39 +1,29 @@
 "use strict";
 
-function OpenPlayerTools()
-{
-	$.GetContextPanel().SetHasClass("show_tools", true);
-}
-
-function ClosePlayerTools()
-{
-	$.GetContextPanel().SetHasClass("show_tools", false);
-}
-
-function ShowPlayerTools()
-{
+(function () {
 	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.ToggleWindow === "function")
-	{
-		cfg.ToggleWindow("player_tools", OpenPlayerTools, ClosePlayerTools);
+	var button = $("#PlayerToolsButton");
+	var panel = $("#PlayerTools");
+	var damage = $("#ShowRealDamageToggle");
+	if (cfg.IsLocalObserver()) {
+		button.visible = false;
+		panel.visible = false;
+		return;
 	}
-	else
-	{
-		$.GetContextPanel().SetHasClass("show_tools", !$.GetContextPanel().BHasClass("show_tools"));
-	}
-}
 
-function ShowRealDamage(i)
-{
-	GameEvents.SendCustomGameEventToServer("update_player_settings", { show_damage_message: i });
-}
-
-(function()
-{
-	$.GetContextPanel().visible = !Players.IsSpectator(Players.GetLocalPlayer());
-	var cfg = GameUI.CustomUIConfig();
-	if (cfg && typeof cfg.RegisterWindow === "function")
-	{
-		cfg.RegisterWindow("player_tools", OpenPlayerTools, ClosePlayerTools);
+	function display(open) {
+		panel.SetHasClass("Open", open);
+		button.SetHasClass("Selected", open);
 	}
+
+	cfg.RegisterWindow("player_tools", function () { display(true); }, function () { display(false); });
+	display(cfg.IsWindowOpen("player_tools"));
+	button.SetPanelEvent("onactivate", function () { cfg.ToggleWindow("player_tools"); });
+	$("#CloseSettings").SetPanelEvent("onactivate", function () { cfg.CloseWindow("player_tools"); });
+	damage.SetPanelEvent("onselect", function () {
+		GameEvents.SendCustomGameEventToServer("update_player_settings", { show_damage_message: 1 });
+	});
+	damage.SetPanelEvent("ondeselect", function () {
+		GameEvents.SendCustomGameEventToServer("update_player_settings", { show_damage_message: 0 });
+	});
 })();

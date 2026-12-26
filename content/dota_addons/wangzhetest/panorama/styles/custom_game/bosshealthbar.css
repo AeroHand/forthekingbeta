@@ -1,301 +1,200 @@
-/* Boss / King Health Bars — Native Dota 2 Harmonized */
-
+/* Two 354px wings flank the independent 128px round clock. */
 .BossHealthBarRoot
 {
-	vertical-align: top;
-	horizontal-align: center;
-	margin-top: 2px;
+	width: 100%;
+	height: 84px;
 }
 
 #BossHealthBarPanel
 {
-	flow-children: right;
-	vertical-align: top;
-}
-
-/* ---------- King Portraits & Life Counters ---------- */
-
-#BossImage1
-{
-	width: 56px;
-	height: 68px;
-	background-image: url("file://{images}/custom_game/Boss/Boss1.psd");
-	background-size: 100% 100%;
-	background-color: #13171e;
-	border: 1px solid #a78642;
-	border-top-color: #d8b566;
-	border-bottom-color: #2b210e;
-	border-radius: 3px;
-	box-shadow: fill #000000cc 0px 3px 10px 0px;
-	z-index: 2;
-}
-
-#BossImage2
-{
-	width: 56px;
-	height: 68px;
-	background-image: url("file://{images}/custom_game/Boss/Boss2.psd");
-	background-size: 100% 100%;
-	background-color: #13111c;
-	border: 1px solid #8568bf;
-	border-top-color: #a98ae6;
-	border-bottom-color: #1b122b;
-	border-radius: 3px;
-	box-shadow: fill #000000cc 0px 3px 10px 0px;
-	z-index: 2;
-}
-
-#LifeCount1,
-#LifeCount2
-{
-	min-width: 24px;
-	height: 20px;
-	padding: 0px 5px;
-	vertical-align: bottom;
+	width: 836px;
+	height: 80px;
 	horizontal-align: center;
-	margin-bottom: 2px;
+}
+
+#BossHealthBarPanel Label
+{
+	font-weight: bold;
+	text-overflow: shrink;
+	text-shadow: 0px 1px 2px 2 #000000ee;
+}
+
+.Wing
+{
+	width: 354px;
+	height: 76px;
+}
+
+.Dire,
+.Dire .KingPortrait,
+.Radiant .KingStatus,
+.Dire .KingLevel,
+.Radiant .KingTeam,
+.Dire .KingFill,
+.Dire .DamageTrail
+{
+	horizontal-align: right;
+}
+
+.KingPortrait
+{
+	width: 62px;
+	height: 66px;
+	tooltip-position: bottom;
+}
+
+.KingImage
+{
+	width: 62px;
+	height: 62px;
+	horizontal-align: center;
+	img-shadow: 0px 2px 4px 2 #020405cc;
+}
+
+/* The source portraits include a metal socket for the remaining lives. */
+.Lives
+{
+	horizontal-align: center;
+	margin-top: 39px;
+	width: 25px;
+	height: 23px;
 	text-align: center;
-	font-family: Radiance;
-	font-size: 16px;
-	font-weight: bold;
-	background-color: #090c10e0;
-	border-radius: 2px;
-	text-shadow: 0px 1px 2px 1.5 #000000;
-	z-index: 3;
+	font-size: 17px;
+	color: #fff2c9;
 }
 
-#LifeCount1
+.Dire .Lives { color: #e9dcff; }
+
+.KingStatus
 {
-	color: #f6dc8d;
-	border: 1px solid #6f5930;
+	width: 293px;
+	height: 56px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#131b1ff5), to(#0d1114f3));
+	background-image: url("s2r://panorama/images/hud/reborn/top_bar_team_bg_psd.vtex");
+	background-size: 100% 100%;
+	border-bottom: 2px solid #080b0c;
+	box-shadow: fill #0000008c 0px 2px 5px 0px;
 }
 
-#LifeCount2
+.KingLevel,
+.KingTeam
 {
-	color: #d6c4ff;
-	border: 1px solid #594480;
+	height: 28px;
+	tooltip-position: bottom;
 }
 
-/* ---------- Health Bar Tracks ---------- */
-
-#BossState
+.KingLevel
 {
+	width: 63px;
+	background-color: #080c0f9c;
+}
+
+.KingLevel Label
+{
+	align: center center;
+	text-align: center;
+	color: #c6d1d2;
+	font-size: 15px;
+}
+
+.KingTeam
+{
+	width: 230px;
 	flow-children: right;
-	vertical-align: top;
+	padding: 0px 10px;
 }
 
-#BossHealthBar1
+.Dire .KingTeam { flow-children: left; }
+
+.KingTeam Label
 {
-	horizontal-align: left;
-	vertical-align: top;
-	margin-left: -4px;
-	width: 306px;
-	height: 60px;
+	vertical-align: center;
+	font-size: 17px;
+	color: #e8c57f;
 }
 
-#BossHealthBar2
+.KingTeam .SideName
 {
-	horizontal-align: right;
-	vertical-align: top;
-	margin-left: 88px;
-	margin-right: -4px;
-	width: 306px;
-	height: 60px;
+	width: fill-parent-flow(1);
 }
 
-.AspectRatio4x3 #BossHealthBar1,
-.AspectRatio4x3 #BossHealthBar2
+.Dire .SideName
 {
-	width: 240px;
+	text-align: right;
+	color: #ccb0f1;
 }
 
-.AspectRatio4x3 #BossHealthBar2
+.StrengthIcon
 {
-	margin-left: 72px;
+	width: 22px;
+	height: 22px;
+	vertical-align: center;
+	img-shadow: 0px 1px 2px 1.5 #000000c0;
 }
 
-/* ---------- Level & Team Score Chips ---------- */
-
-#BossLevel1,
-#BossLevel2
+.KingTeam .TeamStrength
 {
-	flow-children: right;
-	vertical-align: top;
-	margin-top: 8px;
-	padding: 2px 7px;
-	border-radius: 2px;
-	background-color: #0e1319e6;
-	z-index: 3;
+	max-width: 88px;
+	color: #e3e6df;
+	margin: 0px 4px;
 }
 
-#BossLevel1
+.KingTeam:hover,
+.KingLevel:hover,
+.KingPortrait:hover
 {
-	horizontal-align: left;
-	margin-left: 8px;
-	border: 1px solid #6f5930;
+	brightness: 1.3;
 }
 
-#BossLevel2
-{
-	horizontal-align: right;
-	margin-right: 8px;
-	border: 1px solid #594480;
-}
-
-#Lv1,
-#LevelNumber1
-{
-	color: #f6dc8d;
-	font-size: 14px;
-	font-family: Radiance;
-	font-weight: bold;
-	text-shadow: 0px 1px 2px 1 #000000ee;
-}
-
-#Lv2,
-#LevelNumber2
-{
-	color: #d6c4ff;
-	font-size: 14px;
-	font-family: Radiance;
-	font-weight: bold;
-	text-shadow: 0px 1px 2px 1 #000000ee;
-}
-
-#TeamAllScore1,
-#TeamAllScore2
-{
-	flow-children: right;
-	vertical-align: top;
-	margin-top: 8px;
-	padding: 2px 8px;
-	border-radius: 2px;
-	background-color: #0e1319d8;
-	z-index: 3;
-}
-
-#TeamAllScore1
-{
-	horizontal-align: right;
-	margin-right: 4px;
-	border: 1px solid #4a3d20;
-}
-
-#TeamAllScore2
-{
-	horizontal-align: left;
-	margin-left: 4px;
-	border: 1px solid #3c2e54;
-}
-
-#TeamName1,
-#TeamScore1
-{
-	color: #e6c267;
-	font-size: 14px;
-	font-weight: medium;
-	text-shadow: 0px 1px 2px 1 #000000ee;
-}
-
-#TeamName2,
-#TeamScore2
-{
-	color: #cbb5f8;
-	font-size: 14px;
-	font-weight: medium;
-	text-shadow: 0px 1px 2px 1 #000000ee;
-}
-
-#TeamScore1,
-#TeamScore2
-{
-	font-family: Radiance;
-	margin-left: 4px;
-}
-
-/* ---------- Bar Fill / Track / Specular Gloss ---------- */
-/* Note: bosshealthbar.js drives width up to 98.039% (300/306). */
-
-#BossHealthOverlay1,
-#BossHealthOverlay2
+.KingTrack
 {
 	width: 100%;
-	height: 22px;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #07090d ), to( #141920 ) );
-	border-radius: 2px;
-	box-shadow: inset #000000e0 0px 1px 5px 0px;
+	height: 26px;
 	vertical-align: bottom;
-	z-index: 0;
+	background-color: #080d10;
+	border: 2px solid #080d0fbf;
+	border-bottom-color: #394043;
 }
 
-#BossHealthOverlay1
+.KingFill,
+.DamageTrail
 {
-	border: 1px solid #6f5930;
-	border-top-color: #a78642;
-	horizontal-align: left;
+	width: 0%;
+	height: 100%;
 }
 
-#BossHealthOverlay2
+.KingFill
 {
-	border: 1px solid #4e3b6e;
-	border-top-color: #8568bf;
-	horizontal-align: right;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#eed197), color-stop(0.18, #dca557), color-stop(0.77, #a86522), to(#754514));
 }
 
-#BossHealth1,
-#BossHealth2
+.Dire .KingFill
 {
-	width: 98.039%;
-	height: 16px;
-	margin-bottom: 3px;
-	border-radius: 1px;
-	vertical-align: bottom;
-	z-index: 1;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#ceb0ea), color-stop(0.18, #ab7bcd), color-stop(0.77, #7448a2), to(#492b70));
+}
+
+.DamageTrail
+{
+	background-color: #e9e0cb;
 	transition-property: width;
-	transition-duration: 0.14s;
+	transition-duration: 0.45s;
 	transition-timing-function: ease-out;
 }
 
-#BossHealth1
-{
-	margin-left: 3px;
-	horizontal-align: left;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #f6dc84 ), color-stop( 0.45, #cf9129 ), to( #825210 ) );
-}
-
-#BossHealth2
-{
-	margin-right: 3px;
-	horizontal-align: right;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #c39ef7 ), color-stop( 0.45, #8452cc ), to( #46227a ) );
-}
-
-#BossHealthLight1,
-#BossHealthLight2
+.KingBevel
 {
 	width: 100%;
-	height: 11px;
-	margin-bottom: 11px;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #ffffff2b ), to( #ffffff00 ) );
-	vertical-align: bottom;
-	z-index: 2;
+	height: 100%;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#ffffff35), color-stop(0.48, #ffffff00), color-stop(0.52, #06070820), to(#06070840));
+	box-shadow: inset #000000a8 0px 0px 4px 1px;
 }
 
-#BossHealthLight1
+.HealthValue
 {
-	horizontal-align: left;
+	align: center center;
+	color: #fff7e6;
+	font-size: 17px;
 }
 
-#BossHealthLight2
-{
-	horizontal-align: right;
-}
-
-.Russian #TeamName1,
-.Russian #TeamName2,
-.Russian #TeamScore1,
-.Russian #TeamScore2
-{
-	font-family: Radiance;
-	font-size: 13px;
-}
+.Critical .HealthValue { color: #ffbaa3; }
+.Critical .KingTrack { border-bottom-color: #b44e3a; }

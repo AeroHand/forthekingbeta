@@ -1,111 +1,96 @@
-/* Round Counter & Progress Bar — Native Dota 2 Harmonized */
-
 .RoundRoot
 {
-	horizontal-align: left;
-	vertical-align: top;
+	width: 100%;
+	height: 84px;
+}
+
+#WaveClock
+{
+	horizontal-align: center;
+	width: 128px;
+	height: 70px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#303a3f), to(#12181b));
+	background-image: url("s2r://panorama/images/hud/reborn/bg_timer_psd.vtex");
+	background-size: 100% 100%;
+	border: 1px solid #637075;
+	border-top-width: 0px;
+	border-bottom: 2px solid #080c0e;
+	border-radius: 0px 0px 5px 5px;
+	box-shadow: fill #000000b8 0px 3px 9px 1px;
+	tooltip-position: bottom;
+}
+
+#ClockFace
+{
 	width: 100%;
 	height: 100%;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#131a1d46), to(#0a1013bc));
+	border-bottom: 1px solid #475156;
 }
 
-.RoundPanel
+#WaveClock Label
 {
-	margin-left: 382px;
-	margin-top: 6px;
-	padding: 4px 12px 5px 12px;
-	min-width: 74px;
-	flow-children: down;
-	border-color: #a78642;
-	border-top-color: #d8b566;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #252e39f5 ), to( #10151cf5 ) );
-}
-
-.AspectRatio16x10 .RoundPanel
-{
-	margin-left: 350px;
-}
-
-.AspectRatio4x3 .RoundPanel
-{
-	margin-left: 16px;
-	margin-top: 52px;
-}
-
-#Round
-{
-	font-size: 11px;
-	font-weight: medium;
-	letter-spacing: 1px;
-	color: #82909e;
 	text-align: center;
-	horizontal-align: center;
-	text-transform: uppercase;
-	text-overflow: clip;
-	text-shadow: 0px 1px 2px 1 #000000dd;
+	text-overflow: shrink;
+	text-shadow: 0px 1px 3px 2 #000000e6;
 }
+
+.WaveTitle
+{
+	flow-children: right;
+	horizontal-align: center;
+	height: 22px;
+	margin-top: 2px;
+}
+
+.WaveTitle Label
+{
+	vertical-align: center;
+	font-size: 16px;
+	font-weight: medium;
+	color: #bec9cd;
+	text-transform: uppercase;
+}
+
+#Round { max-width: 80px; }
 
 #RoundNumber
 {
-	margin-top: -2px;
-	horizontal-align: center;
-	font-family: Radiance;
+	margin-left: 5px;
 	font-weight: bold;
-	font-size: 28px;
-	color: gradient( linear, 0% 0%, 0% 100%, from( #f8e4a0 ), color-stop( 0.5, #e6c267 ), to( #a87d2f ) );
-	text-shadow: 0px 2px 4px 1.5 #000000ee;
-	text-overflow: clip;
-}
-
-.RoundProgressBarPanel
-{
-	horizontal-align: left;
-	vertical-align: top;
-	margin-top: 52px;
-	margin-left: 16px;
-	padding: 5px 8px 6px 8px;
-	width: 240px;
-	flow-children: down;
-}
-
-.AspectRatio4x3 .RoundProgressBarPanel
-{
-	margin-top: 114px;
+	color: #f3d799;
 }
 
 #RoundProgressBarTime
 {
-	font-size: 13px;
-	font-weight: medium;
-	color: #b6c2ce;
-	text-shadow: 0px 1px 2px 1 #000000dd;
-	margin-bottom: 4px;
-}
-
-.Russian #RoundProgressBarTime
-{
-	font-family: Radiance;
+	horizontal-align: center;
+	height: 38px;
+	margin-top: 19px;
+	font-size: 33px;
+	font-weight: bold;
+	color: #fff9e9;
+	transition-property: color;
+	transition-duration: 0.16s;
 }
 
 #RoundProgressBar
 {
-	width: 100%;
-	height: 10px;
-	padding: 1px;
-	border-radius: 2px;
+	align: center bottom;
+	width: 110px;
+	height: 6px;
+	margin-bottom: 5px;
+	background-color: #080b0d;
+	border-bottom: 1px solid #4b5b60;
 }
 
 #RoundProgressBarOverlay
 {
-	width: 0%;
 	height: 100%;
-	border-radius: 1px;
-	background-color: gradient( linear, 0% 0%, 100% 0%, from( #3d79ad ), color-stop( 0.65, #5ca9ff ), to( #8fd0ff ) );
-	transition-property: width, background-color;
-	transition-duration: 0.18s;
-	transition-timing-function: linear;
+	width: 0%;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#c5e1e7), to(#5d99aa));
+	transition-property: width;
+	transition-duration: 0.15s;
 }
 
-.full #RoundProgressBarOverlay
-{
-	background-color: gradient( linear, 0% 0%, 100% 0%, from( #b88a2e ), color-stop( 0.65, #e6c267 ), to( #f8e4a0 ) );
-}
+.Urgent #RoundProgressBarTime { color: #ffb36e; }
+.Urgent #RoundProgressBarOverlay { background-color: #da8449; }

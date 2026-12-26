@@ -1,261 +1,155 @@
-/* Player Resource HUD & Commander Rank Strip — Native Dota 2 Harmonized */
-
 .PlayerStatesPanel
 {
 	width: 100%;
 	height: 100%;
-	opacity: 1;
 }
 
-/* ---------- Commander Rank Badge ---------- */
-
-.is_not_commander #PlayerRandkInfo,
-.is_not_commander #RankingLevel
+#ResourceDock
 {
-	visibility: collapse;
+	width: 220px;
+	height: 152px;
+	flow-children: down;
+	align: right bottom;
+	margin: 0px 8px 54px 0px;
+	background-color: gradient(linear, 0% 0%, 0% 100%, from(#212b30fa), to(#0e1417f7));
+	background-image: url("s2r://panorama/images/hud/reborn/bg_tooltip_psd.vtex");
+	background-size: 100% 100%;
+	border: 1px solid #354147;
+	border-top-width: 0px;
+	border-bottom-color: #030607;
+	box-shadow: fill #0000008c 0px 3px 7px 0px;
+}
+
+.HUDFlipped #ResourceDock
+{
+	horizontal-align: left;
+	margin-left: 8px;
+	margin-right: 0px;
+}
+
+#ResourceDock Label
+{
+	font-weight: medium;
+	color: #e0e5e6;
+	text-overflow: shrink;
+	vertical-align: center;
+	text-shadow: 0px 1px 2px 1.5 #000000dd;
 }
 
 #CommanderRankWrap
 {
-	vertical-align: bottom;
-	horizontal-align: center;
-	margin-bottom: 158px;
-	margin-right: 640px;
-	flow-children: right;
-	z-index: 2;
-}
-
-#RankingLevel
-{
-	width: 44px;
-	height: 44px;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #3d311b ), to( #19140c ) );
-	border: 1px solid #a78642;
-	border-top-color: #d8b566;
-	border-bottom-color: #141008;
-	border-top-left-radius: 3px;
-	border-bottom-left-radius: 3px;
-	box-shadow: fill #000000b0 0px 2px 8px 0px;
-}
-
-#LevelNumber
-{
-	vertical-align: center;
-	horizontal-align: center;
-	font-family: Radiance;
-	font-size: 22px;
-	font-weight: bold;
-	color: gradient( linear, 0% 0%, 0% 100%, from( #f8e4a0 ), to( #b58832 ) );
-	text-align: center;
-	text-shadow: 0px 1px 3px 1.5 #000000ee;
-}
-
-#PlayerRandkInfo
-{
-	width: 196px;
-	height: 44px;
-	padding: 3px 10px;
-	flow-children: down;
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #1e2731f2 ), to( #10151cf5 ) );
-	border: 1px solid #3d4c5c;
-	border-left-width: 0px;
-	border-top-color: #56697c;
-	border-bottom-color: #090c10;
-	border-top-right-radius: 3px;
-	border-bottom-right-radius: 3px;
-	box-shadow: fill #000000b0 0px 2px 8px 0px;
-}
-
-#RankingAppellationAndName
-{
 	width: 100%;
-	height: 20px;
+	height: 33px;
+	padding: 0px 9px;
+	flow-children: right;
+	background-color: #253136aa;
+	border-bottom: 1px solid #38454a;
+}
+
+#CommanderRankWrap Label
+{
+	font-size: 16px;
+}
+
+#CommanderRankWrap #LevelNumber
+{
+	color: #e7c47b;
+	margin-right: 7px;
 }
 
 #RankingAppellation
 {
-	font-size: 14px;
-	font-weight: medium;
-	vertical-align: center;
-	horizontal-align: left;
-	color: #f6dc8d;
-	text-shadow: 0px 1px 2px 1 #000000dd;
-	text-overflow: ellipsis;
+	width: fill-parent-flow(1);
 }
 
-#RankingScoreAndRank
+#CommanderRankWrap #Rank
 {
-	width: 100%;
-	height: 18px;
-	flow-children: right;
-}
-
-#RankingScore
-{
-	font-size: 12px;
-	font-family: Radiance;
-	color: #b6c2ce;
-	vertical-align: center;
-	width: 55%;
-}
-
-#Rank
-{
-	font-size: 12px;
-	font-family: Radiance;
-	color: #82909e;
-	vertical-align: center;
-	width: 45%;
+	max-width: 92px;
+	color: #a9bcc3;
 	text-align: right;
 }
 
-/* ---------- Resource Card (Bottom-Right Above Native Gold/Shop) ---------- */
-
-#PlayerStates
+#FallbackGold
 {
-	vertical-align: bottom;
-	horizontal-align: right;
-	margin-right: 12px;
-	margin-bottom: 64px;
-	padding: 5px;
-	width: 268px;
-	flow-children: down;
-	z-index: 2;
-}
-
-.StateRow
-{
-	width: 100%;
 	flow-children: right;
-}
-
-.StatePill
-{
-	width: fill-parent-flow( 1.0 );
-	height: 32px;
-	margin: 2px;
-	padding: 0px 7px;
-	flow-children: right;
-	tooltip-position: top;
-	tooltip-body-position: 50% 50%;
-}
-
-.StateIcon
-{
 	vertical-align: center;
-	horizontal-align: left;
-	width: 22px;
-	height: 22px;
-	background-size: 100% 100%;
-	background-repeat: no-repeat;
 }
 
-#Crystal_image
+#FallbackGold Image
 {
-	background-image: url("file://{images}/custom_game/PlayerStates/Crystal.png");
-}
-
-#Income_image
-{
-	background-image: url("file://{images}/custom_game/PlayerStates/Income.png");
-}
-
-#Worker_image
-{
-	background-image: url("file://{images}/custom_game/PlayerStates/Worker.png");
-}
-
-#Food_image
-{
-	background-image: url("file://{images}/custom_game/PlayerStates/Food.png");
-}
-
-#Score_image
-{
-	background-image: url("file://{images}/custom_game/PlayerStates/Score.png");
-}
-
-.GoldPip
-{
-	width: 12px;
-	height: 12px;
-	margin-left: 5px;
-	margin-right: 5px;
-	vertical-align: center;
-	border-radius: 6px;
-	background-color: gradient( radial, 35% 35%, 0% 0%, 70% 70%, from( #fff0ad ), to( #b88424 ) );
-	border: 1px solid #634610;
-}
-
-.StatePair
-{
-	vertical-align: center;
-	horizontal-align: right;
-	flow-children: right;
-}
-
-.Virgule
-{
-	font-size: 15px;
-	font-family: Radiance;
-	color: #5c6875;
-	vertical-align: center;
-	margin-left: 3px;
+	width: 19px;
+	height: 16px;
 	margin-right: 3px;
+	vertical-align: center;
 }
 
-.Crystal_number,
-.Income_number,
-.Worker_number,
-.Tech_number,
-.Food_number,
-.Score_number,
-.Gold_number
+#FallbackGold #Gold_count
 {
-	font-size: 16px;
-	font-family: Radiance;
+	color: #ffcf69;
+	max-width: 65px;
+}
+
+.Ledger
+{
+	width: 100%;
+	height: fill-parent-flow(1);
+	flow-children: down;
+	padding: 3px 4px;
+}
+
+.ResourceLine
+{
+	width: 100%;
+	height: fill-parent-flow(1);
+	flow-children: right;
+}
+
+.Resource
+{
+	width: fill-parent-flow(1);
+	height: 100%;
+	flow-children: right;
+	padding: 0px 8px 0px 2px;
+	tooltip-position: left right top;
+	transition-property: background-color;
+	transition-duration: 0.12s;
+}
+
+.HUDFlipped .Resource { tooltip-position: right left top; }
+
+.Resource:hover,
+#CommanderRankWrap:hover { background-color: #56707b52; }
+
+.ResourceIcon
+{
+	width: 32px;
+	height: 32px;
+	vertical-align: center;
+	img-shadow: 0px 1px 2px 1.4 #010303ee;
+}
+
+#Tech .ResourceIcon
+{
+	width: 23px;
+	height: 23px;
+	margin: 0px 4px 0px 5px;
+	wash-color: #aececf;
+}
+
+#ResourceDock .Resource Label
+{
+	width: fill-parent-flow(1);
+	font-size: 19px;
 	font-weight: bold;
-	vertical-align: center;
-	text-shadow: 0px 1px 2px 1 #000000dd;
-}
-
-.Crystal_number
-{
-	color: #8ac4ff;
-}
-
-.Income_number
-{
-	color: #e8b85c;
-}
-
-.Worker_number,
-.Tech_number
-{
-	color: #67bfe2;
-}
-
-.Food_number
-{
-	color: #cf9661;
-}
-
-.Score_number
-{
-	color: #df8aa6;
-}
-
-.Gold_number
-{
-	color: #f6dc8d;
-}
-
-#Crystal_count,
-#Income_count,
-#Score_count,
-#Gold_count
-{
-	horizontal-align: right;
-	vertical-align: center;
 	text-align: right;
 }
+
+#ResourceDock #Crystal_count { color: #8bd9ff; }
+#ResourceDock #Income_count { color: #f3cd7f; }
+#ResourceDock #Food_count { color: #e6d2b2; }
+#ResourceDock .AtCap #Food_count { color: #f88364; }
+#ResourceDock #Score_count { color: #f0bcac; }
+
+#ResourceDock { visibility: collapse; }
+#ResourceDock.HasState { visibility: visible; }
+.WzNativeShopOpen #ResourceDock.HasState { visibility: collapse; }
