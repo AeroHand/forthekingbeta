@@ -40,8 +40,8 @@ end
 local function unlockKingSkills(wave)
 	local skills = kingSkills[wave]
 	if not skills then return end
-	AbilityManager:AddAndSet(king_left, skills[1])
-	AbilityManager:AddAndSet(king_right, skills[2] or skills[1])
+	if IsValidEntity(king_left) then AbilityManager:AddAndSet(king_left, skills[1]) end
+	if IsValidEntity(king_right) then AbilityManager:AddAndSet(king_right, skills[2] or skills[1]) end
 end
 
 local function discountNewBuildings(player)

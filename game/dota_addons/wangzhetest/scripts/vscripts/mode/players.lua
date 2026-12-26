@@ -41,12 +41,12 @@ function Players:OnPlayerDisconnect(keys)
     )
 end
 
-function UpdatePlayerSettings(index, keys)
+function UpdatePlayerSettings(_, keys)
     local pid = keys.PlayerID
-    local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
-
-    if keys.show_damage_message then
-        PlayerS[PlayerPosition].show_damage_message = (keys.show_damage_message == 1)
+    local position = pid and PlayerCalc:GetPlayerPositionByID(pid)
+    local player = position and PlayerS[position]
+    if player and keys.show_damage_message then
+        player.show_damage_message = (keys.show_damage_message == 1)
     end
 end
 

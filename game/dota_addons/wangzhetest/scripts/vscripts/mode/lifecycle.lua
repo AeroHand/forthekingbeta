@@ -1,4 +1,5 @@
 local Lifecycle = {}
+local bossControl = require("BossControllable")
 
 -- 只有确实缺英雄时才返回可补选的玩家。第二个返回值是引擎已分配、可直接授权的英雄。
 local function resolveCommander(pid, state)
@@ -147,39 +148,36 @@ local reconnectEffects = {
     {"portal", "modifier_portal_partic"},
 }
 
---玩家重连
-function Lifecycle:OnPlayerReconnected(keys)
-    local nReconnectedPlayerID = keys.PlayerID
-    if GameRules:State_Get() >= DOTA_GAMERULES_STATE_HERO_SELECTION then --判断是否进入了游戏
-        local PlayerPosition = PlayerCalc:GetPlayerPositionByID(nReconnectedPlayerID)
-        if not PlayerPosition or not PlayerS[PlayerPosition] then
-            return
+-- 同帧重连可共享全图特效刷新。按玩家覆盖延时任务，给客户端留足加载时间。
+local lastEffectRefresh
+local function restoreHud(pid)
+    bossControl.syncPlayer(pid)
+    local now = GameRules:GetGameTime()
+    if now == lastEffectRefresh then return end
+    lastEffectRefresh = now
+    for _, build in pairs(Entities:FindAllByClassname("npc_dota_creature")) do
+        for _, effect in ipairs(reconnectEffects) do
+            local ability = build:FindAbilityByName(effect[1])
+            if ability then
+                build:RemoveModifierByName(effect[2])
+                ability:ApplyDataDrivenModifier(build, build, effect[2], {})
+            end
         end
-        if not IsValidEntity(PlayerS[PlayerPosition].Hero) then
-            EnsureCommanderHeroAsync(nReconnectedPlayerID, PlayerPosition)
-        end
-
-        PlayerS[PlayerPosition].show_damage_message = false --显示真实伤害
-
-        GameRules:GetGameModeEntity():SetContextThink(
-            DoUniqueString("OnPlayerReconnected"),
-            function()
-                local build_table = Entities:FindAllByClassname("npc_dota_creature")
-                for i, build in pairs(build_table) do
-                    for _, effect in ipairs(reconnectEffects) do
-                        local ability = build:FindAbilityByName(effect[1])
-                        if ability then
-                            build:RemoveModifierByName(effect[2])
-                            ability:ApplyDataDrivenModifier(build, build, effect[2], {})
-                        end
-                    end
-                end
-            end,
-            2
-        )
-
-        PlayerResource:SetCameraTarget(nReconnectedPlayerID, nil) --解锁镜头
     end
+end
+
+function Lifecycle:OnPlayerReconnected(keys)
+    if GameRules:State_Get() < DOTA_GAMERULES_STATE_HERO_SELECTION then return end
+    local pid = keys.PlayerID
+    local position = pid and PlayerCalc:GetPlayerPositionByID(pid)
+    local player = position and PlayerS[position]
+    if not player then return end
+    if not IsValidEntity(player.Hero) then
+        EnsureCommanderHeroAsync(pid, position)
+    end
+    player.show_damage_message = false
+    GameRules:GetGameModeEntity():SetContextThink("reconnect_hud_" .. pid, function() restoreHud(pid) end, 2)
+    PlayerResource:SetCameraTarget(pid, nil)
 end
 
 return Lifecycle

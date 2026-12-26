@@ -45,6 +45,7 @@ CbtfGameMode.OnPlayerReconnected = Lifecycle.OnPlayerReconnected
 local EntitiesMode = require("mode/entities")
 CbtfGameMode.OnNPCSpawned = EntitiesMode.OnNPCSpawned
 CbtfGameMode.OnEntityKilled = EntitiesMode.OnEntityKilled
+CbtfGameMode.OnKingKilled = EntitiesMode.OnKingKilled
 CbtfGameMode.OnEvent = EntitiesMode.OnEvent
 CbtfGameMode.UpdateScoreboard = EntitiesMode.UpdateScoreboard
 
@@ -121,6 +122,12 @@ function CbtfGameMode:InitGameMode()
     SendToServerConsole("dota_max_physical_items_purchase_limit 9999")
     --现代 Dota 2 环境与 HUD 适配
     local gameMode = GameRules:GetGameModeEntity()
+    -- 地图级覆盖，由引擎把皮肤同步给当前局的所有客户端。
+    if gameMode.SetForcedHUDSkin then
+        gameMode:SetForcedHUDSkin("default")
+    else
+        print("[wangzhetest] SetForcedHUDSkin unavailable. Verify HUD compatibility with this Dota build.")
+    end
     GameRules:SetHeroRespawnEnabled(false)
     GameRules:SetHeroSelectPenaltyTime(0)
     GameRules:SetStrategyTime(0)

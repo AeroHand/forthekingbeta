@@ -271,9 +271,11 @@ function GameWinner(winner_team)
         king = king_left
     end
     GameRules:SetGameWinner(winner_team)
-    for _, i in pairs(AllPlayers) do
-        local pid = PlayerCalc:GetPlayerIDByPosition(i)
-        PlayerResource:SetCameraTarget(pid, king)
+    if IsValidEntity(king) then
+        for _, i in pairs(AllPlayers) do
+            local pid = PlayerCalc:GetPlayerIDByPosition(i)
+            PlayerResource:SetCameraTarget(pid, king)
+        end
     end
     CustomUI:DynamicHud_Create(-1, "end_screen", "file://{resources}/layout/custom_game/end_screen.xml", nil)
     ComputeAndSendPlayerStates()

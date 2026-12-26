@@ -1,5 +1,11 @@
 local RoundClock = {}
 
+local function defeatKing(king, attacker)
+    if not IsValidEntity(king) or not king:IsAlive() then return end
+    king:RemoveModifierByName("modifier_never_dead")
+    king:Kill(nil, IsValidEntity(attacker) and attacker or nil)
+end
+
 -- 按回合边界的连接状态判定，延迟执行期间不重新取样。
 local function checkAbandonment()
     local team1_win = true
@@ -24,24 +30,19 @@ local function checkAbandonment()
             end
         end
     end
-    if _G.PlayerCount == playercount then
-        team1_win = false
-        team2_win = false
-        is_all_abandoned = false
-    end
+    if _G.PlayerCount == playercount or not (team1_win or team2_win) then return end
     GameRules:GetGameModeEntity():SetContextThink(
         DoUniqueString("abandon_game"),
         function()
+            if GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
             if is_all_abandoned then
                 _G.Rank_mode = false
             end
             if team1_win then
-                king_right:RemoveModifierByName("modifier_never_dead")
-                king_right:Kill(nil, king_left)
+                defeatKing(king_right, king_left)
             end
             if team2_win then
-                king_left:RemoveModifierByName("modifier_never_dead")
-                king_left:Kill(nil, king_right)
+                defeatKing(king_left, king_right)
             end
             return nil
         end,

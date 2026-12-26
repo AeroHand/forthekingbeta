@@ -53,7 +53,15 @@ local function equal(a, b, path)
 end
 
 local before, after = loadMode(true), loadMode(false)
-for _, key in ipairs({"CbtfGameMode", "UnitManager", "DamageManager", "HeroNameTable",
+-- 唯一新增的地图回调供 DataDriven 末次死亡确认使用，行为见 tests/king-end.lua。
+local kingHook = after.require("mode/entities").OnKingKilled
+assert(type(kingHook) == "function" and after.CbtfGameMode.OnKingKilled == kingHook, "king death hook not bound")
+local previousBindings = {}
+for name, method in pairs(after.CbtfGameMode) do
+    if name ~= "OnKingKilled" then previousBindings[name] = method end
+end
+equal(before.CbtfGameMode, previousBindings, "CbtfGameMode")
+for _, key in ipairs({"UnitManager", "DamageManager", "HeroNameTable",
     "AandD_table", "ItemName", "LevelItemName", "levelupitemtable", "NoDeathAnimationUnitNameTable"}) do
     equal(before[key], after[key], key)
 end

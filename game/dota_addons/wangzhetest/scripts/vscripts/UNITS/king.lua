@@ -1,60 +1,59 @@
+local protection = "modifier_never_dead"
 
+function Ability_holylight_Created(keys)
+    keys.caster:SetModifierStackCount(protection, keys.ability, GameRules.LeftLife)
+end
 
-function Ability_holylight_Created(keys) 
+local function playRevival(king, left)
+    if left then
+        EmitGlobalSound("chen_chen_ability_handgod_01")
+        EmitGlobalSound("Hero_Chen.HandOfGodHealHero")
+        local effect = ParticleManager:CreateParticle("particles/units/heroes/hero_chen/chen_holy_persuasion.vpcf",
+            PATTACH_CUSTOMORIGIN_FOLLOW, king)
+        local origin = king:GetOrigin()
+        ParticleManager:SetParticleControl(effect, 0, origin)
+        ParticleManager:SetParticleControl(effect, 1, origin)
+        ParticleManager:SetParticleControl(effect, 2, Vector(0.2, 0, 0))
+        ParticleManager:ReleaseParticleIndex(effect)
+    else
+        EmitGlobalSound("abaddon_abad_deathcoil_10")
+        EmitGlobalSound("Hero_Abaddon.BorrowedTime")
+        local effect = ParticleManager:CreateParticle("particles/units/heroes/hero_abaddon/abaddon_borrowed_time.vpcf",
+            PATTACH_CUSTOMORIGIN_FOLLOW, king)
+        GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("Ability_holylight"), function()
+            ParticleManager:DestroyParticle(effect, false)
+            ParticleManager:ReleaseParticleIndex(effect)
+        end, 1)
+    end
+end
 
-
-    keys.caster:SetModifierStackCount('modifier_never_dead',keys.ability,GameRules.LeftLife)
-    -- print("set king's life number "..GameRules.LeftLife.."  done")
-
+local function finishKing(king, index)
+    king:RemoveModifierByName(protection)
+    king:ForceKill(false)
+    -- DataDriven 的 OnTakeDamage 内 ForceKill 有时不会发布 entity_killed。
+    -- 下一帧确认死亡。定时器属于 GameMode，国王实体被回收也能执行。
+    GameRules:GetGameModeEntity():SetContextThink("confirm_king_" .. index, function()
+        if not IsValidEntity(king) or not king:IsAlive() then
+            GameRules.btf:OnKingKilled(king)
+        end
+    end, 0)
 end
 
 function Ability_holylight(keys)
-    local health = keys.caster:GetHealth()
-    --print(health)
-    local life = keys.caster:GetModifierStackCount('modifier_never_dead',keys.ability)
-    if health < life+2 then
-    	life = life - 1 
-    	if life < 0 then
-    		keys.caster:RemoveModifierByName('modifier_never_dead')
-            keys.caster:ForceKill(false)
-    	else
-    		keys.caster:SetHealth(keys.caster:GetHealth()+10000)
-            if keys.caster:GetTeamNumber() == 2 then
-                EmitGlobalSound("chen_chen_ability_handgod_01")  --上帝之手的音效
-                EmitGlobalSound("Hero_Chen.HandOfGodHealHero")
-                local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_chen/chen_holy_persuasion.vpcf", PATTACH_CUSTOMORIGIN_FOLLOW, keys.caster)
-                ParticleManager:SetParticleControl(particleId, 0, keys.caster:GetOrigin())
-                ParticleManager:SetParticleControl(particleId, 1, keys.caster:GetOrigin())
-                ParticleManager:SetParticleControl(particleId, 2, Vector(0.2,0,0))
-                ParticleManager:ReleaseParticleIndex(particleId)
-            else
-                EmitGlobalSound("abaddon_abad_deathcoil_10")  --上帝之手的音效
-                EmitGlobalSound("Hero_Abaddon.BorrowedTime")
-                local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_abaddon/abaddon_borrowed_time.vpcf", PATTACH_CUSTOMORIGIN_FOLLOW, keys.caster)
-                keys.caster:SetContextThink(DoUniqueString("Ability_holylight"), function() ParticleManager:DestroyParticle(particleId, false) end, 1)
-            end
-    		keys.caster:SetModifierStackCount('modifier_never_dead',keys.ability,life)
-		end
-        if keys.caster:GetTeamNumber() == 2 then
-            if life > 0 then
-                GameRules.LeftLife = life
-            else
-                GameRules.LeftLife = 0
-            end
-            --rawset(_G, 'LeftLife', life)
-            -- print("LeftLife is "..GameRules.LeftLife)
-            CustomGameEventManager:Send_ServerToAllClients("SetBossLifeCount", {boss=keys.caster:entindex(),lifecount=GameRules.LeftLife})
-        else
-            if life > 0 then
-                GameRules.RightLife = life
-            else
-                GameRules.RightLife = 0
-            end            
-            --rawset(_G, 'RightLife', life)
-            print("RightLife is "..GameRules.RightLife)
-            CustomGameEventManager:Send_ServerToAllClients("SetBossLifeCount", {boss=keys.caster:entindex(),lifecount=GameRules.RightLife})
-        end
-
-
-	end
+    local king = keys.caster
+    local life = king:GetModifierStackCount(protection, keys.ability)
+    if king:GetHealth() >= life + 2 then return end
+    local left = king:GetTeamNumber() == DOTA_TEAM_GOODGUYS
+    local index = king:entindex()
+    if life > 0 then
+        life = life - 1
+        king:SetHealth(king:GetHealth() + 10000)
+        playRevival(king, left)
+        king:SetModifierStackCount(protection, keys.ability, life)
+    else
+        life = 0
+        finishKing(king, index)
+    end
+    if left then GameRules.LeftLife = life else GameRules.RightLife = life end
+    CustomGameEventManager:Send_ServerToAllClients("SetBossLifeCount", {boss = index, lifecount = life})
 end

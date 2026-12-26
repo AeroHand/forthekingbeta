@@ -109,30 +109,37 @@ function IsNoDeathAnimation(unit)
     end
     return false
 end
+-- 正常死亡事件和最后一击的延迟确认可以同时到达，结算只能发一次。
+function EntitiesMode:OnKingKilled(king)
+    if self._kingDefeated or not king then return end
+    local winner
+    if king == king_left then winner = DOTA_TEAM_BADGUYS
+    elseif king == king_right then winner = DOTA_TEAM_GOODGUYS
+    else return end
+    self._kingDefeated = true
+    GameWinner(winner)
+end
+
 function EntitiesMode:OnEntityKilled(keys)
     local killed_unit = EntIndexToHScript(keys.entindex_killed)
-    local killing_unit = EntIndexToHScript(keys.entindex_attacker)
+    if not IsValidEntity(killed_unit) then return end
+    local killing_unit = keys.entindex_attacker and EntIndexToHScript(keys.entindex_attacker)
 
-    if killing_unit and killed_unit then
+    if IsValidEntity(killing_unit) then
         local killed_player = killed_unit:GetPlayerOwnerID()
         local killing_player = killing_unit:GetPlayerOwnerID()
         if killing_player ~= -1 and killed_player ~= -1 then
             if not HasLabel(killed_unit, "SummonUnit") then
                 local PlayerPosition = PlayerCalc:GetPlayerPositionByID(killing_player)
-                PlayerS[PlayerPosition].MVP_KillCount = PlayerS[PlayerPosition].MVP_KillCount + 1
+                local player = PlayerPosition and PlayerS[PlayerPosition]
+                if player then player.MVP_KillCount = player.MVP_KillCount + 1 end
             end
         end
     end
-    if killed_unit == king_left then
-        GameWinner(DOTA_TEAM_BADGUYS)
-    end
-    if killed_unit == king_right then
-        GameWinner(DOTA_TEAM_GOODGUYS)
-    end
-    if killed_unit then
-        if IsNoDeathAnimation(killed_unit) then
-            killed_unit:SetAbsOrigin(killed_unit:GetAbsOrigin() + Vector(0, 0, -1000))
-        end
+    if killed_unit == king_left or killed_unit == king_right then
+        self:OnKingKilled(killed_unit)
+    elseif IsNoDeathAnimation(killed_unit) then
+        killed_unit:SetAbsOrigin(killed_unit:GetAbsOrigin() + Vector(0, 0, -1000))
     end
 end
 
