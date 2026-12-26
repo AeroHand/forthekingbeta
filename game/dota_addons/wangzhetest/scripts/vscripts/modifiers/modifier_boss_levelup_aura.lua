@@ -43,13 +43,13 @@ local function unpackLevels(packed)
 end
 
 if IsServer() then
-	if BossLevelupAura == nil then
-		BossLevelupAura = {
+	if KingLevelupAura == nil then
+		KingLevelupAura = {
 			_buffsByCaster = {},
 		}
 	end
 
-	function BossLevelupAura:Sync(king)
+	function KingLevelupAura:Sync(king)
 		if not IsValidEntity(king) then
 			return
 		end
@@ -238,10 +238,10 @@ function modifier_boss_levelup_aura_buff:OnCreated()
 		if caster and not caster:IsNull() and parent and not parent:IsNull() then
 			self._casterIdx = caster:entindex()
 			self._parentIdx = parent:entindex()
-			local bucket = BossLevelupAura._buffsByCaster[self._casterIdx]
+			local bucket = KingLevelupAura._buffsByCaster[self._casterIdx]
 			if not bucket then
 				bucket = {}
-				BossLevelupAura._buffsByCaster[self._casterIdx] = bucket
+				KingLevelupAura._buffsByCaster[self._casterIdx] = bucket
 			end
 			bucket[self._parentIdx] = self
 		end
@@ -262,11 +262,11 @@ function modifier_boss_levelup_aura_buff:OnDestroy()
 			self:_ApplyHealthBonus(0)
 		end
 		if self._casterIdx and self._parentIdx then
-			local bucket = BossLevelupAura._buffsByCaster[self._casterIdx]
+			local bucket = KingLevelupAura._buffsByCaster[self._casterIdx]
 			if bucket then
 				bucket[self._parentIdx] = nil
 				if next(bucket) == nil then
-					BossLevelupAura._buffsByCaster[self._casterIdx] = nil
+					KingLevelupAura._buffsByCaster[self._casterIdx] = nil
 				end
 			end
 			self._casterIdx = nil

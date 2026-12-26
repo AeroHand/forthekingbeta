@@ -25,7 +25,7 @@ function DuoChongGongJiDamage( keys )
 	local target = keys.target --目标
 
 	if target:HasAbility("AandD") then
-		DamageManager:CustonDamage(caster, target, UnitManager:GetAttackTypeFromName(caster:GetUnitName()), caster:GetAttackDamage(), false)
+		DamageManager:CustomDamage(caster, target, UnitManager:GetAttackTypeFromName(caster:GetUnitName()), caster:GetAttackDamage(), false)
 	end
 end
 function DuoChongGongJi( keys )

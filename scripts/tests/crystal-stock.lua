@@ -25,8 +25,8 @@ local function run(cached)
         DOTA_GAMERULES_STATE_GAME_IN_PROGRESS = 10, DOTA_GAMERULES_STATE_POST_GAME = 11,
         IsValidEntity = function(e) return e ~= nil end,
         king_right = kingRight,
-        BossLevelupAura = { Sync = function() record("aura") end },
-        PlayerResource = {}, GameRules = {}, PlayerCalc = {}, CustomNetTables = {}, UnitManager = {}, BTFGeneral = {}
+        KingLevelupAura = { Sync = function() record("aura") end },
+        PlayerResource = {}, GameRules = {}, PlayerCalc = {}, CustomNetTables = {}, UnitManager = {}, HudFeedback = {}
     }, {__index = _G})
     function env.LoadKeyValues()
         -- Non-zero gold costs expose accidental use of client-provided values.
@@ -57,7 +57,7 @@ local function run(cached)
     function env.UnitManager:HireUnit(pid, name, lane) record(name .. "@" .. lane) return spawn end
     function env.UnitManager:CreateGeneral(pid, name) record(name) return spawn end
     function env.EmitGlobalSound(name) record(name) end
-    function env.BTFGeneral:ShowError(pid, message, sound)
+    function env.HudFeedback:ShowMessage(pid, message, sound)
         assert(sound == (message == "" and "General.Buy" or "General.NoGold"))
         record(message == "" and "buy" or message)
     end
@@ -74,7 +74,7 @@ local function run(cached)
         function env.NetTableSync:SyncPlayers() record("players") end
         afterBuy = " players"
     end
-    assert(loadfile(root .. "crystalshop.lua", "t", env))()
+    assert(loadfile(root .. "systems/crystal_shop.lua", "t", env))()
     local shop, owner = env.CrystalShop, players[5]
     shop:Init()
     for _, pos in ipairs(env.AllPlayers) do shop:SyncPlayerStock(pos) end

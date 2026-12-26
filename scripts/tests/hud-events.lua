@@ -74,7 +74,7 @@ function env.require(name)
 end
 env.require("core/player_positions")
 env.require("mode/players")
-env.require("BossControllable")
+env.require("mode/king_control")
 local life = env.require("mode/lifecycle")
 local function request(id) env.SetBossControllableEvent(0, {PlayerID = id}) end
 local function toggle(id, value) env.UpdatePlayerSettings(0, {PlayerID = id, show_damage_message = value}) end

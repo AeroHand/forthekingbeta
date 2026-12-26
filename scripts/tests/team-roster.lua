@@ -26,9 +26,9 @@ local function check(sequence, layout)
             GetTeam = function(_, id) return assert(slots[id]) end,
             GetPlayerCountForTeam = function(_, team) return count[team] end,
         },
-        chushihua = { SpawnBuildBase = function() spawn = spawn + 1 end },
+        
         NetTableSync = { SyncPlayers = function() sync = sync + 1 end },
-        require = function() return {} end,
+        require = function(m) if m == "mode/king_spawn" then return { SpawnKings = function() spawn = spawn + 1 end } end return {} end,
     }, {__index = _G})
     env._G = env
     local mode = assert(loadfile(root .. "mode/lifecycle.lua", "t", env))()

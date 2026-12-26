@@ -1,5 +1,6 @@
 local Lifecycle = {}
-local bossControl = require("BossControllable")
+local bossControl = require("mode/king_control")
+local KingSpawn = require("mode/king_spawn")
 local support = require("mode/support_units")
 local reroll = require("building/reroll")
 
@@ -92,7 +93,7 @@ function Lifecycle:OnGameRulesStateChange(keys)
         runTable()
     elseif newState == DOTA_GAMERULES_STATE_HERO_SELECTION then
         initRoster(self)
-        chushihua:SpawnBuildBase() --刷王和地基等物体
+        KingSpawn:SpawnKings() --刷王和地基等物体
         --总兵力默认
         GameRules.LeftScore = 0
         GameRules.RightScore = 0

@@ -39,7 +39,7 @@ local function completeResearch(keys, tier, nextAbility, unlock)
 		end
 	end
 	ps.TechLevel = tier
-	BTFGeneral:ShowError(cost.pid, "#UpTechLevel" .. tier, "ui.npe_objective_complete")
+	HudFeedback:ShowMessage(cost.pid, "#UpTechLevel" .. tier, "ui.npe_objective_complete")
 end
 
 function Upgrades.UpTechLevelSuccess1(keys)
@@ -78,7 +78,7 @@ function Upgrades.UpFoodSuccess(keys)
 		keys.ability:SetLevel(cost.level + 1)
 	end
 	cost.player.FullFood = cost.player.FullFood + keys.upfoodcount
-	BTFGeneral:ShowError(cost.pid, "#UpFoodFinish", "ui.npe_objective_complete")
+	HudFeedback:ShowMessage(cost.pid, "#UpFoodFinish", "ui.npe_objective_complete")
 end
 
 local function techCost(cost)
@@ -103,7 +103,7 @@ function Upgrades.UpTechSuccess(keys)
 	local name = keys.ability:GetAbilityName()
 	ps.Tech = ps.Tech + 1
 	keys.ability:SetLevel(cost.level + 1)
-	BTFGeneral:ShowError(cost.pid, "#UpTechFinish", "ui.npe_badge")
+	HudFeedback:ShowMessage(cost.pid, "#UpTechFinish", "ui.npe_badge")
 	-- 原技能链在两个节点都切换到 Up_Tech3。
 	if ps.Tech == 4 or ps.Tech == 8 then
 		replaceAbility(keys.caster, name, "Up_Tech3")
@@ -143,7 +143,7 @@ function Upgrades.UpFarmerSuccess(keys)
 	keys.ability:SetLevel(count)
 	ps.FarmerNum = count + 1
 	table.insert(ps.Farmer, farmer)
-	BTFGeneral:ShowError(pid, "#UpFarmerFinish", "compendium_levelup")
+	HudFeedback:ShowMessage(pid, "#UpFarmerFinish", "compendium_levelup")
 end
 
 return Upgrades

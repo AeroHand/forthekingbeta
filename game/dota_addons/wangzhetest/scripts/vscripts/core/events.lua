@@ -1,12 +1,12 @@
-if Events == nil then
-	Events = {
+if EventRegistry == nil then
+	EventRegistry = {
 		_gameEventIds = {},
 		_customEventIds = {},
 		_thinkNames = {},
 	}
 end
 
-function Events:Cleanup()
+function EventRegistry:Cleanup()
 	for _, id in ipairs(self._gameEventIds) do
 		StopListeningToGameEvent(id)
 	end
@@ -26,7 +26,7 @@ function Events:Cleanup()
 	self._thinkNames = {}
 end
 
-function Events:ListenGameEvent(eventName, callback, context)
+function EventRegistry:ListenGameEvent(eventName, callback, context)
 	local id = ListenToGameEvent(eventName, callback, context)
 	if id ~= nil then
 		table.insert(self._gameEventIds, id)
@@ -34,7 +34,7 @@ function Events:ListenGameEvent(eventName, callback, context)
 	return id
 end
 
-function Events:RegisterCustomEvent(eventName, callback)
+function EventRegistry:RegisterCustomEvent(eventName, callback)
 	local id = CustomGameEventManager:RegisterListener(eventName, callback)
 	if id ~= nil then
 		table.insert(self._customEventIds, id)
@@ -42,7 +42,7 @@ function Events:RegisterCustomEvent(eventName, callback)
 	return id
 end
 
-function Events:SetGameThink(name, fn, initialDelay)
+function EventRegistry:SetGameThink(name, fn, initialDelay)
 	local gameMode = GameRules:GetGameModeEntity()
 	local tracked = false
 	for _, existing in ipairs(self._thinkNames) do

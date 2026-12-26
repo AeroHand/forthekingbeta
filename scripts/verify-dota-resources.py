@@ -202,12 +202,12 @@ def references(files):
 
 
 def visual_references(files):
-    """Resolve the addon's two implicit image roots and popupNumbers.lua's particle template."""
+    """Resolve the addon's two implicit image roots and popup_numbers.lua's particle template."""
     icons, popups = defaultdict(list), defaultdict(list)
     template = None
     for path, text in files:
         if path.suffix == ".lua":
-            if path.name == "popupNumbers.lua":
+            if path.name == "popup_numbers.lua":
                 fmt = re.search(r'''string\.format\(\s*["'](particles/[^"']+%s\.vpcf)["']\s*,\s*pfx\s*\)''', text)
                 if not fmt:
                     raise ValueError(f"Check PopupNumbers particle template in {path}")
@@ -304,7 +304,7 @@ def self_test():
     icons, popups = visual_references([
         (Path("items/shop.kv"), '"AbilityTextureName" "custom/FOO"'),
         (Path("abilities/unit.kv"), '"AbilityTextureName" "custom/FOO"\n"AbilityTextureName" "heal"'),
-        (Path("popupNumbers.lua"), 'PopupNumbers(target, "heal", color)\n'
+        (Path("popup_numbers.lua"), 'PopupNumbers(target, "heal", color)\n'
          'string.format("particles/msg_fx/msg_%s.vpcf", pfx)'),
     ])
     available = {"panorama/images/spellicons/heal_png.vtex_c"}
@@ -312,7 +312,7 @@ def self_test():
     errors, legacy = check_visuals(icons, popups, available, pngs)
     if legacy != 1 or errors != [
         "Missing ability texture spellicons/custom/foo at abilities/unit.kv:1",
-        "Missing popup particle particles/msg_fx/msg_heal.vpcf_c at popupNumbers.lua:1",
+        "Missing popup particle particles/msg_fx/msg_heal.vpcf_c at popup_numbers.lua:1",
     ]:
         raise ValueError(f"Unexpected icon or popup diagnostics: {errors}, {legacy}")
     pngs.add("spellicons/custom/foo.png")

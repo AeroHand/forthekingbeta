@@ -3,10 +3,24 @@ if CbtfGameMode == nil then
     CbtfGameMode = class({})
 end
 
-require("require_everything")
-require("UNITS/king")
+require("core/helpers")
+require("core/player_positions")
+require("core/popup_numbers")
 require("core/events")
 require("core/nettable_sync")
+require("systems/unit_abilities")
+require("systems/unit_spawn")
+require("systems/damage")
+require("mode/king_spawn")
+require("mode/player_setup")
+require("systems/round_thinker")
+require("building")
+require("abilities")
+require("systems/crystal_shop")
+require("mode/king_control")
+require("abilities/combat_callbacks")
+require("systems/armor_resistance")
+require("systems/king_revival")
 require("precache")
 require("systems/combat_system")
 require("modifiers/modifier_boss_levelup_aura")
@@ -62,28 +76,28 @@ function Activate()
 end
 
 function CbtfGameMode:Reload()
-    Events:Cleanup()
+    EventRegistry:Cleanup()
     local gameMode = GameRules:GetGameModeEntity()
 
-    Events:ListenGameEvent("game_rules_state_change", Dynamic_Wrap(CbtfGameMode, "OnGameRulesStateChange"), self) --规则改变
-    Events:ListenGameEvent("npc_spawned", Dynamic_Wrap(CbtfGameMode, "OnNPCSpawned"), self) --单位重生和创建
-    Events:ListenGameEvent("entity_killed", Dynamic_Wrap(CbtfGameMode, "OnEntityKilled"), self) --单位被杀死
-    Events:ListenGameEvent("dota_unit_event", Dynamic_Wrap(CbtfGameMode, "OnEvent"), self) --???
-    Events:ListenGameEvent("dota_item_purchased", Dynamic_Wrap(CbtfGameMode, "OnArmamentPurchased"), self)
-    Events:ListenGameEvent("player_disconnect", Dynamic_Wrap(CbtfGameMode, "OnPlayerDisconnect"), self)
-    Events:ListenGameEvent("player_reconnected", Dynamic_Wrap(CbtfGameMode, "OnPlayerReconnected"), self) --玩家重连事件
+    EventRegistry:ListenGameEvent("game_rules_state_change", Dynamic_Wrap(CbtfGameMode, "OnGameRulesStateChange"), self) --规则改变
+    EventRegistry:ListenGameEvent("npc_spawned", Dynamic_Wrap(CbtfGameMode, "OnNPCSpawned"), self) --单位重生和创建
+    EventRegistry:ListenGameEvent("entity_killed", Dynamic_Wrap(CbtfGameMode, "OnEntityKilled"), self) --单位被杀死
+    EventRegistry:ListenGameEvent("dota_unit_event", Dynamic_Wrap(CbtfGameMode, "OnEvent"), self) --???
+    EventRegistry:ListenGameEvent("dota_item_purchased", Dynamic_Wrap(CbtfGameMode, "OnArmamentPurchased"), self)
+    EventRegistry:ListenGameEvent("player_disconnect", Dynamic_Wrap(CbtfGameMode, "OnPlayerDisconnect"), self)
+    EventRegistry:ListenGameEvent("player_reconnected", Dynamic_Wrap(CbtfGameMode, "OnPlayerReconnected"), self) --玩家重连事件
 
-    Events:RegisterCustomEvent("item_purchased", ItemPurchased)
-    Events:RegisterCustomEvent("boss_levelup", BossLevelup)
-    Events:RegisterCustomEvent("set_boss_controllable", SetBossControllableEvent)
-    Events:RegisterCustomEvent("reroll", Reroll)
-    Events:RegisterCustomEvent("update_player_settings", UpdatePlayerSettings)
+    EventRegistry:RegisterCustomEvent("item_purchased", ItemPurchased)
+    EventRegistry:RegisterCustomEvent("boss_levelup", BossLevelup)
+    EventRegistry:RegisterCustomEvent("set_boss_controllable", SetBossControllableEvent)
+    EventRegistry:RegisterCustomEvent("reroll", Reroll)
+    EventRegistry:RegisterCustomEvent("update_player_settings", UpdatePlayerSettings)
 
     gameMode:SetExecuteOrderFilter(Dynamic_Wrap(CbtfGameMode, "ExecuteOrderFilter"), self)
     gameMode:SetDamageFilter(Dynamic_Wrap(CbtfGameMode, "DamageFilter"), self)
     gameMode:SetModifyGoldFilter(Dynamic_Wrap(CbtfGameMode, "ModifyGoldFilter"), self)
 
-    Events:SetGameThink(
+    EventRegistry:SetGameThink(
         "NetTableSync",
         function()
             local state = GameRules:State_Get()

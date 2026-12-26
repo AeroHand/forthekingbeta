@@ -157,7 +157,7 @@ local function simulate(old, scenario, initialWave, frames)
         return assert(loadfile(root .. module .. ".lua", "t", env))()
     end
     if old then assert(load(baseline, "original", "t", env))()
-    else assert(loadfile(root .. "RoundThinker.lua", "t", env))() end
+    else assert(loadfile(root .. "systems/round_thinker.lua", "t", env))() end
     record("init", env.GetRound(), env.RoundThinker_Period, env.RoundThinker_i, env.RoundThinker_next,
         env.RoundThinker_lumber_i, env.RoundThinker_Last_time1, env.RoundThinker_Last_time2)
     env.RoundThinker_wave = initialWave

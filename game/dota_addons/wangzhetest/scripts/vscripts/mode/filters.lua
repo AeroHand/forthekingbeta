@@ -22,7 +22,7 @@ local LAST_ACTIVE, LAST_BACKPACK = 5, 8
 
 local function reject(pid, reason)
     if pid and pid >= 0 and PlayerResource:GetPlayer(pid) then
-        BTFGeneral:ShowError(pid, reason, "General.NoGold")
+        HudFeedback:ShowMessage(pid, reason, "General.NoGold")
     end
     return false
 end

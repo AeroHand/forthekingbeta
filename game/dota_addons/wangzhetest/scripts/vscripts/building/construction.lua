@@ -42,7 +42,7 @@ local function reserveFood(keys)
 end
 
 local function rejectFood(caster, pid)
-	BTFGeneral:ShowError(pid, "#NoEnoughFood", "General.NoGold")
+	HudFeedback:ShowMessage(pid, "#NoEnoughFood", "General.NoGold")
 	caster:Stop()
 end
 
@@ -54,7 +54,7 @@ function Construction.conditions(keys)
 	if ps.Abhere then
 		local abilityName = keys.ability:GetAbilityName()
 		if abilityName == "R8_00" or abilityName == "R8_10" then
-			BTFGeneral:ShowError(pid, "#NoTowerAfterGushou", "")
+			HudFeedback:ShowMessage(pid, "#NoTowerAfterGushou", "")
 			keys.caster:Stop()
 		end
 	end
@@ -93,7 +93,7 @@ function Construction.Xconditions(keys)
 		rejectFood(keys.caster, pid)
 	end
 	if score < need then
-		BTFGeneral:ShowError(pid, "#NoEnoughScore" .. need, "General.NoGold")
+		HudFeedback:ShowMessage(pid, "#NoEnoughScore" .. need, "General.NoGold")
 		keys.caster:Stop()
 	end
 end
@@ -101,7 +101,7 @@ end
 function Construction.hex_conditions(keys)
 	local pid, ps, overLimit = reserveFood(keys)
 	if ps.hex_Q3 == true then
-		BTFGeneral:ShowError(pid, "#HaveHEX", "General.NoGold")
+		HudFeedback:ShowMessage(pid, "#HaveHEX", "General.NoGold")
 		keys.caster:Stop()
 	end
 	if overLimit then

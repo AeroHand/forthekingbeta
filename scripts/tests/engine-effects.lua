@@ -124,7 +124,7 @@ DOTA_UNIT_TARGET_BASIC, DOTA_UNIT_TARGET_HERO = 2, 1
 function UnitFilter() return UF_SUCCESS end
 function RandomInt() return 1 end
 UnitManager = {GetAttackTypeFromName = function() return "B" end}
-DamageManager = {CustonDamage = function(_, src, target, _, dmg) target.hp = target.hp - dmg end}
+DamageManager = {CustomDamage = function(_, src, target, _, dmg) target.hp = target.hp - dmg end}
 function EmitSoundOnLocationWithCaster() end
 local function markTarget()
     local t = {hp = 800, GetOrigin=gyro.GetOrigin}
@@ -183,7 +183,7 @@ print("PASS six refreshable passives, three resistance lifecycles, independent f
 -- 让两档 W2 的真实 KV 回调共用同一单位和攻防记录，模拟缝合或吞噬。
 require("abilities")
 function class(t) return t end
-require("AttacktypeAndDefensetype")
+require("systems/armor_resistance")
 local file = assert(io.open("game/dota_addons/wangzhetest/scripts/npc/kv/abilities/race_w.kv", "rb"))
 local data = file:read("*a")
 file:close()

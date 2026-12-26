@@ -43,7 +43,7 @@ function M.jn_E3_11a(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
 	local target = keys.target
-	DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
+	DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
 end
 
 function M.jn_E3_11b(keys)

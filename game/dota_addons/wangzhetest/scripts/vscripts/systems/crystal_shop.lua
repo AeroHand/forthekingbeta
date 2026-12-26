@@ -190,7 +190,7 @@ local function tryPurchase(pid, position, itemname, cfg, now, keys)
 	if not general then
 		way = resolveHireLane(pid, position, keys.Way)
 		if not way then
-			BTFGeneral:ShowError(pid, "#InvalidWay", "General.NoGold")
+			HudFeedback:ShowMessage(pid, "#InvalidWay", "General.NoGold")
 			return false
 		end
 	end
@@ -206,7 +206,7 @@ local function tryPurchase(pid, position, itemname, cfg, now, keys)
 		elseif score < cfg.need_score then
 			reason = general and "#NoEnoughScore5000" or "#NoEnoughScore"
 		end
-		if reason then BTFGeneral:ShowError(pid, reason, "General.NoGold") end
+		if reason then HudFeedback:ShowMessage(pid, reason, "General.NoGold") end
 		return false
 	end
 
@@ -232,7 +232,7 @@ local function tryPurchase(pid, position, itemname, cfg, now, keys)
 	if general then
 		EmitGlobalSound("Hero_LegionCommander.Duel")
 	end
-	BTFGeneral:ShowError(pid, "", "General.Buy")
+	HudFeedback:ShowMessage(pid, "", "General.Buy")
 	if general then
 		local message = PlayerResource:GetTeam(pid) == DOTA_TEAM_BADGUYS and "#Team2GeneralMessage" or "#Team1GeneralMessage"
 		GameRules:SendCustomMessage(message, -1, 0)
@@ -298,13 +298,13 @@ function BossLevelup(index, keys)
 	local MaxLevel = CrystalShop._bossConfig.max_level
 
 	if GameRules:IsGamePaused() then
-		BTFGeneral:ShowError(pid, "", "General.NoGold")
+		HudFeedback:ShowMessage(pid, "", "General.NoGold")
 		return
 	end
 
 	local Lumber = PlayerS[PlayerPosition].Lumber or 0
 	if Lumber < LumberCost then
-		BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
+		HudFeedback:ShowMessage(pid, "#NoEnoughLumber", "General.NoGold")
 		return
 	end
 
@@ -316,18 +316,18 @@ function BossLevelup(index, keys)
 
 	local curLevel = king:GetContext(field.contextKey) or 0
 	if curLevel >= MaxLevel then
-		BTFGeneral:ShowError(pid, field.maxErr, "General.NoGold")
+		HudFeedback:ShowMessage(pid, field.maxErr, "General.NoGold")
 		return
 	end
 
 	PlayerS[PlayerPosition][field.playerKey] = (PlayerS[PlayerPosition][field.playerKey] or 0) + 1
 	king:SetContextNum(field.contextKey, curLevel + 1, 0)
-	if BossLevelupAura then
-		BossLevelupAura:Sync(king)
+	if KingLevelupAura then
+		KingLevelupAura:Sync(king)
 	end
 	PlayerS[PlayerPosition].Lumber = Lumber - LumberCost
 	PlayerS[PlayerPosition].Income = (PlayerS[PlayerPosition].Income or 0) + Income
-	BTFGeneral:ShowError(pid, "#BossLevelUpSuccess", "General.Buy")
+	HudFeedback:ShowMessage(pid, "#BossLevelUpSuccess", "General.Buy")
 	if NetTableSync then
 		NetTableSync:SyncPlayers()
 	end

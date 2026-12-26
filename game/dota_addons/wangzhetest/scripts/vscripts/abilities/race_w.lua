@@ -14,7 +14,7 @@ function M.jn_W1_11(keys)
 	local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 	for i,unit in pairs(targets) do
 		if unit ~= target then
-			DamageManager:CustonDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage*ab:GetSpecialValueFor("damagepercent")*0.01,false)
+			DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage*ab:GetSpecialValueFor("damagepercent")*0.01,false)
 		end
 	end
 end
@@ -58,7 +58,7 @@ function M.jn_W3_10(keys)
 	if keys.Mode == 2 then
 		local target = keys.target
 		local damage = keys.Damage
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,true)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,true)
 	end
 end
 
@@ -81,7 +81,7 @@ function M.jn_W4_10(keys)
 		ParticleManager:SetParticleControlEnt(particleId,1,target_other,PATTACH_POINT_FOLLOW,"attach_hitloc",target_other:GetOrigin(),true)
 		ParticleManager:ReleaseParticleIndex(particleId)
 		target_other:EmitSound("Hero_TemplarAssassin.PsiBlade")
-		DamageManager:CustonDamage(caster,target_other,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage*ab:GetSpecialValueFor("damagepercent")*0.01,false)
+		DamageManager:CustomDamage(caster,target_other,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage*ab:GetSpecialValueFor("damagepercent")*0.01,false)
 	end
 end
 
@@ -193,7 +193,7 @@ function M.jn_W6_10(keys)
 		ParticleManager:ReleaseParticleIndex(particleId)
 		local damage = ab:GetSpecialValueFor("crit")*0.01*caster:GetAttackDamage()
 		PopupCriticalDamage(target,math.floor(damage))
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,true)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,true)
 	end
 end
 
@@ -233,7 +233,7 @@ function M.jn_W7_10(keys)
 		local maxdamage = ab:GetSpecialValueFor("maxdamage")
 		local damage = math.min((target:GetMaxHealth() - target:GetHealth())*damagepercent,maxdamage)
 		if damage > 0 then
-			DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,false)
+			DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage,false)
 
 			local number = math.floor(damage)
 			local presymbol = 0

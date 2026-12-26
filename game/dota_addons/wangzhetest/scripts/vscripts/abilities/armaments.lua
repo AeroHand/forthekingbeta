@@ -11,7 +11,7 @@ function M.FilterTarget(keys)
 		if target:HasAbility("build_base") or target:HasAbility("kexuanmajia") then
 			if IsValidEntity(caster) then
 				caster:Interrupt()
-				BTFGeneral:ShowError(caster:GetPlayerOwnerID(),"#CantTarget","General.NoGold")
+				HudFeedback:ShowMessage(caster:GetPlayerOwnerID(),"#CantTarget","General.NoGold")
 			end
 		end
 	end

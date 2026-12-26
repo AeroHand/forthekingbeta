@@ -126,7 +126,7 @@ end
 local alice, ally, bob = hero(0, 2), hero(1, 2), hero(2, 3)
 PlayerCalc = {GetPlayerPositionByID = function(_, id) return ({1, 2, 5})[id + 1] end}
 PlayerResource = {GetPlayer = function(_, id) return id end}
-BTFGeneral = {ShowError = function(_, _, msg) errors[#errors + 1] = msg end}
+HudFeedback = {ShowMessage = function(_, _, msg) errors[#errors + 1] = msg end}
 PlayerS = {{Hero = alice, playerid = 0, Lumber = 300, MVP_TotalGold = 0},
     {Hero = ally, playerid = 1}, {Hero = {removed = true}}, {}, {Hero = bob, playerid = 2}}
 local function issue(kind, ability, destination, pid, unit)

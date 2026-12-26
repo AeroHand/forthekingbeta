@@ -32,7 +32,7 @@ local function scenario(side, life, dispatch)
     env["king_" .. side] = king
     local mode = assert(loadfile(root .. "mode/entities.lua", "t", env))()
     assert(loadfile(root .. "mode/settlement.lua", "t", env))()
-    assert(loadfile(root .. "UNITS/king.lua", "t", env))()
+    assert(loadfile(root .. "systems/king_revival.lua", "t", env))()
     env.GameRules.btf = mode
     env.ComputeAndSendPlayerStates = function() messages = messages + 1 end
     function env.GameRules:SetGameWinner(team)

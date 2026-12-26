@@ -108,7 +108,7 @@ function Sale.NiCeStart(keys)
 	releaseReclaim(caster)
 	local pid = caster:GetPlayerOwnerID()
 	if not IsValidEntity(keys.ability) or not canReclaim(target, pid) then
-		BTFGeneral:ShowError(pid, "#CantTarget", "General.NoGold")
+		HudFeedback:ShowMessage(pid, "#CantTarget", "General.NoGold")
 		caster:Stop()
 		return
 	end

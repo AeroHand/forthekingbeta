@@ -43,11 +43,11 @@ def roster_prices(write):
 
 def dynamic_assets(prices, tokens):
     """Resolve the computed paths used by action_bar_ability and hireshop_item."""
-    types = (GAME / "scripts/vscripts/playerstarts.lua").read_text("utf-8-sig")
+    types = (GAME / "scripts/vscripts/config/tech_tree.lua").read_text("utf-8-sig")
     source = re.sub(r"--[^\n]*", "", types)
     groups = re.findall(r'^\s*AllTypes\["([QWEDFGRX])"\]\s*=\s*\{([^}]+)\}', source, re.M)
     if {kind for kind, _ in groups} != set("QWEDFGRX"):
-        raise ValueError("Incomplete opening roster in playerstarts.lua")
+        raise ValueError("Incomplete opening roster in config/tech_tree.lua")
     spells = {name for _, row in groups for name in re.findall(r'"(\w+)"', row)}
     if not spells or not spells <= prices:
         raise ValueError(f"Missing roster prices: {sorted(spells - prices)}")

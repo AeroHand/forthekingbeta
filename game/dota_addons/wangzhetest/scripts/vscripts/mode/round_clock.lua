@@ -53,7 +53,7 @@ end
 function RoundClock:StartGlobalThink(startTime)
     local last_time = startTime or GameRules:GetGameTime()
     self._roundLastTime = last_time
-    Events:SetGameThink(
+    EventRegistry:SetGameThink(
         "GlobalThink",
         function()
             if IsServer() then

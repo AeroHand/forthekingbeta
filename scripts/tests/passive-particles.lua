@@ -90,7 +90,7 @@ assert(plate.points[6] == "attach_hitloc")
 function graft:ScriptLookupAttachment() return 0 end
 fx.bind(buff.wzArmorFX, 6, graft, "attach_rocket1", false)
 assert(plate.points[6] == "")
-require("popupNumbers")
+require("core/popup_numbers")
 for i = 1, 100 do PopupGoldGain(u1, i) end
 assert(released == 100 and count == 105)
 

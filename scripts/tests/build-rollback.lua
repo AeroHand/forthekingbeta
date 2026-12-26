@@ -153,7 +153,7 @@ assert(attempts == 6 and refunds == 4, "legacy replacement rejected or refunded 
 -- R8 升级同时触发人口和固守限制。即使两个 Stop 都同步中断，也只退一次。
 local tower = { caster = unit, ability = buildAbility("R8_10", 400, 2) }
 local errors, stops = {}, 0
-BTFGeneral = { ShowError = function(_, _, message) errors[#errors + 1] = message end }
+HudFeedback = { ShowMessage = function(_, _, message) errors[#errors + 1] = message end }
 function unit:Stop()
 	stops = stops + 1
 	build.CancelBuild(tower)

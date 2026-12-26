@@ -113,7 +113,7 @@ function M.jn_F2_10b(keys)
 		ParticleManager:SetParticleControlEnt(particleId,0,target,PATTACH_POINT_FOLLOW,"attach_hitloc",target:GetOrigin(),true)
 		ParticleManager:ReleaseParticleIndex(particleId)
 		target:EmitSound("Ability.FrostNova")
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
 	end
 end
 

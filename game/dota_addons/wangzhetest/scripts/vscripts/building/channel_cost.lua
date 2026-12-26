@@ -62,7 +62,7 @@ function Channel.start(keys, kind, validate)
 	if not player or reason then
 		-- OnSpellStart 前引擎已扣金币。未通过校验时只退金币，不预扣水晶或人口。
 		Channel.refund(cost)
-		if reason then BTFGeneral:ShowError(pid, reason, "General.NoGold") end
+		if reason then HudFeedback:ShowMessage(pid, reason, "General.NoGold") end
 		caster:Stop()
 		return
 	end

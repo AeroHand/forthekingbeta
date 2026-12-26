@@ -96,7 +96,7 @@ python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
 两组均为 Tools 单独生成的隐藏分支，不能从正常选兵入口进入。在本地单人 `testmode` 选一块空地，避开正常出兵的路线。用 `CreateUnitByName` 创建独立单位，再用 `AbilityManager:AddAndSet` 赋予下列指定技能。分别检查施法者是否学会了原技能、修饰器层数、控制台的 `Unable to lookup attachment` 和 `Script Runtime Error`。
 
 - X8 有升级定义，但未加入初始兵种池。给 `npc_unit_X8_00_LH` 配置 `jn_X8_00a`。在 500 范围内只放一名敌兵，依次用带 `jn_E4_10` 的 E4、带 `jn_G3_00a` 的 G3 和带 `jn_R6_00` 的 R6 测试，每次另起一组。让 X8 施放吞噬。目标应死亡，X8 应获得对应技能，在缺少挂点时仍保留护甲反馈。
-- 缝合属于[当前科技树](../game/dota_addons/wangzhetest/scripts/vscripts/playerstarts.lua)未开放的 E2_11 分支，仅用于 Tools 兼容测试。先放带 `jn_E4_10` 的 `npc_unit_E4_10_SS`，再在 300 范围内生成同队的 `npc_unit_E2_11_BS`，赋予 `jn_E2_11`。等 0.1 秒的缝合动作完成后确认已获得活性护甲。用低伤害敌兵攻击，护甲应每五次受击增加一层，六层封顶。此测试不需要改动科技树。
+- 缝合属于[当前科技树](../game/dota_addons/wangzhetest/scripts/vscripts/config/tech_tree.lua)未开放的 E2_11 分支，仅用于 Tools 兼容测试。先放带 `jn_E4_10` 的 `npc_unit_E4_10_SS`，再在 300 范围内生成同队的 `npc_unit_E2_11_BS`，赋予 `jn_E2_11`。等 0.1 秒的缝合动作完成后确认已获得活性护甲。用低伤害敌兵攻击，护甲应每五次受击增加一层，六层封顶。此测试不需要改动科技树。
 - 分别让两种接收者继承 `npc_unit_Q5_10_PZ` 的 `jn_Q5_10`，另留一只原兵作对照。继承完成后将三者生命调至各自上限的 12%，让低伤害敌兵各普攻一次。确认烟雾、回血和攻击免疫同时出现，一秒后增益结束，烟雾消散。保留原有冷却，再将三者生命降到 12% 后各受击一次，确认均未重触发。检查控制台是否出现 `attach_eyeL` 或 `attach_eyeR` 查询失败。
 
 ## 复测网络同步开销（可选）

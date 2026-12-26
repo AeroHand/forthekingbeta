@@ -1,4 +1,4 @@
-#base "units/king.kv"
+#base "kv/units/king.kv"
 #base "kv/units/race_q.kv"
 #base "kv/units/race_w.kv"
 #base "kv/units/race_e.kv"

@@ -101,13 +101,13 @@ local function splashDamage(caster, target, ab, damage)
 	end
 	for _, unit in pairs(inner) do
 		if unit ~= target then
-			DamageManager:CustonDamage(caster, unit, UnitManager:GetAttackTypeFromName(caster:GetUnitName()),
+			DamageManager:CustomDamage(caster, unit, UnitManager:GetAttackTypeFromName(caster:GetUnitName()),
 				damage * ab:GetSpecialValueFor("damagepercent1") * 0.01, false)
 		end
 	end
 	for _, unit in pairs(outer) do
 		if unit and unit ~= target then
-			DamageManager:CustonDamage(caster, unit, UnitManager:GetAttackTypeFromName(caster:GetUnitName()),
+			DamageManager:CustomDamage(caster, unit, UnitManager:GetAttackTypeFromName(caster:GetUnitName()),
 				damage * ab:GetSpecialValueFor("damagepercent2") * 0.01, false)
 		end
 	end
@@ -165,7 +165,7 @@ function M.jn_R4_11(keys)
 		end
 	end
 	if keys.Mode == 2 then
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),true)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),true)
 	end
 end
 
@@ -174,7 +174,7 @@ function M.jn_R5_00(keys)
 	local ab = keys.ability
 	local target = keys.target
 	if UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC,DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,caster:GetTeamNumber()) == UF_SUCCESS then
-		DamageManager:CustonDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage")*0.01,false)
+		DamageManager:CustomDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage")*0.01,false)
 	end
 end
 
@@ -184,9 +184,9 @@ function M.jn_R5_10(keys)
 	local target = keys.target
 	if UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC,DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,caster:GetTeamNumber()) == UF_SUCCESS then
 		if target:HasFlyMovementCapability() then
-			DamageManager:CustonDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage2")*0.01,false)
+			DamageManager:CustomDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage2")*0.01,false)
 		else
-			DamageManager:CustonDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage1")*0.01,false)
+			DamageManager:CustomDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage1")*0.01,false)
 		end
 	end
 end
@@ -231,7 +231,7 @@ function M.jn_R6_00(keys)
 	if keys.Mode == 3 then
 		local target = keys.target
 		if not IsValidEntity(target) then return end
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
 	end
 end
 
@@ -244,14 +244,14 @@ local function explodeMissile(caster, target, ab)
 	local attack = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
 	for _, enemy in ipairs(targets) do
 		if enemy ~= target then
-			DamageManager:CustonDamage(caster, enemy, attack, ab:GetSpecialValueFor("other_damage"), false)
+			DamageManager:CustomDamage(caster, enemy, attack, ab:GetSpecialValueFor("other_damage"), false)
 		end
 	end
 	if target:IsAlive() then
 		if target:GetHealth() <= ab:GetSpecialValueFor("kill_health") then
 			target:Kill(ab, caster)
 		else
-			DamageManager:CustonDamage(caster, target, attack, ab:GetSpecialValueFor("damage"), false)
+			DamageManager:CustomDamage(caster, target, attack, ab:GetSpecialValueFor("damage"), false)
 		end
 	end
 	EmitSoundOnLocationWithCaster(origin, "Hero_Gyrocopter.CallDown.Damage", caster)

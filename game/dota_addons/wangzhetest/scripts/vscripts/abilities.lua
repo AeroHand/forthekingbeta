@@ -1,5 +1,5 @@
 --[[Demon制作]]
--- KV 的 RunScript 和 require_everything 共用这个入口。显式绑定保留原有全局名和注册顺序，
+-- KV 的 RunScript 和 addon_game_mode 共用这个入口。显式绑定保留原有全局名和注册顺序，
 -- 即使 require 已缓存子模块，重新执行此文件仍会恢复回调和入口状态。
 HealthChangeEventAction = require("abilities/health_changes")()
 

@@ -15,7 +15,7 @@ PlayerResource = {
         gold = balance
     end,
 }
-BTFGeneral = {ShowError = function(_, _, reason) lastMessage = reason end}
+HudFeedback = {ShowMessage = function(_, _, reason) lastMessage = reason end}
 AbilityManager = {AddAndSet = function(_, unit, name) unit:AddAbility(name) end}
 Entities = {FindByName = function(_, _, name)
     assert(name == "player_1_farmer_" .. (player.FarmerNum + 1))

@@ -1,4 +1,4 @@
--- KV RunScript 与 require_everything 共用入口，在当前脚本作用域按原顺序绑定回调。
+-- KV RunScript 与 addon_game_mode 共用入口，在当前脚本作用域按原顺序绑定回调。
 -- building_tech 由先加载的 playerstarts 创建，不能在此重建科技树。
 local construction = require("building/construction")
 building_tech.ApplyTechSkills = construction.ApplyTechSkills

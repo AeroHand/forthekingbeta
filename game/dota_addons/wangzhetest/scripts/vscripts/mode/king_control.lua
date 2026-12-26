@@ -1,16 +1,16 @@
 local BossControl = {}
 
-boss_left_controllable = boss_left_controllable or -1
-boss_right_controllable = boss_right_controllable or -1
+left_king_controller_id = left_king_controller_id or -1
+right_king_controller_id = right_king_controller_id or -1
 
 -- 重连只补发己方已确认的控制者，不重新授权，也不拉动视角。
 function BossControl.syncPlayer(pid)
     local team = PlayerResource:GetTeam(pid)
     local owner
     if team == DOTA_TEAM_GOODGUYS then
-        owner = boss_left_controllable
+        owner = left_king_controller_id
     elseif team == DOTA_TEAM_BADGUYS then
-        owner = boss_right_controllable
+        owner = right_king_controller_id
     end
     if not owner or owner < 0 then return end
     local player = PlayerResource:GetPlayer(pid)
@@ -30,7 +30,7 @@ function SetBossControllable(position)
     if boss:GetTeamNumber() ~= team then return end
 
     boss:SetControllableByPlayer(pid, true)
-    if position <= 4 then boss_left_controllable = pid else boss_right_controllable = pid end
+    if position <= 4 then left_king_controller_id = pid else right_king_controller_id = pid end
     CustomGameEventManager:Send_ServerToAllClients("updatebosscontrollable", {player = pid, team = team})
     return boss
 end

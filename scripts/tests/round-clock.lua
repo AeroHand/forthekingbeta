@@ -20,7 +20,7 @@ local function scenario(wave, left, right, after, expected, ranked)
             GetConnectionState = function(_, id) return absent[id] and gone or 2 end,
         },
         NetTableSync = {SyncRound = noop, SyncPlayers = noop}, IsServer = function() return true end,
-        Events = {SetGameThink = function(_, name, cb) assert(name == "GlobalThink") tick = cb end},
+        EventRegistry = {SetGameThink = function(_, name, cb) assert(name == "GlobalThink") tick = cb end},
         GameRules = {
             State_Get = function() return state end, GetGameTime = function() return 38 end,
             GetGameModeEntity = function(self) return self end,

@@ -41,7 +41,7 @@ function base:GetPlayerOwnerID() return 0 end
 function base:GetAbilityCount() return 0 end
 function another:IsAlive() return false end
 playerstarts = {RollBuilds = function(_, b) assert(b == base) refresh = refresh + 1 end}
-BTFGeneral = {ShowError = function(_, id, reason) assert(id == 0 and reason == "#NoEnoughLumber") end}
+HudFeedback = {ShowMessage = function(_, id, reason) assert(id == 0 and reason == "#NoEnoughLumber") end}
 
 local keys = {caster = hero, ability = a, build_type = "Q"}
 roll.lockOpening(base, hero, a)
@@ -158,7 +158,7 @@ local env = setmetatable({
         State_Get = function() return 10 end,
         GetGameModeEntity = function() return modeEntity end,
     },
-    Events = {
+    EventRegistry = {
         Cleanup = function() reloadStats.cleanup = reloadStats.cleanup + 1 end,
         ListenGameEvent = function() reloadStats.gameEvents = reloadStats.gameEvents + 1 end,
         RegisterCustomEvent = function() reloadStats.customEvents = reloadStats.customEvents + 1 end,
@@ -167,7 +167,7 @@ local env = setmetatable({
 }, {__index = _G})
 env._G = env
 local function reload()
-    for _, path in ipairs({"addon_game_mode", "RoundThinker"}) do
+    for _, path in ipairs({"addon_game_mode", "systems/round_thinker"}) do
         assert(loadfile(root .. path .. ".lua", "t", env))()
     end
 end

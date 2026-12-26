@@ -16,13 +16,13 @@ function M.jn_D1_00(keys)
 			if unit ~= target then
 				if caster:HasAbility("jn_D1_10b") and HasLabel(unit,"SummonUnit") then
 					local ability = caster:FindAbilityByName("jn_D1_10b")
-					DamageManager:CustonDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(damage+ab:GetSpecialValueFor("damage"))*ab:GetSpecialValueFor("damagepercent")*0.01+ability:GetSpecialValueFor("damage"),false)
+					DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(damage+ab:GetSpecialValueFor("damage"))*ab:GetSpecialValueFor("damagepercent")*0.01+ability:GetSpecialValueFor("damage"),false)
 					caster:GiveMana(ability:GetSpecialValueFor("mana"))
 				else
-					DamageManager:CustonDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(damage+ab:GetSpecialValueFor("damage"))*ab:GetSpecialValueFor("damagepercent")*0.01,false)
+					DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(damage+ab:GetSpecialValueFor("damage"))*ab:GetSpecialValueFor("damagepercent")*0.01,false)
 				end
 			else
-				DamageManager:CustonDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),true)
+				DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),true)
 			end
 		end
 		local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_stormspirit/stormspirit_overload_discharge.vpcf", PATTACH_WORLDORIGIN, caster)
@@ -36,7 +36,7 @@ function M.jn_D1_10b(keys)
 	local ab = keys.ability
 	local target = keys.target
 	if HasLabel(target,"SummonUnit") then
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
 		caster:GiveMana(ab:GetSpecialValueFor("mana"))
 	end
 end
@@ -136,7 +136,7 @@ function M.jn_D5_00(keys)
 	end
 	if keys.Mode == 3 then
 		local target = keys.target
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
 	end
 end
 
@@ -204,7 +204,7 @@ function M.jn_D6_10a(keys)
 	end
 	if keys.Mode == 3 then
 		local target = keys.target
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
 		if caster:HasAbility("jn_D6_10b") then
 			if UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC,DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,caster:GetTeamNumber()) == UF_SUCCESS then
 				local ab = caster:FindAbilityByName("jn_D6_10b")

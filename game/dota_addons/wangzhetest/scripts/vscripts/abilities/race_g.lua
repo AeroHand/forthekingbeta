@@ -127,7 +127,7 @@ function M.jn_G7_00(keys)
 		local particleId = ParticleManager:CreateParticle("particles/generic_gameplay/generic_manaburn.vpcf",PATTACH_ABSORIGIN_FOLLOW,target)
 		ParticleManager:ReleaseParticleIndex(particleId)
 		target:Script_ReduceMana(ab:GetSpecialValueFor("manaburn"), ab)
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(target:GetMaxMana()-target:GetMana())*ab:GetSpecialValueFor("coefficient"),true)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(target:GetMaxMana()-target:GetMana())*ab:GetSpecialValueFor("coefficient"),true)
 	end
 end
 
@@ -142,7 +142,7 @@ function M.jn_G7_11b(keys)
 		FIND_ANY_ORDER, false)
 	for n,target in pairs(targets) do
 		target:Script_ReduceMana(ab:GetSpecialValueFor("manaburn"), ab)
-		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(unit:GetMaxMana()-unit:GetMana())*ab:GetSpecialValueFor("coefficient"),true)
+		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(unit:GetMaxMana()-unit:GetMana())*ab:GetSpecialValueFor("coefficient"),true)
 	end
 	local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_antimage/antimage_manavoid.vpcf",PATTACH_ABSORIGIN_FOLLOW,unit)
 	ParticleManager:SetParticleControl(particleId,1,Vector(ab:GetSpecialValueFor("radius"),0,0))

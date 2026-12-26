@@ -36,7 +36,7 @@ function CalculateArmorResistance(target)
 	end
 end
 
-function DamageManager:CustonDamage(caster, target, a_type, base_damage, isattack)
+function DamageManager:CustomDamage(caster, target, a_type, base_damage, isattack)
 	if base_damage == nil or not IsValidEntity(caster) or not IsValidEntity(target) then return end
 	local damageType = DAMAGE_TYPE_PHYSICAL
 	if not isattack then

@@ -25,7 +25,7 @@
 | 资源、指挥官 | `player_state/p_<PlayerID>` | 收入为基础加额外收入。工人字段沿用 `woker`。余额写入 `ShopButton` 下的 `GoldLabel`，定位失败才显示备用金币。 |
 | 国王和计分板 | `scoreboard/meta` 与 `pos_<阵营位置>` | 位置 1–4 和 5–8 分属两队，不等于玩家 ID。根据 `showtoother` 控制对手统计。血量取自实际国王实体，升级等级和生命次数分开显示。 |
 | 回合 | `round_state/current` | 客户端用游戏时间和服务端起点、周期推算进度，暂停时不能按墙钟继续倒计时。 |
-| 水晶商店 | `crystal_shop/catalog` 与 `stock_<PlayerID>` | 只提交商品名和路线或强化类别。价格、门槛、补货、收入、强化上限归[服务端商店](../game/dota_addons/wangzhetest/scripts/vscripts/crystalshop.lua)判定。 |
+| 水晶商店 | `crystal_shop/catalog` 与 `stock_<PlayerID>` | 只提交商品名和路线或强化类别。价格、门槛、补货、收入、强化上限归[服务端商店](../game/dota_addons/wangzhetest/scripts/vscripts/systems/crystal_shop.lua)判定。 |
 | 开局重选 | 本地拥有并控制的地基和技能 | 只有地基仍在重选状态才显示选择提示。价格表由 KV 派生，仅用于显示。客户端不提交价格。 |
 | 排行与结算 | 个人排名和 `end_screen_player_states` | [旧排名服务](../game/dota_addons/wangzhetest/scripts/vscripts/mode/settlement.lua)已移除 HTTP 死分支，不补造榜单。总积分仅向本人及观战者显示，是否展示积分列由本局数据决定。 |
 
@@ -56,7 +56,7 @@
 
 [窗口管理](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/init.js)集中注册窗口、战场点击路由和键位。按住 J 查看，松开关闭，K 切换商店。Tools 跨局保留控制台命令名，英雄选择结束又会重建键位。每局只注册一组命令，阶段切换时重绑同一组。热更新通过面板保存的清理函数解除旧监听和计时器。关窗后停掉窗口专属工作，重新打开时先读当前快照。
 
-结算是 Lua 动态创建的 HUD。[国王最后一次死亡](../game/dota_addons/wangzhetest/scripts/vscripts/UNITS/king.lua)可能只有强制击杀后的下一帧检查能观察到。它和常规死亡事件汇合到 [OnKingKilled](../game/dota_addons/wangzhetest/scripts/vscripts/mode/entities.lua)，保证只结算一次。常驻脚本缓存本局结果，布局就绪后交给渲染函数，允许数据先于面板到达。重连错过一次性事件时保留退出入口，显示数据不可用。
+结算是 Lua 动态创建的 HUD。[国王最后一次死亡](../game/dota_addons/wangzhetest/scripts/vscripts/systems/king_revival.lua)可能只有强制击杀后的下一帧检查能观察到。它和常规死亡事件汇合到 [OnKingKilled](../game/dota_addons/wangzhetest/scripts/vscripts/mode/entities.lua)，保证只结算一次。常驻脚本缓存本局结果，布局就绪后交给渲染函数，允许数据先于面板到达。重连错过一次性事件时保留退出入口，显示数据不可用。
 
 星数按 [结算脚本](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/end_screen.js) 中的本局人数和服务端 MVP 分值换算。是否展示积分取服务端最终的 `rank_mode`，还受参战人数、回合、测试模式和离场判定影响。维护显示时以实际下发数据和现有计算为准，修改计分规则需单独决定。
 

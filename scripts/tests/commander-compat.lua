@@ -8,7 +8,7 @@ local function scenario()
         DOTA_TEAM_GOODGUYS = 2, DOTA_TEAM_BADGUYS = 3, DOTA_GAMERULES_STATE_POST_GAME = 11,
         DOTA_UNIT_CAP_MOVE_NONE = 1, DOTA_UNIT_CAP_NO_ATTACK = 2, DOTA_UNIT_ORDER_ATTACK_MOVE = 4,
         FIND_ANY_ORDER = 3, PlayerCalc = {}, PlayerResource = {}, PlayerS = {},
-        GameRules = {}, BTFGeneral = {}, UnitManager = {}, AbilityManager = {}, Entities = {},
+        GameRules = {}, HudFeedback = {}, UnitManager = {}, AbilityManager = {}, Entities = {},
         IsValidEntity = function(u) return u and not u.removed end,
         Vector = function(x, y, z) return {x = x, y = y, z = z} end,
         DoUniqueString = function(n) return n end, EmitSoundOnLocationWithCaster = noop,
@@ -22,7 +22,7 @@ local function scenario()
     function env.PlayerCalc:GetPlayerPositionByID(pid) return ({[0] = 1, [7] = 5})[pid] end
     function env.PlayerResource:GetTeam(pid) return pid == 0 and 2 or 3 end
     function env.PlayerResource:GetPlayer(pid) return env.PlayerS[env.PlayerCalc:GetPlayerPositionByID(pid)] end
-    function env.BTFGeneral:ShowError(pid, reason) s.error = reason end
+    function env.HudFeedback:ShowMessage(pid, reason) s.error = reason end
     function env.UTIL_Remove(u) u:RemoveSelf() end
     function env.ParticleManager:CreateParticle() s.created = (s.created or 0) + 1 return s.created end
     function env.ParticleManager:ReleaseParticleIndex() s.released = s.released + 1 end

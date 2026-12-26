@@ -26,12 +26,14 @@ local function loadMode(old)
     local modules = {}
     function env.require(name)
         if modules[name] then return modules[name] end
+        if name == "systems/crystal_shop" or name == "systems/round_thinker" or name == "systems/king_revival" then return {} end
         if not (name == "building/reroll" or name:match("^mode/") or name:match("^config/") or name:match("^systems/")
-            or name == "core/player_positions") then return {} end
+            or name == "core/player_positions" or name == "core/helpers") then return {} end
         modules[name] = assert(loadfile(root .. name .. ".lua", "t", env))() or true
         return modules[name]
     end
-    for _, name in ipairs({"global_function", "addon_game_mode"}) do
+    local entry = old and {"global_function", "addon_game_mode"} or {"addon_game_mode"}
+    for _, name in ipairs(entry) do
         if old then
             assert(load(baseline(name), name, "t", env))()
         else
@@ -69,6 +71,9 @@ before.ItemName[23058] = "item_armament_19"
 before.ItemName[23119] = "item_armament_39"
 before.LevelItemName.item_armament_39 = "item_armament_39"
 before.LevelItemName.item_armament_40 = "item_armament_39"
+-- CustonDamage 已更正拼写为 CustomDamage。
+before.DamageManager.CustomDamage = before.DamageManager.CustonDamage
+before.DamageManager.CustonDamage = nil
 for _, key in ipairs({"UnitManager", "DamageManager", "HeroNameTable",
     "AandD_table", "ItemName", "LevelItemName", "levelupitemtable", "NoDeathAnimationUnitNameTable"}) do
     equal(before[key], after[key], key)

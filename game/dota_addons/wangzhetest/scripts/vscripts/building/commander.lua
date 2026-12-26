@@ -123,7 +123,7 @@ end
 local function cancelHold(ability, pid, reason)
 	if IsValidEntity(ability) then ability:EndCooldown() end
 	if reason and IsValidEntity(PlayerResource:GetPlayer(pid)) then
-		BTFGeneral:ShowError(pid, reason, "General.NoGold")
+		HudFeedback:ShowMessage(pid, reason, "General.NoGold")
 	end
 end
 

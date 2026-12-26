@@ -28,7 +28,7 @@ return function(config, caster, ability, source, damage, reduction, count, limit
 		if not IsValidEntity(caster) or not IsValidEntity(ability) then return nil end
 
 		damage = damage * (1 - reduction)
-		DamageManager:CustonDamage(caster, target, UnitManager:GetAttackTypeFromName(caster:GetUnitName()), damage, false)
+		DamageManager:CustomDamage(caster, target, UnitManager:GetAttackTypeFromName(caster:GetUnitName()), damage, false)
 		if config.sound then target:EmitSound(config.sound) end
 		if count < limit then
 			config.followUp(caster, ability, target, damage, reduction, count, limit, group, effect)

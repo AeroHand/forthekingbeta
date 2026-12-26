@@ -35,7 +35,7 @@ function ability:GetSpecialValueFor(key)
     assert(self[key] ~= nil, key)
     return self[key]
 end
-function DamageManager:CustonDamage(source, target, kind, amount, attack)
+function DamageManager:CustomDamage(source, target, kind, amount, attack)
     assert(source == caster and kind == "normal")
     assert(not target.damage, "hit twice")
     target.damage, target.attack = amount, attack
