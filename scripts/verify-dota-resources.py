@@ -1,7 +1,7 @@
-"""Check direct addon resources and ItemDef attachments against an installed Dota 2.
+"""Check addon resources, ItemDef attachments, icons and popup particles against Dota 2.
 
 Reads only VPK indexes and the official items_game.txt in memory. Does not resolve
-dynamic paths, sound event names or dependencies inside compiled resources.
+arbitrary dynamic paths, sound event names or dependencies inside compiled resources.
 """
 
 import argparse
@@ -152,10 +152,16 @@ def compiled(path):
     return name if name.endswith("_c") else name + "_c"
 
 
-def references():
+def location(path, text, match):
+    line = text.count("\n", 0, match.start()) + 1
+    name = path.relative_to(ROOT) if path.is_absolute() else path
+    return f"{name.as_posix()}:{line}"
+
+
+def references(files):
     direct, attachments = defaultdict(list), defaultdict(list)
     groups = defaultdict(set)
-    for path, text in sources():
+    for path, text in files:
         group = path.name if path.name in MANIFESTS else "KV/Lua"
         for pattern, records in ((RESOURCE, direct), (r'(?i)"ItemDef"\s*"([^"]*)"', attachments)):
             for match in re.finditer(pattern, text):
@@ -163,11 +169,48 @@ def references():
                 if records is direct:
                     key = compiled(key)
                     groups[group].add(key)
-                line = text.count("\n", 0, match.start()) + 1
-                records[key].append(f"{path.relative_to(ROOT).as_posix()}:{line}")
+                records[key].append(location(path, text, match))
     if not attachments or not all(groups[k] for k in (*MANIFESTS, "KV/Lua")):
         raise ValueError("Incomplete source scan: expected both precache lists, KV/Lua resources and ItemDefs")
     return direct, attachments, groups
+
+
+def visual_references(files):
+    """Resolve the addon's two implicit image roots and popupNumbers.lua's particle template."""
+    icons, popups = defaultdict(list), defaultdict(list)
+    template = None
+    for path, text in files:
+        if path.suffix == ".lua":
+            if path.name == "popupNumbers.lua":
+                fmt = re.search(r'''string\.format\(\s*["'](particles/[^"']+%s\.vpcf)["']\s*,\s*pfx\s*\)''', text)
+                if not fmt:
+                    raise ValueError(f"Check PopupNumbers particle template in {path}")
+                template = fmt[1]
+            for match in re.finditer(r'''\bPopupNumbers\(\s*[^,\n]+,\s*["']([^"']+)["']''', text):
+                popups[match[1]].append(location(path, text, match))
+            continue
+        item = path.parent.name == "items" or path.name == "npc_items_custom.txt"
+        for match in re.finditer(r'(?i)"AbilityTextureName"\s*"([^"]+)"', text):
+            name = match[1].lower()
+            key = "items/" + name.removeprefix("item_") if item else "spellicons/" + name
+            icons[key].append(location(path, text, match))
+    if not template or not popups or not icons:
+        raise ValueError("Incomplete scan of PopupNumbers calls and AbilityTextureName fields")
+    return icons, {compiled(template.replace("%s", name)): sites for name, sites in popups.items()}
+
+
+def check_visuals(icons, popups, available, legacy_pngs):
+    errors, legacy = [], 0
+    for key, sites in sorted(icons.items()):
+        if f"panorama/images/{key}_png.vtex_c" in available:
+            continue
+        if f"{key}.png" in legacy_pngs:
+            legacy += 1
+        else:
+            errors.append(f"Missing ability texture {key} at {', '.join(sites)}")
+    for name in sorted(popups.keys() - available):
+        errors.append(f"Missing popup particle {name} at {', '.join(popups[name])}")
+    return errors, legacy
 
 
 def check_resources(direct, attachments, available, items):
@@ -232,9 +275,30 @@ def self_test():
     if errors or modeled != 1 or models | effects != available:
         raise ValueError(f"Unexpected ItemDef result: {errors}, {modeled}, {models}, {effects}")
 
+    icons, popups = visual_references([
+        (Path("items/shop.kv"), '"AbilityTextureName" "custom/FOO"'),
+        (Path("abilities/unit.kv"), '"AbilityTextureName" "custom/FOO"\n"AbilityTextureName" "heal"'),
+        (Path("popupNumbers.lua"), 'PopupNumbers(target, "heal", color)\n'
+         'string.format("particles/msg_fx/msg_%s.vpcf", pfx)'),
+    ])
+    available = {"panorama/images/spellicons/heal_png.vtex_c"}
+    pngs = {"items/custom/foo.png"}
+    errors, legacy = check_visuals(icons, popups, available, pngs)
+    if legacy != 1 or errors != [
+        "Missing ability texture spellicons/custom/foo at abilities/unit.kv:1",
+        "Missing popup particle particles/msg_fx/msg_heal.vpcf_c at popupNumbers.lua:1",
+    ]:
+        raise ValueError(f"Unexpected icon or popup diagnostics: {errors}, {legacy}")
+    pngs.add("spellicons/custom/foo.png")
+    available.add("particles/msg_fx/msg_heal.vpcf_c")
+    if check_visuals(icons, popups, available, pngs) != ([], 2):
+        raise ValueError("Expected both legacy icons and a compiled popup")
+
 
 def verify(dota):
-    direct, attachments, groups = references()
+    files = list(sources())
+    direct, attachments, groups = references(files)
+    icons, popups = visual_references(files)
     available = {p.relative_to(ADDON).as_posix().lower() for p in ADDON.rglob("*_c") if p.is_file()}
     items = None
     for game in ("core", "dota"):
@@ -243,13 +307,18 @@ def verify(dota):
         raise ValueError(f"No {ITEMS} in the VPK directories")
 
     errors, modeled, models, effects = check_resources(direct, attachments, available, items)
+    legacy_root = ADDON / "resource/flash3/images"
+    pngs = {p.relative_to(legacy_root).as_posix().lower() for p in legacy_root.rglob("*.png") if p.is_file()}
+    visual_errors, legacy = check_visuals(icons, popups, available, pngs)
+    errors.extend(visual_errors)
     kinds = Counter(p.rsplit(".", 1)[1] for p in direct)
     print("Direct paths (overlapping):", ", ".join(f"{g} {len(groups[g])}" for g in (*MANIFESTS, "KV/Lua")))
     print(f"Unique direct paths: {len(direct)}", ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
     print(f"ItemDef references: {sum(map(len, attachments.values()))}, unique IDs {len(attachments)}, "
           f"modeled IDs {modeled}, unique models {len(models)}, unique particle_create paths {len(effects)}")
     print(f"Unique assets (direct and ItemDef): {len(direct.keys() | models | effects)}")
-    print("Scope excludes computed paths, sound event names and transitive dependencies of compiled files.")
+    print(f"Ability textures: {len(icons)} unique, {legacy} legacy PNGs. Popup particles: {len(popups)}")
+    print("Scope excludes other computed paths, sound event names and compiled transitive dependencies.")
     for error in errors:
         print(f"FAIL {error}", file=sys.stderr)
     return len(errors)

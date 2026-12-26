@@ -34,7 +34,9 @@
 
 引擎会单独读取两份补充配置。[中立物品](../game/dota_addons/wangzhetest/scripts/npc/npc_neutral_items_custom.txt)只保留空的 `neutral_items` 根节点，[语音规则](../game/dota_addons/wangzhetest/scripts/talker/response_rules_custom.txt)只含注释。缺文件会令 `DOTANeutralItems` 或 `CResponseSystem` 报错。不要复制原生表或新增掉落、语音规则来消除警告。原生表路径是 `scripts/npc/neutral_items.txt`，层级在 `neutral_tiers` 下。
 
-[资源检查器](../scripts/verify-dota-resources.py)从本地 VPK 目录和官方物品表核对直接路径、佩饰模型和显式粒子。动态路径、声音事件和编译资源的传递依赖需要另查。遇到缺失先比较同版本、未挂载任何 addon 的本地 `dota` 地图和自定义新局。7052 两边都请求了缺失的投影圆环材质、迷你首领反伤粒子、`blueglow1`、玩家 0 和两个播报员图标。前者能追到原生 `scan_inner_edge` 和 `scan_outer_edge`。保留原始路径和日志，新增请求逐条追溯，避免在 addon 放同名资源覆盖全局效果。
+[资源检查器](../scripts/verify-dota-resources.py)从本地 VPK 目录和官方物品表核对直接路径、佩饰模型、显式粒子和 [PopupNumbers](../game/dota_addons/wangzhetest/scripts/vscripts/popupNumbers.lua) 的跳字路径。`AbilityTextureName` 按技能和物品分开查找。除编译后的 Panorama 纹理，仍有图标依赖 `resource/flash3/images` 下的 PNG。检查器只确认文件存在。其他动态路径、声音事件和编译资源的传递依赖需要另查。
+
+遇到缺失先比较同版本、未挂载任何 addon 的本地 `dota` 地图和自定义新局。7052 两边都请求了缺失的投影圆环材质、迷你首领反伤粒子、`blueglow1`、玩家 0 和两个播报员图标。前者能追到原生 `scan_inner_edge` 和 `scan_outer_edge`。保留原始路径和日志，新增请求逐条追溯，避免在 addon 放同名资源覆盖全局效果。
 
 模型和粒子已加载也可能报内部参数警告。[D3 升级兵](../game/dota_addons/wangzhetest/scripts/npc/kv/units/race_d.kv)的饰品 6914 引用 `zeus_arcana_chariot_c` 子粒子，其中两盏灯的半衰距离为 60，零亮度距离为 0。[G2 分支](../game/dota_addons/wangzhetest/scripts/npc/kv/units/race_g.kv)的育母蜘蛛模型会提示 `face_shrink`。移除饰品、模型或预载会影响外观或首次加载。
 
