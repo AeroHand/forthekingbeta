@@ -662,34 +662,35 @@
 			"Target"		"TARGET"
 			"Duration"		"%duration"
 		}
-		"FireSound"
+		"RunScript"
 		{
-			"EffectName"	"Hero_ShadowShaman.Shackles.Cast"
-			"Target"		"CASTER"
-		}
-		"FireSound"
-		{
-			"EffectName"	"Hero_ShadowShaman.Shackles"
-			"Target"		"TARGET"
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_W5_10_channelstart"
+			"ModifierName"	"modifier_jn_W5_10_buff"
 		}
 	}
 	"OnChannelFinish"
 	{
-		"RemoveModifier"
-		{
-			"ModifierName"	"modifier_jn_W5_10_buff"
-			"Target"		"TARGET"
-		}
 		"RunScript"
 		{
 			"ScriptFile"	"scripts/vscripts/abilities.lua"
 			"Function"		"jn_W5_10_channelfinish"
 		}
+	}
+	"OnChannelInterrupted"
+	{
 		"RunScript"
 		{
 			"ScriptFile"	"scripts/vscripts/abilities.lua"
-			"Function"		"AttackOrder"
-			"TargetUnit"	"CASTER"
+			"Function"		"jn_W5_10_channelfinish"
+		}
+	}
+	"OnOwnerDied"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_W5_10_channelfinish"
 		}
 	}
 
@@ -803,34 +804,35 @@
 			"Target"		"TARGET"
 			"Duration"		"%duration"
 		}
-		"FireSound"
+		"RunScript"
 		{
-			"EffectName"	"Hero_ShadowShaman.Shackles.Cast"
-			"Target"		"CASTER"
-		}
-		"FireSound"
-		{
-			"EffectName"	"Hero_ShadowShaman.Shackles"
-			"Target"		"TARGET"
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_W5_10_channelstart"
+			"ModifierName"	"modifier_jn_W5_20_buff"
 		}
 	}
 	"OnChannelFinish"
 	{
-		"RemoveModifier"
-		{
-			"ModifierName"	"modifier_jn_W5_20_buff"
-			"Target"		"TARGET"
-		}
 		"RunScript"
 		{
 			"ScriptFile"	"scripts/vscripts/abilities.lua"
 			"Function"		"jn_W5_10_channelfinish"
 		}
+	}
+	"OnChannelInterrupted"
+	{
 		"RunScript"
 		{
 			"ScriptFile"	"scripts/vscripts/abilities.lua"
-			"Function"		"AttackOrder"
-			"TargetUnit"	"CASTER"
+			"Function"		"jn_W5_10_channelfinish"
+		}
+	}
+	"OnOwnerDied"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_W5_10_channelfinish"
 		}
 	}
 
@@ -944,34 +946,35 @@
 			"Target"		"TARGET"
 			"Duration"		"%duration"
 		}
-		"FireSound"
+		"RunScript"
 		{
-			"EffectName"	"Hero_ShadowShaman.Shackles.Cast"
-			"Target"		"CASTER"
-		}
-		"FireSound"
-		{
-			"EffectName"	"Hero_ShadowShaman.Shackles"
-			"Target"		"TARGET"
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_W5_10_channelstart"
+			"ModifierName"	"modifier_jn_W5_21_buff"
 		}
 	}
 	"OnChannelFinish"
 	{
-		"RemoveModifier"
-		{
-			"ModifierName"	"modifier_jn_W5_21_buff"
-			"Target"		"TARGET"
-		}
 		"RunScript"
 		{
 			"ScriptFile"	"scripts/vscripts/abilities.lua"
 			"Function"		"jn_W5_10_channelfinish"
 		}
+	}
+	"OnChannelInterrupted"
+	{
 		"RunScript"
 		{
 			"ScriptFile"	"scripts/vscripts/abilities.lua"
-			"Function"		"AttackOrder"
-			"TargetUnit"	"CASTER"
+			"Function"		"jn_W5_10_channelfinish"
+		}
+	}
+	"OnOwnerDied"
+	{
+		"RunScript"
+		{
+			"ScriptFile"	"scripts/vscripts/abilities.lua"
+			"Function"		"jn_W5_10_channelfinish"
 		}
 	}
 
@@ -1097,10 +1100,17 @@
 			"Function"		"jn_W6_10"
 			"Mode"			"2"
 		}
-		"FireSound"
+		"ActOnTargets"
 		{
-			"EffectName"	"Hero_PhantomAssassin.Dagger.Target"
 			"Target"		"TARGET"
+			"Action"
+			{
+				"FireSound"
+				{
+					"EffectName"	"Hero_PhantomAssassin.Dagger.Target"
+					"Target"		"TARGET"
+				}
+			}
 		}
 		"FireSound"
 		{

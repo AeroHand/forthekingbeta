@@ -303,12 +303,19 @@
 				}
 				"Action"
 				{
-					"RunScript"
+					"ActOnTargets"
 					{
-						"ScriptFile"	"scripts/vscripts/abilities.lua"
-						"Function"		"SpellDamage"
 						"Target"		"TARGET"
-						"Damage"		"%damage"
+						"Action"
+						{
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"SpellDamage"
+								"Target"		"TARGET"
+								"Damage"		"%damage"
+							}
+						}
 					}
 					"RunScript"
 					{
@@ -575,12 +582,19 @@
 				}
 				"Action"
 				{
-					"RunScript"
+					"ActOnTargets"
 					{
-						"ScriptFile"	"scripts/vscripts/abilities.lua"
-						"Function"		"SpellDamage"
 						"Target"		"TARGET"
-						"Damage"		"%damage"
+						"Action"
+						{
+							"RunScript"
+							{
+								"ScriptFile"	"scripts/vscripts/abilities.lua"
+								"Function"		"SpellDamage"
+								"Target"		"TARGET"
+								"Damage"		"%damage"
+							}
+						}
 					}
 					"RunScript"
 					{
@@ -798,10 +812,17 @@
 			}
 			"ModifierName"		"modifier_chongfeng"
 		}
-		"FireSound"
+		"ActOnTargets"
 		{
-			"EffectName"		"Hero_LegionCommander.PressTheAttack"
-			"Target"			"CASTER"
+			"Target"		"CASTER"
+			"Action"
+			{
+				"FireSound"
+				{
+					"EffectName"		"Hero_LegionCommander.PressTheAttack"
+					"Target"			"CASTER"
+				}
+			}
 		}
 		"FireSound"
 		{
@@ -893,10 +914,17 @@
 			}
 			"ModifierName"		"modifier_daiming"
 		}
-		"FireSound"
+		"ActOnTargets"
 		{
-			"EffectName"		"Hero_LegionCommander.Duel.Cast"
-			"Target"			"CASTER"
+			"Target"		"CASTER"
+			"Action"
+			{
+				"FireSound"
+				{
+					"EffectName"		"Hero_LegionCommander.Duel.Cast"
+					"Target"			"CASTER"
+				}
+			}
 		}
 		"FireSound"
 		{
@@ -1340,11 +1368,18 @@
 					"ModifierName"	"modifier_phased"
 					"Target"		"TARGET"
 				}
-				"AttachEffect"
+				"ActOnTargets"
 				{
-					"EffectName"		"particles/units/heroes/hero_invoker/invoker_alacrity_buff.vpcf"
-					"EffectAttachType"	"follow_overhead"
-					"Target"			"TARGET"
+					"Target"		"TARGET"
+					"Action"
+					{
+						"AttachEffect"
+						{
+							"EffectName"		"particles/units/heroes/hero_invoker/invoker_alacrity_buff.vpcf"
+							"EffectAttachType"	"follow_overhead"
+							"Target"			"TARGET"
+						}
+					}
 				}
 				"AttachEffect"
 				{
@@ -1438,17 +1473,31 @@
 					"ModifierName"	"modifier_phased"
 					"Target"		"TARGET"
 				}
-				"AttachEffect"
+				"ActOnTargets"
 				{
-					"EffectName"		"particles/wyvern_winters_curse_buff.vpcf"
-					"EffectAttachType"	"follow_overhead"
-					"Target"			"TARGET"
-				}
-				"AttachEffect"
-				{
-					"EffectName"		"particles/units/heroes/hero_ancient_apparition/ancient_apparition_ice_blast_debuff.vpcf"
-					"EffectAttachType"	"follow_overhead"
-					"Target"			"TARGET"
+					"Target"		"TARGET"
+					"Action"
+					{
+						"ActOnTargets"
+						{
+							"Target"		"TARGET"
+							"Action"
+							{
+								"AttachEffect"
+								{
+									"EffectName"		"particles/wyvern_winters_curse_buff.vpcf"
+									"EffectAttachType"	"follow_overhead"
+									"Target"			"TARGET"
+								}
+							}
+						}
+						"AttachEffect"
+						{
+							"EffectName"		"particles/units/heroes/hero_ancient_apparition/ancient_apparition_ice_blast_debuff.vpcf"
+							"EffectAttachType"	"follow_overhead"
+							"Target"			"TARGET"
+						}
+					}
 				}
 				"AttachEffect"
 				{

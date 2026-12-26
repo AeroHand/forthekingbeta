@@ -314,7 +314,16 @@ function verifyContracts(target, entries) {
       }
     }
     function visit(fields) {
+      // Source 2 dispatches each repeated action using the last sibling's data.
+      // Identical actions (e.g. X5's five stacks) and scalar control points are intentional.
+      const actions = new Map();
       for (const [key, value] of fields) {
+        if (Array.isArray(value)) {
+          if (actions.has(key) && JSON.stringify(actions.get(key)) !== JSON.stringify(value)) {
+            throw new Error(name + ": conflicting " + key + " actions need separate scopes");
+          }
+          actions.set(key, value);
+        }
         if (key === "RunScript") {
           const call = Object.fromEntries(value);
           checkScript(call.ScriptFile, call.Function, name);

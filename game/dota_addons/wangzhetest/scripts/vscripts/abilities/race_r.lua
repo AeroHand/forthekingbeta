@@ -262,7 +262,7 @@ function M.jn_R6_11b(keys)
 		local armed = pending and pending[target]
 		if armed then pending[target] = nil end
 		if not IsValidEntity(target) then return end
-		if armed and IsValidEntity(caster) then explodeMissile(caster, target, ab) end
+		if armed and IsValidEntity(caster) and caster:IsAlive() then explodeMissile(caster, target, ab) end
 		if not target:HasModifier(missileMark) then
 			target:RemoveModifierByName(missileMark .. "_hidden")
 		end

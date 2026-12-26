@@ -529,25 +529,53 @@
 			}
 			"OnDestroy"
 			{
-				"RemoveModifier"
+				"ActOnTargets"
 				{
-					"ModifierName"	"modifier_jn_Q2_20b_buff1"
-					"Target" 		"TARGET"
-				}
-				"RemoveModifier"
-				{
-					"ModifierName"	"modifier_jn_Q2_20b_buff2"
-					"Target" 		"TARGET"
-				}
-				"RemoveModifier"
-				{
-					"ModifierName"	"modifier_jn_Q2_20b_buff3"
-					"Target" 		"TARGET"
-				}
-				"RemoveModifier"
-				{
-					"ModifierName"	"modifier_jn_Q2_20b_buff4"
-					"Target" 		"TARGET"
+					"Target"		"TARGET"
+					"Action"
+					{
+						"ActOnTargets"
+						{
+							"Target"		"TARGET"
+							"Action"
+							{
+								"ActOnTargets"
+								{
+									"Target"		"TARGET"
+									"Action"
+									{
+										"ActOnTargets"
+										{
+											"Target"		"TARGET"
+											"Action"
+											{
+												"RemoveModifier"
+												{
+													"ModifierName"	"modifier_jn_Q2_20b_buff1"
+													"Target" 		"TARGET"
+												}
+											}
+										}
+										"RemoveModifier"
+										{
+											"ModifierName"	"modifier_jn_Q2_20b_buff2"
+											"Target" 		"TARGET"
+										}
+									}
+								}
+								"RemoveModifier"
+								{
+									"ModifierName"	"modifier_jn_Q2_20b_buff3"
+									"Target" 		"TARGET"
+								}
+							}
+						}
+						"RemoveModifier"
+						{
+							"ModifierName"	"modifier_jn_Q2_20b_buff4"
+							"Target" 		"TARGET"
+						}
+					}
 				}
 				"RemoveModifier"
 				{

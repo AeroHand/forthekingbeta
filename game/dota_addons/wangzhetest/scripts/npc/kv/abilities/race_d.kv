@@ -1542,11 +1542,18 @@
 					"EffectName"	"Hero_Tusk.WalrusPunch.Target"
 					"Target"		"TARGET"
 				}
-				"FireEffect"
+				"ActOnTargets"
 				{
-					"EffectName"		"particles/units/heroes/hero_tusk/tusk_walruspunch_start.vpcf"
-					"EffectAttachType"	"follow_origin"
-					"Target"			"TARGET"
+					"Target"		"TARGET"
+					"Action"
+					{
+						"FireEffect"
+						{
+							"EffectName"		"particles/units/heroes/hero_tusk/tusk_walruspunch_start.vpcf"
+							"EffectAttachType"	"follow_origin"
+							"Target"			"TARGET"
+						}
+					}
 				}
 				"FireEffect"
 				{

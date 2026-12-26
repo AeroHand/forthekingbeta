@@ -1308,12 +1308,19 @@
 					"EffectName"	"Hero_Lina.ProjectileImpact"
 					"Target"		"TARGET"
 				}
-				"RunScript"
+				"ActOnTargets"
 				{
-					"ScriptFile"	"scripts/vscripts/abilities.lua"
-					"Function"		"SpellDamage"
 					"Target"		"TARGET"
-					"Damage"		"%damage"
+					"Action"
+					{
+						"RunScript"
+						{
+							"ScriptFile"	"scripts/vscripts/abilities.lua"
+							"Function"		"SpellDamage"
+							"Target"		"TARGET"
+							"Damage"		"%damage"
+						}
+					}
 				}
 				"RunScript"
 				{

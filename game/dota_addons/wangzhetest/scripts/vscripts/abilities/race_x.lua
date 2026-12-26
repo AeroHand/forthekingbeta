@@ -11,46 +11,52 @@ function M.jn_X1_00a(keys)
 	end
 end
 
-function M.jn_X3_00c(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	if keys.Mode == 1 then
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) and not caster:IsIllusion() then
+local function phantasm(keys, upgraded)
+	local caster, ab = keys.caster or keys.target, keys.ability
+	if not IsValidEntity(caster) or not IsValidEntity(ab) or not caster:IsAlive() or caster:IsIllusion() then return end
+	local mode = tonumber(keys.Mode)
+	if mode == 1 then
+		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 			caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 		end
+		return
 	end
-	if keys.Mode == 2 then
-		local origin = caster:GetAbsOrigin()
-		local angle = caster:GetAngles()
-		local radius = 75
-		local vRandomSpawnPos = {
-			Vector(origin.x+math.cos(math.rad(angle.y+90))*radius,origin.y+math.sin(math.rad(angle.y+90))*radius,origin.z),
-			Vector(origin.x-math.cos(math.rad(angle.y+90))*radius,origin.y-math.sin(math.rad(angle.y+90))*radius,origin.z),
+	if mode == 3 then
+		-- 每次短暂无敌开始时重置，重复的 OnDestroy 只能生成一个幻象。
+		ab._x3Resolved = nil
+		return
+	end
+	if mode ~= 2 or ab._x3Resolved then return end
+	ab._x3Resolved = true
+	local origin, yaw = caster:GetAbsOrigin(), caster:GetAngles().y
+	local selfPosition, illusionPosition
+	if upgraded then
+		local angle = math.rad(yaw)
+		selfPosition = Vector(origin.x - math.cos(angle) * 100, origin.y - math.sin(angle) * 100, origin.z)
+		illusionPosition = Vector(origin.x, origin.y, origin.z)
+	else
+		local angle = math.rad(yaw + 90)
+		local dx, dy = math.cos(angle) * 75, math.sin(angle) * 75
+		local positions = {
+			Vector(origin.x + dx, origin.y + dy, origin.z),
+			Vector(origin.x - dx, origin.y - dy, origin.z),
 		}
-		FindClearSpaceForUnit(caster, table.remove(vRandomSpawnPos,RandomInt(1,#vRandomSpawnPos)), true)
-		CreateIllusionByUnit(caster,ab,table.remove(vRandomSpawnPos,RandomInt(1,#vRandomSpawnPos)),ab:GetSpecialValueFor("incoming_damage"),ab:GetSpecialValueFor("outgoing_damage"),ab:GetSpecialValueFor("duration"))
+		selfPosition = table.remove(positions, RandomInt(1, #positions))
+		illusionPosition = table.remove(positions, RandomInt(1, #positions))
 	end
+	FindClearSpaceForUnit(caster, selfPosition, true)
+	CreateIllusionByUnit(caster, ab, illusionPosition, ab:GetSpecialValueFor("incoming_damage"),
+		ab:GetSpecialValueFor("outgoing_damage"), ab:GetSpecialValueFor("duration"))
+	-- CreateIllusionByUnit 只处理幻象的攻击指令，本体在位移后恢复进攻。
+	AttackOrder({caster = caster})
+end
+
+function M.jn_X3_00c(keys)
+	phantasm(keys, false)
 end
 
 function M.jn_X3_10c(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	if keys.Mode == 1 then
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) and not caster:IsIllusion() then
-			caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
-		end
-	end
-	if keys.Mode == 2 then
-		local origin = caster:GetAbsOrigin()
-		local angle = caster:GetAngles()
-		local radius = 100
-		local vRandomSpawnPos = {
-			Vector(origin.x-math.cos(math.rad(angle.y))*radius,origin.y-math.sin(math.rad(angle.y))*radius,origin.z),
-			Vector(origin.x,origin.y,origin.z),
-		}
-		FindClearSpaceForUnit(caster, table.remove(vRandomSpawnPos,1), true)
-		CreateIllusionByUnit(caster,ab,table.remove(vRandomSpawnPos,1),ab:GetSpecialValueFor("incoming_damage"),ab:GetSpecialValueFor("outgoing_damage"),ab:GetSpecialValueFor("duration"))
-	end
+	phantasm(keys, true)
 end
 
 function M.jn_X4_00a(keys)

@@ -571,16 +571,23 @@
 			"IsStunDebuff"		"0"
 			"OnAttackLanded"
 			{
-				"ApplyModifier"
+				"ActOnTargets"
 				{
-					"ModifierName"	"modifier_jn_X2_00c_buff"
-					"Target"
+					"Target"		"TARGET"
+					"Action"
 					{
-						"Center"	"TARGET"
-						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
-						"Types"		"DOTA_UNIT_TARGET_HERO"
+						"ApplyModifier"
+						{
+							"ModifierName"	"modifier_jn_X2_00c_buff"
+							"Target"
+							{
+								"Center"	"TARGET"
+								"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+								"Types"		"DOTA_UNIT_TARGET_HERO"
+							}
+							"Duration"		"%duration2"
+						}
 					}
-					"Duration"		"%duration2"
 				}
 				"ApplyModifier"
 				{
@@ -778,16 +785,23 @@
 			"IsStunDebuff"		"0"
 			"OnAttackLanded"
 			{
-				"ApplyModifier"
+				"ActOnTargets"
 				{
-					"ModifierName"	"modifier_jn_X2_10c_buff"
-					"Target"
+					"Target"		"TARGET"
+					"Action"
 					{
-						"Center"	"TARGET"
-						"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
-						"Types"		"DOTA_UNIT_TARGET_HERO"
+						"ApplyModifier"
+						{
+							"ModifierName"	"modifier_jn_X2_10c_buff"
+							"Target"
+							{
+								"Center"	"TARGET"
+								"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+								"Types"		"DOTA_UNIT_TARGET_HERO"
+							}
+							"Duration"		"%duration2"
+						}
 					}
-					"Duration"		"%duration2"
 				}
 				"ApplyModifier"
 				{
@@ -1012,6 +1026,12 @@
 					"EffectName"	"Hero_ChaosKnight.Phantasm"
 					"Target"		"CASTER"
 				}
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X3_00c"
+					"Mode"			"3"
+				}
 			}
 			"OnDestroy"
 			{
@@ -1020,12 +1040,6 @@
 					"ScriptFile"	"scripts/vscripts/abilities.lua"
 					"Function"		"jn_X3_00c"
 					"Mode"			"2"
-				}
-				"RunScript"
-				{
-					"ScriptFile"	"scripts/vscripts/abilities.lua"
-					"Function"		"AttackOrder"
-					"TargetUnit"	"TARGET"
 				}
 			}
 			"States"
@@ -1220,6 +1234,12 @@
 					"EffectName"	"Hero_ChaosKnight.Phantasm"
 					"Target"		"CASTER"
 				}
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_X3_10c"
+					"Mode"			"3"
+				}
 			}
 			"OnDestroy"
 			{
@@ -1228,12 +1248,6 @@
 					"ScriptFile"	"scripts/vscripts/abilities.lua"
 					"Function"		"jn_X3_10c"
 					"Mode"			"2"
-				}
-				"RunScript"
-				{
-					"ScriptFile"	"scripts/vscripts/abilities.lua"
-					"Function"		"AttackOrder"
-					"TargetUnit"	"TARGET"
 				}
 			}
 			"States"

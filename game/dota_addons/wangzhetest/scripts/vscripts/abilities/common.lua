@@ -190,10 +190,11 @@ end
 
 --增加血上限
 function M.AddHealth(keys)
-	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
-	if u_unit then
-		u_unit:SetBaseMaxHealth(u_unit:GetBaseMaxHealth()+keys.ExtraHealth)
-	end
+	local unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
+	local extra = tonumber(keys.ExtraHealth)
+	if not IsValidEntity(unit) or not unit:IsAlive() or not extra or extra <= 0 then return end
+	-- OnSpawn 当帧引擎会把基础生命同步到上限和当前值。
+	unit:SetBaseMaxHealth(unit:GetBaseMaxHealth() + extra)
 end
 
 -- 只清理本次显式创建且未能登记的单位。KV 的 Spawn 回调接收引擎已有实体。
@@ -207,9 +208,14 @@ end
 
 --召唤单位动作
 function M.Spawn(keys)
-	local caster = keys.caster
-	local spawnunit = keys.target
-	UnitManager:SummonUnit(caster,spawnunit)
+	local unit = keys.target
+	if not IsValidEntity(unit) or not unit:IsAlive() or unit._spawnRegistered then return end
+	unit._spawnRegistered = true
+	if not UnitManager:SummonUnit(keys.caster, unit) then
+		if IsValidEntity(unit) then unit._spawnRegistered = nil end
+		return
+	end
+	if keys.ExtraHealth then M.AddHealth({caster = unit, ExtraHealth = keys.ExtraHealth}) end
 end
 
 --生命到达临界值事件

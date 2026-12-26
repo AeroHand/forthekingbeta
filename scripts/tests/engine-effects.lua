@@ -113,6 +113,7 @@ function rocket:GetSpecialValueFor(key)
 end
 local gyro = {GetTeamNumber=function() return 2 end, GetOrigin=function() return 0 end,
     GetUnitName=function() return "npc_unit_R6_11_BZ" end}
+function gyro:IsAlive() return not self.dead end
 function rocket:ApplyDataDrivenModifier(caster, target, name, opts)
     assert(caster == gyro and name == "modifier_jn_R6_11b_buff" and opts.duration == 5)
     target.mark = {AddParticle=function(_, particle) target.particle = particle end}
@@ -147,9 +148,33 @@ primary:RemoveModifierByNameAndCaster()
 assert(primary.hp == 500 and secondary.hp == 700 and not primary.slow and secondary.slow)
 missile({Mode=3, caster=gyro, ability=rocket})
 assert(secondary.hp == 700 and not secondary.slow and not rocket.missiles)
+-- ForceKill without an attacker can skip OnDeath, leaving an armed missile to expire.
+local cancelled = markTarget()
+gyro.dead = true
+cancelled:RemoveModifierByNameAndCaster()
+assert(cancelled.hp == 800 and not cancelled.slow and not next(rocket.missiles))
 secondary.slow = true
 missile({Mode=2, target=secondary})
 missile({Mode=2})
 assert(not secondary.slow)
 print("PASS missile expiry, duplicate callbacks, caster death and ability removal")
+local pulse = require("abilities/race_f").jn_F3_11_pulse
+local patient = { team = 3, hp = 100, name = "unit" }
+function patient:GetTeamNumber() return self.team end
+function patient:GetUnitName() return self.name end
+function patient:Heal(n, src) assert(src == gyro) self.hp = self.hp + n end
+function DamageManager:SpellDamage(src, target, n) assert(src == gyro) target.hp = target.hp - n end
+local tick = { caster = gyro, target = patient, Damage = 13, HealAmount = 10 }
+pulse(tick)
+assert(patient.hp == 87)
+patient.team = 2
+pulse(tick)
+assert(patient.hp == 97)
+patient.name = "npc_unit_F3_11a_BB"
+pulse(tick)
+patient.gone = true
+pulse(tick)
+pulse({})
+assert(patient.hp == 97)
+print("PASS F3 ward damage, ally healing and ward exclusion")
 print("PASS six refreshable passives, three resistance lifecycles, independent frost effects and removed casters")

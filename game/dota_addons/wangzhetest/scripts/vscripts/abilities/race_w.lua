@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local scheduleGameTime = require("abilities/common").scheduleGameTime
 local resistance = require("abilities/resistance")
 local M = {}
 
@@ -84,27 +85,90 @@ function M.jn_W4_10(keys)
 	end
 end
 
+local function finishShackles(cast)
+	if not cast or cast.done then return end
+	cast.done = true
+	local caster, ab, target = cast.caster, cast.ability, cast.target
+	if IsValidEntity(ab) and ab._w5Cast == cast then ab._w5Cast = nil end
+	if IsValidEntity(caster) and caster._w5Cast == cast then caster._w5Cast = nil end
+	if IsValidEntity(target) and target._w5Target == cast then
+		target._w5Target = nil
+		if cast.started then
+			if IsValidEntity(caster) then target:RemoveModifierByNameAndCaster(cast.modifier, caster) end
+			target:StopSound("Hero_ShadowShaman.Shackles")
+		end
+		RemoveLabel(target, "jn_W5_10")
+	end
+	if cast.started and IsValidEntity(caster) and caster:IsAlive() then
+		AttackOrder({caster = caster})
+	end
+end
+
+local function reserveShackles(caster, ab, target, modifier)
+	local cast = {caster = caster, ability = ab, target = target, modifier = modifier}
+	caster._w5Cast, ab._w5Cast, target._w5Target = cast, cast, cast
+	-- 只在抬手后及引导到期时兜底。即使技能或施法者提前移除，目标也能解锁。
+	scheduleGameTime(GameRules:GetGameModeEntity(), "W5_cast", ab:GetCastPoint() + 0.2, function()
+		if cast.done then return end
+		if IsValidEntity(caster) and caster:IsAlive() and IsValidEntity(ab) and IsValidEntity(target) then
+			if cast.started then
+				local remaining = cast.expires - GameRules:GetGameTime()
+				if remaining > 0 then return remaining end
+			elseif ab:IsInAbilityPhase() and not cast.extended then
+				cast.extended = true
+				return ab:GetCastPoint() + 0.2
+			end
+		end
+		finishShackles(cast)
+	end)
+	return cast
+end
+
 function M.jn_W5_10(keys)
 	local caster, ab = targeting.intervalSource(keys)
-	if not ab then return end
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO+DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
-		for i = 1, #targets do
-			local unit = targets[i]
-			if not HasLabel(unit, "jn_W5_10") and not unit:HasModifier(keys.ModifierName) and not HasLabel(unit, "SummonUnit") then
-				AddLabel(unit, "jn_W5_10")
-				caster:CastAbilityOnTarget(unit, ab, caster:GetPlayerOwnerID())
-				return
-			end
+	if not ab or not caster:IsAlive() or caster._w5Cast then return end
+	if not ab:IsCooldownReady() or caster:GetMana() < ab:GetManaCost(-1) then return end
+	local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(),
+		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO,
+		DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO + DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
+	for i = 1, #targets do
+		local unit = targets[i]
+		if IsValidEntity(unit) and unit:IsAlive() and not unit._w5Target and not HasLabel(unit, "jn_W5_10")
+			and not unit:HasModifier(keys.ModifierName) and not HasLabel(unit, "SummonUnit")
+			and AddLabel(unit, "jn_W5_10") then
+			reserveShackles(caster, ab, unit, keys.ModifierName)
+			caster:CastAbilityOnTarget(unit, ab, caster:GetPlayerOwnerID())
+			return
 		end
 	end
 end
 
+function M.jn_W5_10_channelstart(keys)
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab or not caster:IsAlive() then return end
+	local cast = ab._w5Cast
+	if not cast then
+		-- 直接下达施法命令时不会经过被动的目标预留。
+		local target = keys.target or ab:GetCursorTarget()
+		if not IsValidEntity(target) or target._w5Target or caster._w5Cast then return end
+		AddLabel(target, "jn_W5_10")
+		cast = reserveShackles(caster, ab, target, keys.ModifierName)
+	end
+	if cast.started or not IsValidEntity(cast.target) then return end
+	cast.started = true
+	cast.expires = GameRules:GetGameTime() + ab:GetChannelTime() + 1/30
+	caster:EmitSound("Hero_ShadowShaman.Shackles.Cast")
+	cast.target:EmitSound("Hero_ShadowShaman.Shackles")
+end
+
 function M.jn_W5_10_channelfinish(keys)
-	local target = keys.target
-	if not IsValidEntity(target) then return end
-	target:StopSound("Hero_ShadowShaman.Shackles")
-	RemoveLabel(target,"jn_W5_10")
+	-- 引导结束时 keys.target 可能缺失，不能凭目标上的同名减益删除别人的控制。
+	local ab, caster = keys.ability, keys.caster
+	if IsValidEntity(ab) then
+		finishShackles(ab._w5Cast)
+	elseif IsValidEntity(caster) then
+		finishShackles(caster._w5Cast)
+	end
 end
 
 function M.jn_W6_10(keys)

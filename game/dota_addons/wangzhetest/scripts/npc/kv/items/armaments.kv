@@ -34,16 +34,23 @@
 		}
 		"OnSpellStart"
 		{
-			"ApplyModifier"
+			"ActOnTargets"
 			{
-				"ModifierName"	"modifier_armament_1_buff1"
-				"Target"
+				"Target"		"TARGET"
+				"Action"
 				{
-					"Center"	"TARGET"
-					"Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
-					"Types"		"DOTA_UNIT_TARGET_BASIC"
+					"ApplyModifier"
+					{
+						"ModifierName"	"modifier_armament_1_buff1"
+						"Target"
+						{
+							"Center"	"TARGET"
+							"Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
+							"Types"		"DOTA_UNIT_TARGET_BASIC"
+						}
+						"Duration"		"%duration"
+					}
 				}
-				"Duration"		"%duration"
 			}
 			"ApplyModifier"
 			{
@@ -1985,18 +1992,24 @@
 								"ModifierName"	"modifier_armament_11_buff"
 								"Target"		"TARGET"
 							}
-							"ApplyModifier"
+							"ActOnTargets"
 							{
-								"ModifierName"	"modifier_armament_11_buff"
-								"Target"
+								"Target"		"TARGET"
+								"Action"
 								{
-									"Center"	"TARGET"
-									"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
-									"Types"		"DOTA_UNIT_TARGET_HERO"
+									"ApplyModifier"
+									{
+										"ModifierName"	"modifier_armament_11_buff"
+										"Target"
+										{
+											"Center"	"TARGET"
+											"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+											"Types"		"DOTA_UNIT_TARGET_HERO"
+										}
+										"Duration"		"%bossduration"
+									}
 								}
-								"Duration"		"%bossduration"
 							}
-							
 							"ApplyModifier"
 							{
 								"ModifierName"	"modifier_armament_11_buff"
@@ -2103,18 +2116,24 @@
 								"ModifierName"	"modifier_armament_12_buff"
 								"Target"		"TARGET"
 							}
-							"ApplyModifier"
+							"ActOnTargets"
 							{
-								"ModifierName"	"modifier_armament_12_buff"
-								"Target"
+								"Target"		"TARGET"
+								"Action"
 								{
-									"Center"	"TARGET"
-									"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
-									"Types"		"DOTA_UNIT_TARGET_HERO"
+									"ApplyModifier"
+									{
+										"ModifierName"	"modifier_armament_12_buff"
+										"Target"
+										{
+											"Center"	"TARGET"
+											"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+											"Types"		"DOTA_UNIT_TARGET_HERO"
+										}
+										"Duration"		"%bossduration"
+									}
 								}
-								"Duration"		"%bossduration"
 							}
-							
 							"ApplyModifier"
 							{
 								"ModifierName"	"modifier_armament_12_buff"
@@ -2212,10 +2231,17 @@
 						"ModifierName"	"modifier_phased"
 						"Target"		"TARGET"
 					}
-					"FireSound"
+					"ActOnTargets"
 					{
-						"EffectName"	"Hero_Razor.Storm.Cast"
 						"Target"		"TARGET"
+						"Action"
+						{
+							"FireSound"
+							{
+								"EffectName"	"Hero_Razor.Storm.Cast"
+								"Target"		"TARGET"
+							}
+						}
 					}
 					"FireSound"
 					{
@@ -2311,10 +2337,17 @@
 						"ModifierName"	"modifier_phased"
 						"Target"		"TARGET"
 					}
-					"FireSound"
+					"ActOnTargets"
 					{
-						"EffectName"	"Hero_Razor.Storm.Cast"
 						"Target"		"TARGET"
+						"Action"
+						{
+							"FireSound"
+							{
+								"EffectName"	"Hero_Razor.Storm.Cast"
+								"Target"		"TARGET"
+							}
+						}
 					}
 					"FireSound"
 					{
@@ -2410,10 +2443,17 @@
 						"ModifierName"	"modifier_phased"
 						"Target"		"TARGET"
 					}
-					"FireSound"
+					"ActOnTargets"
 					{
-						"EffectName"	"Hero_Razor.Storm.Cast"
 						"Target"		"TARGET"
+						"Action"
+						{
+							"FireSound"
+							{
+								"EffectName"	"Hero_Razor.Storm.Cast"
+								"Target"		"TARGET"
+							}
+						}
 					}
 					"FireSound"
 					{
@@ -3730,10 +3770,17 @@
 						"ModifierName"	"modifier_phased"
 						"Target"		"TARGET"
 					}
-					"FireSound"
+					"ActOnTargets"
 					{
-						"EffectName"	"Hero_Phoenix.SunRay.Beam"
 						"Target"		"TARGET"
+						"Action"
+						{
+							"FireSound"
+							{
+								"EffectName"	"Hero_Phoenix.SunRay.Beam"
+								"Target"		"TARGET"
+							}
+						}
 					}
 					"FireSound"
 					{

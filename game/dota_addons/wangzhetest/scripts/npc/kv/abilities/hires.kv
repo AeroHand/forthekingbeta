@@ -658,16 +658,23 @@
 							"Target"		"TARGET"
 							"Damage"		"%damage"
 						}
-						"ApplyModifier"
+						"ActOnTargets"
 						{
-							"ModifierName"	"modifier_jn_hire_11b_buff"
-							"Target"
+							"Target"		"TARGET"
+							"Action"
 							{
-								"Center"	"TARGET"
-								"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
-								"Types"		"DOTA_UNIT_TARGET_HERO"
+								"ApplyModifier"
+								{
+									"ModifierName"	"modifier_jn_hire_11b_buff"
+									"Target"
+									{
+										"Center"	"TARGET"
+										"Teams"		"DOTA_UNIT_TARGET_TEAM_ENEMY"
+										"Types"		"DOTA_UNIT_TARGET_HERO"
+									}
+									"Duration"		"%stuntime2"
+								}
 							}
-							"Duration"		"%stuntime2"
 						}
 						"ApplyModifier"
 						{

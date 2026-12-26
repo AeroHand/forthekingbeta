@@ -133,10 +133,13 @@ function M.jn_F3_11(keys)
 	end
 end
 
-function M.jn_F3_11_heal(keys)
-	local caster = keys.caster
-	local target = keys.target
-	if target:GetUnitName() ~= "npc_unit_F3_11a_BB" then
+-- 同一事件的两个 ActOnTargets 会共用最后一份参数。由 KV 选择范围，每个目标只结算一次。
+function M.jn_F3_11_pulse(keys)
+	local caster, target = keys.caster, keys.target
+	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
+	if target:GetTeamNumber() ~= caster:GetTeamNumber() then
+		DamageManager:SpellDamage(caster, target, keys.Damage)
+	elseif target:GetUnitName() ~= "npc_unit_F3_11a_BB" then
 		target:Heal(keys.HealAmount, caster)
 	end
 end

@@ -133,14 +133,15 @@ function M.jn_E2_11(keys)
 		DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,
 		FIND_ANY_ORDER,
 		true)
-	local stitch_count=0;
-	for i,targetunit in pairs(target) do
+	local stitch_count = 0
+	for _, targetunit in pairs(target) do
+		if stitch_count >= 2 or not IsValidEntity(caster) or not caster:IsAlive() or not IsValidEntity(ab) then break end
 		if IsValidEntity(targetunit) and targetunit:IsAlive() and targetunit ~= caster
-			and targetunit:HasGroundMovementCapability() and stitch_count < 2 then
+			and targetunit:HasGroundMovementCapability() then
 			stitch_count=stitch_count+1
 			for i=0,targetunit:GetAbilityCount()-1 do
 				local target_ab=targetunit:GetAbilityByIndex(i)
-				if (target_ab) then
+				if IsValidEntity(target_ab) then
 					local abname=target_ab:GetAbilityName()
 					if string.find(abname, "jn") and not caster:HasAbility(abname) then
 						AbilityManager:AddAndSet( caster, abname)
@@ -149,7 +150,13 @@ function M.jn_E2_11(keys)
 			end
 			caster:SetBaseDamageMax(caster:GetBaseDamageMax()+targetunit:GetBaseDamageMax()*0.8)
 			caster:SetBaseDamageMin(caster:GetBaseDamageMin()+targetunit:GetBaseDamageMin()*0.8)
-			caster:SetBaseMaxHealth(caster:GetBaseMaxHealth()+targetunit:GetBaseMaxHealth()*0.8)
+			-- 缝合比出生晚 0.1 秒。先取三项旧值，再按每个目标实际取整后的增量写回。
+			-- 即使引擎在 SetBaseMaxHealth 时同步了生命，也不会把同一份增量加两次。
+			local base, maximum, health = caster:GetBaseMaxHealth(), caster:GetMaxHealth(), caster:GetHealth()
+			caster:SetBaseMaxHealth(base + targetunit:GetBaseMaxHealth() * 0.8)
+			local gain = caster:GetBaseMaxHealth() - base
+			caster:SetMaxHealth(maximum + gain)
+			caster:SetHealth(health + gain)
 			targetunit:Kill(ab,caster)
 		end
 	end
