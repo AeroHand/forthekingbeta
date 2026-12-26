@@ -10,6 +10,7 @@ import struct
 import sys
 from collections import ChainMap, Counter, defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / "game/dota_addons/wangzhetest"
@@ -17,6 +18,14 @@ EVENTS = ROOT / "content/dota_addons/wangzhetest/soundevents"
 ITEMS = "scripts/items/items_game.txt"
 MANIFESTS = ("precache.lua", "precache_auto_generate.lua")
 ENTRY = struct.Struct("<IHHIIH")
+
+
+class ResourceLocation(NamedTuple):
+    """Prefix in the VPK directory, then length bytes at offset in the volume or loose file."""
+    path: Path
+    prefix: bytes
+    offset: int
+    length: int
 
 
 def index_vpk(path, available, locations=None):
@@ -71,7 +80,7 @@ def index_vpk(path, available, locations=None):
                         if len(items) != preload + length:
                             raise ValueError(f"Truncated {ITEMS} in {data}")
                     else:
-                        locations[name] = (data, head, offset, length)
+                        locations[name] = ResourceLocation(data, head, offset, length)
                 pos += preload
     if pos != size:
         raise ValueError(f"Truncated or malformed directory in {path}")
@@ -316,16 +325,20 @@ def check_dependencies(base, local, roots, addon=ADDON):
     from workshop.resource_links import reader, trace
 
     read = reader(compiled)
-    catalog = ChainMap({name: (file, b"", 0, file.stat().st_size) for name, file in local.items()}, base)
+    locations = {name: ResourceLocation(file, b"", 0, file.stat().st_size) for name, file in local.items()}
+    catalog = ChainMap(locations, base)
     loose = {compiled(p.relative_to(addon).as_posix()) for p in (addon / "scripts/vscripts").rglob("*.lua")
              if p.is_file()}
-    reached, errors = set(), []
+    other, errors = set(local), []
 
     def check(label, starts, files):
-        names, missing = trace(starts, files, loose, read)
-        print(f"RERL {label}: {len(starts)} roots, {len(names)} reachable, {len(missing)} missing")
-        reached.update(names)
-        errors.extend(f"{label}: {chain}" for chain in missing)
+        names, problems = trace(starts, files, loose, read)
+        print(f"RERL {label}: {len(starts)} roots, {len(names)} reachable, {len(problems)} unresolved")
+        # The map may shadow a local file with an unrelated resource of the same name.
+        for key in names & other:
+            if files[key] == locations[key]:
+                other.remove(key)
+        errors.extend(f"{label}: {chain}" for chain in problems)
 
     check("addon", roots, catalog)
     check("panorama", {name for name in local if name.startswith("panorama/")}, catalog)
@@ -342,9 +355,8 @@ def check_dependencies(base, local, roots, addon=ADDON):
 
     # A dormant particle can still reference an old model. Report it separately until
     # a gameplay resource, a Panorama file or a map actually depends on it.
-    other = local.keys() - reached
-    _, missing = trace(other, catalog, loose, read)
-    for chain in missing:
+    _, notes = trace(other, catalog, loose, read)
+    for chain in notes:
         print(f"NOTE outside checked roots: {chain}")
     return errors
 

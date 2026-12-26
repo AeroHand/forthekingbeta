@@ -23,15 +23,15 @@ def _references(block):
 
 
 def _names(location):
-    path, prefix, base, length = location
+    prefix = location.prefix
     # A VPK can keep the beginning of a file in its directory, even partway through a field.
-    with (path.open("rb") if length else nullcontext()) as stream:
+    with (location.path.open("rb") if location.length else nullcontext()) as stream:
         def read(offset, size):
-            if offset < 0 or offset + size > len(prefix) + length:
+            if offset < 0 or offset + size > len(prefix) + location.length:
                 raise ValueError("block outside resource")
             data = prefix[offset:offset + size]
             if len(data) < size:
-                stream.seek(base + max(0, offset - len(prefix)))
+                stream.seek(location.offset + max(0, offset - len(prefix)))
                 data += stream.read(size - len(data))
             if len(data) != size:
                 raise ValueError("truncated resource")
@@ -39,7 +39,7 @@ def _names(location):
 
         size, version, _, delta, count = struct.unpack("<IHHII", read(0, 16))
         start = 8 + delta
-        if version != 12 or start < 16 or start + count * 12 > size or size > len(prefix) + length:
+        if version != 12 or start < 16 or start + count * 12 > size or size > len(prefix) + location.length:
             raise ValueError(f"invalid or unsupported Source 2 header (version {version})")
         for i, (tag, relative, amount) in enumerate(struct.iter_unpack("<4sII", read(start, count * 12))):
             if tag != b"RERL" or not amount:
@@ -60,25 +60,30 @@ def reader(compiled):
 
 
 def trace(roots, catalog, loose_lua, read):
-    """Visit each resource once and show a shortest path to each missing dependency."""
+    """Visit each resource once and show a shortest path to each missing or unreadable dependency."""
     queue = deque(sorted(roots))
     parents = dict.fromkeys(queue)
-    missing = []
+    problems = []
+
+    def chain(name):
+        path = [name]
+        while parents[path[-1]] is not None:
+            path.append(parents[path[-1]])
+        return " -> ".join(reversed(path))
+
     while queue:
         name = queue.popleft()
         if name not in catalog:
             if name not in loose_lua:
-                chain = [name]
-                while parents[chain[-1]] is not None:
-                    chain.append(parents[chain[-1]])
-                missing.append(" -> ".join(reversed(chain)))
+                problems.append(chain(name))
             continue
         try:
             children = read(catalog[name])
         except (OSError, ValueError, struct.error) as exc:
-            raise ValueError(f"{name}: {exc}") from exc
+            problems.append(f"{chain(name)}: {exc}")
+            continue
         for child in children:
             if child not in parents:
                 parents[child] = name
                 queue.append(child)
-    return set(parents), missing
+    return set(parents), problems

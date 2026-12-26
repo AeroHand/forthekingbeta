@@ -47,9 +47,12 @@ CHILD = "models/missing.vmdl_c"
 LUA = "scripts/vscripts/test.lua_c"
 
 
+def preloaded(data):
+    return resources["ResourceLocation"](path=Path("prefix-only.vpk"), prefix=data, offset=0, length=0)
+
+
 def memory(*names):
-    data = resource(*names)
-    return None, data, 0, 0
+    return preloaded(resource(*names))
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -69,14 +72,11 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert links.trace({A}, catalog, set(), read)[1] == [f"{A} -> {B} -> {LUA}"]
 
 # Reject out-of-range references, even when an earlier resource was cached.
-for bad in (b"", resource("x")[:-1], resource("x")[:20] + b"\xff" * 4 + resource("x")[24:],
+for bad in (b"", resource("x")[:-1], resource("x")[:4] + b"\x0d" + resource("x")[5:],
+            resource("x")[:20] + b"\xff" * 4 + resource("x")[24:],
             resource("x")[:-1] + b"x", resource("x")[:44] + b"\x7f" * 8 + resource("x")[52:]):
-    try:
-        links.trace({A}, {A: (None, bad, 0, 0)}, set(), read)
-    except ValueError as exc:
-        assert A in str(exc)
-    else:
-        raise AssertionError("Expected a malformed resource diagnostic")
+    _, errors = links.trace({B}, {B: memory(A, CHILD), A: preloaded(bad)}, set(), read)
+    assert len(errors) == 2 and errors[0].startswith(f"{B} -> {A}: ") and errors[1] == f"{B} -> {CHILD}"
 with tempfile.TemporaryDirectory() as tmp:
     addon = Path(tmp)
     maps = addon / "maps"
@@ -98,4 +98,17 @@ with tempfile.TemporaryDirectory() as tmp:
         assert check(catalog, {spare: file}, {spare}, addon) == [f"addon: {spare} -> {CHILD}"]
         catalog[B] = memory(CHILD)
         assert check(catalog, {spare: file}, {A}, addon) == [f"testmode: {A} -> {B} -> {CHILD}"]
+        # A local file shadowed by the 1v1 pack has its own dependencies.
+        shadow = "particles/z.vpcf_c"
+        extra = StringIO()
+        with redirect_stdout(extra):
+            assert check(catalog, {shadow: file}, {A}, addon) == [f"testmode: {A} -> {B} -> {CHILD}"]
+        assert f"NOTE outside checked roots: {shadow} -> {CHILD}" in extra.getvalue()
+        # An unused, malformed file must not swallow other diagnostics.
+        file.write_bytes(b"truncated")
+        extra = StringIO()
+        with redirect_stdout(extra):
+            assert check(catalog, {spare: file}, {A}, addon) == [f"testmode: {A} -> {B} -> {CHILD}"]
+        assert f"NOTE outside checked roots: {spare}" in extra.getvalue()
+        assert any(spare in problem for problem in check(catalog, {spare: file}, {spare}, addon))
 print("PASS Source 2 links: VPK v1/v2, split and inline data, cycles, offsets, Lua, map packs and unused assets")
