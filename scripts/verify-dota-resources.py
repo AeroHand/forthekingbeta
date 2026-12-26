@@ -122,10 +122,13 @@ RESOURCE = re.compile(
 )
 
 
+def strip_comments(text, pattern):
+    return pattern.sub(lambda m: "\n" * m[0].count("\n") if m["comment"] else m[0], text)
+
+
 def uncomment(path, pattern):
     # A legacy Lua library has non-UTF-8 comments.
-    text = path.read_text("utf-8-sig", errors="replace")
-    return pattern.sub(lambda m: "\n" * m[0].count("\n") if m["comment"] else m[0], text)
+    return strip_comments(path.read_text("utf-8-sig", errors="replace"), pattern)
 
 
 def sources():
