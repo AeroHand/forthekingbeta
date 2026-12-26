@@ -1,14 +1,6 @@
 local Deployment = {}
-
-local function attackMove(index, point)
-	return {
-		UnitIndex = index,
-		OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-		AbilityIndex = 0,
-		Position = point,
-		Queue = 0,
-	}
-end
+local attackMove = require("systems/attack_move")
+local excluded = require("config/round").excludedBuildings
 
 local function deployHires(position, portal)
 	local distance = position <= 4 and 8500 or -8500
@@ -16,9 +8,7 @@ local function deployHires(position, portal)
 		FindClearSpaceForUnit(unit, portal, true)
 		unit:RemoveAbility("kexuanmajia")
 		unit:RemoveModifierByName("modifier_kexuanmajia")
-		local point = Vector(distance, 0, 0) + portal
-		point.x = math.max(math.min(point.x, 5120), -5120)
-		ExecuteOrderFromTable(attackMove(unit:entindex(), point))
+		ExecuteOrderFromTable(attackMove.alongLane(unit, portal, distance, 5120))
 	end
 	PlayerS[position].NewHire = {}
 end
@@ -34,12 +24,6 @@ local function scheduleHires(position, portal)
 		return 0
 	end, 0)
 end
-
-local excluded = {
-	npc_unit_Q3_2z = true,
-	npc_unit_R8_00_RT = true,
-	npc_unit_R8_10_RT = true,
-}
 
 function Deployment.forPlayer(position, pid, portal)
 	scheduleHires(position, portal)
@@ -66,7 +50,7 @@ local function spawnGuards(wave, name, team, spawnX, targetX)
 		guard:SetBaseDamageMin(damage)
 		guard:SetBaseDamageMax(damage)
 		guard:SetBaseMaxHealth(health)
-		local order = attackMove(guard:entindex(), Vector(targetX, 22.8232, 265))
+		local order = attackMove.order(guard:entindex(), Vector(targetX, 22.8232, 265))
 		guard:SetContextThink(DoUniqueString("order_later"), function()
 			ExecuteOrderFromTable(order)
 		end, 0)

@@ -1,15 +1,9 @@
 local applyArmaments = require("systems/spawn_armaments")
+local attackMove = require("systems/attack_move")
 
 local function queueAttack(unit, origin, position, team, distance, limit)
-	local point = Vector(team == DOTA_TEAM_GOODGUYS and distance or -distance, 0, 0) + origin
-	point.x = math.max(-limit, math.min(point.x, limit))
-	local order = {
-		UnitIndex = unit:entindex(),
-		OrderType = DOTA_UNIT_ORDER_ATTACK_MOVE,
-		AbilityIndex = 0,
-		Position = point,
-		Queue = 0
-	}
+	local offset = team == DOTA_TEAM_GOODGUYS and distance or -distance
+	local order = attackMove.alongLane(unit, origin, offset, limit)
 	unit:SetContextThink(DoUniqueString("order_later"), function()
 		ExecuteOrderFromTable(order)
 		local units = PlayerS[position].Unit
@@ -20,6 +14,7 @@ end
 function UnitManager:CreateUnitByName(sUnitName, vLocation, bFindClearSpace, iPlayerID, iTeamNumber)
 	local hero = PlayerS[PlayerCalc:GetPlayerPositionByID(iPlayerID)].Hero
 	local unit = CreateUnitByName(sUnitName, vLocation, bFindClearSpace, hero, hero, iTeamNumber)
+	if not unit then return nil end
 	unit:SetOwner(hero)
 	return unit
 end

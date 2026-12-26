@@ -33,6 +33,9 @@ local function reserveFood(keys)
 	local ps = PlayerS[PlayerCalc:GetPlayerPositionByID(pid)]
 	local ability = keys.ability
 	local food = ability:GetManaCost(ability:GetLevel() - 1)
+	-- 仅已开始的建造可在创建失败时走中断退款。下一次施法重置防重标记。
+	keys.caster._reservedBuild = ability
+	keys.caster._buildRolledBack = nil
 	ps.CurFood = ps.CurFood + food
 	return pid, ps, ps.CurFood > ps.FullFood
 end
@@ -59,9 +62,10 @@ end
 function Construction.CancelBuild(keys)
 	local oldBuild = keys.caster
 	-- 出售与替换会主动 Stop，不能把它们当作玩家中断再次退款。
-	if not IsValidEntity(oldBuild) or oldBuild._swapping or oldBuild._selling then
+	if not IsValidEntity(oldBuild) or oldBuild._swapping or oldBuild._selling or oldBuild._buildRolledBack then
 		return
 	end
+	oldBuild._reservedBuild = nil
 	local pid = oldBuild:GetPlayerOwnerID()
 	local position = PlayerCalc:GetPlayerPositionByID(pid)
 	local ability = keys.ability

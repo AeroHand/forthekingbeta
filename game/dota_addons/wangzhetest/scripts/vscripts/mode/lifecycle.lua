@@ -1,51 +1,44 @@
 local Lifecycle = {}
 
-local function EnsureCommanderHeroAsync(pid, playerPos)
-    if not playerPos or not PlayerS[playerPos] then
-        return
-    end
+-- 只有确实缺英雄时才返回可补选的玩家。第二个返回值是引擎已分配、可直接授权的英雄。
+local function resolveCommander(pid, state)
     local player = PlayerResource:GetPlayer(pid)
-    local assigned = PlayerResource:GetSelectedHeroEntity(pid) or (player and player:GetAssignedHero())
-    if IsValidEntity(assigned) then
-        PlayerS[playerPos].Hero = assigned
-        assigned:SetControllableByPlayer(pid, true)
-        return
-    end
-    if PlayerResource:HasSelectedHero(pid) or PlayerS[playerPos]._creatingHero then
-        return
-    end
+    local selected = PlayerResource:GetSelectedHeroEntity(pid)
+    if IsValidEntity(selected) then return nil, selected end
+    if not IsValidEntity(player) then return end
+    local assigned = player:GetAssignedHero()
+    if IsValidEntity(assigned) then return nil, assigned end
+    -- npc_spawned 可能先于引擎查询结果登记英雄，无需重复授权。
+    if not IsValidEntity(state.Hero) then return player end
+end
+
+local function bindCommander(state, hero)
+    state.Hero = hero
+    hero:SetControllableByPlayer(state.playerid, true)
+end
+
+local function EnsureCommanderHeroAsync(pid, playerPos)
+    local state = PlayerS[playerPos]
+    if not state or state.playerid ~= pid then return end
+    local player, existing = resolveCommander(pid, state)
+    if existing then bindCommander(state, existing) end
+    if not player or PlayerResource:HasSelectedHero(pid) or state._creatingHero then return end
     if GameRules:State_Get() < DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
-        if player then
-            player:MakeRandomHeroSelection()
-        end
+        player:MakeRandomHeroSelection()
         return
     end
-    PlayerS[playerPos]._creatingHero = true
+    state._creatingHero = true
     local heroName = GetRandomCommanderName()
     PrecacheUnitByNameAsync(
         heroName,
         function()
-            if PlayerS[playerPos] then
-                PlayerS[playerPos]._creatingHero = false
+            if PlayerS[playerPos] ~= state or state.playerid ~= pid then return end
+            state._creatingHero = false
+            local current, hero = resolveCommander(pid, state)
+            if current and not PlayerResource:HasSelectedHero(pid) then
+                hero = CreateHeroForPlayer(heroName, current)
             end
-            local p = PlayerResource:GetPlayer(pid)
-            local existing = PlayerResource:GetSelectedHeroEntity(pid) or (p and p:GetAssignedHero())
-            if IsValidEntity(existing) then
-                if PlayerS[playerPos] then
-                    PlayerS[playerPos].Hero = existing
-                    existing:SetControllableByPlayer(pid, true)
-                end
-                return
-            end
-            if PlayerResource:HasSelectedHero(pid) then
-                return
-            end
-            if p and PlayerS[playerPos] and not IsValidEntity(PlayerS[playerPos].Hero) then
-                PlayerS[playerPos].Hero = CreateHeroForPlayer(heroName, p)
-                if IsValidEntity(PlayerS[playerPos].Hero) then
-                    PlayerS[playerPos].Hero:SetControllableByPlayer(pid, true)
-                end
-            end
+            if IsValidEntity(hero) then bindCommander(state, hero) end
         end,
         pid
     )
@@ -53,9 +46,10 @@ end
 
 local function selectMissingHeroes()
     for _, position in pairs(AllPlayers) do
-        local pid = PlayerS[position].playerid
-        if not PlayerResource:HasSelectedHero(pid) then
-            local player = PlayerResource:GetPlayer(pid)
+        local state = PlayerS[position]
+        local pid = state and state.playerid
+        if pid and not PlayerResource:HasSelectedHero(pid) and not state._creatingHero then
+            local player = resolveCommander(pid, state)
             if player then player:MakeRandomHeroSelection() end
         end
     end

@@ -2,6 +2,7 @@ local Sale = {}
 
 local function restoreBase(point, pid, team)
 	local base = UnitManager:CreateUnitByName("npc_dummy_build_base", point, false, pid, team)
+	if not IsValidEntity(base) then return nil end
 	base:SetControllableByPlayer(pid, true)
 	local ground = GetGroundPosition(point, base)
 	base:SetOrigin(Vector(point.x, point.y, ground.z + 25.15))
@@ -50,16 +51,24 @@ function Sale.SaleBuild(keys)
 	local score = unit:GetContext("Score") or 0
 	local name = unit:GetUnitName()
 	unit:Stop()
-	if unit:HasAbility("build_base") then
+	local hadBuildBase = unit:HasAbility("build_base")
+	if hadBuildBase then
 		unit:RemoveAbility("build_base")
 	end
 	unit:AddNoDraw()
 	unit:SetAbsOrigin(Vector(0, 0, -5000))
 
+	local base = restoreBase(point, pid, team)
+	if not base then
+		unit:SetAbsOrigin(point)
+		unit:RemoveNoDraw()
+		if hadBuildBase then AbilityManager:AddAndSet(unit, "build_base") end
+		unit._selling = nil
+		return
+	end
 	if name == "npc_unit_Q3_2z" then
 		PlayerS[position].hex_Q3 = false
 	end
-	local base = restoreBase(point, pid, team)
 	if GameRules:State_Get() < DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
 		table.insert(PlayerS[position].Build, base)
 	end
@@ -109,10 +118,15 @@ function Sale.NiCeSuccess(keys)
 	local point = unit:GetAbsOrigin()
 	local food = unit:GetContext("Food") or 0
 	local score = unit:GetContext("Score") or 0
-	if unit:GetUnitName() == "npc_unit_Q3_2z" then
+	local isHex = unit:GetUnitName() == "npc_unit_Q3_2z"
+	local base = restoreBase(point, pid, PlayerResource:GetTeam(pid))
+	if not base then
+		unit._selling = nil
+		return
+	end
+	if isHex then
 		PlayerS[position].hex_Q3 = false
 	end
-	local base = restoreBase(point, pid, PlayerResource:GetTeam(pid))
 	playerstarts:RollBuilds(base)
 	refund(pid, player, base, balance, score)
 	PlayerS[position].CurFood = PlayerS[position].CurFood - food

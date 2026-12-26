@@ -98,7 +98,7 @@ end
 -- spawn and initialize replacement, then remove old unit after 0.03s.
 function BuildSwap:Replace(keys)
 	local oldUnit = keys and keys.caster
-	if not IsValidEntity(oldUnit) or oldUnit._swapping or oldUnit._selling then
+	if not IsValidEntity(oldUnit) or oldUnit._swapping or oldUnit._selling or oldUnit._buildRolledBack then
 		return nil
 	end
 
@@ -146,8 +146,14 @@ function BuildSwap:Replace(keys)
 	if not IsValidEntity(newUnit) then
 		print("[BuildSwap] Failed to spawn replacement unit: " .. unitName)
 		rollbackOldUnit(oldUnit, buildPoint, hadBuildBase)
+		if ability and oldUnit._reservedBuild == ability then
+			-- Stop 在替换期间触发的中断被屏蔽。先恢复旧单位，再退还这次建造的消耗。
+			require("building/construction").CancelBuild(keys)
+			oldUnit._buildRolledBack = true
+		end
 		return nil
 	end
+	oldUnit._reservedBuild = nil
 
 	if IsValidEntity(oldOwner) then
 		newUnit:SetOwner(oldOwner)

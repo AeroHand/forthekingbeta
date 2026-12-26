@@ -157,29 +157,11 @@ function CrystalShop:SyncAllStocks()
 	end
 end
 
-function ItemPurchased(index, keys)
-	local pid = keys.PlayerID
-	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
-	if not PlayerPosition or not PlayerS[PlayerPosition] then
-		return
-	end
-	local itemname = keys.ItemName
-	if type(itemname) ~= "string" then
-		return
-	end
-
-	CrystalShop:GetCatalog()
-	local cfg = CrystalShop._itemsByName[itemname]
-	if not cfg then
-		return
-	end
-
-	local now = GameRules:GetGameTime()
-	CrystalShop:RefreshPlayerStock(PlayerPosition, now)
+local function tryPurchase(pid, PlayerPosition, itemname, cfg, now, keys)
 	local stockMap = CrystalShop:EnsurePlayerStock(PlayerPosition)
 	local st = stockMap[itemname]
 	if not st then
-		return
+		return false
 	end
 
 	local GoldCost = cfg.gold_cost
@@ -192,7 +174,7 @@ function ItemPurchased(index, keys)
 	local Score = PlayerS[PlayerPosition].Score or 0
 
 	if GameRules:IsGamePaused() then
-		return
+		return false
 	end
 
 	if cfg.kind == "general" then
@@ -212,22 +194,17 @@ function ItemPurchased(index, keys)
 				message = "#Team2GeneralMessage"
 			end
 			GameRules:SendCustomMessage(message, -1, 0)
-			CrystalShop:SyncPlayerStock(PlayerPosition)
-			if NetTableSync then
-				NetTableSync:SyncPlayers()
-			end
-		else
-			if Stock <= 0 then
-				BTFGeneral:ShowError(pid, "#NoStock", "General.NoGold")
-			elseif Gold < GoldCost then
-				BTFGeneral:ShowError(pid, "#NoEnoughMoney", "General.NoGold")
-			elseif Lumber < LumberCost then
-				BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
-			elseif Score < NeedScore then
-				BTFGeneral:ShowError(pid, "#NoEnoughScore5000", "General.NoGold")
-			end
+			return true
+		elseif Stock <= 0 then
+			BTFGeneral:ShowError(pid, "#NoStock", "General.NoGold")
+		elseif Gold < GoldCost then
+			BTFGeneral:ShowError(pid, "#NoEnoughMoney", "General.NoGold")
+		elseif Lumber < LumberCost then
+			BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
+		elseif Score < NeedScore then
+			BTFGeneral:ShowError(pid, "#NoEnoughScore5000", "General.NoGold")
 		end
-		return
+		return false
 	end
 
 	local way = tonumber(keys.Way) or 0
@@ -239,7 +216,7 @@ function ItemPurchased(index, keys)
 		end
 	else
 		BTFGeneral:ShowError(pid, "#InvalidWay", "General.NoGold")
-		return
+		return false
 	end
 
 	local targetPs = PlayerS[way]
@@ -253,22 +230,47 @@ function ItemPurchased(index, keys)
 		end
 		UnitManager:HireUnit(pid, itemname, way)
 		BTFGeneral:ShowError(pid, "", "General.Buy")
+		return true
+	elseif not targetPs or not targetPs.NewHire then
+		BTFGeneral:ShowError(pid, "#InvalidWay", "General.NoGold")
+	elseif Stock <= 0 then
+		BTFGeneral:ShowError(pid, "#NoStock", "General.NoGold")
+	elseif Gold < GoldCost then
+		BTFGeneral:ShowError(pid, "#NoEnoughMoney", "General.NoGold")
+	elseif Lumber < LumberCost then
+		BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
+	elseif Score < NeedScore then
+		BTFGeneral:ShowError(pid, "#NoEnoughScore", "General.NoGold")
+	end
+	return false
+end
+
+function ItemPurchased(index, keys)
+	local pid = keys.PlayerID
+	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
+	if not PlayerPosition or not PlayerS[PlayerPosition] then
+		return
+	end
+	local itemname = keys.ItemName
+	if type(itemname) ~= "string" then
+		return
+	end
+
+	CrystalShop:GetCatalog()
+	local cfg = CrystalShop._itemsByName[itemname]
+	if not cfg then
+		return
+	end
+
+	local now = GameRules:GetGameTime()
+	local refreshed = CrystalShop:RefreshPlayerStock(PlayerPosition, now)
+	local purchased = tryPurchase(pid, PlayerPosition, itemname, cfg, now, keys)
+	-- Refresh can replenish other items even if this order fails. Publish only the final stock.
+	if refreshed or purchased then
 		CrystalShop:SyncPlayerStock(PlayerPosition)
-		if NetTableSync then
-			NetTableSync:SyncPlayers()
-		end
-	else
-		if not targetPs or not targetPs.NewHire then
-			BTFGeneral:ShowError(pid, "#InvalidWay", "General.NoGold")
-		elseif Stock <= 0 then
-			BTFGeneral:ShowError(pid, "#NoStock", "General.NoGold")
-		elseif Gold < GoldCost then
-			BTFGeneral:ShowError(pid, "#NoEnoughMoney", "General.NoGold")
-		elseif Lumber < LumberCost then
-			BTFGeneral:ShowError(pid, "#NoEnoughLumber", "General.NoGold")
-		elseif Score < NeedScore then
-			BTFGeneral:ShowError(pid, "#NoEnoughScore", "General.NoGold")
-		end
+	end
+	if purchased and NetTableSync then
+		NetTableSync:SyncPlayers()
 	end
 end
 

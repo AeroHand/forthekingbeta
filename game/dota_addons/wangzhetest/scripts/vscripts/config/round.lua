@@ -1,0 +1,17 @@
+return {
+	-- 单项表示左右使用相同技能，双项按光明、黑暗排列。
+	kingSkills = {
+		[10] = {"jn_king_10"},
+		[20] = {"jn_king_20_left", "jn_king_20_right"},
+		[30] = {"jn_king_30_left", "jn_king_30_right"},
+		[40] = {"jn_king_40"},
+		[50] = {"jn_king_50"},
+		[60] = {"jn_king_60"},
+		[70] = {"jn_king_70_left", "jn_king_70_right"},
+	},
+	excludedBuildings = {
+		npc_unit_Q3_2z = true,
+		npc_unit_R8_00_RT = true,
+		npc_unit_R8_10_RT = true,
+	},
+}

@@ -1,4 +1,5 @@
 local deployment = require("systems/round_deployment")
+local kingSkills = require("config/round").kingSkills
 
 RoundThinker_i = 0
 RoundThinker_wave = 0
@@ -35,16 +36,6 @@ local function harvest()
 	end
 	if NetTableSync then NetTableSync:SyncPlayers() end
 end
-
-local kingSkills = {
-	[10] = {"jn_king_10"},
-	[20] = {"jn_king_20_left", "jn_king_20_right"},
-	[30] = {"jn_king_30_left", "jn_king_30_right"},
-	[40] = {"jn_king_40"},
-	[50] = {"jn_king_50"},
-	[60] = {"jn_king_60"},
-	[70] = {"jn_king_70_left", "jn_king_70_right"},
-}
 
 local function unlockKingSkills(wave)
 	local skills = kingSkills[wave]
