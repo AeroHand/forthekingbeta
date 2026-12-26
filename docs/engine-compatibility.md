@@ -34,7 +34,11 @@
 
 引擎会单独读取两份补充配置。[中立物品](../game/dota_addons/wangzhetest/scripts/npc/npc_neutral_items_custom.txt)只保留空的 `neutral_items` 根节点，[语音规则](../game/dota_addons/wangzhetest/scripts/talker/response_rules_custom.txt)只含注释。缺文件会令 `DOTANeutralItems` 或 `CResponseSystem` 报错。不要复制原生表或新增掉落、语音规则来消除警告。原生表路径是 `scripts/npc/neutral_items.txt`，层级在 `neutral_tiers` 下。
 
-[资源检查器](../scripts/verify-dota-resources.py)从本地 VPK 目录和官方物品表核对直接路径、佩饰模型、显式粒子和 [PopupNumbers](../game/dota_addons/wangzhetest/scripts/vscripts/popupNumbers.lua) 的跳字路径。`AbilityTextureName` 按技能和物品分开查找。除编译后的 Panorama 纹理，仍有图标依赖 `resource/flash3/images` 下的 PNG。检查器只确认文件存在。其他动态路径、声音事件和编译资源的传递依赖需要另查。
+[资源检查器](../scripts/verify-dota-resources.py)从本地 VPK 目录和官方物品表核对直接路径、佩饰模型、显式粒子和 [PopupNumbers](../game/dota_addons/wangzhetest/scripts/vscripts/popupNumbers.lua) 的跳字路径。`AbilityTextureName` 按技能和物品分开查找。除编译后的 Panorama 纹理，仍有图标依赖 `resource/flash3/images` 下的 PNG。
+
+加 `--dependencies` 时，[依赖检查](../scripts/workshop/resource_links.py)读取 Source 2 版本 12 文件头和外部引用表 `RERL`。脚本和物品引用、Panorama 编译文件以及 [addoninfo.txt](../game/dota_addons/wangzhetest/addoninfo.txt) 中各地图的 VPK 是独立入口。地图内部的同名资源只对该图生效。报告的每条缺失链从入口指向一个无法解析的文件。引擎临时拼出的其他路径和声音事件名仍需实机验证。
+
+`NOTE outside checked roots` 表示从上述入口没有找到引用链。旧粒子 `particles/sdm_hat.vpcf` 依赖缺失的 `models/hat/christmas_hats_002.vmdl`。如果重新启用该粒子，先恢复原模型并复查依赖和游戏画面。
 
 遇到缺失先比较同版本、未挂载任何 addon 的本地 `dota` 地图和自定义新局。7052 两边都请求了缺失的投影圆环材质、迷你首领反伤粒子、`blueglow1`、玩家 0 和两个播报员图标。前者能追到原生 `scan_inner_edge` 和 `scan_outer_edge`。保留原始路径和日志，新增请求逐条追溯，避免在 addon 放同名资源覆盖全局效果。
 

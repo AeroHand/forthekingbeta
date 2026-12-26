@@ -13,8 +13,10 @@ git status --short --branch
 git log -n 10 --oneline
 Get-Item "$dota\content\$addon", "$dota\game\$addon" | Format-List FullName,LinkType,Target
 node scripts/verify-all.mjs
-python scripts/verify-dota-resources.py "$dota"
+python -B scripts/verify-dota-resources.py "$dota" --dependencies
 ```
+
+依赖检查把仓库的编译文件和地图与指定安装目录中的原生资源一起读取。出现 `FAIL` 时，沿输出的路径从右向左排查缺失文件和引用者。另查[未接入资源的提示](engine-compatibility.md#资源加载与原生警告)。日常只查直接引用时可以省略 `--dependencies`。
 
 两棵目录都要核对。联接指向本仓库时直接编辑仓库。若是独立副本，先比较源端、目标端和上次同步的哈希。传入有改动的源码、脚本、资源和本地化文件，保留目标端独有的工作。避免把旧的 `game` 编译产物反向覆盖 Tools 的新输出。若改过建造费用，用 `python scripts/verify-panorama.py --write-prices` 更新显示价格并审查差异。
 
@@ -28,7 +30,7 @@ python scripts/verify-dota-resources.py "$dota"
 dota_launch_custom_game wangzhetest testmode
 ```
 
-在 VConsole 检查 `OnForcedHUDSkinChanged`、`Runtime Error`、`PanoramaScript` 和缺失资源。选将后在 Panorama Debugger 比较原生头像、小地图和自定义根的位置。检查是否仍显示装扮皮肤和第二套顶栏。保留一张没有打开工具窗的截图。重新进入新局再检查一次。若有另一台装有 HUD 皮肤的客户端，记录它进入前、局内、实断重连和离局后的状态。
+在 VConsole 检查 `OnForcedHUDSkinChanged`、`Runtime Error`、`PanoramaScript` 和缺失资源。选将后在 Panorama Debugger 比较原生头像、小地图和自定义根的位置。检查是否仍显示装扮皮肤和第二套顶栏。截图前把鼠标移离窗口边缘，等开局镜头解锁，确认边缘滚动没有把视角移出战场。保留一张没有打开工具窗的截图。重新进入新局再检查一次。若有另一台装有 HUD 皮肤的客户端，记录它进入前、局内、实断重连和离局后的状态。
 
 Tools 运行时让引擎按依赖更新素材。不要与运行中的 Dota 并发写同一批资源，也不要对布局树做强制递归编译。只在自己可结束的测试局用 `dota_disconnect` 退回菜单。
 

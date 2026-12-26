@@ -1,14 +1,14 @@
 """Check addon resources, ItemDef attachments, icons and popup particles against Dota 2.
 
-Reads only VPK indexes and the official items_game.txt in memory. Does not resolve
-arbitrary dynamic paths, sound event names or dependencies inside compiled resources.
+By default read VPK indexes and the official items_game.txt. With --dependencies,
+also follow declared Source 2 links in game resources and active map packs.
 """
 
 import argparse
 import re
 import struct
 import sys
-from collections import Counter, defaultdict
+from collections import ChainMap, Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,8 +19,8 @@ MANIFESTS = ("precache.lua", "precache_auto_generate.lua")
 ENTRY = struct.Struct("<IHHIIH")
 
 
-def index_vpk(path, available):
-    """Read VPK v1/v2's extension / directory / filename tree, skipping payloads."""
+def index_vpk(path, available, locations=None):
+    """Index VPK v1/v2 entries. Retain data locations only for a deep check."""
     with path.open("rb") as stream:
         magic, version, size = struct.unpack("<III", stream.read(12))
         if magic != 0x55AA1234 or version not in (1, 2):
@@ -44,6 +44,7 @@ def index_vpk(path, available):
                 return
             yield token.decode("utf-8", errors="replace").lower()
 
+    volumes = {0x7FFF: path}
     items = None
     for ext in strings():
         for folder in strings():
@@ -52,21 +53,25 @@ def index_vpk(path, available):
                 name = prefix + stem + "." + ext
                 _, preload, volume, offset, length, end = ENTRY.unpack_from(tree, pos)
                 pos += ENTRY.size
-                if end != 0xFFFF:
+                if end != 0xFFFF or pos + preload > size:
                     raise ValueError(f"Invalid VPK entry in {path}: {name}")
                 if ext.endswith("_c"):
                     available.add(name)
-                elif name == ITEMS:
-                    data = path
+                if name == ITEMS or (locations is not None and ext.endswith("_c")):
                     if volume == 0x7FFF:
                         offset += inline_start
+                    elif volume not in volumes:
+                        volumes[volume] = path.with_name(f"{path.stem.removesuffix('_dir')}_{volume:03d}.vpk")
+                    data = volumes[volume]
+                    head = tree[pos:pos + preload]
+                    if name == ITEMS:
+                        with data.open("rb") as stream:
+                            stream.seek(offset)
+                            items = head + stream.read(length)
+                        if len(items) != preload + length:
+                            raise ValueError(f"Truncated {ITEMS} in {data}")
                     else:
-                        data = path.with_name(f"pak01_{volume:03d}.vpk")
-                    with data.open("rb") as stream:
-                        stream.seek(offset)
-                        items = tree[pos:pos + preload] + stream.read(length)
-                    if len(items) != preload + length:
-                        raise ValueError(f"Truncated {ITEMS} in {data}")
+                        locations[name] = (data, head, offset, length)
                 pos += preload
     if pos != size:
         raise ValueError(f"Truncated or malformed directory in {path}")
@@ -307,14 +312,53 @@ def self_test():
         raise ValueError("Expected both legacy icons and a compiled popup")
 
 
-def verify(dota):
+def check_dependencies(base, local, roots, addon=ADDON):
+    from workshop.resource_links import reader, trace
+
+    read = reader(compiled)
+    catalog = ChainMap({name: (file, b"", 0, file.stat().st_size) for name, file in local.items()}, base)
+    loose = {compiled(p.relative_to(addon).as_posix()) for p in (addon / "scripts/vscripts").rglob("*.lua")
+             if p.is_file()}
+    reached, errors = set(), []
+
+    def check(label, starts, files):
+        names, missing = trace(starts, files, loose, read)
+        print(f"RERL {label}: {len(starts)} roots, {len(names)} reachable, {len(missing)} missing")
+        reached.update(names)
+        errors.extend(f"{label}: {chain}" for chain in missing)
+
+    check("addon", roots, catalog)
+    check("panorama", {name for name in local if name.startswith("panorama/")}, catalog)
+    info = uncomment(addon / "addoninfo.txt", KV)
+    match = re.search(r'(?im)^\s*"?maps"?\s+"([\w\s-]+)"', info)
+    if not match or not match[1].split():
+        raise ValueError("Expected a map list in addoninfo.txt")
+    for name in match[1].split():
+        pack = {}
+        index_vpk(addon / "maps" / f"{name}.vpk", set(), pack)
+        if not pack:
+            raise ValueError(f"No compiled resources in {name}.vpk")
+        check(name, pack, catalog.new_child(pack))
+
+    # A dormant particle can still reference an old model. Report it separately until
+    # a gameplay resource, a Panorama file or a map actually depends on it.
+    other = local.keys() - reached
+    _, missing = trace(other, catalog, loose, read)
+    for chain in missing:
+        print(f"NOTE outside checked roots: {chain}")
+    return errors
+
+
+def verify(dota, dependencies=False):
     files = list(sources())
     direct, attachments, groups = references(files)
     icons, popups = visual_references(files)
-    available = {p.relative_to(ADDON).as_posix().lower() for p in ADDON.rglob("*_c") if p.is_file()}
+    local = {p.relative_to(ADDON).as_posix().lower(): p for p in ADDON.rglob("*_c") if p.is_file()}
+    available = set(local)
+    catalog = {} if dependencies else None
     items = None
     for game in ("core", "dota"):
-        items = index_vpk(dota / "game" / game / "pak01_dir.vpk", available) or items
+        items = index_vpk(dota / "game" / game / "pak01_dir.vpk", available, catalog) or items
     if not items:
         raise ValueError(f"No {ITEMS} in the VPK directories")
 
@@ -330,7 +374,11 @@ def verify(dota):
           f"modeled IDs {modeled}, unique models {len(models)}, unique particle_create paths {len(effects)}")
     print(f"Unique assets (direct and ItemDef): {len(direct.keys() | models | effects)}")
     print(f"Ability textures: {len(icons)} unique, {legacy} legacy PNGs. Popup particles: {len(popups)}")
-    print("Scope excludes other computed paths, sound event names and compiled transitive dependencies.")
+    if dependencies:
+        errors.extend(check_dependencies(catalog, local, direct.keys() | models | effects | popups.keys()))
+        print("Scope excludes other computed paths and sound event names.")
+    else:
+        print("Scope excludes other computed paths, sound event names and compiled transitive dependencies.")
     for error in errors:
         print(f"FAIL {error}", file=sys.stderr)
     return len(errors)
@@ -341,11 +389,14 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("dota", type=Path, nargs="?", help="path to the dota 2 beta installation")
     mode.add_argument("--self-test", action="store_true", help="check the verifier without a Dota installation")
+    parser.add_argument("--dependencies", action="store_true", help="also inspect compiled references and map packs")
     args = parser.parse_args()
+    if args.dependencies and args.self_test:
+        parser.error("--dependencies requires a Dota installation")
     try:
         if args.self_test:
             self_test()
-        elif verify(args.dota):
+        elif verify(args.dota, args.dependencies):
             sys.exit(1)
     except (OSError, ValueError, struct.error) as exc:
         sys.exit(f"FAIL {exc}")
