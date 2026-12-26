@@ -27,8 +27,9 @@ function M.jn_E2_10a(keys)
 	if keys.Mode == 2 then
 		local hero = caster
 		local target = keys.target
-		UnitManager:SummonUnit(hero,target)
-		FindClearSpaceForUnit(target, hero.jn_E2_10a_Vector, true)
+		if UnitManager:SummonUnit(hero,target) then
+			FindClearSpaceForUnit(target, hero.jn_E2_10a_Vector, true)
+		end
 	end
 end
 
@@ -108,8 +109,8 @@ function M.jn_E7_00(keys)
 end
 
 function M.jn_E7_11b(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	local count = targeting.countOwnedBases(caster)
 	count = math.min(count,ab:GetSpecialValueFor("maxcount"))
 	if count > 0 then

@@ -1,33 +1,21 @@
 if DamageManager == nil then
 	DamageManager = {}
 end
---技能伤害，即技能的伤害
-function DamageManager:SpellDamage( caster, target, damage)
-	if caster == nil or target == nil or damage == nil then
-		return
-	end
-	if target:HasModifier("modifier_jn_X5_00c_buff") then
-		local absorb = target:GetContext("jn_X5_00c_absorb")
-		if absorb > 0 then
-			absorb = absorb - damage
-			target:SetContextNum("jn_X5_00c_absorb", absorb, 0)
-			damage = math.max(0,-absorb)
-			if absorb <= 0 then
-				target:RemoveModifierByName("modifier_jn_X5_00c_buff")
-			end
-		end
-	end
-	if target:HasModifier("modifier_jn_X5_10c_buff") then
-		local absorb = target:GetContext("jn_X5_10c_absorb")
-		if absorb > 0 then
-			absorb = absorb - damage
-			target:SetContextNum("jn_X5_10c_absorb", absorb, 0)
-			damage = math.max(0,-absorb)
-			if absorb <= 0 then
-				target:RemoveModifierByName("modifier_jn_X5_10c_buff")
-			end
-		end
-	end
+
+local function absorbSpell(target, damage, modifier, context)
+	if not target:HasModifier(modifier) then return damage end
+	local absorb = target:GetContext(context) or 0
+	if absorb <= 0 then return damage end
+	absorb = absorb - damage
+	target:SetContextNum(context, absorb, 0)
+	if absorb <= 0 then target:RemoveModifierByName(modifier) end
+	return math.max(0, -absorb)
+end
+
+function DamageManager:SpellDamage(caster, target, damage)
+	if damage == nil or not IsValidEntity(caster) or not IsValidEntity(target) then return end
+	damage = absorbSpell(target, damage, "modifier_jn_X5_00c_buff", "jn_X5_00c_absorb")
+	damage = absorbSpell(target, damage, "modifier_jn_X5_10c_buff", "jn_X5_10c_absorb")
 	if damage > 0 then
 		local damageTable =
 		{
@@ -47,29 +35,30 @@ function CalculateArmorResistance(target)
 		return (armor*0.06)/(1-armor*0.06)
 	end
 end
-function DamageManager:CustonDamage( caster, target, a_type, base_damage, isattack )
 
-	local pure_damage = base_damage
-	local damageTable
-	if isattack then
-		damageTable =
-		{
-			victim = target,
-			attacker = caster,
-			damage = pure_damage,
-			damage_type = DAMAGE_TYPE_PHYSICAL,
-		}
-	else
-		local damaged_unit_AandD = GetAandDSystem(target)
-		local source_unit_AandD = GetAandDSystem(caster)
-		local resistance = damaged_unit_AandD:GetAttacktypeResistance(source_unit_AandD:GetAttackType())
-		damageTable =
-		{
-			victim = target,
-			attacker = caster,
-			damage = pure_damage*(1-CalculateArmorResistance(target))*(1-resistance),
-			damage_type = DAMAGE_TYPE_PURE,
-		}
+function DamageManager:CustonDamage(caster, target, a_type, base_damage, isattack)
+	if base_damage == nil or not IsValidEntity(caster) or not IsValidEntity(target) then return end
+	local damageType = DAMAGE_TYPE_PHYSICAL
+	if not isattack then
+		local defense = GetAandDSystem(target)
+		local offense = GetAandDSystem(caster)
+		if defense and offense then
+			-- 双方都有攻防记录时，溅射按既有公式一次结算，避免再次触发普攻效果。
+			local resistance = defense:GetAttacktypeResistance(offense:GetAttackType())
+			base_damage = base_damage * (1 - CalculateArmorResistance(target)) * (1 - resistance)
+			damageType = DAMAGE_TYPE_PURE
+		else
+			-- 非战斗实体没有攻防记录。先验证敌我和免疫，再交由引擎计算物理护甲。
+			if UnitFilter(target, DOTA_UNIT_TARGET_TEAM_ENEMY,
+				DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_BUILDING,
+				DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, caster:GetTeamNumber()) ~= UF_SUCCESS then
+				return
+			end
+			if defense then
+				local resistance = defense:GetAttacktypeResistance(defense:TransAttackType(a_type)) or 0
+				base_damage = base_damage * (1 - resistance)
+			end
+		end
 	end
-	ApplyDamage(damageTable)
+	ApplyDamage({victim = target, attacker = caster, damage = base_damage, damage_type = damageType})
 end

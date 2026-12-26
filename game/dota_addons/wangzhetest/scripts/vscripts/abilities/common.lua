@@ -1,10 +1,24 @@
 local targeting = require("abilities/targeting")
 local M = {}
 
+-- 首次按实际延时唤醒。暂停期间游戏时钟冻结，提前唤醒只补等剩余时间。
+-- 回调返回下一跳间隔时，从本次实际命中开始计时，避免卡顿后连续补发。
+function M.scheduleGameTime(owner, name, delay, callback)
+	local deadline = GameRules:GetGameTime() + delay
+	owner:SetContextThink(DoUniqueString(name), function()
+		local now = GameRules:GetGameTime()
+		if now < deadline then return deadline - now end
+		if GameRules:IsGamePaused() then return 1/30 end
+		local interval = callback()
+		if interval then deadline = now + interval end
+		return interval
+	end, delay)
+end
+
 function M.Kill(keys)
 	local target = targeting.resolve(keys, keys.Target, keys.caster)
 	local attacker = targeting.resolve(keys, keys.Attacker, target)
-	if attacker == target then
+	if attacker == target and IsValidEntity(target) then
 		target:ForceKill(true)
 	end
 end
@@ -21,6 +35,7 @@ function M.CreateIllusionByUnit(hunit,ability,vposition,fincomingdamage,foutgoin
 	local unitName = hunit:GetUnitName()
 	local unitAngles = hunit:GetAngles()
 	local illusion = UnitManager:CreateUnitByName(unitName, vposition, true, hunit:GetPlayerOwnerID(), hunit:GetTeamNumber())
+	if not IsValidEntity(illusion) then return nil end
 	illusion:SetControllableByPlayer(-1, true)
 	illusion:SetAngles( unitAngles.x, unitAngles.y, unitAngles.z )
 	CreateAandDSystem(illusion,UnitManager:GetAttackTypeFromName( unitName ),UnitManager:GetDefendTypeFromName( unitName ))
@@ -143,31 +158,19 @@ function M.Lightning(caster,old,target,damage,period,radius,count,count_const,_g
 		DamageManager:SpellDamage(caster,target,damage)
 		if count < count_const then
 			table.insert(_group,target)
-			local last_time = GameRules:GetGameTime()
-			caster:SetContextThink(DoUniqueString("Lightning"),
-				function()
-					local now = GameRules:GetGameTime()
-					if now - last_time >= period then
-						local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC, DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
-						for i,unit in pairs(targets) do
-							for n,u in pairs(_group) do
-								if unit == u then
-									table.remove(targets,i)
-								end
-							end
-						end
-						local new
-						if #targets > 0 then
-							new = targets[1]
-						end
-						if new then
-							Lightning(caster,target,new,damage,period,radius,count+1,count_const,_group)
-						end
-						return nil
+			M.scheduleGameTime(caster, "Lightning", period, function()
+				if not IsValidEntity(target) then return end
+				local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, radius,
+					DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC,
+					DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
+				for i = 1, #targets do
+					local nextTarget = targets[i]
+					if not targeting.wasHit(_group, nextTarget) then
+						Lightning(caster,target,nextTarget,damage,period,radius,count+1,count_const,_group)
+						break
 					end
-					return 0
 				end
-			,0)
+			end)
 		end
 	end
 end
@@ -178,6 +181,15 @@ function M.AddHealth(keys)
 	if u_unit then
 		u_unit:SetBaseMaxHealth(u_unit:GetBaseMaxHealth()+keys.ExtraHealth)
 	end
+end
+
+-- 只清理本次显式创建且未能登记的单位。KV 的 Spawn 回调接收引擎已有实体。
+function M.createSummon(caster, name, origin, summoner)
+	local unit = CreateUnitByName(name, origin, true, caster, caster, caster:GetTeamNumber())
+	if not IsValidEntity(unit) then return nil end
+	if UnitManager:SummonUnit(summoner or caster, unit) then return unit end
+	unit:RemoveSelf()
+	return nil
 end
 
 --召唤单位动作

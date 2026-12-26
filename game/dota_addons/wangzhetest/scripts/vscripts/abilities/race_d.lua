@@ -1,3 +1,4 @@
+local targeting = require("abilities/targeting")
 local M = {}
 
 function M.jn_D1_00(keys)
@@ -34,7 +35,7 @@ function M.jn_D1_10b(keys)
 	local ab = keys.ability
 	local target = keys.target
 	if HasLabel(target,"SummonUnit") then
-		DamageManager:CustonDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
+		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),false)
 		caster:GiveMana(ab:GetSpecialValueFor("mana"))
 	end
 end
@@ -157,8 +158,8 @@ function M.jn_D5_10b(keys)
 end
 
 function M.jn_D6_00(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO+DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, FIND_CLOSEST, true)
 		for i = 1, #targets do
@@ -232,8 +233,8 @@ function M.jn_D6_10b(keys)
 end
 
 function M.jn_D6_11a(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
 		if #targets > 0 then

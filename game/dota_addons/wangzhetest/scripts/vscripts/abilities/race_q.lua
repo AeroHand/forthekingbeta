@@ -1,4 +1,5 @@
 local bounce = require("abilities/bounce")
+local createSummon = require("abilities/common").createSummon
 local targeting = require("abilities/targeting")
 local M = {}
 
@@ -157,10 +158,9 @@ function M.jn_Q3_20z(keys)
 	local caster = keys.caster
 	local duration = keys.Duration
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(caster:GetPlayerOwnerID())
-	if PlayerS[PlayerPosition].hex_Q3 == true then
-		local last_time = GameRules:GetGameTime()
-		local crazy = CreateUnitByName(caster:GetUnitName(), caster:GetOrigin(), true, caster, caster, caster:GetTeamNumber())
-		UnitManager:SummonUnit(caster,crazy)
+	if PlayerS[PlayerPosition] and PlayerS[PlayerPosition].hex_Q3 == true then
+		local crazy = createSummon(caster, caster:GetUnitName(), caster:GetOrigin())
+		if not crazy then return end
 		crazy:RemoveModifierByName("modifier_jn_Q3_20z")
 		crazy:FindAbilityByName("jn_Q3_20z"):ApplyDataDrivenModifier(crazy, crazy, "modifier_jn_Q3_20b_buff", {Duration=duration})
 	end
@@ -230,8 +230,8 @@ function M.jn_Q6_00(keys)
 end
 
 function M.jn_Q6_20b(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	local count = targeting.countOwnedBases(caster)
 	if count >= ab:GetSpecialValueFor("count") then
 		if not caster:HasModifier("modifier_jn_Q6_20b_buff") then

@@ -5,11 +5,17 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NPC_REL = "game/dota_addons/wangzhetest/scripts/npc";
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 2 || args[0] !== "--from" || !/^[0-9a-f]{7,40}$/i.test(args[1]))) {
+  throw new Error("Usage: node scripts/verify-kv-split.mjs [--from <commit hash>]");
+}
+const baseline = args[1] || "HEAD";
 
 const TARGETS = [
   { file: "npc_units_custom.txt", rootKey: "DOTAUnits", expectDatadriven: 0 },
   { file: "npc_abilities_custom.txt", rootKey: "DOTAAbilities", expectDatadriven: 478 },
   { file: "npc_items_custom.txt", rootKey: "DOTAAbilities", expectDatadriven: 0 },
+  { file: "npc_abilities_override.txt", rootKey: "DOTAAbilities", expectDatadriven: 0 },
 ];
 
 function tokenizeKV(text, sourceLabel) {
@@ -159,11 +165,11 @@ function loadWithBases(relPosixPath, expectedRoot, readText, seen = new Set(), s
 }
 
 function readHeadText(relPosixPath) {
-  const buf = execFileSync("git", ["show", `HEAD:${relPosixPath}`], {
+  const buf = execFileSync("git", ["show", `${baseline}:${relPosixPath}`], {
     cwd: REPO_ROOT,
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (buf.includes(0)) throw new Error(`NUL byte in HEAD:${relPosixPath}`);
+  if (buf.includes(0)) throw new Error(`NUL byte in ${baseline}:${relPosixPath}`);
   return new TextDecoder("utf-8", { fatal: true }).decode(buf);
 }
 
@@ -222,13 +228,58 @@ function compareNode(a, b, keyPath) {
   return `Type mismatch at ${keyPath}: HEAD=${typeof a} vs WORK=${typeof b}`;
 }
 
+// 只转换旧基线。保留同名技能、事件顺序、大小写、各等级原始字符串；
+// banner_remana 的两个旧块必须合为一个。当前文件永远按实际内容比较。
+function projectLegacyFields(entries) {
+  return entries.map(([name, body]) => {
+    if (!Array.isArray(body) || !body.some(([key]) => key === "AbilitySpecial")) return [name, body];
+    const values = [], projected = [];
+    for (const [key, block] of body) {
+      if (key !== "AbilitySpecial") {
+        projected.push([key, block]);
+        continue;
+      }
+      if (!values.length) projected.push(["AbilityValues", values]);
+      for (const [slot, fields] of block) {
+        if (fields.length !== 2 || fields[0][0] !== "var_type" || !["FIELD_INTEGER", "FIELD_FLOAT"].includes(fields[0][1])) {
+          throw new Error(`Cannot convert ${name}.AbilitySpecial.${slot}`);
+        }
+        values.push(fields[1]);
+      }
+    }
+    return [name, projected];
+  });
+}
+
+function validateValues(entries) {
+  let fields = 0, levels = 0;
+  for (const [name, body] of entries) {
+    if (!Array.isArray(body)) continue;
+    if (body.some(([k]) => k === "AbilitySpecial")) throw new Error(`${name}: use AbilityValues`);
+    const blocks = body.filter(([k]) => k === "AbilityValues");
+    if (blocks.length > 1) throw new Error(`${name}: duplicate AbilityValues`);
+    const keys = new Set();
+    for (const [key, value] of blocks[0]?.[1] || []) {
+      if (keys.has(key.toLowerCase())) throw new Error(`${name}: duplicate value ${key}`);
+      keys.add(key.toLowerCase());
+      const parts = value.trim().split(/\s+/);
+      if (!value.trim() || parts.some(v => !Number.isFinite(Number(v)))) throw new Error(`${name}: invalid ${key}`);
+      fields++;
+      levels += parts.length;
+    }
+  }
+  return { fields, levels };
+}
+
 let allOk = true;
+console.log("KV baseline:", baseline);
 for (const target of TARGETS) {
   const relPath = `${NPC_REL}/${target.file}`;
   const head = loadWithBases(relPath, target.rootKey, readHeadText);
   const work = loadWithBases(relPath, target.rootKey, readDiskText);
 
-  const headMap = groupByKey(head.entries);
+  const values = validateValues(work.entries);
+  const headMap = groupByKey(projectLegacyFields(head.entries));
   const workMap = groupByKey(work.entries);
 
   const missing = [...headMap.keys()].filter((k) => !workMap.has(k));
@@ -260,7 +311,7 @@ for (const target of TARGETS) {
       `files=${head.fileCount}->${work.fileCount}, ` +
       `entries=${head.entries.length}/${work.entries.length}, ` +
       `unique=${headMap.size}/${workMap.size}, ` +
-      `datadriven=${headDD}/${workDD}`
+      `datadriven=${headDD}/${workDD}, fields=${values.fields}, levels=${values.levels}`
   );
   if (missing.length) console.log(`  missing (${missing.length}): ${missing.slice(0, 20).join(", ")}`);
   if (extra.length) console.log(`  extra (${extra.length}): ${extra.slice(0, 20).join(", ")}`);
@@ -271,4 +322,4 @@ for (const target of TARGETS) {
 }
 
 if (!allOk) process.exit(1);
-console.log("All KV split equivalence checks passed (100% key-set, multiplicity, order, and value match).");
+console.log("PASS KV comparison including event order, repeated keys and every AbilityValues level");

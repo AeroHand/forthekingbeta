@@ -1,3 +1,4 @@
+local targeting = require("abilities/targeting")
 local M = {}
 
 function M.jn_W1_11(keys)
@@ -89,8 +90,8 @@ function M.jn_W4_10(keys)
 end
 
 function M.jn_W5_10(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO+DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
 		for i = 1, #targets do

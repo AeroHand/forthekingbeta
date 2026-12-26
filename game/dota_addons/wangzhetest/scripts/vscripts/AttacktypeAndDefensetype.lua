@@ -1,9 +1,13 @@
 if AandDSystem == nil then
 	AandDSystem = class({})
 end
-AandDSystemTable = {}
+-- 热更时保留在场单位的光环和临时抗性。引擎可以把旧索引分给另一实体。
+AandDSystemTable = AandDSystemTable or {}
 function GetAandDSystem(hunit)
-	return AandDSystemTable[hunit:entindex()]
+	if not IsValidEntity(hunit) then return nil end
+	local record = AandDSystemTable[hunit:entindex()]
+	if record and record.Unit == hunit then return record end
+	return nil
 end
 function AandDSystem:new(o)
 	o = o or {}
@@ -184,6 +188,9 @@ function CreateAandDSystem(hunit,sattacktype,sdefensetype)
 	AandD.Unit = hunit
 	sattacktype = AandD:TransAttackType(sattacktype)
 	sdefensetype = AandD:TransDefenseType(sdefensetype)
+	-- 注册被动技能时 OnCreated 可以立即读取攻防类型。
+	AandD.AttackType = sattacktype
+	AandD.Defensetype = sdefensetype
 
 	--初始化抗性
 	for i,v in pairs(AandD.attacktype_ability) do
@@ -192,10 +199,8 @@ function CreateAandDSystem(hunit,sattacktype,sdefensetype)
 	
 	UnitManager:AddDefaultAbility(AandD.Unit)
 
-	AandD.AttackType = sattacktype
 	AandD.Attacktype_Abiltiy = AbilityManager:AddAndSet(AandD.Unit,AandD.attacktype_ability[sattacktype])
 
-	AandD.Defensetype = sdefensetype
 	AandD.Defensetype_Abiltiy = AbilityManager:AddAndSet(AandD.Unit,AandD.defensetype_ability[sdefensetype])
 
 	return AandD

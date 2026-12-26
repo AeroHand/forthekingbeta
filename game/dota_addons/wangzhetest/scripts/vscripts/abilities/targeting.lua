@@ -1,5 +1,12 @@
 local M = {}
 
+-- 卸下技能后仍可能收到已经排队的 OnIntervalThink，不能借用同名新技能。
+function M.intervalSource(keys)
+	if IsValidEntity(keys.ability) and IsValidEntity(keys.caster) then
+		return keys.caster, keys.ability
+	end
+end
+
 -- 只有省略或无法识别的 KV 角色才用默认值。已指定但缺失的实体保持 nil。
 function M.resolve(keys, role, fallback)
 	if role == "CASTER" then return keys.caster end

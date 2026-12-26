@@ -1,0 +1,352 @@
+-- Lua 5.3+. Run from the repository root: lua scripts/tests/ability-compat.lua
+-- Match the server API surface without defining the removed method or attachment.
+package.path = "game/dota_addons/wangzhetest/scripts/vscripts/?.lua;" .. package.path
+local raceD = require("abilities/race_d")
+local raceE = require("abilities/race_e")
+local raceG = require("abilities/race_g")
+local raceQ = require("abilities/race_q")
+local raceR = require("abilities/race_r")
+local raceW = require("abilities/race_w")
+local raceX = require("abilities/race_x")
+local hires = require("abilities/hires")
+local common = require("abilities/common")
+local bounce = require("abilities/bounce")
+
+DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_BASIC = 2, 1, 18
+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO = 16384, 131072
+DOTA_UNIT_TARGET_FLAG_NO_INVIS, DOTA_PROJECTILE_ATTACHMENT_HITLOCATION = 256, 3
+FIND_ANY_ORDER, FIND_CLOSEST, UF_SUCCESS = 0, 1, 0
+ParticleManager, UnitManager, DamageManager, ProjectileManager, GameRules = {}, {}, {}, {}, {}
+function ParticleManager:CreateParticle() return 1 end
+function ParticleManager:ReleaseParticleIndex() end
+function ParticleManager:SetParticleControl() end
+function ParticleManager:SetParticleControlEnt() end
+function Vector() return {} end
+function EmitSoundOn() end
+function IsValidEntity(entity) return entity and not entity.removed end
+function GameRules:IsGamePaused() return self.paused end
+function DoUniqueString(name) return name end
+function UnitManager:GetAttackTypeFromName() return "normal" end
+
+local caster, ability = {}, {}
+function caster:GetTeamNumber() return 2 end
+function caster:GetUnitName() assert(not self.removed, "expired caster"); return "caster" end
+function ability:GetSpecialValueFor(key)
+    assert(self[key] ~= nil, key)
+    return self[key]
+end
+function DamageManager:CustonDamage(source, target, kind, amount, attack)
+    assert(source == caster and kind == "normal")
+    assert(not target.damage, "hit twice")
+    target.damage, target.attack = amount, attack
+end
+
+local origin = setmetatable({}, {__sub = function()
+    return {Length2D = function() return 900 end}
+end})
+local function unit(mana)
+    local u = {mana = mana}
+    function u:GetAbsOrigin() return origin end
+    function u:GetOrigin() assert(not self.removed, "expired unit"); return origin end
+    function u:EmitSound() end
+    function u:GetMaxMana() return 100 end
+    function u:GetMana() return self.mana end
+    function u:Script_ReduceMana(amount, source)
+        assert(source == ability and amount == ability.manaburn)
+        self.mana = math.max(0, self.mana - amount)
+    end
+    return u
+end
+
+local function manaBreak()
+    ability.manaburn, ability.coefficient = 2, 1
+    local target, excluded = unit(80), unit(50)
+    function UnitFilter(u, _, _, flags)
+        assert(flags == DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO)
+        return u == target and UF_SUCCESS or 1
+    end
+    raceG.jn_G7_00({attacker = caster, target = target, ability = ability})
+    raceG.jn_G7_00({attacker = caster, target = excluded, ability = ability})
+    assert(target.mana == 78 and target.damage == 22 and target.attack)
+    assert(excluded.mana == 50 and not excluded.damage)
+end
+
+local function manaVoid()
+    ability.manaburn, ability.coefficient, ability.radius = 20, 1.5, 200
+    local victim, first, second = unit(60), unit(10), unit(90)
+    local flags, order
+    function FindUnitsInRadius(_, _, _, radius, team, types, filter, sort)
+        assert(radius == 200 and team == DOTA_UNIT_TARGET_TEAM_ENEMY)
+        assert(types == DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC)
+        flags, order = filter, sort
+        return {first, second}
+    end
+    raceG.jn_G7_11b({attacker = caster, unit = victim, ability = ability})
+    assert(flags == DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE + DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO)
+    assert(order == FIND_ANY_ORDER)
+    assert(first.mana == 0 and second.mana == 70 and victim.mana == 60)
+    -- Each hit uses the slain unit's missing mana, irrespective of the recipient.
+    assert(first.damage == 60 and second.damage == 60 and first.attack and second.attack)
+end
+
+local function projectile()
+    local previous, target, now, onHit = unit(0), unit(0), 0
+    ability.radius = 1000
+    function FindUnitsInRadius(_, _, _, _, _, _, _, order)
+        assert(order == FIND_CLOSEST)
+        return {previous, target}
+    end
+    function ProjectileManager:CreateTrackingProjectile(info)
+        assert(info.iSourceAttachment == DOTA_PROJECTILE_ATTACHMENT_HITLOCATION, "missing hit attachment")
+        assert(info.Source == previous and info.Target == target and info.iMoveSpeed == 900)
+    end
+    function GameRules:GetGameTime() return now end
+    function target:SetContextThink(_, fn, delay)
+        assert(delay == 1, "projectile must sleep for its travel time")
+        onHit = fn
+    end
+    bounce({thinkName = "bounce"}, caster, ability, previous, 100, 0.25, 0, 1, {}, "test")
+    now, GameRules.paused = 0.25, true
+    assert(onHit() == 0.75 and onHit() == 0.75 and not target.damage)
+    now = 1
+    assert(onHit() > 0 and not target.damage, "hit during pause")
+    GameRules.paused = false
+    assert(onHit() == nil and target.damage == 75 and target.attack == false)
+    bounce({thinkName = "bounce"}, caster, ability, previous, 100, 0.25, 0, 1, {}, "test")
+    now = 2
+    caster.removed = true
+    local ok, result = pcall(onHit)
+    caster.removed = false
+    assert(ok and result == nil, "projectile read a removed caster")
+end
+
+local function summonStrike()
+    HasLabel = common.HasLabel
+    ability.damage, ability.mana = 45, 5
+    local target, other = unit(0), unit(0)
+    function target:HasModifier(name) return name == "label_SummonUnit" end
+    function other:HasModifier() return false end
+    local restored = 0
+    function caster:GiveMana(amount) restored = restored + amount end
+    raceD.jn_D1_10b({attacker = caster, target = other, ability = ability})
+    assert(restored == 0 and not other.damage)
+    raceD.jn_D1_10b({attacker = caster, target = target, ability = ability})
+    assert(restored == 5 and target.damage == 45 and target.attack == false)
+end
+
+local function lightning()
+    Lightning = common.Lightning
+    local now, nextHop, hits = 0, nil, {}
+    local first, second, third = unit(0), unit(0), unit(0)
+    function caster:GetOrigin() return origin end
+    function caster:SetContextThink(_, fn, delay)
+        assert(delay == 0.2, "lightning must sleep between hops")
+        nextHop = fn
+    end
+    function GameRules:GetGameTime() return now end
+    function DamageManager:SpellDamage(source, target, damage)
+        assert(source == caster and damage == 60)
+        hits[#hits + 1] = target
+    end
+    function FindUnitsInRadius(_, _, _, radius, _, _, flags, order)
+        assert(radius == 600 and flags == DOTA_UNIT_TARGET_FLAG_NO_INVIS and order == FIND_CLOSEST)
+        if #hits == 1 then return {first, second, third} end
+        return {second, first, third}
+    end
+    ability.attackcount, ability.damage, ability.radius, ability.count = 5, 60, 600, 3
+    for _ = 1, 5 do raceD.jn_D3_00({attacker = caster, target = first, ability = ability}) end
+    assert(#hits == 1 and hits[1] == first and nextHop() == 0.2)
+    now, GameRules.paused = 0.1, true
+    assert(nextHop() == 0.1 and #hits == 1)
+    GameRules.paused = false
+    now = 0.2
+    assert(nextHop() == nil and hits[2] == second)
+    now = 0.4
+    assert(nextHop() == nil and hits[3] == third, "chain revisited an earlier unit")
+
+    -- A removed target must not be dereferenced between hops.
+    Lightning(caster, caster, first, 60, 0.2, 600, 1, 3, {})
+    first.removed = true
+    now = 1
+    assert(nextHop() == nil and #hits == 4)
+end
+
+local function soulAssumption()
+    local target, stacks, bolts = unit(0), 0, 0
+    ability.maxsoulcount, ability.radius = 6, 600
+    function ability:GetCastRange() return self.radius end
+    function caster:GetOrigin() return origin end
+    function caster:GetAbsOrigin() return origin end
+    function caster:EmitSound() end
+    function caster:SetModifierStackCount(_, _, count) stacks = count end
+    function RandomInt(lo) return lo end
+    function FindUnitsInRadius(_, _, _, radius)
+        assert(radius == 600)
+        return {target}
+    end
+    function ProjectileManager:CreateTrackingProjectile(info)
+        assert(info.Target == target)
+        bolts = bolts + 1
+    end
+    local function fire(mode)
+        raceR.jn_R2_11({Mode = mode, caster = caster, ability = ability})
+    end
+    fire(1)
+    assert(stacks == 6)
+    fire(2) -- Attack lands before the first 0.5s interval.
+    assert(stacks == 6, "full souls overflowed")
+    fire(3)
+    assert(bolts == 1 and stacks == 0)
+    for _ = 1, 5 do fire(2) end
+    fire(3)
+    assert(bolts == 1 and stacks == 5)
+    fire(2)
+    fire(3)
+    assert(bolts == 2 and stacks == 0)
+end
+
+local function summons()
+    local hero, victim = unit(0), unit(0)
+    PlayerS = {{Hero = hero, hex_Q3 = true}}
+    PlayerCalc = {GetPlayerPositionByID = function() return 1 end}
+    function caster:GetOrigin() return origin end
+    function caster:GetAngles() return {} end
+    function caster:GetPlayerOwnerID() return 0 end
+    function victim:GetUnitName() return "victim" end
+    function victim:HasModifier() return false end
+    HasLabel = common.HasLabel
+    function UnitManager:CreateUnitByName() return nil end
+    function UnitManager:SummonUnit() return nil end
+    function CreateUnitByName() return nil end
+    assert(not common.CreateIllusionByUnit(caster, ability, origin))
+    raceG.jn_G2_11({attacker = caster, unit = victim, ability = ability})
+    raceQ.jn_Q3_20z({caster = caster, Duration = 7})
+    raceE.jn_E2_10a({caster = hero, target = victim, Mode = 2})
+    local rejected = unit(0)
+    function rejected:RemoveSelf() self.removed = true end
+    function CreateUnitByName() return rejected end
+    raceG.jn_G3_11({attacker = caster, unit = victim, ability = ability, Duration = 16})
+    assert(rejected.removed and not victim.removed, "only the failed new summon can be discarded")
+
+    -- The egg can outlive its caster and must still hatch for its original player.
+    local now, hatch, spiders, egg = 0, nil, 0, unit(0)
+    function GameRules:GetGameTime() return now end
+    function egg:AddNewModifier() end
+    function egg:IsAlive() return true end
+    function egg:RemoveSelf() self.removed = true end
+    function egg:SetContextThink(_, fn, delay) hatch = fn; assert(delay == 5) end
+    function hero:GetTeamNumber() return 2 end
+    function CreateUnitByName(name, _, _, owner)
+        assert(IsValidEntity(owner))
+        if name == "npc_unit_G2_1b_MC" then return egg end
+        assert(name == "npc_unit_G2_1a_MC")
+        return unit(0)
+    end
+    function UnitManager:SummonUnit(owner, child)
+        assert(owner == hero)
+        spiders = spiders + 1
+        return child
+    end
+    function RandomInt() return 50 end
+    ability.chance = 50
+    raceG.jn_G2_11({attacker = caster, unit = victim, ability = ability})
+    now = 2
+    assert(hatch() == 3 and spiders == 0)
+    caster.removed, now = true, 5
+    assert(hatch() == nil and spiders == 2 and egg.removed)
+    caster.removed = false
+    local ghost, expire = unit(0)
+    function CreateUnitByName() return ghost end
+    function UnitManager:SummonUnit(_, child) return child end
+    function ability:ApplyDataDrivenModifier() end
+    function ghost:SetContextThink(_, fn, delay) expire = fn; assert(delay == 16) end
+    function ghost:RemoveSelf() self.removed = true end
+    raceG.jn_G3_11({attacker = caster, unit = victim, ability = ability, Duration = 16})
+    now = 20
+    assert(expire() == 1 and not ghost.removed)
+    now = 21
+    assert(expire() == nil and ghost.removed)
+end
+
+local function healing()
+    local now, tick, first, second, third = 0, nil, unit(0), unit(0), unit(0)
+    ability.heal, ability.healreduce, ability.count, ability.radius = 100, 20, 2, 500
+    function GameRules:GetGameTime() return now end
+    function GameRules:GetGameModeEntity() return self end
+    function GameRules:SetContextThink(_, fn, delay)
+        assert(delay == 0.2, "healing must sleep before its first tick")
+        tick = fn
+    end
+    function caster:GetAbsOrigin() return origin end
+    function IsCommander() return false end
+    function FindUnitsInRadius() return {first, second, third} end
+    for _, patient in ipairs({first, second, third}) do
+        function patient:HasAbility() return false end
+        function patient:GetHealthPercent() return 50 end
+        function patient:Heal(amount)
+            assert(not self.removed and not self.heal)
+            self.heal = amount
+        end
+    end
+    raceX.jn_X4_00a_heal({caster = caster, target = first, ability = ability})
+    now, GameRules.paused = 0.2, true
+    assert(tick() > 0 and not first.heal)
+    GameRules.paused = false
+    assert(tick() == 0.2 and first.heal == 100)
+    now = 0.35
+    assert(tick() > 0 and not second.heal)
+    now = 0.5
+    assert(tick() == 0.2 and second.heal == 80)
+    now = 0.61
+    assert(tick() > 0 and not third.heal, "late tick caused burst healing")
+    now = 0.71
+    assert(tick() == nil and third.heal == 64)
+    raceX.jn_X4_00a_heal({caster = caster, target = first, ability = ability})
+    first.removed, now = true, 1
+    assert(tick() == nil)
+end
+
+-- DataDriven can issue a queued OnIntervalThink after RemoveAbility.
+local function detachedIntervals()
+    Entities = {FindAllByName = function() return {} end}
+    function caster:GetName() return "fixture" end
+    function caster:GetPlayerOwnerID() return 0 end
+    local callbacks = {
+        jn_hire_12c = hires, jn_D6_00 = raceD, jn_D6_11a = raceD,
+        jn_R8_00 = raceR, jn_R2_11 = raceR, jn_R1_10 = raceR, jn_W5_10 = raceW,
+        jn_E7_11b = raceE, jn_Q6_20b = raceQ, jn_R3_10 = raceR
+    }
+    local removed = setmetatable({removed = true}, {__index = function() error("expired handle") end})
+    local failed = {}
+    for name, module in pairs(callbacks) do
+        for _, keys in ipairs({
+            {caster = caster}, {caster = caster, ability = removed},
+            {caster = removed, ability = ability}
+        }) do
+            keys.Mode, keys.target = 3, removed
+            local ok, err = pcall(module[name], keys)
+            if not ok then
+                failed[#failed + 1] = name .. " " .. err
+                break
+            end
+        end
+    end
+    assert(#failed == 0, table.concat(failed, "\n"))
+    local casts = 0
+    function caster:CastAbilityNoTarget(ab)
+        assert(ab == ability)
+        casts = casts + 1
+    end
+    function ability:IsCooldownReady() return true end
+    raceR.jn_R8_00({caster = caster, ability = ability})
+    assert(casts == 1)
+end
+
+local errors = {}
+for _, run in ipairs({manaBreak, manaVoid, projectile, summonStrike, lightning, soulAssumption, summons, healing, detachedIntervals}) do
+    GameRules.paused = false
+    local ok, err = pcall(run)
+    if not ok then errors[#errors + 1] = err end
+end
+assert(#errors == 0, table.concat(errors, "\n"))
+print("ability compatibility: mana burn, bounce, summon strike, arc lightning, souls, summons and healing passed")

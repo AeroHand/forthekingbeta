@@ -1,8 +1,9 @@
+local targeting = require("abilities/targeting")
 local M = {}
 
 function M.jn_R1_10(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(ab:GetLevel()) then
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO+DOTA_UNIT_TARGET_FLAG_NO_INVIS, FIND_CLOSEST, true)
 		for i = 1, #targets do
@@ -39,18 +40,19 @@ function M.jn_R2_00(keys)
 end
 
 function M.jn_R2_11(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	if keys.Mode == 1 then
 		caster.jn_R2_11_attackcount = caster.jn_R2_11_attackcount or ab:GetSpecialValueFor("maxsoulcount")
 		caster:SetModifierStackCount("modifier_jn_R2_11", caster, caster.jn_R2_11_attackcount)
 	end
 	if keys.Mode == 2 then
-		caster.jn_R2_11_attackcount = caster.jn_R2_11_attackcount + 1
+		-- 满魂后仍可能在下一次搜索目标前命中敌人。
+		caster.jn_R2_11_attackcount = math.min(caster.jn_R2_11_attackcount + 1, ab:GetSpecialValueFor("maxsoulcount"))
 		caster:SetModifierStackCount("modifier_jn_R2_11", caster, caster.jn_R2_11_attackcount)
 	end
 	if keys.Mode == 3 then
-		if caster.jn_R2_11_attackcount == ab:GetSpecialValueFor("maxsoulcount") then
+		if caster.jn_R2_11_attackcount >= ab:GetSpecialValueFor("maxsoulcount") then
 			local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NO_INVIS, 0, true)
 			if #targets > 0 then
 				local target = targets[RandomInt(1, #targets)]
@@ -119,9 +121,9 @@ function M.jn_R3_00(keys)
 end
 
 function M.jn_R3_10(keys)
-	local caster = keys.caster
+	local caster, ab = targeting.intervalSource(keys)
 	local target = keys.target
-	local ab = keys.ability
+	if not ab or not IsValidEntity(target) then return end
 	DamageManager:SpellDamage(caster,target,ab:GetSpecialValueFor("damage")*0.01*target:GetMaxHealth()*0.5)
 end
 
@@ -326,9 +328,8 @@ function M.jn_R7_10(keys)
 end
 
 function M.jn_R8_00(keys)
-	local caster = keys.caster
-	local ab = keys.ability
-	print("judging!")
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	if ab:IsCooldownReady() then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end

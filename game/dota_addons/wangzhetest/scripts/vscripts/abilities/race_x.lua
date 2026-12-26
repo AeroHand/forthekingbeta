@@ -1,5 +1,6 @@
 local bounce = require("abilities/bounce")
 local targeting = require("abilities/targeting")
+local scheduleGameTime = require("abilities/common").scheduleGameTime
 local M = {}
 
 function M.jn_X1_00a(keys)
@@ -75,6 +76,14 @@ function M.jn_X4_00a(keys)
 	end
 end
 
+local function healEffect(source, target, attachment)
+	local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_furion/furion_wrath_of_nature_old.vpcf", PATTACH_CUSTOMORIGIN, target)
+	ParticleManager:SetParticleControlEnt(particleId, 0, source, PATTACH_POINT_FOLLOW, attachment, source:GetAbsOrigin(), true)
+	ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT_FOLLOW, "attach_hitloc", target:GetAbsOrigin(), true)
+	ParticleManager:ReleaseParticleIndex(particleId)
+	target:EmitSound("Hero_Enchantress.EnchantCast")
+end
+
 function M.jn_X4_00a_heal(keys)
 	local caster = keys.caster
 	local ab = keys.ability
@@ -84,55 +93,35 @@ function M.jn_X4_00a_heal(keys)
 	local maxcount = ab:GetSpecialValueFor("count")
 	local count = 0
 	local group = {}
-	local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_furion/furion_wrath_of_nature_old.vpcf", PATTACH_CUSTOMORIGIN, target)
-	ParticleManager:SetParticleControlEnt(particleId, 0, caster, PATTACH_POINT_FOLLOW, "attach_attack1", caster:GetAbsOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT_FOLLOW, "attach_hitloc", target:GetAbsOrigin(), true)
-	ParticleManager:ReleaseParticleIndex(particleId)
-	target:EmitSound("Hero_Enchantress.EnchantCast")
-	local last_time = GameRules:GetGameTime()
-	GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("jn_X4_00a"),
-		function ()
-			local now = GameRules:GetGameTime()
-			if now - last_time >= 0.2 then
-				last_time = now
-
-				target:Heal(heal, caster)
-				table.insert(group,target)
-				if count < maxcount then
-					local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
-					local newtarget
-					local hppercent = 100
-					for i = #targets, 1, -1 do
-						local unit = targets[i]
-						if not targeting.wasHit(group, unit) and not IsCommander(unit)
-							and not unit:HasAbility("build_base") and not unit:HasAbility("kexuanmajia") then
-							local health = unit:GetHealthPercent()
-							if hppercent >= health then
-								newtarget = unit
-								hppercent = health
-							end
-						end
-					end
-					if newtarget then
-						local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_furion/furion_wrath_of_nature_old.vpcf", PATTACH_CUSTOMORIGIN, newtarget)
-						ParticleManager:SetParticleControlEnt(particleId, 0, target, PATTACH_POINT_FOLLOW, "attach_hitloc", target:GetAbsOrigin(), true)
-						ParticleManager:SetParticleControlEnt(particleId, 1, newtarget, PATTACH_POINT_FOLLOW, "attach_hitloc", newtarget:GetAbsOrigin(), true)
-						ParticleManager:ReleaseParticleIndex(particleId)
-						newtarget:EmitSound("Hero_Enchantress.EnchantCast")
-
-						target = newtarget
-						heal = heal * (1-healreduce)
-						count = count + 1
-					else
-						return nil
-					end
-				else
-					return nil
+	local period = 0.2
+	healEffect(caster, target, "attach_attack1")
+	scheduleGameTime(GameRules:GetGameModeEntity(), "jn_X4_00a", period, function()
+		if not IsValidEntity(caster) or not IsValidEntity(target) or not IsValidEntity(ab) then return end
+		target:Heal(heal, caster)
+		if count >= maxcount then return end
+		table.insert(group, target)
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"),
+			DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
+		local newtarget
+		local hppercent = 100
+		for i = #targets, 1, -1 do
+			local unit = targets[i]
+			if not targeting.wasHit(group, unit) and not IsCommander(unit)
+				and not unit:HasAbility("build_base") and not unit:HasAbility("kexuanmajia") then
+				local health = unit:GetHealthPercent()
+				if hppercent >= health then
+					newtarget = unit
+					hppercent = health
 				end
 			end
-			return 0
 		end
-	, 0)
+		if not newtarget then return end
+		healEffect(target, newtarget, "attach_hitloc")
+		target = newtarget
+		heal = heal * (1 - healreduce)
+		count = count + 1
+		return period
+	end)
 end
 
 local rangedBounce = {
