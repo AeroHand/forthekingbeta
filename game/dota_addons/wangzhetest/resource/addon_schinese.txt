@@ -2709,8 +2709,8 @@
 "npc_unit_F8_00_MW" "侍祭寺僧"
 "npc_unit_F8_10_MW" "暗影牧师"
 
-"firstblood_left""<font color='#fbf365'>光明卫队</font>率先突破防线 拿下<font color='#FF0000'>第一滴血</font>！<br>获得额外<font color='#FFBF00'>28</font>金钱奖励。"
-"firstblood_right""<font color='#c6f0f5'>黑暗兵团</font>率先突破防线 拿下<font color='#FF0000'>第一滴血</font>！<br>获得额外<font color='#FFBF00'>28</font>金钱奖励。"
+"firstblood_left""<font color='#fbf365'>光明卫队</font>率先突破防线，拿下<font color='#FF0000'>第一滴血</font>！<br>全队每人额外获得 <font color='#FFBF00'>28</font> 金币。"
+"firstblood_right""<font color='#c6f0f5'>黑暗兵团</font>率先突破防线，拿下<font color='#FF0000'>第一滴血</font>！<br>全队每人额外获得 <font color='#FFBF00'>28</font> 金币。"
 
 "npc_dummy_banner""战斗旗帜"
 
@@ -2758,17 +2758,17 @@
 
 
 "DOTA_Tooltip_ability_banner_remana""旗帜魔法恢复"
-"DOTA_Tooltip_ability_banner_remana_Description""花费一定量水晶，为旗帜补充10点魔法值。\n需要兵力达到1000"
+"DOTA_Tooltip_ability_banner_remana_Description""消耗 30 水晶，引导完成后为战旗恢复 10 点魔法值。\n需要至少 1000 兵力。"
 "DOTA_Tooltip_ability_banner_remana_Lore""想一想，不充钱你会变得更强吗？——马化腾"
 
 
 "DOTA_Tooltip_ability_banner_haste""召唤急速图腾"
-"DOTA_Tooltip_ability_banner_haste_Description""在目标地点召唤急速图腾，使得1200范围内的<font color='#fbf365'>所有部队</font>提高移动速度30%%。"
+"DOTA_Tooltip_ability_banner_haste_Description""在目标地点召唤持续 10 秒的图腾，使 1200 范围内<font color='#fbf365'>敌我双方部队</font>的移动速度提高 30%%。"
 "DOTA_Tooltip_ability_banner_haste_Lore""迅猛作战之魔令。"
 "DOTA_Tooltip_modifier_banner_haste_buff""急速状态"
 
 "DOTA_Tooltip_ability_banner_slow""召唤缓速图腾"
-"DOTA_Tooltip_ability_banner_slow_Description""在目标地点召唤缓速图腾，使得1200范围内的<font color='#fbf365'>所有部队</font>降低移动速度30%%。"
+"DOTA_Tooltip_ability_banner_slow_Description""在目标地点召唤持续 10 秒的图腾，使 1200 范围内<font color='#fbf365'>敌我双方部队</font>的移动速度降低 30%%。"
 "DOTA_Tooltip_ability_banner_slow_Lore""多冷的隆冬~多冷的隆冬~哒哒哒~多冷呐！我在东北玩泥巴。"
 "DOTA_Tooltip_modifier_banner_slow_buff""缓速状态"
 
@@ -2780,27 +2780,27 @@
 "EnemyAbandonedDarkWin""敌方全线放弃，黑暗兵团胜利！"
 
 "DOTA_Tooltip_ability_item_armament_34""迈达斯之手"
-"DOTA_Tooltip_ability_item_armament_34_Description""将目标变成无敌的纯金雕像，2秒后如果目标的生命力不够坚强，将被彻底化为金币收入囊中，否则恢复正常。"
+"DOTA_Tooltip_ability_item_armament_34_Description""将敌方单位变成金像，持续 2 秒。效果结束时，若其生命值低于临界值，则将其击杀并获得额外金币。"
 "DOTA_Tooltip_ability_item_armament_34_health_value""生命值临界值："
 "DOTA_Tooltip_ability_item_armament_34_extra_gold""额外金钱奖励："
 
 "DOTA_Tooltip_ability_item_armament_35""刷新球"
-"DOTA_Tooltip_ability_item_armament_35_Description""使目标的技能冷却时间结束，同时恢复目标的魔法值。"
-"DOTA_Tooltip_ability_item_armament_35_mana""恢复魔法值："
+"DOTA_Tooltip_ability_item_armament_35_Description""重置目标所有技能的冷却时间，并将其当前魔法值设为 60。"
+"DOTA_Tooltip_ability_item_armament_35_mana""生效后魔法值："
 
 "DOTA_Tooltip_ability_item_armament_36""死灵书"
-"DOTA_Tooltip_ability_item_armament_36_Description""召唤出一批死灵小战士。(死灵小战士拥有20点生命值，普通攻击8-9，死灵小战士会对击杀者造成80点法术伤害。)"
+"DOTA_Tooltip_ability_item_armament_36_Description""召唤一队死灵小战士。每名战士拥有 20 点生命值，攻击力为 8–9，死亡时对击杀者造成 80 点魔法伤害。"
 "DOTA_Tooltip_ability_item_armament_36_count""召唤个数："
 "npc_unit_armament_36_BZ""死灵小战士"
 
 "DOTA_Tooltip_ability_item_armament_37""剧毒芒果"
-"DOTA_Tooltip_ability_item_armament_37_Description""使一个敌军目标的魔法值降为0，同时清空目标身上的增益效果，若目标为召唤单位将会秒杀。"
+"DOTA_Tooltip_ability_item_armament_37_Description""清空目标敌人的魔法值，移除可驱散的增益效果。若目标是召唤物，则将其立即击杀。"
 
 "DOTA_Tooltip_ability_item_armament_39""传送权杖"
-"DOTA_Tooltip_ability_item_armament_39_Description""标记一个单位，第二次施法时将其传送到另外一个位置"
+"DOTA_Tooltip_ability_item_armament_39_Description""标记一个友方单位。再次使用时选择目的地，将该单位传送过去。"
 
-"DOTA_Tooltip_ability_item_armament_40""传送权杖——激活中"
-"DOTA_Tooltip_ability_item_armament_40_Description""传送中……"
+"DOTA_Tooltip_ability_item_armament_40""传送权杖·选择落点"
+"DOTA_Tooltip_ability_item_armament_40_Description""选择落点，将已标记的友方单位传送至该处。"
 
 
 "npc_unit_G6_00_MS""烈火真君"
@@ -3110,18 +3110,18 @@
 "npc_unit_X8_10_LH""血腥吞噬者"
 
 "DOTA_Tooltip_ability_X8_00""建造屠夫"
-"DOTA_Tooltip_ability_X8_00_Description""<font color='#FA5858'>神授兵种只能建造一个，不能售出！</font>\n攻击：<font color='#FF8000'>58 - 67</font>           攻击类型:<font color='#FF8000'>混乱</font>\n攻速：<font color='#FF8000'>1.2s/次</font>\n射程：<font color='#FF8000'>128/近战</font>\n—————————————\n生命值：<font color='#FF8000'>1770</font>          魔法恢复:<font color='#FF8000'>5/s</font>\n护甲：<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>神授</font>\n—————————————\n技能：<font color='#088A29'>吃</font>\n<font color='#FA5858'>随机吞吃500范围内一个敌方单位并获得其技能。CD：0s MP：60</font>\n—————————————\n<font color='#FFBF00'>突破奖励：+20</font>"
+"DOTA_Tooltip_ability_X8_00_Description""<font color='#FA5858'>需要 1000 兵力。神授兵种限建一个，无法出售。</font>\n攻击：<font color='#FF8000'>58 - 67</font>　攻击类型：<font color='#FF8000'>混乱</font>\n攻击间隔：<font color='#FF8000'>1.2 秒/次</font>　射程：<font color='#FF8000'>128/近战</font>\n生命值：<font color='#FF8000'>1450</font>　魔法恢复：<font color='#FF8000'>5/秒</font>\n护甲：<font color='#FF8000'>3</font>　护甲类型：<font color='#FF8000'>神授</font>\n—————————————\n<font color='#088A29'>吃</font>\n<font color='#FA5858'>吞噬自身 500 范围内的一名敌方士兵，获得其可继承的技能。冷却 40 秒，消耗 30 点魔法值。</font>\n—————————————\n<font color='#FFBF00'>突破奖励：+20 金币</font>"
 
 "DOTA_Tooltip_ability_X8_10""建造血腥吞噬者"
-"DOTA_Tooltip_ability_X8_10_Description""<font color='#FA5858'>神授兵种只能建造一个，不能售出！</font>\n攻击：<font color='#FF8000'>113 - 112</font>           攻击类型:<font color='#FF8000'>混乱</font>\n攻速：<font color='#FF8000'>1.35s/次</font>\n射程：<font color='#FF8000'>128/近战</font>\n—————————————\n生命值：<font color='#FF8000'>2770</font>          魔法恢复:<font color='#FF8000'>5/s</font>\n护甲：<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>神授</font>\n—————————————\n技能：<font color='#088A29'>吞天</font>\n<font color='#FA5858'>随机吞吃500范围内一个敌方单位并获得其技能。</font>\n—————————————\n<font color='#FFBF00'>突破奖励：+36</font>"
+"DOTA_Tooltip_ability_X8_10_Description""<font color='#FA5858'>需要 5000 兵力。神授兵种限建一个，无法出售。</font>\n攻击：<font color='#FF8000'>88 - 107</font>　攻击类型：<font color='#FF8000'>混乱</font>\n攻击间隔：<font color='#FF8000'>0.65 秒/次</font>　射程：<font color='#FF8000'>128/近战</font>\n生命值：<font color='#FF8000'>2250</font>　魔法恢复：<font color='#FF8000'>5/秒</font>\n护甲：<font color='#FF8000'>3</font>　护甲类型：<font color='#FF8000'>神授</font>\n—————————————\n<font color='#088A29'>吞天</font>\n<font color='#FA5858'>吞噬自身 500 范围内的一名敌方士兵，获得其可继承的技能。冷却 20 秒，消耗 10 点魔法值。</font>\n—————————————\n<font color='#FFBF00'>突破奖励：+20 金币</font>"
 
 "DOTA_Tooltip_ability_jn_X8_00a""吃"
-"DOTA_Tooltip_ability_jn_X8_00a_Description""随机吞吃500范围内一个敌方单位并获得其技能。"
-"DOTA_Tooltip_ability_jn_X8_00a_radius""范围："
+"DOTA_Tooltip_ability_jn_X8_00a_Description""吞噬自身 500 范围内的一名敌方士兵，获得其可继承的技能。"
+"DOTA_Tooltip_ability_jn_X8_00a_radius""施法距离："
 "DOTA_Tooltip_modifier_jn_X8_00a_buff""吃"
 
 "DOTA_Tooltip_ability_jn_X8_10a""吞天"
-"DOTA_Tooltip_ability_jn_X8_10a_Description""随机吞吃500范围内一个敌方单位并获得其技能。"
-"DOTA_Tooltip_ability_jn_X8_10a_radius""范围："
+"DOTA_Tooltip_ability_jn_X8_10a_Description""吞噬自身 500 范围内的一名敌方士兵，获得其可继承的技能。"
+"DOTA_Tooltip_ability_jn_X8_10a_radius""施法距离："
 "DOTA_Tooltip_modifier_jn_X8_10a_buff""吞天"
 }}

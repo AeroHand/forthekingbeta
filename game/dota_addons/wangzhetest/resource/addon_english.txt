@@ -2713,8 +2713,8 @@
 		"npc_unit_F8_00_MW"                                                               "Acolyte"
 		"npc_unit_F8_10_MW"                                                               "Dark Priest"
 
-		"firstblood_left"										"<font color='#fbf365'>Lumi Guard</font> Break Through First and Get <font color='#FF0000'>First Blood</font>! <br>Bonus <font color='#FFBF00'>28</font> Gold is delivered."
-		"firstblood_right"										"<font color='#c6f0f5'>Dark Legion</font> Break Through First and Get <font color='#FF0000'>First Blood</font>! <br>Bonus <font color='#FFBF00'>28</font> Gold is delivered."
+		"firstblood_left"										"<font color='#FF0000'>First Blood</font> for the <font color='#fbf365'>Lumi Guard</font>!<br>Each team member gains <font color='#FFBF00'>28</font> bonus gold for the first breakthrough."
+		"firstblood_right"										"<font color='#FF0000'>First Blood</font> for the <font color='#c6f0f5'>Dark Legion</font>!<br>Each team member gains <font color='#FFBF00'>28</font> bonus gold for the first breakthrough."
 
 		"npc_dummy_banner"								"Combat Banner"
 
@@ -2761,23 +2761,23 @@
 		"DOTA_Tooltip_ability_jn_F8_10b_radius"								"Range: "
 
 
-		"DOTA_Tooltip_ability_banner_remana"											"Banner Mana Regeneration"
-		"DOTA_Tooltip_ability_banner_remana_Description"								"Cost some crystal to recover 10 mana for banner.\nNeed 1000 troops"
+		"DOTA_Tooltip_ability_banner_remana"											"Restore Banner Mana"
+		"DOTA_Tooltip_ability_banner_remana_Description"								"Spend 30 crystals to restore 10 mana to the banner after channeling.\nRequires at least 1000 troops."
 		"DOTA_Tooltip_ability_banner_remana_Lore"										"Concentration create happiness, Payment create victory. -Tecent Game"
 
 
 		"DOTA_Tooltip_ability_banner_haste"												"Summon Haste Totem"
-		"DOTA_Tooltip_ability_banner_haste_Description"									"Summon a hast totem at target location, increase 30%% of <font color='#fbf365'>all units'</font> move speed within 1200 radius."
+		"DOTA_Tooltip_ability_banner_haste_Description"									"Summons a totem for 10 seconds that increases the movement speed of <font color='#fbf365'>both allied and enemy units</font> within a 1200 radius by 30%%."
 		"DOTA_Tooltip_ability_banner_haste_Lore"										"Gaster's Mandate of Impetuous Strife."
 		"DOTA_Tooltip_modifier_banner_haste_buff"										"Haste"
 
 		"DOTA_Tooltip_ability_banner_slow"												"Summon Slow Totem"
-		"DOTA_Tooltip_ability_banner_slow_Description"									"Summon a slow totem at target location, decrease 30%% of <font color='#fbf365'>all units'</font> move speed within 1200 radius"
+		"DOTA_Tooltip_ability_banner_slow_Description"									"Summons a totem for 10 seconds that decreases the movement speed of <font color='#fbf365'>both allied and enemy units</font> within a 1200 radius by 30%%."
 		"DOTA_Tooltip_ability_banner_slow_Lore"										"多冷的隆冬~多冷的隆冬~哒哒哒~多冷呐！我在东北玩泥巴。"
 		"DOTA_Tooltip_modifier_banner_slow_buff"										"Slow"
 
 		"DOTA_Tooltip_ability_banner_lvlup"												"Upgrade War Totem"
-		"DOTA_Tooltip_ability_banner_lvlup_Description"									"Upgrade your banner, unlock new magic totem.\nUnlock Totem: Slow"
+		"DOTA_Tooltip_ability_banner_lvlup_Description"									"Upgrade the banner to unlock the Slow Totem."
 		"DOTA_Tooltip_ability_banner_lvlup_Lore"										"Payment eventually creates victory."
 
 		"EnemyAbandonedLumiWin"				"The enemy give up, Lumi Guardian Victory!"
@@ -2786,25 +2786,25 @@
 		"DOTA_Tooltip_ability_item_armament_34"								"Hand of Midas"
 		"DOTA_Tooltip_ability_item_armament_34_health_value"				"HP Threshold: "
 		"DOTA_Tooltip_ability_item_armament_34_extra_gold"					"Bonus Gold: "
-		"DOTA_Tooltip_ability_item_armament_34_Description"					"Let target to become invincible gold statue, last for a while. If target is not strong, will be killed, or back to normal. "
+		"DOTA_Tooltip_ability_item_armament_34_Description"					"Turns an enemy into a golden statue for 2 seconds. If its health is below the threshold when the effect ends, it dies and grants bonus gold."
 
 		"DOTA_Tooltip_ability_item_armament_35"								"Refresher Orb"
-		"DOTA_Tooltip_ability_item_armament_35_Description"					"Resets the cooldowns of all target's abilities and mana regeneration."
-		"DOTA_Tooltip_ability_item_armament_35_mana"						"Mana Regeneration: "
+		"DOTA_Tooltip_ability_item_armament_35_Description"					"Resets all of the target's ability cooldowns and sets its current mana to 60."
+		"DOTA_Tooltip_ability_item_armament_35_mana"						"Mana after use: "
 
-		"DOTA_Tooltip_ability_item_armament_36"								"Necronomicon "
-		"DOTA_Tooltip_ability_item_armament_36_Description"					"Summon a group of Necro warriors. Warriors have 20 HP, 8-9 Normal attack damage, and deals 80 spell damage to killers."
+		"DOTA_Tooltip_ability_item_armament_36"								"Necronomicon"
+		"DOTA_Tooltip_ability_item_armament_36_Description"					"Summons Necro Warriors. Each has 20 HP, deals 8–9 attack damage and inflicts 80 magical damage on its killer."
 		"DOTA_Tooltip_ability_item_armament_36_count"				"Number of Warriors: "
 		"npc_unit_armament_36_BZ"								"Necro Warrior"
 
 		"DOTA_Tooltip_ability_item_armament_37"								"Poisonous Mango"
-		"DOTA_Tooltip_ability_item_armament_37_Description"			"Decrease an enemy's Mana to 0, repel all buffs, instantly kill the summoned."
+		"DOTA_Tooltip_ability_item_armament_37_Description"			"Drains all mana from an enemy and removes dispellable buffs. Instantly kills summoned units."
 
 		"DOTA_Tooltip_ability_item_armament_39"								"Teleportation Rod"
-		"DOTA_Tooltip_ability_item_armament_39_Description"					"Mark an unit, teleport it to another place when use"
+		"DOTA_Tooltip_ability_item_armament_39_Description"					"Mark an allied unit. Use again to choose its destination and teleport it there."
 
-		"DOTA_Tooltip_ability_item_armament_40"								"Teleportation Rod--Activating"
-		"DOTA_Tooltip_ability_item_armament_40_Description"					"Teleporting..."
+		"DOTA_Tooltip_ability_item_armament_40"								"Teleportation Rod — Destination"
+		"DOTA_Tooltip_ability_item_armament_40_Description"					"Choose a destination to teleport the marked allied unit."
 
  		"npc_unit_G6_00_MS"									"Fire Celestial"
 		"npc_unit_G6_10_MS"									"Flame Emperor"
@@ -2870,13 +2870,13 @@
 		"DOTA_Tooltip_modifier_jn_R7_10_buff"								"Devil Dragon Blood"
 
 		"DOTA_Tooltip_ability_item_armament_38"								"Exorcism Firecracker"
-		"DOTA_Tooltip_ability_item_armament_38_Description"					"Fire crackers at certain area, last for a while. Deal continuous damage to enemies within the area."
-		"DOTA_Tooltip_ability_item_armament_38_perdamage"					"Damage on each explode: "
-		"DOTA_Tooltip_ability_item_armament_38_period"						"Damge Period: "
+		"DOTA_Tooltip_ability_item_armament_38_Description"					"Sets off a string of firecrackers at the target location. Each explosion deals spell damage to enemies in the area."
+		"DOTA_Tooltip_ability_item_armament_38_perdamage"					"Damage per explosion: "
+		"DOTA_Tooltip_ability_item_armament_38_period"						"Explosion interval: "
 		"DOTA_Tooltip_ability_item_armament_38_radius"						"Radius: "
 		"DOTA_Tooltip_ability_item_armament_38_duration"					"Duration: "
 
-		"SelectTime"														"REPICK TIME"
+		"SelectTime"														"Repick phase"
 		"ConfirmList"														"Confirm your soilder list!"
 
 		"DOTA_Tooltip_ability_jn_F9_00"										"Fireblast"
@@ -3109,9 +3109,16 @@
 
 
 		"DOTA_Tooltip_ability_X8_00"			"Build Pudge"
-		"DOTA_Tooltip_ability_X8_00_Description"	"<font color='#FA5858'>Can build only one Divine Arm, Cannot be sold!</font>\nAttack: <font color='#FF8000'>58 - 67</font>           Attack Type: <font color='#FF8000'>Chaos</font>\nAttack Speed: <font color='#FF8000'>1.35s/time</font>\nAttack Range: <font color='#FF8000'>128/Melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>1770</font>          Mana Regen: <font color='#FF8000'>5/s</font>\nArmor:<font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Divine</font>\n—————————————\nAbilities: <font color='#088A29'>Randomly eat an enemy unit in 500 range and gain its ability.CD:0s MP:60</font>\n—————————————\n<font color='#FFBF00'>Break Through Reward: +20</font>"
+		"DOTA_Tooltip_ability_X8_00_Description"	"<font color='#FA5858'>Requires 1000 troops. Only one Divine statue can be built. It cannot be sold.</font>\nAttack: <font color='#FF8000'>58 - 67</font>    Type: <font color='#FF8000'>Chaos</font>\nAttack interval: <font color='#FF8000'>1.2s</font>    Range: <font color='#FF8000'>128/melee</font>\nHP: <font color='#FF8000'>1450</font>    Mana regen: <font color='#FF8000'>5/s</font>\nArmor: <font color='#FF8000'>3</font>    Type: <font color='#FF8000'>Divine</font>\n—————————————\n<font color='#088A29'>Devour</font>\n<font color='#FA5858'>Devours one enemy troop within 500 range and learns its transferable abilities. 40s cooldown, 30 mana.</font>\n—————————————\n<font color='#FFBF00'>Breakthrough reward: +20 gold</font>"
 
 		"DOTA_Tooltip_ability_X8_10"			"Build Bloody Pudge"
-		"DOTA_Tooltip_ability_X8_10_Description"	"<font color='#FA5858'>Can build only one Divine Arm, Cannot be sold!</font>\nAttack: <font color='#FF8000'>113 - 112</font>           Attack Type: <font color='#FF8000'>Chaos</font>\nAttack Speed: <font color='#FF8000'>1.35s/time</font>\nAttack Range: <font color='#FF8000'>128/Melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>2770</font>          Mana Regen: <font color='#FF8000'>5/s</font>\nArmor:<font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Divine</font>\n—————————————\nAbilities: <font color='#088A29'>Randomly eat an enemy unit in 500 range and gain its ability.</font>\n—————————————\n<font color='#FFBF00'>Break Through Reward: +36</font>"
+		"DOTA_Tooltip_ability_X8_10_Description"	"<font color='#FA5858'>Requires 5000 troops. Only one Divine statue can be built. It cannot be sold.</font>\nAttack: <font color='#FF8000'>88 - 107</font>    Type: <font color='#FF8000'>Chaos</font>\nAttack interval: <font color='#FF8000'>0.65s</font>    Range: <font color='#FF8000'>128/melee</font>\nHP: <font color='#FF8000'>2250</font>    Mana regen: <font color='#FF8000'>5/s</font>\nArmor: <font color='#FF8000'>3</font>    Type: <font color='#FF8000'>Divine</font>\n—————————————\n<font color='#088A29'>Devour the Heavens</font>\n<font color='#FA5858'>Devours one enemy troop within 500 range and learns its transferable abilities. 20s cooldown, 10 mana.</font>\n—————————————\n<font color='#FFBF00'>Breakthrough reward: +20 gold</font>"
+
+		"DOTA_Tooltip_ability_jn_X8_00a"	"Devour"
+		"DOTA_Tooltip_ability_jn_X8_00a_Description"	"Devours one enemy troop within 500 range and learns its transferable abilities."
+		"DOTA_Tooltip_ability_jn_X8_00a_radius"	"Cast range: "
+		"DOTA_Tooltip_ability_jn_X8_10a"	"Devour the Heavens"
+		"DOTA_Tooltip_ability_jn_X8_10a_Description"	"Devours one enemy troop within 500 range and learns its transferable abilities."
+		"DOTA_Tooltip_ability_jn_X8_10a_radius"	"Cast range: "
 	}
 }
