@@ -1,41 +1,57 @@
+/* Event Banner Notification — Native Dota 2 Harmonized */
+
 .ShowMessageRoot
 {
-	vertical-align: bottom;
-	horizontal-align: left;
-	margin-bottom: 315px;
-	margin-left: 465px;
-	flow-children: right;
+	vertical-align: top;
+	horizontal-align: center;
+	margin-top: 168px;
+	width: 100%;
+	z-index: 15;
 }
-	#Message
-	{
-		font-size: 35px;
-		font-family: FZLanTingHei-R-GBK;
-		vertical-align: center;
-		horizontal-align: center;
-		text-align: center;
-		color: #D50000;
-		text-shadow: 1px 1px 1px 2 #000000;
-		width: 1000px;
 
-		opacity: 0;
-		transition-property: transform, opacity;
-		transition-duration: 0.15s;
-		transform: scaleX(1) scaleY(1);
-	}
-	.Russian #Message
-	{
-		font-family: Radiance;
-	}
-	.show #Message
-	{
-		opacity: 1;
-		transition-property: transform, opacity;
-		transition-duration: 1.15s;
-		transform: scaleX(1) scaleY(1);
-	}
-	.time #Message
-	{
-		transition-property: transform;
-		transition-duration: 0.15s;
-		transform: scaleX(1.2) scaleY(1.2);
-	}
+#Message
+{
+	horizontal-align: center;
+	vertical-align: center;
+	text-align: center;
+	min-width: 420px;
+	max-width: 960px;
+	padding: 10px 44px;
+	font-size: 28px;
+	font-weight: bold;
+	letter-spacing: 1px;
+	color: #f8e4a0;
+	text-shadow: 0px 2px 6px 2 #000000ee;
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #0e131900 ), color-stop( 0.18, #0e1319d8 ), color-stop( 0.82, #0e1319d8 ), to( #0e131900 ) );
+	border-top: 1px solid #a7864288;
+	border-bottom: 1px solid #a7864288;
+	opacity: 0;
+	transition-property: transform, opacity;
+	transition-duration: 0.18s;
+	transition-timing-function: ease-out;
+	transform: scaleX( 0.96 ) scaleY( 0.96 );
+}
+
+.Russian #Message
+{
+	font-family: Radiance;
+	font-size: 24px;
+}
+
+.show #Message
+{
+	opacity: 1;
+	transition-property: transform, opacity;
+	transition-duration: 0.9s;
+	transition-timing-function: ease-out;
+	transform: scaleX( 1 ) scaleY( 1 );
+}
+
+.time #Message
+{
+	opacity: 1;
+	transition-property: transform, opacity;
+	transition-duration: 0.15s;
+	transition-timing-function: ease-out;
+	transform: scaleX( 1.08 ) scaleY( 1.08 );
+}

@@ -1,44 +1,74 @@
+/* Player Tools / Settings Popover — Native Dota 2 Harmonized */
+
 .PlayerToolsPanel
 {
-	margin-top: 0px;
-	margin-right: 200px;
+	margin-top: 6px;
+	margin-right: 16px;
 	vertical-align: top;
 	horizontal-align: right;
+	flow-children: down;
+	z-index: 12;
 }
+
 #PlayerToolsButton
 {
-	margin-right: 5px;
 	vertical-align: top;
 	horizontal-align: right;
-	width: 35px;
-	height: 35px;
-	background-image: url("file://{images}/control_icons/gear.png");
-	background-size: 27px;
+	width: 36px;
+	height: 36px;
+	padding: 0px;
+	background-image: url("s2r://panorama/images/control_icons/gear_png.vtex");
+	background-size: 20px 20px;
 	background-repeat: no-repeat;
 	background-position: 50% 50%;
-	wash-color: #cccccc;
+	wash-color: #b6c2ce;
 	tooltip-position: bottom;
 }
+
 #PlayerToolsButton:hover
 {
-	wash-color: #9999aa;
+	wash-color: #f6dc8d;
 }
+
 #PlayerToolsButton:active
 {
-	wash-color: #7777aa;
+	wash-color: #e6c267;
 	sound: "ui_settings_multi";
 }
+
 #PlayerTools
 {
-	margin-top: 50px;
-	background-color: #000000cc;
-	width: 300px;
-
+	margin-top: 8px;
+	width: 286px;
 	flow-children: down;
-
 	visibility: collapse;
+	overflow: clip;
 }
+
 .show_tools #PlayerTools
 {
 	visibility: visible;
+}
+
+.PlayerToolsBody
+{
+	width: 100%;
+	padding: 12px 14px;
+	flow-children: down;
+}
+
+#CameraDistanceSlider
+{
+	width: 100%;
+}
+
+.PlayerToolsDivider
+{
+	margin-top: 10px;
+	margin-bottom: 10px;
+}
+
+#ShowRealDamageToggle
+{
+	width: 100%;
 }

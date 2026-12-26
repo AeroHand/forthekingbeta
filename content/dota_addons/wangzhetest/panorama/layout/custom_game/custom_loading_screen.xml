@@ -1,33 +1,42 @@
 <root>
 	<styles>
 		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
 		<include src="file://{resources}/styles/custom_game/custom_loading_screen.css" />
 	</styles>
 	<scripts>
 		<include src="file://{resources}/scripts/custom_game/custom_loading_screen.js" />
 	</scripts>
 	<Panel class="GameLoadingRoot">
-		<Panel id="seq" >
+		<Panel id="seq">
 			<Image id="seq_bg" src="file://{images}/custom_game/loading_screen/loading_seq_bg.png" />
 			<Image id="seq_commanders" src="file://{images}/custom_game/loading_screen/loading_seq_commanders.png" />
 			<Image id="seq_creeps" src="file://{images}/custom_game/loading_screen/loading_seq_creeps.png" />
-		</Panel>
-		<Panel id="TitlePanel">
-			<Label id="GameTitle" text="#addon_game_name" style="" />
-			<Label text="E-mail: zhuzes@gmail.com\nhttp://www.dota2rpg.com" id="WebAndEmile"/>
-		</Panel>
-		
-		<Panel id="AnouncePanel">
-			<Label id="AnnounceTitle" text="#addon_game_announcement" style="" />
-			<Label text="#addon_game_announcement_content_1" id="WebAndEmile"/>
-			<Label text="#addon_game_announcement_content_2" id="WebAndEmile2"/>
+			<Panel id="LoadingVignette" hittest="false" />
 		</Panel>
 
-		<Panel id="TipPanel" hittest="false">
-			<Label id="Tip" text="" style="" hittest="false" />
+		<Panel id="AnouncePanel" class="WzPanel">
+			<Panel class="WzHeader">
+				<Label id="AnnounceTitle" class="WzHeaderTitle" text="#addon_game_announcement" />
+			</Panel>
+			<Panel class="AnnounceBody">
+				<Label id="AnnounceLine1" class="AnnounceText" text="#addon_game_announcement_content_1" />
+				<Label id="AnnounceLine2" class="AnnounceText" text="#addon_game_announcement_content_2" />
+			</Panel>
 		</Panel>
-		<Panel id="Developers">
-			<Label text="#Creator"/>
+
+		<Panel id="TitlePanel">
+			<Label id="GameTitle" text="#addon_game_name" />
+			<Panel class="WzDivider TitleDivider" />
+			<Label id="WebAndEmile" text="E-mail: zhuzes@gmail.com  |  http://www.dota2rpg.com" />
+		</Panel>
+
+		<Panel id="TipPanel" class="WzPanelSubtle" hittest="false">
+			<Label id="Tip" text="" hittest="false" />
+		</Panel>
+
+		<Panel id="Developers" class="WzPanel">
+			<Label class="DevRoleLabel" text="#Creator" />
 			<Panel id="Creator" class="column">
 				<DOTAAvatarImage class="avatar" steamid="76561198078603652" />
 				<DOTAAvatarImage class="avatar" steamid="76561198064763681" />
@@ -35,7 +44,8 @@
 				<DOTAAvatarImage class="avatar" steamid="76561198098649665" />
 				<DOTAAvatarImage class="avatar" steamid="76561198072158954" />
 			</Panel>
-			<Label text="#Mapper"/>
+			<Panel class="WzDivider DevDivider" />
+			<Label class="DevRoleLabel" text="#Mapper" />
 			<Panel id="Mapper" class="column">
 				<DOTAAvatarImage class="avatar" steamid="76561198132023205" />
 			</Panel>

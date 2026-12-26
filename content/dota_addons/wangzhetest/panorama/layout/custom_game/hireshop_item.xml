@@ -1,5 +1,7 @@
 <root>
 	<styles>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
 		<include src="file://{resources}/styles/custom_game/crystalshop.css" />
 	</styles>
 	<scripts>
@@ -7,19 +9,19 @@
 	</scripts>
 	<Panel class="ItemPanel">
 		<Button id="ItemButton"
-				onmouseover="ItemShowTooltip()"
-				onmouseout="ItemHideTooltip()"
-				oncontextmenu="BuyItem()">
+			onmouseover="ItemShowTooltip()"
+			onmouseout="ItemHideTooltip()"
+			oncontextmenu="BuyItem()">
+			<Image hittest="false" id="ItemImage" />
 			<Label hittest="false" class="Stock" id="ItemStock" />
 			<Panel hittest="false" id="ItemCost">
 				<Label hittest="false" class="Cost" id="ItemGoldCost" />
 				<Label hittest="false" class="Cost" id="ItemLumberCost" />
 			</Panel>
-			<Image hittest="false" id="ItemImage" />
-			<Panel id="ItemBorder" >
-				<Panel id="Cooldown">
-					<Panel id="CooldownOverlay" />
-					<Label id="CooldownTimer" />
+			<Panel id="ItemBorder" hittest="false">
+				<Panel id="Cooldown" hittest="false">
+					<Panel id="CooldownOverlay" hittest="false" />
+					<Label id="CooldownTimer" hittest="false" />
 				</Panel>
 			</Panel>
 		</Button>

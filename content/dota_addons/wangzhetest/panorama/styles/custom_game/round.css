@@ -1,92 +1,111 @@
+/* Round Counter & Progress Bar — Native Dota 2 Harmonized */
+
 .RoundRoot
 {
 	horizontal-align: left;
 	vertical-align: top;
+	width: 100%;
+	height: 100%;
 }
+
 .RoundPanel
 {
-	margin-left: 450px;
-	margin-top: 2px;
+	margin-left: 382px;
+	margin-top: 6px;
+	padding: 4px 12px 5px 12px;
+	min-width: 74px;
 	flow-children: down;
-	width: 100px;
-	height: 100px;
-
-	background-image: url("file://{images}/custom_game/goal_logo.psd");
-	background-repeat: no-repeat;
-	background-position: 50% 50%;
-	background-size: 100% 100%;
+	border-color: #a78642;
+	border-top-color: #d8b566;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #252e39f5 ), to( #10151cf5 ) );
 }
+
 .AspectRatio16x10 .RoundPanel
 {
-	margin-left: 370px;
+	margin-left: 350px;
 }
+
 .AspectRatio4x3 .RoundPanel
 {
-	margin-left: 225px;
+	margin-left: 16px;
+	margin-top: 52px;
 }
 
 #Round
 {
-	margin-top: 2px;
-	font-family: FZLanTingHei-R-GBK;
-	font-size: 20px;
-	font-weight: bold;
-	color: #9e7305;
+	font-size: 11px;
+	font-weight: medium;
+	letter-spacing: 1px;
+	color: #82909e;
 	text-align: center;
-	width: 100%;
+	horizontal-align: center;
 	text-transform: uppercase;
 	text-overflow: clip;
+	text-shadow: 0px 1px 2px 1 #000000dd;
 }
 
 #RoundNumber
 {
-	margin-top: -20px;
+	margin-top: -2px;
 	horizontal-align: center;
-	vertical-align: middle;
+	font-family: Radiance;
 	font-weight: bold;
-	font-size: 60px;
-	color: white;
-	text-shadow: 2px 2px 2px #7b612b;
-	color: gradient( linear, 0% 0%, 0% 100%, from( #c88423 ), color-stop( 0.25, #c88423 ), color-stop( 0.5, #fffb84 ), color-stop( 0.75, #c88423 ), to( #9a6717 ) );
+	font-size: 28px;
+	color: gradient( linear, 0% 0%, 0% 100%, from( #f8e4a0 ), color-stop( 0.5, #e6c267 ), to( #a87d2f ) );
+	text-shadow: 0px 2px 4px 1.5 #000000ee;
 	text-overflow: clip;
 }
+
 .RoundProgressBarPanel
 {
 	horizontal-align: left;
 	vertical-align: top;
-	margin-top: 100px;
-	margin-left: 50px;
+	margin-top: 52px;
+	margin-left: 16px;
+	padding: 5px 8px 6px 8px;
+	width: 240px;
 	flow-children: down;
 }
-	#RoundProgressBarTime
-	{
-		font-size: 19px;
-		color: #00cccc;
-		text-shadow: 0px 0px 4px 4 #000000;
-		font-weight: bolder;
-		font-family: FZLanTingHei-R-GBK;
-	}
-	.Russian #RoundProgressBarTime
-	{
-		font-family: Radiance;
-	}
-	#RoundProgressBar
-	{
-		width: 322px;
-		height: 50px;
-		background-image: url("file://{images}/custom_game/RoundProgressBarBG.psd");
-		background-size: 100%;
-	}
-		#RoundProgressBarOverlay
-		{
-			width: 50%;
-			height: 100%;
-			background-image: url("file://{images}/custom_game/RoundProgressBar.psd");
-			background-size: 200% 100%;
-			background-repeat: no-repeat;
-			background-position: 0% 50%;
-		}
-		.full #RoundProgressBarOverlay
-		{
-			background-image: url("file://{images}/custom_game/RoundProgressBarFull.psd");
-		}
+
+.AspectRatio4x3 .RoundProgressBarPanel
+{
+	margin-top: 114px;
+}
+
+#RoundProgressBarTime
+{
+	font-size: 13px;
+	font-weight: medium;
+	color: #b6c2ce;
+	text-shadow: 0px 1px 2px 1 #000000dd;
+	margin-bottom: 4px;
+}
+
+.Russian #RoundProgressBarTime
+{
+	font-family: Radiance;
+}
+
+#RoundProgressBar
+{
+	width: 100%;
+	height: 10px;
+	padding: 1px;
+	border-radius: 2px;
+}
+
+#RoundProgressBarOverlay
+{
+	width: 0%;
+	height: 100%;
+	border-radius: 1px;
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #3d79ad ), color-stop( 0.65, #5ca9ff ), to( #8fd0ff ) );
+	transition-property: width, background-color;
+	transition-duration: 0.18s;
+	transition-timing-function: linear;
+}
+
+.full #RoundProgressBarOverlay
+{
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #b88a2e ), color-stop( 0.65, #e6c267 ), to( #f8e4a0 ) );
+}

@@ -1,16 +1,20 @@
+/* Shared Ability Slot Overlay — Native Dota 2 Harmonized */
+
 #CooldownOverlay
 {
 	height: 100%;
-	background-color: #000000DD;
+	background-color: #06090ddd;
 }
 
 #CooldownTimer
 {
-	color: white;
-    font-size: 24px;
-	text-shadow: 0px 0px 6px 6 #000000;
-    horizontal-align: center;
-    vertical-align: center;
+	color: #e5ebf0;
+	font-family: Radiance;
+	font-size: 22px;
+	font-weight: bold;
+	text-shadow: 0px 1px 4px 2 #000000;
+	horizontal-align: center;
+	vertical-align: center;
 }
 
 #Cooldown
@@ -27,13 +31,14 @@
 
 #ManaCost
 {
-	color: white;
-    font-size: 14px;
-    font-weight: bold;
-	text-shadow: 0px 0px 6px 8 #245191;
-	margin-right: 0px;
-	margin-bottom: -4px;
-
+	color: #8ac4ff;
+	font-family: Radiance;
+	font-size: 12px;
+	font-weight: bold;
+	background-color: #090c10e0;
+	padding: 0px 3px;
+	border-top-left-radius: 2px;
+	text-shadow: 0px 1px 2px 1.2 #000000;
 	vertical-align: bottom;
 	horizontal-align: right;
 }
@@ -45,13 +50,14 @@
 
 #GoldCost
 {
-	color: white;
-    font-size: 14px;
-    font-weight: bold;
-	text-shadow: 0px 0px 6px 2 gold;
-	margin-left: 0px;
-	margin-bottom: -4px;
-
+	color: #f6dc8d;
+	font-family: Radiance;
+	font-size: 12px;
+	font-weight: bold;
+	background-color: #090c10e0;
+	padding: 0px 3px;
+	border-top-right-radius: 2px;
+	text-shadow: 0px 1px 2px 1.2 #000000;
 	vertical-align: bottom;
 	horizontal-align: left;
 }
@@ -61,13 +67,12 @@
 	visibility: collapse;
 }
 
-
 #ActiveAbility
 {
 	width: 100%;
 	height: 100%;
-	background-color: gradient( radial, 50% -20%, 0% 0%, 80% 80%, from( #FFFFFF ), to( #FFFFFF00 ) );
-	border: 4px solid #FFFFFF40;
+	background-color: gradient( radial, 50% -20%, 0% 0%, 80% 80%, from( #fff2be55 ), to( #ffffff00 ) );
+	border: 2px solid #d8b566;
 	opacity: 0;
 }
 
@@ -78,28 +83,30 @@
 
 #Hotkey
 {
-	margin-left: -4px;
-
+	margin-left: -2px;
+	margin-top: -2px;
 	vertical-align: top;
 	horizontal-align: left;
 	min-width: 18px;
 	min-height: 18px;
-
-	background-color: gradient( linear, 0% 0%, 0% 100%, from( #393939 ), to( #414849 ) );
-	border: 1px solid #ffffff05;
-	box-shadow: fill black 1px 1px 2px 2px;
+	padding: 0px 3px;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #2c3744 ), to( #141a21 ) );
+	border: 1px solid #3d4c5c;
+	border-top-color: #56697c;
+	border-radius: 2px;
+	box-shadow: fill #000000cc 0px 1px 3px 0px;
 }
 
 #HotkeyText
 {
-	color: #bba995;
- 	text-shadow: 1px 1px 2px 2 #000000;
-    font-size: 14px;
-    font-weight: bold;
+	color: #d8cdb8;
+	font-family: Radiance;
+	text-shadow: 0px 1px 2px 1 #000000;
+	font-size: 12px;
+	font-weight: bold;
 	vertical-align: center;
 	text-align: center;
-	width: 100%;
-	margin: -2px;
+	horizontal-align: center;
 }
 
 .no_level #Hotkey,
@@ -110,5 +117,3 @@
 {
 	visibility: collapse;
 }
-
-

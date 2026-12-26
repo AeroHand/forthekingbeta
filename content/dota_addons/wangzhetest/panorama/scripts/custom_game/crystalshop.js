@@ -8,7 +8,7 @@ function CrystalShopHideTooltip()
 {
 	$.DispatchEvent("DOTAHideTextTooltip", $("#CrystalShop_Button_Open"));
 }
-function OpenCrystalshop()
+function ShowCrystalshopPanel()
 {
 	if ($("#CrystalShop_Button_Open").visible)
 	{
@@ -20,7 +20,7 @@ function OpenCrystalshop()
 		Game.EmitSound("Shop.PanelUp");
 	}
 }
-function CloseCrystalshop()
+function HideCrystalshopPanel()
 {
 	if (!$("#CrystalShop_Button_Open").visible)
 	{
@@ -32,26 +32,33 @@ function CloseCrystalshop()
 		Game.EmitSound("Shop.PanelDown");
 	}
 }
+function OpenCrystalshop()
+{
+	var cfg = GameUI.CustomUIConfig();
+	if (cfg && typeof cfg.OpenWindow === "function")
+		cfg.OpenWindow("crystal_shop", ShowCrystalshopPanel, HideCrystalshopPanel);
+	else
+		ShowCrystalshopPanel();
+}
+function CloseCrystalshop()
+{
+	var cfg = GameUI.CustomUIConfig();
+	if (cfg && typeof cfg.CloseWindow === "function")
+		cfg.CloseWindow("crystal_shop");
+	else
+		HideCrystalshopPanel();
+}
 function OnCrystalShopButtonPressed()
 {
-	if ($("#CrystalShop_Button_Open").visible)
-		OpenCrystalshop();
+	var cfg = GameUI.CustomUIConfig();
+	if (cfg && typeof cfg.ToggleWindow === "function")
+		cfg.ToggleWindow("crystal_shop", ShowCrystalshopPanel, HideCrystalshopPanel);
+	else if ($("#CrystalShop_Button_Open").visible)
+		ShowCrystalshopPanel();
 	else
-		CloseCrystalshop();
+		HideCrystalshopPanel();
 }
 function OnCrystalShopButtonReleased() {}
-
-GameUI.SetMouseCallback(function(eventName, arg)
-{
-	var CONTINUE_PROCESSING_EVENT = false;
-	if (GameUI.GetClickBehaviors() !== CLICK_BEHAVIORS.DOTA_CLICK_BEHAVIOR_NONE)
-		return CONTINUE_PROCESSING_EVENT;
-	if (eventName === "pressed" && arg === 0)
-	{
-		CloseCrystalshop();
-	}
-	return CONTINUE_PROCESSING_EVENT;
-});
 
 Game.AddCommand("+CrystalShop", OnCrystalShopButtonPressed, "", 0);
 Game.AddCommand("-CrystalShop", OnCrystalShopButtonReleased, "", 0);
@@ -217,6 +224,12 @@ function ChangeWay()
 	$("#CrystalShop_Button_Close").visible = false;
 	$("#CrystalShop_Button_Close").hittest = false;
 	$("#CrystalShop").visible = false;
+
+	var cfg = GameUI.CustomUIConfig();
+	if (cfg && typeof cfg.RegisterWindow === "function")
+	{
+		cfg.RegisterWindow("crystal_shop", ShowCrystalshopPanel, HideCrystalshopPanel);
+	}
 
 	UpdateBossLevelUpPanel();
 	$.GetContextPanel().SetHasClass("Russian", ($.Language()=="russian"));

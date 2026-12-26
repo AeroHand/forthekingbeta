@@ -1,6 +1,7 @@
 <root>
 	<styles>
-		<include src="s2r://panorama/styles/dotastyles.vcss_c"/>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
 		<include src="file://{resources}/styles/custom_game/crystalshop.css" />
 	</styles>
 	<scripts>
@@ -8,66 +9,72 @@
 	</scripts>
 	<Panel class="CrystalShopRoot" hittest="false">
 		<Panel id="CrystalShopPanel" hittest="false">
-			<Panel id="CrystalShop">
-				<Panel id="BossLevelupAndGenerals">
+			<Panel id="CrystalShop" hittest="false">
+				<Panel id="BossLevelupAndGenerals" class="WzPanel">
 					<Panel id="BossLevelup">
-						<Label id="BossLevelup_tittle" text="#BossLevelUp"/>
+						<Panel class="ShopHeader WzHeader">
+							<Label id="BossLevelup_tittle" class="WzHeaderTitle" text="#BossLevelUp" />
+						</Panel>
 						<Panel id="BossLevelup_States">
-							<Button id="BossLevelup_AttackDamage"
+							<Button id="BossLevelup_AttackDamage" class="BossUpgradeBtn WzSlotFrame"
 								onmouseover="AttackDamageShowTooltip()"
 								onmouseout="AttackDamageHideTooltip()"
 								oncontextmenu="LevelupAttackDamage()">
-								<Label id="AttackDamage_Level" text="Lv.20"/>
-								<Label id="AttackDamage_Cost" text="58"/>
+								<Label id="AttackDamage_Level" class="UpgradeLevelBadge" text="Lv.0" />
+								<Label id="AttackDamage_Cost" class="UpgradeCostBadge" text="58" />
 							</Button>
-							<Button id="BossLevelup_Health"
+							<Button id="BossLevelup_Health" class="BossUpgradeBtn WzSlotFrame"
 								onmouseover="HealthShowTooltip()"
 								onmouseout="HealthHideTooltip()"
 								oncontextmenu="LevelupHealth()">
-								<Label id="Health_Level" text="Lv.20"/>
-								<Label id="Health_Cost" text="58"/>
+								<Label id="Health_Level" class="UpgradeLevelBadge" text="Lv.0" />
+								<Label id="Health_Cost" class="UpgradeCostBadge" text="58" />
 							</Button>
-							<Button id="BossLevelup_HealthRegen"
+							<Button id="BossLevelup_HealthRegen" class="BossUpgradeBtn WzSlotFrame"
 								onmouseover="HealthRegenShowTooltip()"
 								onmouseout="HealthRegenHideTooltip()"
 								oncontextmenu="LevelupHealthRegen()">
-								<Label id="HealthRegen_Level" text="Lv.20"/>
-								<Label id="HealthRegen_Cost" text="58"/>
+								<Label id="HealthRegen_Level" class="UpgradeLevelBadge" text="Lv.0" />
+								<Label id="HealthRegen_Cost" class="UpgradeCostBadge" text="58" />
 							</Button>
 						</Panel>
 					</Panel>
-					<Label id="Generals_tittle" text="#GeneralTittle"/>
+					<Panel class="ShopHeader WzHeader">
+						<Label id="Generals_tittle" class="WzHeaderTitle" text="#GeneralTittle" />
+					</Panel>
 					<Panel id="Generals">
-						<Panel id="generals_column_1" />
-						<Panel id="generals_column_2" />
+						<Panel id="generals_column_1" class="ShopGridCol" />
+						<Panel id="generals_column_2" class="ShopGridCol" />
 					</Panel>
 				</Panel>
-				<Panel id="hireshop">
-					<Label id="hireshop_tittle" text="#DOTA_SHOP_NAME_SIDE"/>
+				<Panel id="hireshop" class="WzPanel">
+					<Panel class="ShopHeader WzHeader">
+						<Label id="hireshop_tittle" class="WzHeaderTitle" text="#DOTA_SHOP_NAME_SIDE" />
+					</Panel>
 					<Panel id="hireshop_changeway">
-						<Label id="hireshop_nowway" text="#hireshop_nowway"/>
+						<Label id="hireshop_nowway" text="#hireshop_nowway" />
 						<DropDown id="hireshop_chooseway" oninputsubmit="ChangeWay()">
-							<Label text="#way0" id="hire_way0"/>
-							<Label text="#way1" id="hire_way1"/>
-							<Label text="#way2" id="hire_way2"/>
-							<Label text="#way3" id="hire_way3"/>
-							<Label text="#way4" id="hire_way4"/>
+							<Label text="#way0" id="hire_way0" />
+							<Label text="#way1" id="hire_way1" />
+							<Label text="#way2" id="hire_way2" />
+							<Label text="#way3" id="hire_way3" />
+							<Label text="#way4" id="hire_way4" />
 						</DropDown>
 					</Panel>
 					<Panel id="hireshop_items">
-						<Panel id="hireshop_items_column_1" />
-						<Panel id="hireshop_items_column_2" />
+						<Panel id="hireshop_items_column_1" class="ShopGridCol" />
+						<Panel id="hireshop_items_column_2" class="ShopGridCol" />
 					</Panel>
 				</Panel>
 			</Panel>
 			<Panel id="CrystalShop_Button" hittest="false"
 				onmouseover="CrystalShopShowTooltip()"
 				onmouseout="CrystalShopHideTooltip()">
-				<Button id="CrystalShop_Button_Open" onactivate="OpenCrystalshop()">
-					<Label id="CrystalShop_Button_Open_Label" text="#crystalshop_title"/>
+				<Button id="CrystalShop_Button_Open" class="WzButtonGold" onactivate="OpenCrystalshop()">
+					<Label id="CrystalShop_Button_Open_Label" text="#crystalshop_title" hittest="false" />
 				</Button>
-				<Button id="CrystalShop_Button_Close" onactivate="CloseCrystalshop()">
-					<Label id="CrystalShop_Button_Close_Label" text="#crystalshop_title"/>
+				<Button id="CrystalShop_Button_Close" class="WzButtonGold" onactivate="CloseCrystalshop()">
+					<Label id="CrystalShop_Button_Close_Label" text="#crystalshop_title" hittest="false" />
 				</Button>
 			</Panel>
 		</Panel>

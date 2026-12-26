@@ -1,96 +1,134 @@
+/* Duty General Shop Tile — Native Dota 2 Harmonized */
+
 .GeneralPanel
 {
-	width: 121px;
-	height: 88px;
-	margin-top: 4px;
-	margin-bottom: 4px;
-	margin-left: 4px;
-	margin-right: 4px;
-	z-index: 0;
+	width: 112px;
+	height: 82px;
+	margin: 4px;
+	horizontal-align: center;
 }
-	.Cost
-	{
-		font-size: 15px;
-		color: white;
-	}
-	#GeneralCost
-	{
-		width: 121px;
-		height: 88px;
-		margin-top: 4px;
-		margin-bottom: 4px;
-		margin-left: 4px;
-		margin-right: 4px;
-		z-index: 1;
-	}
-		#GeneralGoldCost
-		{
-			text-shadow: 0px 0px 6px 4 gold;
-			visibility: visible;
-			vertical-align: bottom;
-			horizontal-align: left;
-			margin-bottom: 22px;
-		}
-		#GeneralLumberCost
-		{
-			text-shadow: 0px 0px 6px 4 blue;
-			visibility: visible;
-			vertical-align: bottom;
-			horizontal-align: right;
-			margin-right: 32px;
-			margin-bottom: 22px;
-		}
-	.Stock
-	{
-		font-size: 21px;
-		color: #CCCCCC;
-	}
-	#GeneralStock
-	{
-		text-shadow: 0px 0px 6px 2 #000000;
-		visibility: visible;
-		vertical-align: top;
-		horizontal-align: left;
-		margin-left: 5px;
-		margin-top: 1px;
-		z-index: 1;
-	}
-	#GeneralBorder
-	{
-		width: 87px;
-		height: 67px;
-		border: 3px solid gold;
-		border-radius: 5px;
-		margin-top: -1.5px;
-		margin-left: -1.5px;
-	}
-	.not_enough_states #GeneralBorder
-	{
-		border: 3px solid red;
-		border-radius: 5px;
-	}
-	.no_stock #GeneralBorder
-	{
-		border: 3px solid black;
-		border-radius: 5px;
-	}
-		#Cooldown
-		{
-			width: 100%;
-			height: 100%;
-			visibility: collapse;
-		}
-		#CooldownOverlay
-		{
-			height: 100%;
-			background-color: #000000DD;
-		}
-		#CooldownTimer
-		{
-			color: white;
-			font-size: 20px;
-			text-shadow: 0px 0px 6px 6 #000000;
-			horizontal-align: center;
-			vertical-align: center;
-		}
 
+#GeneralButton
+{
+	width: 100%;
+	height: 100%;
+	background-color: #090c10;
+	border-radius: 3px;
+	transition-property: brightness;
+	transition-duration: 0.1s;
+}
+
+#GeneralButton:hover
+{
+	brightness: 1.15;
+}
+
+#GeneralImage
+{
+	width: 100%;
+	height: 100%;
+}
+
+#GeneralBorder
+{
+	width: 100%;
+	height: 100%;
+	border: 1px solid #a78642;
+	border-top-color: #d8b566;
+	border-bottom-color: #241b0b;
+	border-radius: 3px;
+}
+
+.not_enough_states #GeneralBorder
+{
+	border-color: #d4524a;
+	border-top-color: #ff6e66;
+}
+
+.no_stock #GeneralBorder
+{
+	border-color: #36404a;
+}
+
+.no_stock #GeneralImage
+{
+	saturation: 0.15;
+	brightness: 0.55;
+}
+
+.Stock
+{
+	font-family: Radiance;
+	font-size: 13px;
+	font-weight: bold;
+	color: #e5ebf0;
+	background-color: #090c10e0;
+	padding: 1px 5px;
+	border-bottom-right-radius: 2px;
+	text-shadow: 0px 1px 2px 1 #000000;
+}
+
+#GeneralStock
+{
+	vertical-align: top;
+	horizontal-align: left;
+	z-index: 2;
+}
+
+#GeneralCost
+{
+	width: 100%;
+	height: 100%;
+	z-index: 2;
+}
+
+.Cost
+{
+	font-family: Radiance;
+	font-size: 12px;
+	font-weight: bold;
+	background-color: #090c10e6;
+	padding: 1px 5px;
+	text-shadow: 0px 1px 2px 1 #000000;
+}
+
+#GeneralGoldCost
+{
+	color: #f6dc8d;
+	vertical-align: bottom;
+	horizontal-align: left;
+	border-top-right-radius: 2px;
+}
+
+#GeneralLumberCost
+{
+	color: #8ac4ff;
+	vertical-align: bottom;
+	horizontal-align: right;
+	border-top-left-radius: 2px;
+}
+
+#Cooldown
+{
+	width: 100%;
+	height: 100%;
+	visibility: collapse;
+	z-index: 3;
+}
+
+#CooldownOverlay
+{
+	height: 100%;
+	background-color: #05070acc;
+}
+
+#CooldownTimer
+{
+	color: #e5ebf0;
+	font-family: Radiance;
+	font-size: 20px;
+	font-weight: bold;
+	text-shadow: 0px 1px 4px 2 #000000;
+	horizontal-align: center;
+	vertical-align: center;
+}

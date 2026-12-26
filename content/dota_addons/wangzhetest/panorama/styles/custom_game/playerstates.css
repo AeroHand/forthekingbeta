@@ -1,326 +1,261 @@
+/* Player Resource HUD & Commander Rank Strip — Native Dota 2 Harmonized */
+
 .PlayerStatesPanel
 {
 	width: 100%;
 	height: 100%;
 	opacity: 1;
 }
-#MapInfo
-{
-	vertical-align: bottom;
-	horizontal-align: right;
-	height: 80px;
-	width: 80px;
-	background-image: url("file://{images}/custom_game/PlayerStates/GameInfo.psd");
-	background-size: 100%;
-	z-index: 1;
-}
+
+/* ---------- Commander Rank Badge ---------- */
+
 .is_not_commander #PlayerRandkInfo,
 .is_not_commander #RankingLevel
 {
 	visibility: collapse;
 }
-#PlayerRandkInfo
+
+#CommanderRankWrap
 {
 	vertical-align: bottom;
 	horizontal-align: center;
-	background-image: url("file://{images}/custom_game/PlayerStates/RankingStatesBG.png");
-	background-size: 100%;
-	width: 204px;
-	height: 45px;
-	z-index: 1;
-	margin-bottom: 150px;
-	margin-right: 675px;
-	flow-children: down;
+	margin-bottom: 158px;
+	margin-right: 640px;
+	flow-children: right;
+	z-index: 2;
 }
+
 #RankingLevel
 {
-	vertical-align: bottom;
-	horizontal-align: center;
-	background-image: url("file://{images}/custom_game/PlayerStates/RankingLevelBG.png");
-	background-size: 100%;
-	width: 45px;
-	height: 45px;
-	z-index: 2;
-	margin-bottom: 150px;
-	margin-right: 870px;
+	width: 44px;
+	height: 44px;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #3d311b ), to( #19140c ) );
+	border: 1px solid #a78642;
+	border-top-color: #d8b566;
+	border-bottom-color: #141008;
+	border-top-left-radius: 3px;
+	border-bottom-left-radius: 3px;
+	box-shadow: fill #000000b0 0px 2px 8px 0px;
 }
-	#LevelNumber
-	{
-		margin-top: 6px;
-		width: 100%;
-		height: 100%;
-		font-size: 28px;
-		color: gradient( linear, 0% 0%, 0% 100%, from( #c88423 ), color-stop( 0.25, #c88423 ), color-stop( 0.5, #fffb84 ), color-stop( 0.75, #c88423 ), to( #9a6717 ) );
-		text-align: center;
-	}
-	#RankingAppellationAndName
-	{
-		margin-left: 30%;
-		vertical-align: center;
-		horizontal-align: left;
-		width: 100%;
-		height: 50%;
-	}
-		#RankingAppellation
-		{
-			font-size: 18px;
-			vertical-align: center;
-			horizontal-align: center;
-			color: gradient( linear, 0% 0%, 0% 100%, from( gold ), color-stop( 0.25, gold ), color-stop( 0.5, #fffb84 ), color-stop( 0.75, gold ), to( #9a6717 ) );
-		}
-	#RankingScoreAndRank
-	{
-		margin-left: 25%;
-		vertical-align: center;
-		horizontal-align: left;
-		width: 100%;
-		height: 50%;
-	}
-		#RankingScore
-		{
-			font-size: 14px;
-			vertical-align: center;
-			horizontal-align: left;
-			color: white;
-			font-weight: bolder;
-		}
-		#Rank
-		{
-			font-size: 14px;
-			vertical-align: center;
-			horizontal-align: left;
-			margin-left: 75px;
-			color: white;
-			font-weight: bolder;
-		}
-.Virgule
+
+#LevelNumber
 {
-	font-size: 20.5px;
+	vertical-align: center;
+	horizontal-align: center;
 	font-family: Radiance;
-	color: white;
+	font-size: 22px;
+	font-weight: bold;
+	color: gradient( linear, 0% 0%, 0% 100%, from( #f8e4a0 ), to( #b58832 ) );
+	text-align: center;
+	text-shadow: 0px 1px 3px 1.5 #000000ee;
 }
+
+#PlayerRandkInfo
+{
+	width: 196px;
+	height: 44px;
+	padding: 3px 10px;
+	flow-children: down;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #1e2731f2 ), to( #10151cf5 ) );
+	border: 1px solid #3d4c5c;
+	border-left-width: 0px;
+	border-top-color: #56697c;
+	border-bottom-color: #090c10;
+	border-top-right-radius: 3px;
+	border-bottom-right-radius: 3px;
+	box-shadow: fill #000000b0 0px 2px 8px 0px;
+}
+
+#RankingAppellationAndName
+{
+	width: 100%;
+	height: 20px;
+}
+
+#RankingAppellation
+{
+	font-size: 14px;
+	font-weight: medium;
+	vertical-align: center;
+	horizontal-align: left;
+	color: #f6dc8d;
+	text-shadow: 0px 1px 2px 1 #000000dd;
+	text-overflow: ellipsis;
+}
+
+#RankingScoreAndRank
+{
+	width: 100%;
+	height: 18px;
+	flow-children: right;
+}
+
+#RankingScore
+{
+	font-size: 12px;
+	font-family: Radiance;
+	color: #b6c2ce;
+	vertical-align: center;
+	width: 55%;
+}
+
+#Rank
+{
+	font-size: 12px;
+	font-family: Radiance;
+	color: #82909e;
+	vertical-align: center;
+	width: 45%;
+	text-align: right;
+}
+
+/* ---------- Resource Card (Bottom-Right Above Native Gold/Shop) ---------- */
+
 #PlayerStates
 {
 	vertical-align: bottom;
 	horizontal-align: right;
-	z-index: 0;
-	color: #000000;
+	margin-right: 12px;
+	margin-bottom: 64px;
+	padding: 5px;
+	width: 268px;
+	flow-children: down;
+	z-index: 2;
 }
-	#Crystal
-	{
-		flow-children: right;
-		width: 125px;
-		height: 40px;
-		margin-bottom: 130px;
-		margin-right: 100px;
-		background-image: url("file://{images}/custom_game/PlayerStates/NumberBg.psd");
-		background-size: 100%;
-		tooltip-position: top;
-		tooltip-body-position: 50% 50%;
-	}
-		.Crystal_number
-		{
-			font-size: 20.5px;
-			font-family: Radiance;
-			color: #4294f8;
-		}
-		#Crystal_image
-		{
-			horizontal-align: left;
-			vertical-align: center;
-			height: 28px;
-			width: 32px;
-			background-image: url("file://{images}/custom_game/PlayerStates/Crystal.psd");
-			background-size: 100%;
-			margin-left: 10px;
-		}
-		#Crystal_count
-		{
-			vertical-align: center;
-			horizontal-align: right;
-			margin-right: 10px;
-		}
-	#Income
-	{
-		flow-children: right;
-		width: 125px;
-		height: 40px;
-		margin-left: 125px;
-		background-image: url("file://{images}/custom_game/PlayerStates/NumberBg.psd");
-		background-size: 100%;
-		tooltip-position: top;
-		tooltip-body-position: 50% 50%;
-	}
-		.Income_number
-		{
-			font-size: 20.5px;
-			font-family: Radiance;
-			color: #ffd990;
-		}
-		#Income_image
-		{
-			horizontal-align: left;
-			vertical-align: center;
-			height: 28px;
-			width: 32px;
-			background-image: url("file://{images}/custom_game/PlayerStates/Income.psd");
-			background-size: 100%;
-			margin-left: 10px;
-		}
-		#Income_count
-		{
-			vertical-align: center;
-			horizontal-align: right;
-			margin-right: 10px;
-		}
-	#Score
-	{
-		flow-children: right;
-		width: 250px;
-		height: 40px;
-		margin-top: 75px;
-		background-image: url("file://{images}/custom_game/PlayerStates/NumberBg.psd");
-		background-size: 100%;
-		tooltip-position: top;
-		tooltip-body-position: 50% 50%;
-	}
-		.Score_number
-		{
-			font-size: 20.5px;
-			font-family: Radiance;
-			color: #ff7eac;
-		}
-		#Score_image
-		{
-			horizontal-align: left;
-			vertical-align: center;
-			height: 28px;
-			width: 32px;
-			background-image: url("file://{images}/custom_game/PlayerStates/Score.psd");
-			background-size: 100%;
-			margin-left: 10px;
-		}
-		#Score_count
-		{
-			vertical-align: center;
-			horizontal-align: right;
-			margin-right: 10px;
-		}
-	#Worker
-	{
-		flow-children: right;
-		width: 125px;
-		height: 40px;
-		margin-top: 35px;
-		background-image: url("file://{images}/custom_game/PlayerStates/NumberBg.psd");
-		background-size: 100%;
-		tooltip-position: top;
-		tooltip-body-position: 50% 50%;
-	}
-		.Worker_number
-		{
-			font-size: 20.5px;
-			font-family: Radiance;
-			color: #1E90FF;
-		}
-		.Tech_number
-		{
-			font-size: 20.5px;
-			font-family: Radiance;
-			color: #1E90FF;
-		}
-		#Worker_image
-		{
-			horizontal-align: left;
-			vertical-align: center;
-			height: 28px;
-			width: 32px;
-			background-image: url("file://{images}/custom_game/PlayerStates/Worker.psd");
-			background-size: 100%;
-			margin-left: 10px;
-		}
-		#Worker_count
-		{
-			vertical-align: center;
-			horizontal-align: left;
-			margin-left: 40px;
-		}
-		#Worker_virgule
-		{
-			vertical-align: center;
-			horizontal-align: center;
-			width: 6px;
-		}
-		#Tech_count
-		{
-			vertical-align: center;
-			horizontal-align: left;
-		}
-	#Food
-	{
-		flow-children: right;
-		width: 125px;
-		height: 40px;
-		margin-top: 35px;
-		margin-left: 125px;
-		background-image: url("file://{images}/custom_game/PlayerStates/NumberBg.psd");
-		background-size: 100%;
-		tooltip-position: top;
-		tooltip-body-position: 50% 50%;
-	}
-		.Food_number
-		{
-			font-size: 20.5px;
-			font-family: Radiance;
-			color: #ac704f;
-		}
-		#Food_image
-		{
-			horizontal-align: left;
-			vertical-align: center;
-			height: 28px;
-			width: 32px;
-			background-image: url("file://{images}/custom_game/PlayerStates/Food.psd");
-			background-size: 100%;
-			margin-left: 10px;
-		}
-		#Food_count
-		{
-			vertical-align: center;
-			horizontal-align: left;
-			margin-left: 20px;
-		}
-		#Food_virgule
-		{
-			vertical-align: center;
-			horizontal-align: center;
-			width: 6px;
-		}
-		#Food_max
-		{
-			vertical-align: center;
-			horizontal-align: left;
-		}
-#Gold
-	{
-		flow-children: right;
-		width: 80px;
-		height: 40px;
-		margin-top: 120px;
-		margin-right: 100px;
-		background-image: url("file://{images}/custom_game/PlayerStates/NumberBg.psd");
-		background-size: 100%;
-	}
-		.Gold_number
-		{
-			font-size: 20.5px;
-			font-family: Radiance;
-			color: #ffd990;
-		}
-	
-		#Gold_count
-		{
-			vertical-align: center;
-			horizontal-align: right;
-			margin-right: 10px;
-		}
+
+.StateRow
+{
+	width: 100%;
+	flow-children: right;
+}
+
+.StatePill
+{
+	width: fill-parent-flow( 1.0 );
+	height: 32px;
+	margin: 2px;
+	padding: 0px 7px;
+	flow-children: right;
+	tooltip-position: top;
+	tooltip-body-position: 50% 50%;
+}
+
+.StateIcon
+{
+	vertical-align: center;
+	horizontal-align: left;
+	width: 22px;
+	height: 22px;
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+}
+
+#Crystal_image
+{
+	background-image: url("file://{images}/custom_game/PlayerStates/Crystal.png");
+}
+
+#Income_image
+{
+	background-image: url("file://{images}/custom_game/PlayerStates/Income.png");
+}
+
+#Worker_image
+{
+	background-image: url("file://{images}/custom_game/PlayerStates/Worker.png");
+}
+
+#Food_image
+{
+	background-image: url("file://{images}/custom_game/PlayerStates/Food.png");
+}
+
+#Score_image
+{
+	background-image: url("file://{images}/custom_game/PlayerStates/Score.png");
+}
+
+.GoldPip
+{
+	width: 12px;
+	height: 12px;
+	margin-left: 5px;
+	margin-right: 5px;
+	vertical-align: center;
+	border-radius: 6px;
+	background-color: gradient( radial, 35% 35%, 0% 0%, 70% 70%, from( #fff0ad ), to( #b88424 ) );
+	border: 1px solid #634610;
+}
+
+.StatePair
+{
+	vertical-align: center;
+	horizontal-align: right;
+	flow-children: right;
+}
+
+.Virgule
+{
+	font-size: 15px;
+	font-family: Radiance;
+	color: #5c6875;
+	vertical-align: center;
+	margin-left: 3px;
+	margin-right: 3px;
+}
+
+.Crystal_number,
+.Income_number,
+.Worker_number,
+.Tech_number,
+.Food_number,
+.Score_number,
+.Gold_number
+{
+	font-size: 16px;
+	font-family: Radiance;
+	font-weight: bold;
+	vertical-align: center;
+	text-shadow: 0px 1px 2px 1 #000000dd;
+}
+
+.Crystal_number
+{
+	color: #8ac4ff;
+}
+
+.Income_number
+{
+	color: #e8b85c;
+}
+
+.Worker_number,
+.Tech_number
+{
+	color: #67bfe2;
+}
+
+.Food_number
+{
+	color: #cf9661;
+}
+
+.Score_number
+{
+	color: #df8aa6;
+}
+
+.Gold_number
+{
+	color: #f6dc8d;
+}
+
+#Crystal_count,
+#Income_count,
+#Score_count,
+#Gold_count
+{
+	horizontal-align: right;
+	vertical-align: center;
+	text-align: right;
+}

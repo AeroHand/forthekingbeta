@@ -1,399 +1,391 @@
+/* Crystal Shop, Boss Upgrades & Hire Shop — Native Dota 2 Harmonized */
+
 .CrystalShopRoot
 {
 	vertical-align: top;
 	horizontal-align: right;
-	z-index: 5;
+	z-index: 6;
 	width: 100%;
 	height: 100%;
 }
+
 #CrystalShopPanel
 {
 	vertical-align: bottom;
 	horizontal-align: right;
-	margin-right: 7px;
-	height: 100%;
+	margin-right: 12px;
+	margin-bottom: 186px;
 	flow-children: down;
 }
+
+/* ---------- Toggle Button ---------- */
+
 #CrystalShop_Button
 {
 	vertical-align: bottom;
 	horizontal-align: right;
-	margin-right: 12.5px;
-	margin-bottom: 12.5px;
-}
-#CrystalShop_Button_Open
-{
+	margin-top: 8px;
+	width: 148px;
 	height: 36px;
-	width: 96px;
-	background-image: url("file://{images}/custom_game/CrystalShop.psd");
-	background-size: 100%;
 }
-	#CrystalShop_Button_Open_Label
-	{
-		color: #E0E0E0;
-		text-shadow: 3px 3px 3px 1.5 #000000;
-		font-size: 19px;
-		font-family: FZKai-Z03;
-		font-weight: bold;
-		font-style: italic;
-		vertical-align: center;
-		horizontal-align: center;
-	}
+
+#CrystalShop_Button_Open,
 #CrystalShop_Button_Close
 {
-	height: 36px;
-	width: 96px;
-	background-image: url("file://{images}/custom_game/CrystalShop.psd");
-	background-size: 100%;
+	width: 100%;
+	height: 100%;
+	horizontal-align: right;
+	vertical-align: center;
+	padding: 0px 12px;
 }
-	#CrystalShop_Button_Close_Label
-	{
-		color: #E0E0E0;
-		text-shadow: 3px 3px 3px 1.5 #000000;
-		font-size: 19px;
-		font-family: FZKai-Z03;
-		font-weight: bold;
-		font-style: italic;
-		vertical-align: center;
-		horizontal-align: center;
-	}
+
+#CrystalShop_Button_Close
+{
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #63512b ), to( #332915 ) );
+	border-color: #d8b566;
+}
+
+#CrystalShop_Button_Open_Label,
+#CrystalShop_Button_Close_Label
+{
+	color: #f6dc8d;
+	font-size: 14px;
+	font-weight: bold;
+	letter-spacing: 0.8px;
+	text-transform: uppercase;
+	text-shadow: 0px 1px 3px 1.2 #000000ee;
+	vertical-align: center;
+	horizontal-align: center;
+}
+
+/* ---------- Shop Windows Container ---------- */
+
 #CrystalShop
 {
-	margin-top: 95px;
 	flow-children: right;
+	vertical-align: bottom;
+	horizontal-align: right;
 }
+
+#BossLevelupAndGenerals,
 #hireshop
 {
-	width: 300px;
-	height: 700px;
+	width: 274px;
+	height: 600px;
 	flow-children: down;
-	background-image: url("file://{images}/custom_game/shopui.png");
-	background-size: 100%;
+	overflow: clip;
 }
-	#hireshop_tittle
-	{
-		font-size: 25px;
-		font-family: FZKai-Z03;
-		text-align: center;
-		color: #FFFFFF;
-		text-shadow: 0px 0px 100px 6 #FFCC00;
-		background-color: #222222;
-		border: 2px solid #FFFF00;
-		width: 262px;
-		horizontal-align: center;
-		margin-top: 20px;
-	}
-	#hireshop_changeway
-	{
-		flow-children: right;
-		width: 262px;
-		margin-left: 20px;
-		margin-top: 20px;
-	}
-		#hireshop_nowway
-		{
-			font-size: 20px;
-			color: #FFFFFF;
-			vertical-align: center;
-		}
-		#hireshop_chooseway
-		{
-			vertical-align: center;
-		}
-	#hireshop_items
-	{
-		margin-left: 38px;
-		margin-top: 10px;
-		flow-children: right;
-	}
-		#hireshop_items_column_1
-		{
-			flow-children: down;
-		}
 
-		#hireshop_items_column_2
-		{
-			flow-children: down;
-		}
+#hireshop
+{
+	margin-left: 8px;
+}
+
+.AspectRatio4x3 #BossLevelupAndGenerals,
+.AspectRatio4x3 #hireshop
+{
+	width: 248px;
+	height: 540px;
+}
+
+.ShopHeader
+{
+	padding: 8px 12px;
+}
+
+#BossLevelup_tittle,
+#Generals_tittle,
+#hireshop_tittle
+{
+	width: 100%;
+	font-size: 14px;
+	text-align: center;
+	horizontal-align: center;
+}
+
+/* ---------- Boss Level-Up Section ---------- */
+
+#BossLevelup
+{
+	width: 100%;
+	flow-children: down;
+	border-bottom: 1px solid #2e3a47;
+}
+
+#BossLevelup_States
+{
+	padding: 12px 14px;
+	horizontal-align: center;
+	flow-children: right;
+}
+
+.BossUpgradeBtn
+{
+	width: 72px;
+	height: 72px;
+	margin: 0px 5px;
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	border: 1px solid #a78642;
+	border-top-color: #d8b566;
+	border-bottom-color: #241b0b;
+	border-radius: 3px;
+}
+
+#BossLevelup_AttackDamage
+{
+	background-image: url("file://{images}/custom_game/LvlupAttackDamage.png");
+}
+
+#BossLevelup_Health
+{
+	background-image: url("file://{images}/custom_game/LvlupHealth.png");
+}
+
+#BossLevelup_HealthRegen
+{
+	background-image: url("file://{images}/custom_game/LvlupHealthRegen.png");
+}
+
+.UpgradeLevelBadge
+{
+	font-family: Radiance;
+	font-size: 12px;
+	font-weight: bold;
+	color: #e5ebf0;
+	background-color: #0b0f14dc;
+	padding: 1px 4px;
+	border-bottom-right-radius: 2px;
+	vertical-align: top;
+	horizontal-align: left;
+	text-shadow: 0px 1px 2px 1 #000000ee;
+	z-index: 1;
+}
+
+.UpgradeCostBadge
+{
+	font-family: Radiance;
+	font-size: 12px;
+	font-weight: bold;
+	color: #8ac4ff;
+	background-color: #0b0f14e6;
+	padding: 1px 5px;
+	border-top-left-radius: 2px;
+	vertical-align: bottom;
+	horizontal-align: right;
+	text-shadow: 0px 1px 2px 1 #000000ee;
+	z-index: 1;
+}
+
+.not_enough_states #BossLevelup_AttackDamage,
+.not_enough_states #BossLevelup_Health,
+.not_enough_states #BossLevelup_HealthRegen
+{
+	border-color: #d4524a;
+	brightness: 0.72;
+}
+
+.max_level1 #BossLevelup_AttackDamage,
+.max_level2 #BossLevelup_Health,
+.max_level3 #BossLevelup_HealthRegen
+{
+	border-color: #36404a;
+	saturation: 0.2;
+	brightness: 0.7;
+}
+
+/* ---------- Hire Way Selector ---------- */
+
+#hireshop_changeway
+{
+	width: 100%;
+	padding: 8px 12px;
+	flow-children: right;
+	background-color: #0d1218cc;
+	border-bottom: 1px solid #2e3a47;
+}
+
+#hireshop_nowway
+{
+	font-size: 13px;
+	color: #82909e;
+	vertical-align: center;
+	margin-right: 8px;
+}
+
+#hireshop_chooseway
+{
+	vertical-align: center;
+	horizontal-align: right;
+	width: fill-parent-flow( 1.0 );
+	height: 28px;
+	font-size: 13px;
+	background-color: #1f2934;
+	border: 1px solid #3d4c5c;
+	border-radius: 2px;
+	padding: 2px 8px;
+}
+
+/* ---------- Scrollable Item & General Grids ---------- */
+
+#Generals,
+#hireshop_items
+{
+	width: 100%;
+	height: fill-parent-flow( 1.0 );
+	padding: 10px 8px;
+	flow-children: right;
+	horizontal-align: center;
+	overflow: squish scroll;
+}
+
+.ShopGridCol
+{
+	width: fill-parent-flow( 1.0 );
+	flow-children: down;
+	horizontal-align: center;
+}
+
+/* ---------- Shared Hire Item Tile (hireshop_item.xml) ---------- */
 
 .ItemPanel
 {
-	width: 121px;
-	height: 88px;
-	margin-top: 4px;
-	margin-bottom: 4px;
-	margin-left: 4px;
-	margin-right: 4px;
-	z-index: 0;
+	width: 112px;
+	height: 82px;
+	margin: 4px;
+	horizontal-align: center;
 }
-	.Cost
-	{
-		font-size: 15px;
-		color: white;
-	}
-	#ItemCost
-	{
-		width: 121px;
-		height: 88px;
-		margin-top: 4px;
-		margin-bottom: 4px;
-		margin-left: 4px;
-		margin-right: 4px;
-		z-index: 1;
-	}
-		#ItemGoldCost
-		{
-			text-shadow: 0px 0px 6px 4 gold;
-			visibility: visible;
-			vertical-align: bottom;
-			horizontal-align: left;
-			margin-bottom: 22px;
-		}
-		#ItemLumberCost
-		{
-			text-shadow: 0px 0px 6px 4 blue;
-			visibility: visible;
-			vertical-align: bottom;
-			horizontal-align: right;
-			margin-right: 32px;
-			margin-bottom: 22px;
-		}
-	.Stock
-	{
-		font-size: 21px;
-		color: #CCCCCC;
-	}
-	#ItemStock
-	{
-		text-shadow: 0px 0px 6px 2 #000000;
-		visibility: visible;
-		vertical-align: top;
-		horizontal-align: left;
-		margin-left: 5px;
-		margin-top: 1px;
-		z-index: 1;
-	}
-	#ItemBorder
-	{
-		width: 87px;
-		height: 67px;
-		border: 3px solid gold;
-		border-radius: 5px;
-		margin-top: -1.5px;
-		margin-left: -1.5px;
-	}
-	.not_enough_states #ItemBorder
-	{
-		border: 3px solid red;
-		border-radius: 5px;
-	}
-	.no_stock #ItemBorder
-	{
-		border: 3px solid black;
-		border-radius: 5px;
-	}
-		#Cooldown
-		{
-			width: 100%;
-			height: 100%;
-			visibility: collapse;
-		}
-		#CooldownOverlay
-		{
-			height: 100%;
-			background-color: #000000DD;
-		}
-		#CooldownTimer
-		{
-			color: white;
-			font-size: 20px;
-			text-shadow: 0px 0px 6px 6 #000000;
-			horizontal-align: center;
-			vertical-align: center;
-		}
 
-#BossLevelupAndGenerals
+#ItemButton
 {
-	width: 300px;
-	height: 700px;
-	flow-children: down;
-	background-image: url("file://{images}/custom_game/shopui.png");
-	background-size: 100%;
+	width: 100%;
+	height: 100%;
+	background-color: #090c10;
+	border-radius: 3px;
+	transition-property: brightness;
+	transition-duration: 0.1s;
 }
-#BossLevelup
+
+#ItemButton:hover
 {
-	width: 300px;
-	height: 155px;
-	flow-children: down;
+	brightness: 1.15;
 }
-	#BossLevelup_tittle
-	{
-		font-size: 25px;
-		font-family: FZKai-Z03;
-		text-align: center;
-		color: #FFFFFF;
-		text-shadow: 0px 0px 100px 6 #FFCC00;
-		background-color: #222222;
-		border: 2px solid #FFFF00;
-		width: 262px;
-		horizontal-align: center;
-		margin-top: 20px;
-	}
-	#BossLevelup_States
-	{
-		margin-top: 20px;
-		margin-left: 16px;
-		horizontal-align: left;
-		flow-children: right;
-	}
-		#BossLevelup_AttackDamage
-		{
-			horizontal-align: left;
-			margin-left: 11px;
-			width: 76px;
-			height: 76px;
-			background-image: url("file://{images}/custom_game/LvlupAttackDamage.png");
-			background-size: 100%;
-			border: 3px solid gold;
-			border-radius: 2px;
-		}
-			#AttackDamage_Level
-			{
-				font-family: Radiance;
-				color: white;
-				text-shadow: 0px 0px 6px 10 black;
-				visibility: visible;
-				vertical-align: top;
-				horizontal-align: left;
-				margin-left: 1px;
-				margin-top: -1px;
-				z-index: 1;
-			}
-			#AttackDamage_Cost
-			{
-				font-family: Radiance;
-				color:white;
-				text-shadow: 0px 0px 6px 6 blue;
-				visibility: visible;
-				vertical-align: bottom;
-				horizontal-align: right;
-				margin-bottom: -6px;
-			}
-		#BossLevelup_Health
-		{
-			horizontal-align: left;
-			margin-left: 11px;
-			width: 76px;
-			height: 76px;
-			background-image: url("file://{images}/custom_game/LvlupHealth.png");
-			background-size: 100%;
-			border: 3px solid gold;
-			border-radius: 2px;
-		}
-			#Health_Level
-			{
-				font-family: Radiance;
-				color: white;
-				text-shadow: 0px 0px 6px 10 black;
-				visibility: visible;
-				vertical-align: top;
-				horizontal-align: left;
-				margin-left: 1px;
-				margin-top: -1px;
-				z-index: 1;
-			}
-			#Health_Cost
-			{
-				font-family: Radiance;
-				color:white;
-				text-shadow: 0px 0px 6px 6 blue;
-				visibility: visible;
-				vertical-align: bottom;
-				horizontal-align: right;
-				margin-bottom: -6px;
-			}
-		#BossLevelup_HealthRegen
-		{
-			horizontal-align: left;
-			margin-left: 11px;
-			width: 76px;
-			height: 76px;
-			background-image: url("file://{images}/custom_game/LvlupHealthRegen.png");
-			background-size: 100%;
-			border: 3px solid gold;
-			border-radius: 2px;
-		}
-			#HealthRegen_Level
-			{
-				font-family: Radiance;
-				color: white;
-				text-shadow: 0px 0px 6px 10 black;
-				visibility: visible;
-				vertical-align: top;
-				horizontal-align: left;
-				margin-left: 1px;
-				margin-top: -1px;
-				z-index: 1;
-			}
-			#HealthRegen_Cost
-			{
-				font-family: Radiance;
-				color:white;
-				text-shadow: 0px 0px 6px 6 blue;
-				visibility: visible;
-				vertical-align: bottom;
-				horizontal-align: right;
-				margin-bottom: -6px;
-			}
-		.not_enough_states #BossLevelup_AttackDamage,
-		.not_enough_states #BossLevelup_Health,
-		.not_enough_states #BossLevelup_HealthRegen
-		{
-			border: 3px solid red;
-			border-radius: 2px;
-		}
-		.max_level1 #BossLevelup_AttackDamage,
-		.max_level2 #BossLevelup_Health,
-		.max_level3 #BossLevelup_HealthRegen
-		{
-			border: 3px solid black;
-			border-radius: 2px;
-		}
 
-	.Russian #CrystalShop_Button_Open_Label,
-	.Russian #CrystalShop_Button_Close_Label,
-	.Russian #hireshop_tittle,
-	.Russian #BossLevelup_tittle,
-	.Russian #Generals_tittle
-	{
-		font-family: Radiance;
-	}
+#ItemImage
+{
+	width: 100%;
+	height: 100%;
+}
 
-	#Generals_tittle
-	{
-		font-size: 25px;
-		font-family: FZKai-Z03;
-		text-align: center;
-		color: #FFFFFF;
-		text-shadow: 0px 0px 100px 6 #FFCC00;
-		background-color: #222222;
-		border: 2px solid #FFFF00;
-		width: 262px;
-		horizontal-align: center;
-		margin-top: 20px;
-	}
-	#Generals
-	{
-		margin-left: 38px;
-		margin-top: 10px;
-		flow-children: right;
-	}
-		#generals_column_1
-		{
-			flow-children: down;
-		}
+#ItemBorder
+{
+	width: 100%;
+	height: 100%;
+	border: 1px solid #a78642;
+	border-top-color: #d8b566;
+	border-bottom-color: #241b0b;
+	border-radius: 3px;
+}
 
-		#generals_column_2
-		{
-			flow-children: down;
-		}
+.not_enough_states #ItemBorder
+{
+	border-color: #d4524a;
+	border-top-color: #ff6e66;
+}
+
+.no_stock #ItemBorder
+{
+	border-color: #36404a;
+}
+
+.no_stock #ItemImage
+{
+	saturation: 0.15;
+	brightness: 0.55;
+}
+
+.Stock
+{
+	font-family: Radiance;
+	font-size: 13px;
+	font-weight: bold;
+	color: #e5ebf0;
+	background-color: #090c10e0;
+	padding: 1px 5px;
+	border-bottom-right-radius: 2px;
+	text-shadow: 0px 1px 2px 1 #000000;
+}
+
+#ItemStock
+{
+	vertical-align: top;
+	horizontal-align: left;
+	z-index: 2;
+}
+
+#ItemCost
+{
+	width: 100%;
+	height: 100%;
+	z-index: 2;
+}
+
+.Cost
+{
+	font-family: Radiance;
+	font-size: 12px;
+	font-weight: bold;
+	background-color: #090c10e6;
+	padding: 1px 5px;
+	text-shadow: 0px 1px 2px 1 #000000;
+}
+
+#ItemGoldCost
+{
+	color: #f6dc8d;
+	vertical-align: bottom;
+	horizontal-align: left;
+	border-top-right-radius: 2px;
+}
+
+#ItemLumberCost
+{
+	color: #8ac4ff;
+	vertical-align: bottom;
+	horizontal-align: right;
+	border-top-left-radius: 2px;
+}
+
+#Cooldown
+{
+	width: 100%;
+	height: 100%;
+	visibility: collapse;
+	z-index: 3;
+}
+
+#CooldownOverlay
+{
+	height: 100%;
+	background-color: #05070acc;
+}
+
+#CooldownTimer
+{
+	color: #e5ebf0;
+	font-family: Radiance;
+	font-size: 20px;
+	font-weight: bold;
+	text-shadow: 0px 1px 4px 2 #000000;
+	horizontal-align: center;
+	vertical-align: center;
+}
+
+.Russian #CrystalShop_Button_Open_Label,
+.Russian #CrystalShop_Button_Close_Label,
+.Russian #hireshop_tittle,
+.Russian #BossLevelup_tittle,
+.Russian #Generals_tittle
+{
+	font-family: Radiance;
+}

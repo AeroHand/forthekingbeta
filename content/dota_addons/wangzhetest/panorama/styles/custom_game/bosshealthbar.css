@@ -1,247 +1,301 @@
+/* Boss / King Health Bars — Native Dota 2 Harmonized */
+
 .BossHealthBarRoot
 {
 	vertical-align: top;
 	horizontal-align: center;
+	margin-top: 2px;
 }
-	#BossHealthBarPanel
-	{
-		flow-children: right;
-	}
-		#BossImage1
-		{
-			width: 60px;
-			height: 73px;
-			background-image: url("file://{images}/custom_game/Boss/Boss1.psd");
-			background-size: 100%;
-			z-index: 2;
-		}
-			#LifeCount1
-			{
-				width: 28px;
-				height: 28px;
-				vertical-align: bottom;
-				horizontal-align: center;
-				text-align: center;
-				color: #fbf365;
-				font-size: 28px;
-				font-family: Radiance;
-				margin-left: 2px;
-				margin-bottom: 3px;
-				z-index: 3;
-			}
-		#BossImage2
-		{
-			width: 60px;
-			height: 73px;
-			background-image: url("file://{images}/custom_game/Boss/Boss2.psd");
-			background-size: 100%;
-			z-index: 2;
-		}
-			#LifeCount2
-			{
-				width: 28px;
-				height: 28px;
-				vertical-align: bottom;
-				horizontal-align: center;
-				text-align: center;
-				color: #c6f0f5;
-				font-size: 28px;
-				font-family: Radiance;
-				margin-right: 6px;
-				margin-bottom: 3px;
-				z-index: 3;
-			}
-		#BossState
-		{
-			flow-children: right;
-		}
-			#BossHealthBar1
-			{
-				horizontal-align: left;
-				vertical-align: bottom;
-				margin-left: -17px;
-				height: 65px;
-			}
-				#BossLevel1
-				{
-					horizontal-align: left;
-					flow-children: right;
-					margin-top: 20px;
-					margin-left: 17px;
-					z-index: 3;
-				}
-					#Lv1
-					{
-						text-align: center;
-						color: #fbf365;
-						font-size: 20px;
-						font-family: Radiance;
-						font-weight: bold;
-					}
-					#LevelNumber1
-					{
-						text-align: center;
-						color: #fbf365;
-						font-size: 20px;
-						font-family: Radiance;
-						font-weight: bold;
-					}
-				#TeamAllScore1
-				{
-					flow-children: right;
-					vertical-align: top;
-					horizontal-align: center;
-					margin-top: 15px;
-					z-index: 3;
-				}
-					#TeamName1
-					{
-						text-align: center;
-						color: #fbf365;
-						font-size: 20px;
-						font-family: FZKai-Z03;
-						font-weight: bold;
-					}
-					#TeamScore1
-					{
-						text-align: center;
-						color: #fbf365;
-						font-size: 20px;
-						font-family: Radiance;
-						font-weight: bold;
-						margin-top: -2px;
-					}
-				#BossHealth1
-				{
-					margin-bottom: 3px;
-					margin-left: 3px;
-					width: 300px;
-					height: 19px;
-					background-image: url("file://{images}/custom_game/Boss/HealthBar1.psd");
-					background-size: 100%;
-					z-index: 1;
-					horizontal-align: left;
-					vertical-align: bottom;
-				}
-				#BossHealthOverlay1
-				{
-					width: 306px;
-					height: 25px;
-					background-image: url("file://{images}/custom_game/Boss/HealthBarEmpty1.psd");
-					background-size: 100%;
-					border: 3px solid #ffa70f;
-					border-radius: 3px;
-					z-index: 0;
-					horizontal-align: left;
-					vertical-align: bottom;
-				}
-				#BossHealthLight1
-				{
-					width: 306px;
-					height: 25px;
-					background-image: url("file://{images}/custom_game/Boss/HealthBarLight1.psd");
-					background-size: 100%;
-					z-index: 2;
-					horizontal-align: left;
-					vertical-align: bottom;
-				}
-			#BossHealthBar2
-			{
-				horizontal-align: right;
-				vertical-align: bottom;
-				margin-left: 65px;
-				margin-right: -15px;
-				height: 65px;
-			}
-				#BossLevel2
-				{
-					horizontal-align: right;
-					flow-children: right;
-					margin-top: 20px;
-					margin-right: 15px;
-					z-index: 3;
-				}
-					#Lv2
-					{
-						text-align: center;
-						color: #c6f0f5;
-						font-size: 20px;
-						font-family: Radiance;
-						font-weight: bold;
-					}
-					#LevelNumber2
-					{
-						text-align: center;
-						color: #c6f0f5;
-						font-size: 20px;
-						font-family: Radiance;
-						font-weight: bold;
-					}
-				#TeamAllScore2
-				{
-					flow-children: right;
-					vertical-align: top;
-					horizontal-align: center;
-					margin-top: 15px;
-					z-index: 3;
-				}
-					#TeamName2
-					{
-						text-align: center;
-						color: #c6f0f5;
-						font-size: 20px;
-						font-family: FZKai-Z03;
-						font-weight: bold;
-					}
-					#TeamScore2
-					{
-						text-align: center;
-						color: #c6f0f5;
-						font-size: 20px;
-						font-family: Radiance;
-						font-weight: bold;
-						margin-top: -2px;
-					}
-				#BossHealth2
-				{
-					margin-bottom: 3px;
-					margin-right: 3px;
-					width: 300px;
-					height: 19px;
-					background-image: url("file://{images}/custom_game/Boss/HealthBar2.psd");
-					background-size: 100%;
-					z-index: 1;
-					horizontal-align: right;
-					vertical-align: bottom;
-				}
-				#BossHealthOverlay2
-				{
-					width: 306px;
-					height: 25px;
-					background-image: url("file://{images}/custom_game/Boss/HealthBarEmpty2.psd");
-					background-size: 100%;
-					border: 3px solid #6e45a0;
-					border-radius: 3px;
-					z-index: 0;
-					horizontal-align: right;
-					vertical-align: bottom;
-				}
-				#BossHealthLight2
-				{
-					width: 306px;
-					height: 25px;
-					background-image: url("file://{images}/custom_game/Boss/HealthBarLight2.psd");
-					background-size: 100%;
-					z-index: 2;
-					horizontal-align: right;
-					vertical-align: bottom;
-				}
 
-		.Russian #TeamName1,
-		.Russian #TeamName2,
-		.Russian #TeamScore1,
-		.Russian #TeamScore2
-		{
-			font-family: Radiance;
-			font-size: 18px;
-		}
+#BossHealthBarPanel
+{
+	flow-children: right;
+	vertical-align: top;
+}
+
+/* ---------- King Portraits & Life Counters ---------- */
+
+#BossImage1
+{
+	width: 56px;
+	height: 68px;
+	background-image: url("file://{images}/custom_game/Boss/Boss1.psd");
+	background-size: 100% 100%;
+	background-color: #13171e;
+	border: 1px solid #a78642;
+	border-top-color: #d8b566;
+	border-bottom-color: #2b210e;
+	border-radius: 3px;
+	box-shadow: fill #000000cc 0px 3px 10px 0px;
+	z-index: 2;
+}
+
+#BossImage2
+{
+	width: 56px;
+	height: 68px;
+	background-image: url("file://{images}/custom_game/Boss/Boss2.psd");
+	background-size: 100% 100%;
+	background-color: #13111c;
+	border: 1px solid #8568bf;
+	border-top-color: #a98ae6;
+	border-bottom-color: #1b122b;
+	border-radius: 3px;
+	box-shadow: fill #000000cc 0px 3px 10px 0px;
+	z-index: 2;
+}
+
+#LifeCount1,
+#LifeCount2
+{
+	min-width: 24px;
+	height: 20px;
+	padding: 0px 5px;
+	vertical-align: bottom;
+	horizontal-align: center;
+	margin-bottom: 2px;
+	text-align: center;
+	font-family: Radiance;
+	font-size: 16px;
+	font-weight: bold;
+	background-color: #090c10e0;
+	border-radius: 2px;
+	text-shadow: 0px 1px 2px 1.5 #000000;
+	z-index: 3;
+}
+
+#LifeCount1
+{
+	color: #f6dc8d;
+	border: 1px solid #6f5930;
+}
+
+#LifeCount2
+{
+	color: #d6c4ff;
+	border: 1px solid #594480;
+}
+
+/* ---------- Health Bar Tracks ---------- */
+
+#BossState
+{
+	flow-children: right;
+	vertical-align: top;
+}
+
+#BossHealthBar1
+{
+	horizontal-align: left;
+	vertical-align: top;
+	margin-left: -4px;
+	width: 306px;
+	height: 60px;
+}
+
+#BossHealthBar2
+{
+	horizontal-align: right;
+	vertical-align: top;
+	margin-left: 88px;
+	margin-right: -4px;
+	width: 306px;
+	height: 60px;
+}
+
+.AspectRatio4x3 #BossHealthBar1,
+.AspectRatio4x3 #BossHealthBar2
+{
+	width: 240px;
+}
+
+.AspectRatio4x3 #BossHealthBar2
+{
+	margin-left: 72px;
+}
+
+/* ---------- Level & Team Score Chips ---------- */
+
+#BossLevel1,
+#BossLevel2
+{
+	flow-children: right;
+	vertical-align: top;
+	margin-top: 8px;
+	padding: 2px 7px;
+	border-radius: 2px;
+	background-color: #0e1319e6;
+	z-index: 3;
+}
+
+#BossLevel1
+{
+	horizontal-align: left;
+	margin-left: 8px;
+	border: 1px solid #6f5930;
+}
+
+#BossLevel2
+{
+	horizontal-align: right;
+	margin-right: 8px;
+	border: 1px solid #594480;
+}
+
+#Lv1,
+#LevelNumber1
+{
+	color: #f6dc8d;
+	font-size: 14px;
+	font-family: Radiance;
+	font-weight: bold;
+	text-shadow: 0px 1px 2px 1 #000000ee;
+}
+
+#Lv2,
+#LevelNumber2
+{
+	color: #d6c4ff;
+	font-size: 14px;
+	font-family: Radiance;
+	font-weight: bold;
+	text-shadow: 0px 1px 2px 1 #000000ee;
+}
+
+#TeamAllScore1,
+#TeamAllScore2
+{
+	flow-children: right;
+	vertical-align: top;
+	margin-top: 8px;
+	padding: 2px 8px;
+	border-radius: 2px;
+	background-color: #0e1319d8;
+	z-index: 3;
+}
+
+#TeamAllScore1
+{
+	horizontal-align: right;
+	margin-right: 4px;
+	border: 1px solid #4a3d20;
+}
+
+#TeamAllScore2
+{
+	horizontal-align: left;
+	margin-left: 4px;
+	border: 1px solid #3c2e54;
+}
+
+#TeamName1,
+#TeamScore1
+{
+	color: #e6c267;
+	font-size: 14px;
+	font-weight: medium;
+	text-shadow: 0px 1px 2px 1 #000000ee;
+}
+
+#TeamName2,
+#TeamScore2
+{
+	color: #cbb5f8;
+	font-size: 14px;
+	font-weight: medium;
+	text-shadow: 0px 1px 2px 1 #000000ee;
+}
+
+#TeamScore1,
+#TeamScore2
+{
+	font-family: Radiance;
+	margin-left: 4px;
+}
+
+/* ---------- Bar Fill / Track / Specular Gloss ---------- */
+/* Note: bosshealthbar.js drives width up to 98.039% (300/306). */
+
+#BossHealthOverlay1,
+#BossHealthOverlay2
+{
+	width: 100%;
+	height: 22px;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #07090d ), to( #141920 ) );
+	border-radius: 2px;
+	box-shadow: inset #000000e0 0px 1px 5px 0px;
+	vertical-align: bottom;
+	z-index: 0;
+}
+
+#BossHealthOverlay1
+{
+	border: 1px solid #6f5930;
+	border-top-color: #a78642;
+	horizontal-align: left;
+}
+
+#BossHealthOverlay2
+{
+	border: 1px solid #4e3b6e;
+	border-top-color: #8568bf;
+	horizontal-align: right;
+}
+
+#BossHealth1,
+#BossHealth2
+{
+	width: 98.039%;
+	height: 16px;
+	margin-bottom: 3px;
+	border-radius: 1px;
+	vertical-align: bottom;
+	z-index: 1;
+	transition-property: width;
+	transition-duration: 0.14s;
+	transition-timing-function: ease-out;
+}
+
+#BossHealth1
+{
+	margin-left: 3px;
+	horizontal-align: left;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #f6dc84 ), color-stop( 0.45, #cf9129 ), to( #825210 ) );
+}
+
+#BossHealth2
+{
+	margin-right: 3px;
+	horizontal-align: right;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #c39ef7 ), color-stop( 0.45, #8452cc ), to( #46227a ) );
+}
+
+#BossHealthLight1,
+#BossHealthLight2
+{
+	width: 100%;
+	height: 11px;
+	margin-bottom: 11px;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #ffffff2b ), to( #ffffff00 ) );
+	vertical-align: bottom;
+	z-index: 2;
+}
+
+#BossHealthLight1
+{
+	horizontal-align: left;
+}
+
+#BossHealthLight2
+{
+	horizontal-align: right;
+}
+
+.Russian #TeamName1,
+.Russian #TeamName2,
+.Russian #TeamScore1,
+.Russian #TeamScore2
+{
+	font-family: Radiance;
+	font-size: 13px;
+}

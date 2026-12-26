@@ -1,5 +1,7 @@
 <root>
 	<styles>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
 		<include src="file://{resources}/styles/custom_game/general.css" />
 	</styles>
 	<scripts>
@@ -7,19 +9,19 @@
 	</scripts>
 	<Panel class="GeneralPanel">
 		<Button id="GeneralButton"
-				onmouseover="GeneralShowTooltip()"
-				onmouseout="GeneralHideTooltip()"
-				oncontextmenu="BuyGeneral()">
+			onmouseover="GeneralShowTooltip()"
+			onmouseout="GeneralHideTooltip()"
+			oncontextmenu="BuyGeneral()">
+			<Image hittest="false" id="GeneralImage" />
 			<Label hittest="false" class="Stock" id="GeneralStock" />
 			<Panel hittest="false" id="GeneralCost">
 				<Label hittest="false" class="Cost" id="GeneralGoldCost" />
 				<Label hittest="false" class="Cost" id="GeneralLumberCost" />
 			</Panel>
-			<Image hittest="false" id="GeneralImage" />
-			<Panel id="GeneralBorder" >
-				<Panel id="Cooldown">
-					<Panel id="CooldownOverlay" />
-					<Label id="CooldownTimer" />
+			<Panel id="GeneralBorder" hittest="false">
+				<Panel id="Cooldown" hittest="false">
+					<Panel id="CooldownOverlay" hittest="false" />
+					<Label id="CooldownTimer" hittest="false" />
 				</Panel>
 			</Panel>
 		</Button>

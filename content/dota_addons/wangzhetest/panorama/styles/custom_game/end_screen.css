@@ -1,31 +1,54 @@
+/* Post-Game Summary Screen — Native Dota 2 Harmonized */
+
 .EndScreenRoot
 {
 	width: 100%;
 	height: 100%;
-	background-color: gradient( linear, 0% 0%, 0% 50%, from( #000000FF ), color-stop( 0.12, #000000ff ), color-stop( 0.5, #00000022 ), to( #00000000 ) );
+	background-color: gradient( radial, 50% 40%, 0% 0%, 80% 80%, from( #10161fe8 ), to( #05070af8 ) );
 	visibility: collapse;
+	z-index: 30;
 }
+
 .show.EndScreenRoot
 {
 	visibility: visible;
 }
+
+.EndScreenWindow
+{
+	vertical-align: center;
+	horizontal-align: center;
+	width: 1180px;
+	flow-children: down;
+}
+
+.rank_mode .EndScreenWindow
+{
+	width: 1280px;
+}
+
+.AspectRatio4x3 .EndScreenWindow,
+.AspectRatio5x4 .EndScreenWindow
+{
+	width: 1080px;
+}
+
 #VictoryRow
 {
 	flow-children: right;
 	horizontal-align: center;
-	margin-right: 8px;
-	margin-bottom: 16px;
-
-	transition-property: opacity, transform;
-	transition-duration: 1s;
+	margin-bottom: 14px;
 	opacity: 0;
-	transform: scaleX(0) scaleY(0) translatey(-50px);
+	transform: scaleX( 0.88 ) scaleY( 0.88 ) translateY( -24px );
+	transition-property: opacity, transform;
+	transition-duration: 0.7s;
+	transition-timing-function: ease-out;
 }
 
 .endgame #VictoryRow
 {
 	opacity: 1;
-	transform: scaleX(1) scaleY(1);
+	transform: scaleX( 1 ) scaleY( 1 ) translateY( 0px );
 }
 
 #WinningTeamLogo
@@ -36,328 +59,250 @@
 
 #EndScreenVictory
 {
-	font-size: 64px;
-	color: #cccccc;
+	font-size: 52px;
+	font-weight: bold;
+	letter-spacing: 3px;
+	color: #f6dc8d;
 	vertical-align: center;
-
 	text-transform: uppercase;
-	margin-bottom: -16px;
+	text-shadow: 0px 3px 10px 2 #000000ee;
 }
 
-.EndScreenWindow
+.EndScreenDivider
 {
-	margin-top: 100px;
-	width: 1150px;
-	flow-children: down;
-	horizontal-align: center;
-	flow-children: down;
-}
-.rank_mode .EndScreenWindow
-{
-	width: 1255px;
-}
-.AspectRatio4x3 .EndScreenWindow, .AspectRatio5x4 .EndScreenWindow
-{
-	margin-right: 50px;
+	margin-bottom: 18px;
 }
 
-.EndScreenVictoryRow
+#Space
 {
 	width: 100%;
+	height: 16px;
+}
+
+.Team
+{
+	width: 100%;
+	flow-children: down;
+	horizontal-align: center;
+	overflow: clip;
+}
+
+#Team1
+{
+	border-left: 3px solid #e6c267;
+}
+
+#Team2
+{
+	border-left: 3px solid #a98ae6;
+}
+
+.Teaminfo
+{
+	width: 100%;
+	height: 38px;
+	padding-left: 14px;
+	padding-right: 10px;
+	flow-children: right;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #242f3b ), to( #151c24 ) );
+	border-bottom: 1px solid #6f5930;
+}
+
+.Playerinfo
+{
+	width: 100%;
+	height: 58px;
+	padding-left: 14px;
+	padding-right: 10px;
+	flow-children: right;
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #2a2415d0 ), to( #12171ed8 ) );
+	border-bottom: 1px solid #1e2630;
+}
+
+.badguys.Playerinfo
+{
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #22182fd0 ), to( #12171ed8 ) );
+}
+
+.TeamName
+{
+	font-size: 16px;
+	font-weight: bold;
+	letter-spacing: 0.8px;
+	text-transform: uppercase;
+	vertical-align: center;
+	text-align: left;
+	width: 210px;
+}
+
+#Team1_info .TeamName
+{
+	color: #f6dc8d;
+}
+
+#Team2_info .TeamName
+{
+	color: #cbb5f8;
+}
+
+.TeamDamageToKing,
+.TeamBreakGold,
+.TeamKillCount,
+.TeamScore,
+.TeamGold,
+.TeamLumber,
+.TeamIncome,
+.TeamArmaments,
+.TeamMMR
+{
+	font-size: 12px;
+	font-weight: medium;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: #82909e;
+	vertical-align: center;
+	text-align: center;
+	margin-left: 4px;
+	width: 96px;
+}
+
+.TeamMVP
+{
+	vertical-align: center;
+	text-align: center;
+	margin-left: 4px;
+	width: 120px;
+}
+
+.PlayerMVPInfo
+{
+	vertical-align: center;
+	horizontal-align: left;
+	margin-left: -10px;
+	width: 60px;
+}
+
+.PlayerAvatarImageAndName
+{
+	vertical-align: center;
+	width: 210px;
+	height: 100%;
+	flow-children: right;
+}
+
+.AvatarImage
+{
+	margin-left: 4px;
+	vertical-align: center;
+	width: 42px;
+	height: 42px;
+	border: 1px solid #3d4c5c;
+	border-radius: 2px;
+}
+
+.PlayerNameAndAppellation
+{
+	margin-left: 10px;
+	height: 100%;
+	vertical-align: center;
+	flow-children: down;
+}
+
+.Name
+{
+	margin-top: 10px;
+	font-size: 16px;
+	font-weight: medium;
+	text-align: left;
+	color: #e5ebf0;
+	text-overflow: ellipsis;
+}
+
+.Appellation
+{
+	margin-top: 2px;
+	font-size: 12px;
+	text-align: left;
+	color: #82909e;
+	text-overflow: ellipsis;
+}
+
+.PlayerDamageToKing,
+.PlayerBreakGold,
+.PlayerKillCount,
+.PlayerScore,
+.PlayerGold,
+.PlayerLumber,
+.PlayerIncome,
+.PlayerArmaments,
+.PlayerMMR
+{
+	font-family: Radiance;
+	font-size: 15px;
+	font-weight: medium;
+	vertical-align: center;
+	text-align: center;
+	margin-left: 4px;
+	color: #e5ebf0;
+	width: 96px;
+}
+
+.PlayerGold
+{
+	color: #f6dc8d;
+}
+
+.PlayerLumber
+{
+	color: #8ac4ff;
+}
+
+.PlayerIncome
+{
+	color: #e8b85c;
+}
+
+.PlayerScore
+{
+	color: #df8aa6;
+}
+
+.PlayerArmaments,
+.PlayerMMR
+{
+	font-size: 14px;
+}
+
+.PlayerMVP
+{
+	vertical-align: center;
+	horizontal-align: center;
+	margin-left: 4px;
+	width: 120px;
 }
 
 #CloseButton
 {
-	background-color: #121618;
-	border: 3px solid #4d5051;
-	margin-top: 50px;
+	margin-top: 24px;
 	horizontal-align: right;
 	vertical-align: bottom;
-	width: 200px;
-}
-
-#CloseButton:hover
-{
-	border: 3px solid white;
+	min-width: 180px;
+	height: 42px;
 }
 
 #CloseButton Label
 {
 	horizontal-align: center;
 	vertical-align: center;
-	color: #6f6f6f;
+	color: #f6dc8d;
+	font-size: 15px;
+	font-weight: bold;
+	letter-spacing: 1px;
 	text-transform: uppercase;
+	text-shadow: 0px 1px 2px 1.2 #000000ee;
 }
 
 #CloseButton:hover Label
 {
-	color: white;
+	color: #fff2c4;
 }
-	#Space
-	{
-		width: 100%;
-		height: 20px;
-	}
-	.Team
-	{
-		width: 100%;
-		flow-children: down;
-		horizontal-align: center;
-		background-image: url("file://{images}/custom_game/EndScreen/TeamInfoBG.psd");
-		background-size: 100%;
-	}
-		.Teaminfo
-		{
-			height: 30px;
-			flow-children: right;
-			background-image: url("file://{images}/custom_game/EndScreen/TeamInfoBG.psd");
-			background-size: 100%;
-		}
-		.Playerinfo
-		{
-			height: 55px;
-			vertical-align: top;
-			flow-children: right;
-			background-image: url("file://{images}/custom_game/EndScreen/Team1BG.png");
-			background-size: 100%;
-			margin-top: 5px;
-		}
-		.badguys.Playerinfo
-		{
-			background-image: url("file://{images}/custom_game/EndScreen/Team2BG.png");
-		}
-			.TeamName
-			{
-				font-size: 25px;
-				text-align: left;
-				width: 200px;
-			}
-			.TeamDamageToKing
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamBreakGold
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamKillCount
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamScore
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamGold
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamLumber
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamIncome
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamArmaments
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.TeamMVP
-			{
-				vertical-align: center;
-				text-align: center;
-				margin-left: 2px;
-				width: 125px;
-			}
-			.TeamMMR
-			{
-				font-size: 18px;
-				vertical-align: center;
-				text-align: center;
-				margin-left: 4px;
-				width: 100px;
-			}
-			.PlayerMVPInfo
-			{
-				vertical-align: center;
-				horizontal-align: center;
-				margin-left: -75px;
-				width: 75px;
-			}
-			.PlayerAvatarImageAndName
-			{
-				vertical-align: center;
-				horizontal-align: center;
-				width: 200px;
-				height: 100%;
-				flow-children: right;
-			}
-				.AvatarImage
-				{
-					margin-left: 5px;
-					vertical-align: center;
-					width: 45px;
-					height: 45px;
-				}
-				.PlayerNameAndAppellation
-				{
-					height: 100%;
-					vertical-align: center;
-				}
-					.Name
-					{
-						height: 50%;
-						vertical-align: top;
-						margin-top: 5px;
-						font-size: 19px;
-						text-align: left;
-						color: white;
-					}
-					.Appellation
-					{
-						vertical-align: bottom;
-						font-size: 15px;
-						text-align: left;
-						color: white;
-					}
-			.PlayerDamageToKing
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerBreakGold
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerKillCount
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerIncome
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerScore
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerGold
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerLumber
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerIncome
-			{
-				font-size: 18px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerArmaments
-			{
-				font-size: 15px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}
-			.PlayerMVP
-			{
-				vertical-align: center;
-				horizontal-align: center;
-				margin-left: 2px;
-				width: 125px;
-			}
-			.PlayerMMR
-			{
-				font-size: 15px;
-				vertical-align: center;
-				horizontal-align: center;
-				text-align: center;
-				margin-left: 4px;
-				color: white;
-				width: 100px;
-			}

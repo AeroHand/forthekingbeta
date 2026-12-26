@@ -1,6 +1,7 @@
 <root>
 	<styles>
 		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
 		<include src="file://{resources}/styles/custom_game/action_bar.css" />
 		<include src="file://{resources}/styles/custom_game/ability_shared.css" />
 	</styles>
@@ -12,30 +13,27 @@
 			<Panel id="UpgradeBorder">
 				<Panel id="AbilityStatusBorder">
 					<Button id="AbilityButton"
-							onmouseover="AbilityShowTooltip()"
-							onmouseout="AbilityHideTooltip()"
-							onactivate="ActivateAbility()"
-							ondblclick="DoubleClickAbility()"
-							oncontextmenu="RightClickAbility()"
-							>
-						<Image id="X_Ability" src="file://{images}/custom_game/X_ability.png"/>
+						onmouseover="AbilityShowTooltip()"
+						onmouseout="AbilityHideTooltip()"
+						onactivate="ActivateAbility()"
+						ondblclick="DoubleClickAbility()"
+						oncontextmenu="RightClickAbility()">
+						<Image id="X_Ability" src="file://{images}/custom_game/X_ability.png" hittest="false" />
 						<DOTAAbilityImage id="AbilityImage" />
-						<Panel id="Cooldown">
-							<Panel id="CooldownOverlay" />
-							<Label id="CooldownTimer" />
+						<Panel id="Cooldown" hittest="false">
+							<Panel id="CooldownOverlay" hittest="false" />
+							<Label id="CooldownTimer" hittest="false" />
 						</Panel>
-						<Panel id="ActiveAbility" />
-						<Label id="GoldCost" />
-						<Label id="ManaCost" />
+						<Panel id="ActiveAbility" hittest="false" />
+						<Label id="GoldCost" hittest="false" />
+						<Label id="ManaCost" hittest="false" />
 					</Button>
 				</Panel>
 			</Panel>
 			<Panel hittest="false" id="AbilityLevelContainer" />
 		</Panel>
-		<Panel id="Hotkey">
-			<Label id="HotkeyText" />
+		<Panel id="Hotkey" hittest="false">
+			<Label id="HotkeyText" hittest="false" />
 		</Panel>
 	</Panel>
 </root>
-
-

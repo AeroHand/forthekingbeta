@@ -1,306 +1,357 @@
+/* Flyout Scoreboard — Native Dota 2 Harmonized */
+
 .FlyoutScoreboardRoot
 {
 	vertical-align: top;
 	horizontal-align: left;
 	flow-children: down;
+	z-index: 10;
 }
+
 #FlyoutScoreboardPanel
 {
 	horizontal-align: left;
-	margin-left: 250px;
+	margin-left: 210px;
+	margin-top: 6px;
+	height: 36px;
+	padding: 0px 12px;
 	flow-children: right;
-	background-image: url("file://{images}/custom_game/FlyoutScoreboard/Button.psd");
-	background-size: 100%;
-	padding: 10px;
+	vertical-align: center;
 }
-#FlyoutScoreboardPanel:hover
-{
-	background-image: url("file://{images}/custom_game/FlyoutScoreboard/Button_light.psd");
-}
+
 .AspectRatio16x10 #FlyoutScoreboardPanel
 {
-	margin-left: 210px;
+	margin-left: 196px;
 }
+
 .AspectRatio4x3 #FlyoutScoreboardPanel
 {
-	margin-top: 50px;	
-	margin-left: 0px;	
+	margin-top: 6px;
+	margin-left: 16px;
 }
-	#FlyoutScoreboardText
-	{
-		font-size: 18px;
-		vertical-align: center;
-	}
-	#FlyoutScoreboardPanel:hover #FlyoutScoreboardText
-	{
-		color: #ffffff;
-	}
-	#FlyoutScoreboardButton
-	{
-		vertical-align: center;
-		background-image: url("file://{images}/custom_game/FlyoutScoreboard/openbutton.psd");
-		background-size: 100%;
-		width: 18px;
-		height: 20px;
-	}
-	.flyout_scoreboard_visible #FlyoutScoreboardButton
-	{
-		background-image: url("file://{images}/custom_game/FlyoutScoreboard/closebutton.psd");
-		background-size: 100%;
-	}
+
+#FlyoutScoreboardText
+{
+	font-size: 14px;
+	font-weight: medium;
+	letter-spacing: 0.5px;
+	color: #e5ebf0;
+	vertical-align: center;
+	text-shadow: 0px 1px 2px 1 #000000cc;
+}
+
+#FlyoutScoreboardPanel:hover #FlyoutScoreboardText
+{
+	color: #f6dc8d;
+}
+
+#FlyoutScoreboardButton
+{
+	vertical-align: center;
+	margin-left: 8px;
+	background-image: url("file://{images}/custom_game/FlyoutScoreboard/openbutton.psd");
+	background-size: 100% 100%;
+	width: 14px;
+	height: 14px;
+	wash-color: #e6c267;
+}
+
+.flyout_scoreboard_visible #FlyoutScoreboardButton
+{
+	background-image: url("file://{images}/custom_game/FlyoutScoreboard/closebutton.psd");
+	background-size: 100% 100%;
+}
+
 #PlayerStates
 {
-	margin-top: 100px;
-	z-index: 0;
-	width: 650px;
-	visibility: collapse;
-	padding-left: 40px;
-	padding-top: 85px;
+	margin-top: 10px;
+	margin-left: 16px;
+	width: 660px;
+	padding: 0px;
 	flow-children: down;
+	visibility: collapse;
+	overflow: clip;
 }
+
+.AspectRatio4x3 #PlayerStates
+{
+	margin-top: 10px;
+	width: 600px;
+}
+
 .flyout_scoreboard_visible #PlayerStates
 {
 	visibility: visible;
 }
-	#GameInfo
-	{
-		background-image: url("file://{images}/custom_game/FlyoutScoreboard/beijingwangzhi.psd");
-		background-size: 100%;
-		width: 100%;
-		height: 141px;
-		flow-children: down;
-		vertical-align: center;
-		horizontal-align: center;
-		margin-top:-150px;
-		margin-bottom:0px;
-	}
-		#GameName
-		{
-			font-size: 20px;
-			margin-top:75px;
-			vertical-align: center;
-			horizontal-align: center;
-			color: white;
-		}
-		#GameURL
-		{
-			font-size: 20px;
-			horizontal-align: center;
-			color: white;
-		}
-	.Team
-	{
-		width: 100%;
-		flow-children: down;
-		background-size: 100%;
-	}
-		.Teaminfo
-		{
-			width: 100%;
-			height: 45px;
-			flow-children: right;
-			background-color: #000000cc;
-			padding-left: 5%;
-		}
-		#player4,
-		#player8
-		{
-			visibility: collapse;
-		}
-		.Playerinfo1
-		{
-			width: 100%;
-			height: 55px;
-			vertical-align: center;
-			flow-children: right;
-			background-image: url("file://{images}/custom_game/EndScreen/Team1BG.png");
-			margin-bottom: 5px;
-			padding-left: 4%;
-		}
-		.Playerinfo2
-		{
-			width: 100%;
-			height: 55px;
-			vertical-align: center;
-			flow-children: right;
-			background-image: url("file://{images}/custom_game/EndScreen/Team2BG.png");
-			margin-bottom: 5px;
-			padding-left: 4%;
-		}
-			.TeamName
-			{
-				font-size: 30px;
-				vertical-align: center;
-				text-align: left;
-				color: white;
-				width: 33%;
-			}
-			.PlayerAvatarImageAndName
-			{
-				width: 33%;
-				height: 100%;
-				vertical-align: center;
-			}
-				.AvatarImage
-				{
-					vertical-align: center;
-					width: 45px;
-					height: 45px;
-				}
-				.NameAndAppellation
-				{
-					height: 100%;
-					vertical-align: center;
-					margin-left: 45px;
-				}
-					.Name
-					{
-						height: 50%;
-						vertical-align: top;
-						margin-top: 3px;
-						font-size: 22px;
-						text-align: left;
-						color: white;
-					}
-					.Appellation
-					{
-						vertical-align: bottom;
-						font-size: 15px;
-						text-align: left;
-						color: white;
-					}
-				.DisconnectedImage
-				{
-					width: 100%;
-					height: 100%;
-					border: 4px solid #ff00ff;
-					visibility: collapse;
-				}
-				.AbandonedImage
-				{
-					width: 100%;
-					height: 100%;
-					border: 4px solid #ff0000;
-					visibility: collapse;
-				}
-			.TeamIncome
-			{
-				font-size: 20px;
-				vertical-align: center;
-				text-align: center;
-				color: white;
-				margin-left: 4px;
-				width: 15%;
-			}
-			.PlayerIncome
-			{
-				font-size: 20px;
-				font-family: Radiance;
-				vertical-align: center;
-				text-align: center;
-				color: white;
-				margin-left: 4px;
-				width: 15%;
-			}
-			.TeamWorker
-			{
-				font-size: 20px;
-				vertical-align: center;
-				text-align: center;
-				color: white;
-				margin-left: 4px;
-				width: 15%;
-			}
-			.PlayerWorker
-			{
-				vertical-align: center;
-				margin-left: 4px;
-				width: 15%;
-				flow-children: right;
-			}
-				.PlayerWorkerCount
-				{
-					font-size: 18px;
-					font-family: Radiance;
-					color: white;
-					text-align: right;
-					width: 45%;
-				}
-				.PlayerTech
-				{
-					font-size: 18px;
-					font-family: Radiance;
-					color: white;
-					horizontal-align: left;
-				}
-				.Virgule
-				{
-					font-size: 18px;
-					font-family: Radiance;
-					color: white;
-					margin-left: 3px;
-					width: 6px;
-				}
-			.TeamScore
-			{
-				font-size: 20px;
-				vertical-align: center;
-				text-align: center;
-				color: white;
-				margin-left: 4px;
-				width: 15%;
-			}
-			.PlayerScore
-			{
-				font-size: 20px;
-				font-family: Radiance;
-				vertical-align: center;
-				text-align: center;
-				color: white;
-				margin-left: 4px;
-				width: 15%;
-			}
-			.TeamArmaments
-			{
-				font-size: 20px;
-				vertical-align: center;
-				text-align: center;
-				color: white;
-				margin-left: 4px;
-				width: 22%;
-			}
-			.PlayerArmaments
-			{
-				font-size: 20px;
-				font-family: Radiance;
-				vertical-align: center;
-				text-align: center;
-				color: white;
-				margin-left: 4px;
-				width: 22%;
-			}
 
-	.Russian .TeamName
-	{
-		font-family: Radiance;
-		font-size: 18px;
-	}
-	.Russian .PlayerName
-	{
-		font-family: Radiance;
-	}
-	.Russian .TeamIncome,
-	.Russian .TeamWorker,
-	.Russian .TeamScore,
-	.Russian .TeamArmaments
-	{
-		font-family: Radiance;
-		font-size: 16px;
-	}
-	
-	.Rank
-	{
-		width: 100%;
-		flow-children: down;
-		background-size: 100%;
-	}
+#GameInfo
+{
+	flow-children: right;
+	padding: 10px 14px;
+	width: 100%;
+}
+
+#GameName
+{
+	font-size: 17px;
+	vertical-align: center;
+	horizontal-align: left;
+	width: fill-parent-flow( 1.0 );
+}
+
+#GameURL
+{
+	font-size: 12px;
+	color: #82909e;
+	vertical-align: center;
+	horizontal-align: right;
+	letter-spacing: 0.5px;
+}
+
+.Team
+{
+	width: 100%;
+	flow-children: down;
+	padding-bottom: 6px;
+}
+
+.Teaminfo
+{
+	width: 100%;
+	height: 32px;
+	flow-children: right;
+	padding-left: 14px;
+	padding-right: 10px;
+	background-color: #0c1016d8;
+	border-top: 1px solid #2e3a47;
+	border-bottom: 1px solid #2e3a47;
+}
+
+#Team1_info
+{
+	border-left: 3px solid #e6c267;
+}
+
+#Team2_info
+{
+	border-left: 3px solid #a98ae6;
+}
+
+#player4,
+#player8
+{
+	visibility: collapse;
+}
+
+.Playerinfo1,
+.Playerinfo2
+{
+	width: 100%;
+	height: 52px;
+	vertical-align: center;
+	flow-children: right;
+	padding-left: 14px;
+	padding-right: 10px;
+	border-bottom: 1px solid #1e2630;
+}
+
+.Playerinfo1
+{
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #2a2415dd ), to( #13181fdd ) );
+	border-left: 3px solid #c9a64d;
+}
+
+.Playerinfo2
+{
+	background-color: gradient( linear, 0% 0%, 100% 0%, from( #21182edd ), to( #13181fdd ) );
+	border-left: 3px solid #8568bf;
+}
+
+.TeamName
+{
+	font-size: 14px;
+	font-weight: bold;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	vertical-align: center;
+	text-align: left;
+	width: 34%;
+}
+
+#Team1_name
+{
+	color: #f6dc8d;
+}
+
+#Team2_name
+{
+	color: #cbb5f8;
+}
+
+.PlayerAvatarImageAndName
+{
+	width: 34%;
+	height: 100%;
+	vertical-align: center;
+}
+
+.AvatarImage
+{
+	vertical-align: center;
+	width: 38px;
+	height: 38px;
+	border: 1px solid #3d4c5c;
+	border-radius: 2px;
+}
+
+.NameAndAppellation
+{
+	height: 100%;
+	vertical-align: center;
+	margin-left: 48px;
+	flow-children: down;
+}
+
+.Name
+{
+	margin-top: 7px;
+	font-size: 15px;
+	font-weight: medium;
+	text-align: left;
+	color: #e5ebf0;
+	text-overflow: ellipsis;
+}
+
+.Appellation
+{
+	margin-top: 1px;
+	font-size: 12px;
+	text-align: left;
+	color: #82909e;
+	text-overflow: ellipsis;
+}
+
+.DisconnectedImage
+{
+	width: 100%;
+	height: 100%;
+	border: 2px solid #e6a844;
+	visibility: collapse;
+}
+
+.AbandonedImage
+{
+	width: 100%;
+	height: 100%;
+	border: 2px solid #d4524a;
+	visibility: collapse;
+}
+
+.TeamIncome,
+.TeamWorker,
+.TeamScore
+{
+	font-size: 12px;
+	font-weight: medium;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	vertical-align: center;
+	text-align: center;
+	color: #82909e;
+	width: 15%;
+}
+
+.TeamArmaments
+{
+	font-size: 12px;
+	font-weight: medium;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	vertical-align: center;
+	text-align: center;
+	color: #82909e;
+	width: 21%;
+}
+
+.PlayerIncome,
+.PlayerScore
+{
+	font-size: 16px;
+	font-family: Radiance;
+	font-weight: medium;
+	vertical-align: center;
+	text-align: center;
+	color: #e5ebf0;
+	width: 15%;
+}
+
+.PlayerIncome
+{
+	color: #e8b85c;
+}
+
+.PlayerScore
+{
+	color: #df8aa6;
+}
+
+.PlayerWorker
+{
+	vertical-align: center;
+	width: 15%;
+	flow-children: right;
+}
+
+.PlayerWorkerCount
+{
+	font-size: 15px;
+	font-family: Radiance;
+	color: #67bfe2;
+	text-align: right;
+	width: 44%;
+}
+
+.Virgule
+{
+	font-size: 14px;
+	font-family: Radiance;
+	color: #5c6875;
+	text-align: center;
+	width: 12%;
+}
+
+.PlayerTech
+{
+	font-size: 15px;
+	font-family: Radiance;
+	color: #67bfe2;
+	text-align: left;
+	width: 44%;
+}
+
+.PlayerArmaments
+{
+	font-size: 15px;
+	font-family: Radiance;
+	vertical-align: center;
+	text-align: center;
+	color: #e6c267;
+	width: 21%;
+}
+
+.Russian .TeamName,
+.Russian .PlayerName,
+.Russian .TeamIncome,
+.Russian .TeamWorker,
+.Russian .TeamScore,
+.Russian .TeamArmaments
+{
+	font-family: Radiance;
+	font-size: 12px;
+}
+
+.Rank
+{
+	width: 100%;
+	flow-children: down;
+}
