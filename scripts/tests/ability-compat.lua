@@ -279,9 +279,26 @@ local function healing()
         tick = fn
     end
     function caster:GetAbsOrigin() return origin end
+    function caster:GetOrigin() return origin end
+    function caster:ScriptLookupAttachment(name) return name == "attach_attack1" and 1 or 0 end
     function IsCommander() return false end
     function FindUnitsInRadius() return {first, second, third} end
+    -- 第二跳经过没有命中点的友军。它同时是第一段的终点和下一段的起点。
+    PATTACH_POINT_FOLLOW, PATTACH_ABSORIGIN_FOLLOW = 1, 2
+    local previous, bindings = ParticleManager.SetParticleControlEnt, {}
+    function ParticleManager:SetParticleControlEnt(_, cp, entity, mode, name)
+        assert(cp == #bindings % 2)
+        if entity == second then
+            assert(mode == PATTACH_ABSORIGIN_FOLLOW and name == "", "dummy attachment")
+        else
+            assert(mode == PATTACH_POINT_FOLLOW and entity:ScriptLookupAttachment(name) > 0)
+        end
+        bindings[#bindings + 1] = entity
+    end
     for _, patient in ipairs({first, second, third}) do
+        function patient:ScriptLookupAttachment(name)
+            return self ~= second and name == "attach_hitloc" and 1 or 0
+        end
         function patient:HasAbility() return false end
         function patient:GetHealthPercent() return 50 end
         function patient:Heal(amount)
@@ -302,9 +319,14 @@ local function healing()
     assert(tick() > 0 and not third.heal, "late tick caused burst healing")
     now = 0.71
     assert(tick() == nil and third.heal == 64)
+    assert(#bindings == 6)
+    for i, expected in ipairs({caster, first, first, second, second, third}) do
+        assert(bindings[i] == expected)
+    end
     raceX.jn_X4_00a_heal({caster = caster, target = first, ability = ability})
     first.removed, now = true, 1
     assert(tick() == nil)
+    ParticleManager.SetParticleControlEnt = previous
 end
 
 -- DataDriven can issue a queued OnIntervalThink after RemoveAbility.

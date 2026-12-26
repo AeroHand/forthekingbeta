@@ -50,3 +50,11 @@
 隐藏分支 X8 吞噬和 E2_11 缝合可继承技能，模型挂点仍属于接收者。[被动特效](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/passive_particles.lua)先检查当前模型，眼睛、翅膀和螺旋桨需要整组挂点。护甲与导弹保留反馈，依次回退到命中点和实体原点。常驻粒子由本次修饰器通过 `AddParticle` 管理，限时跳字在设置完控制点后释放索引。`RemoveAbility` 后旧被动仍可能收到事件，此时 `keys.ability` 可能为空。验证时要分别检查技能、修饰器和实体的生命周期。
 
 Q5_10 的暗影之舞保留两层烟雾。[增益配置](../game/dota_addons/wangzhetest/scripts/npc/kv/abilities/race_q.kv)提供基础效果，[创建回调](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/race_q.lua)把第二层交给一秒增益。控制点 0 至 2 跟随命中点，3 和 4 分别跟随左右眼。模型缺少哪一处挂点，只有该控制点跟随实体原点。把第二层挂在常驻被动上会令烟雾在增益结束后继续显示。
+
+[X4 的治疗链](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/race_x.lua)可能经过没有命中点的传送门、工人或建造占位模型。中继者先是上一段的终点，再是下一段的起点，两次都要查当前模型。直接跳过中继者会改变后续治疗的目标、次数和衰减。
+
+### 施法定位实体
+
+[烈酒](../game/dota_addons/wangzhetest/scripts/npc/kv/abilities/king_and_commander.kv)和[军备](../game/dota_addons/wangzhetest/scripts/npc/kv/items/armaments.kv)用 `CreateThinker` 放置不可见的 `npc_dota_thinker`。模型 `invisiblebox` 没有命中挂点。直接指向它的粒子控制点在 `follow_origin` 下保留 `"TARGET" ""`，顺序和数量决定控制点编号。烈酒的起点仍是船长的剑。进入 `ActOnTargets` 后，目标可能已经变成受益兵，不要批量替换命中挂点。
+
+定位实体会在最后一个修饰器结束后由引擎回收。只限制技能效果的时长，永久的 `modifier_phased` 仍会留住实体。这里给无碰撞状态及只执行 `OnCreated` 的定位修饰器设置 40 秒上限，覆盖烈酒的完整增益并给音画收尾留出时间。持续型军备仍由原有 `%duration` 控制光环、伤害和结束事件。兵身上的独立增益不继承定位实体的回收时间。旗帜有单独的销毁回调，军备 36 的无碰撞状态属于召唤兵。

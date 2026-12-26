@@ -73,6 +73,15 @@ python scripts/verify-panorama.py --compiled "$dota\game\$addon\panorama"
 
 单独检查特效时，可让该物品对测试兵直接调用 `ApplyDataDrivenModifier`，依次施加上述增益和 `modifier_armament_32_buff_crit`。移除前者应同时清掉火焰和后者。直接施加只覆盖修饰器及特效，不能验证自然触发率或判断哪些兵种会获得军备。
 
+## 验证施法位置和回收（可选）
+
+在单人 `testmode` 的空地布置一名友军和距离不同的敌兵。每次施放前后用 `Entities:FindAllByClassnameWithin("npc_dota_thinker", point, 120)` 对照定位实体，记住本次新增的句柄。按[定位实体的寿命](engine-compatibility.md#施法定位实体)等待游戏时间超过 40 秒，确认该句柄失效。暂停期间不计时。
+
+- 船长施放烈酒，检查剑到落点的特效、范围内外的友军、指挥官技能换回及增益结束时间。
+- 光明石和辉耀分别检查落点、致盲和最后一次伤害。用零回复、零魔抗的普通敌兵测辉耀，范围内应累计扣 400 点。军备 10 需要选中敌方单位，而非指定地面位置。
+- 军备 9 的攻速增益在定位实体消失后仍应存在。还要检查范围光环的余效、雷暴施法后出售或升级，以及剑刃风暴的收尾音。
+- 让花仙、圣莲各自在传送门附近攻击，并在两者施法范围内安排一名受伤友军。再换成工人或建造占位模型作中继。核对首跳治疗量、后续弹射、冷却及控制台的挂点提示。
+
 ## 单独复测技能继承（可选）
 
 两组均为 Tools 单独生成的隐藏分支，不能从正常选兵入口进入。在本地单人 `testmode` 选一块空地，避开正常出兵的路线。用 `CreateUnitByName` 创建独立单位，再用 `AbilityManager:AddAndSet` 赋予下列指定技能。分别检查施法者是否学会了原技能、修饰器层数、控制台的 `Unable to lookup attachment` 和 `Script Runtime Error`。

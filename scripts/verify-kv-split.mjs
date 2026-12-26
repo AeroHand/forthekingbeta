@@ -303,6 +303,32 @@ function checkScript(file, fn, owner) {
   if (!scriptFunctions.get(file).has(fn)) throw new Error(owner + ": missing " + fn + " in " + file);
 }
 
+// These invisible thinkers have no model attachments. Even after their own effect
+// expires, an unbounded modifier_phased would keep the entity alive.
+function verifyPointThinker(name, record, values) {
+  if (name !== "legion_liejiu" && !name.startsWith("item_armament_")) return;
+  const modifiers = new Map(record.Modifiers ?? []);
+  const seconds = value => Number(value?.startsWith("%") ? values.get(value.slice(1)) : value);
+  for (const [action, args] of record.OnSpellStart ?? []) {
+    if (action !== "CreateThinker") continue;
+    const id = new Map(args).get("ModifierName");
+    const thinker = new Map(modifiers.get(id) ?? []);
+    const duration = seconds(thinker.get("Duration"));
+    if (!Number.isFinite(duration) || duration <= 0) throw new Error(name + ": unbounded thinker " + id);
+    for (const [event, fields] of thinker.get("OnCreated") ?? []) {
+      if (!Array.isArray(fields)) continue;
+      const spec = new Map(fields);
+      if (event === "ApplyModifier" && spec.get("ModifierName") === "modifier_phased" && spec.get("Target") === "TARGET") {
+        const phased = seconds(spec.get("Duration"));
+        if (!Number.isFinite(phased) || phased < duration) throw new Error(name + ": check thinker phasing duration");
+      }
+      for (const [role, point] of spec.get("ControlPointEntities") ?? []) {
+        if (role === "TARGET" && point) throw new Error(name + ": missing thinker attachment " + point);
+      }
+    }
+  }
+}
+
 function verifyContracts(target, entries) {
   let calls = 0, references = 0;
   const dd = countDatadriven(entries);
@@ -311,6 +337,7 @@ function verifyContracts(target, entries) {
     if (!Array.isArray(pairs)) continue;
     const record = Object.fromEntries(pairs);
     const values = new Map(record.AbilityValues ?? []);
+    verifyPointThinker(name, record, values);
     if (record.BaseClass === "item_datadriven" && record.AbilityBehavior === "DOTA_ABILITY_BEHAVIOR_PASSIVE") {
       for (const [modifier, body] of record.Modifiers ?? []) {
         const root = Object.fromEntries(body);

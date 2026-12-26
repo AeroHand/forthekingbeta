@@ -1,4 +1,5 @@
 local bounce = require("abilities/bounce")
+local fx = require("abilities/passive_particles")
 local targeting = require("abilities/targeting")
 local scheduleGameTime = require("core/schedule_game_time")
 local M = {}
@@ -84,8 +85,9 @@ end
 
 local function healEffect(source, target, attachment)
 	local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_furion/furion_wrath_of_nature_old.vpcf", PATTACH_CUSTOMORIGIN, target)
-	ParticleManager:SetParticleControlEnt(particleId, 0, source, PATTACH_POINT_FOLLOW, attachment, source:GetAbsOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT_FOLLOW, "attach_hitloc", target:GetAbsOrigin(), true)
+	-- 传送门等友方实体也能成为中继。只修正两端的显示，不改变弹射目标和衰减。
+	fx.bind(particleId, 0, source, attachment, true)
+	fx.bind(particleId, 1, target, "attach_hitloc", true)
 	ParticleManager:ReleaseParticleIndex(particleId)
 	target:EmitSound("Hero_Enchantress.EnchantCast")
 end

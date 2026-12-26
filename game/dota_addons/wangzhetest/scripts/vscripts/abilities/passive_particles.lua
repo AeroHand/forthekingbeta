@@ -25,11 +25,11 @@ function fx.modelParticle(unit, modifier, path, points, first)
 	return id
 end
 
--- 携带战斗信息的护甲和导弹保留反馈，特殊挂点缺失时优先使用命中点。
+-- 携带战斗信息的特效优先回退到命中点。传送门、工人等实体连命中点也没有。
 function fx.bind(id, control, unit, name, follow)
 	local mode = follow and PATTACH_POINT_FOLLOW or PATTACH_POINT
 	if not hasPoint(unit, name) then
-		if hasPoint(unit, "attach_hitloc") then
+		if name ~= "attach_hitloc" and hasPoint(unit, "attach_hitloc") then
 			name = "attach_hitloc"
 		else
 			name = ""
