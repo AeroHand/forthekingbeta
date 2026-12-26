@@ -178,3 +178,54 @@ pulse({})
 assert(patient.hp == 97)
 print("PASS F3 ward damage, ally healing and ward exclusion")
 print("PASS six refreshable passives, three resistance lifecycles, independent frost effects and removed casters")
+
+-- 让两档 W2 的真实 KV 回调共用同一单位和攻防记录，模拟缝合或吞噬。
+require("abilities")
+function class(t) return t end
+require("AttacktypeAndDefensetype")
+local file = assert(io.open("game/dota_addons/wangzhetest/scripts/npc/kv/abilities/race_w.kv", "rb"))
+local data = file:read("*a")
+file:close()
+local function block(body, key)
+    return assert(body:match('"' .. key .. '"%s*(%b{})'), key)
+end
+local carrier = {entindex = function() return 7 end}
+local defense = AandDSystem:new()
+defense:Init()
+defense.Unit, AandDSystemTable[7] = carrier, defense
+local function w2(tier, event, detached)
+    local name = "jn_W2_" .. tier .. "b"
+    local skill = block(data, name)
+    local buff = block(skill, "modifier_" .. name .. "_buff")
+    local keys = {caster = carrier}
+    for key, value in block(block(buff, event), "RunScript"):gmatch('"(%w+)"%s*"([^"]+)"') do
+        keys[key] = tonumber(value) or value
+    end
+    if event == "OnCreated" then
+        keys.ability = {GetSpecialValueFor = function(_, key)
+            assert(key == "resistance")
+            return tonumber(block(skill, "AbilityValues"):match('"resistance"%s*"(%d+)"'))
+        end}
+    elseif detached then
+        keys.ability = {gone = true}
+    end
+    _G[keys.Function](keys)
+end
+local function expectResistance(expected)
+    local actual = defense:GetAttacktypeResistance("magic")
+    assert(math.abs(actual - expected) < 1e-8, "W2 expected " .. expected .. ", got " .. actual)
+end
+for _, first in ipairs({"10", "20"}) do
+    local second = first == "10" and "20" or "10"
+    w2(first, "OnCreated")
+    expectResistance(0.77)
+    w2(second, "OnCreated")
+    expectResistance(0.9471)
+    w2(first, "OnDestroy", true)
+    expectResistance(0.77)
+    w2(first, "OnDestroy")
+    expectResistance(0.77)
+    w2(second, "OnDestroy")
+    expectResistance(0)
+end
+print("PASS W2 independent resistance lifecycles through KV and attack profiles")

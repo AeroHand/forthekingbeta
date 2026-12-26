@@ -82,7 +82,8 @@ local function unit()
     function u:GetTeamNumber() return 2 end
     function u:GetOrigin() return 0 end
     function u:HasModifier() return false end
-    function u:CastAbilityOnTarget(target) self.aim = target end
+    function u:CastAbilityOnTarget(target, ability) self.aim, self.ability = target, ability end
+    function u:IsChanneling() return self.ability:IsChanneling() end
     function u:EmitSound(name) self.sounds[name] = (self.sounds[name] or 0) + 1 end
     function u:StopSound(name)
         assert(not self.gone and name == "Hero_ShadowShaman.Shackles")
@@ -152,6 +153,27 @@ local function shackles()
         jn_W5_10_channelfinish(missing)
         assert(orders[missing.caster] == 1)
     end
+    -- 同一单位换技能后，旧技能的迟到回调不应提前结束新技能的 6 秒引导。
+    local current, locked = start("21")
+    jn_W5_10_channelfinish({caster = current.caster, ability = {gone = true}})
+    jn_W5_10_channelfinish({caster = current.caster})
+    advance(6)
+    assert(locked.jn_W5_10 and locked.buff == current.ModifierName and locked.stopped == 0
+        and not orders[current.caster], "detached W5 interrupted another channel")
+    current.ability.gone = true
+    jn_W5_10_channelfinish(current)
+    assert(not locked.jn_W5_10 and not locked.buff and locked.stopped == 1 and orders[current.caster] == 1)
+    advance(0.1)
+    assert(locked.stopped == 1 and orders[current.caster] == 1)
+    local removed, released = start("10")
+    removed.ability.gone = true
+    jn_W5_10_channelfinish({caster = removed.caster})
+    assert(not released.jn_W5_10 and not released.buff and orders[removed.caster] == 1)
+    local interrupted, unlocked = start("20")
+    interrupted.ability.channel = false
+    jn_W5_10_channelfinish({caster = interrupted.caster})
+    assert(not unlocked.jn_W5_10 and not unlocked.buff and orders[interrupted.caster] == 1,
+        "missing event handle delayed interrupted channel cleanup")
     -- A 正在束缚 B，此时 C 仍可束缚 A。A 的施法记录与身上的锁必须独立。
     local active, victim = start("21")
     local other = unit()

@@ -45,8 +45,8 @@ function M.jn_W2_10a_2(keys)
 end
 
 function M.jn_W2_10b(keys)
-	-- 两个等级使用相同的互斥被动。
-	resistance(keys.caster, keys, "magic", "jn_W2_10b")
+	-- 缝合、吞噬可同时携带两档。技能卸下时仍按各自增益的来源回收。
+	resistance(keys.caster, keys, "magic", keys.ResistanceSource or "jn_W2_10b")
 end
 
 function M.jn_W3_10(keys)
@@ -167,7 +167,12 @@ function M.jn_W5_10_channelfinish(keys)
 	if IsValidEntity(ab) then
 		finishShackles(ab._w5Cast)
 	elseif IsValidEntity(caster) then
-		finishShackles(caster._w5Cast)
+		local cast = caster._w5Cast
+		if not cast or (ab and ab ~= cast.ability) then return end
+		-- 旧技能卸载后可能迟到且不带句柄，不能借施法者清除新的引导。
+		if not ab and IsValidEntity(cast.ability) and caster:IsAlive()
+			and (not cast.started or caster:IsChanneling()) then return end
+		finishShackles(cast)
 	end
 end
 

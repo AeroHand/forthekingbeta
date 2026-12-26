@@ -167,6 +167,13 @@ function M.jn_Q5_10(keys)
 	if IsValidEntity(keys.caster) and keys.caster:GetHealthPercent() <= 15 then common.castOnce(keys) end
 end
 
+local function changeTemporaryHealth(caster, delta)
+	-- 有些单位写入基础上限时会同步更新总上限，先读取两者，确保每层只增减一次。
+	local base, maximum = caster:GetBaseMaxHealth(), caster:GetMaxHealth()
+	caster:SetBaseMaxHealth(base + delta)
+	caster:SetMaxHealth(maximum + delta)
+end
+
 function M.jn_Q5_20(keys)
 	local caster = keys.caster
 	local ab = keys.ability
@@ -178,8 +185,7 @@ function M.jn_Q5_20(keys)
 		ab:ApplyDataDrivenModifier(caster, caster, buff, nil)
 	end
 	caster:SetModifierStackCount(buff, caster, caster:GetModifierStackCount(buff, caster) + 1)
-	caster:SetBaseMaxHealth(caster:GetBaseMaxHealth() + health)
-	caster:SetMaxHealth(caster:GetMaxHealth() + health)
+	changeTemporaryHealth(caster, health)
 	caster:Heal(ab:GetSpecialValueFor("heal"), caster)
 	scheduleGameTime(caster, "jn_Q5_20", ab:GetSpecialValueFor("duration"), function()
 		if not IsValidEntity(caster) then return end
@@ -189,8 +195,7 @@ function M.jn_Q5_20(keys)
 		elseif count == 1 then
 			caster:RemoveModifierByName(buff)
 		end
-		caster:SetBaseMaxHealth(caster:GetBaseMaxHealth() - health)
-		caster:SetMaxHealth(caster:GetMaxHealth() - health)
+		changeTemporaryHealth(caster, -health)
 	end)
 end
 

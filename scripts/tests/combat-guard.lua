@@ -256,32 +256,55 @@ local function clock()
     return GameRules
 end
 
-local function temporaryHealth()
+local function temporaryHealthModel(immediate, base, maximum, stack)
     local game, timers = clock(), {}
-    local caster = {base = 300, max = 300, healed = 0}
+    local caster = {base = base, max = maximum, hp = 150}
     function caster:HasModifier() return self.stacks ~= nil end
     function caster:RemoveModifierByName() self.stacks = nil end
     function caster:GetModifierStackCount() return self.stacks or 0 end
     function caster:SetModifierStackCount(_, _, n) assert(n >= 0); self.stacks = n end
     function caster:GetBaseMaxHealth() return self.base end
-    function caster:SetBaseMaxHealth(n) self.base = n end
+    function caster:SetBaseMaxHealth(n)
+        if immediate then self.max = self.max + n - self.base end
+        self.base = n
+    end
     function caster:GetMaxHealth() return self.max end
-    function caster:SetMaxHealth(n) self.max = n end
-    function caster:Heal(n) self.healed = self.healed + n end
+    function caster:SetMaxHealth(n) self.max, self.hp = n, math.min(n, self.hp) end
+    function caster:Heal(n, source)
+        assert(n == 10 and source == self)
+        self.hp = math.min(self.max, self.hp + n)
+    end
     function caster:SetContextThink(_, fn, delay) assert(delay == 8); timers[#timers + 1] = fn end
     local ab = {health = 10, heal = 10, duration = 8}
     function ab:GetSpecialValueFor(name) assert(not self.removed, "read detached ability"); return self[name] end
     function ab:ApplyDataDrivenModifier() caster.stacks = 0 end
     jn_Q5_20({caster = caster, ability = ab})
+    assert(caster.stacks == 1 and caster.base == base + 10 and caster.max == maximum + 10 and caster.hp == 160,
+        "Q5 hit should add exactly 10 max HP and heal 10")
+    if not stack then
+        game.now = 8
+        assert(timers[1]() == nil and caster.base == base and caster.max == maximum and not caster.stacks)
+        assert(caster.hp == 160)
+        return
+    end
     game.now = 1
     jn_Q5_20({caster = caster, ability = ab})
-    assert(caster.stacks == 2 and caster.base == 320 and caster.max == 320 and caster.healed == 20)
+    assert(caster.stacks == 2 and caster.base == base + 20 and caster.max == maximum + 20 and caster.hp == 170)
     ab.removed, game.now, game.paused = true, 8, true
     assert(timers[1]() > 0 and caster.stacks == 2)
     game.paused = false
-    assert(timers[1]() == nil and caster.base == 310 and caster.max == 310 and caster.stacks == 1)
+    assert(timers[1]() == nil and caster.base == base + 10 and caster.max == maximum + 10 and caster.stacks == 1)
     caster.stacks, game.now = nil, 9
-    assert(timers[2]() == nil and caster.base == 300 and caster.max == 300 and not caster.stacks)
+    assert(timers[2]() == nil and caster.base == base and caster.max == maximum and not caster.stacks)
+    assert(caster.hp == 170)
+end
+
+local function temporaryHealth()
+    for _, immediate in ipairs({false, true}) do
+        temporaryHealthModel(immediate, 880, 880, false)
+        temporaryHealthModel(immediate, 300, 300, true)
+        temporaryHealthModel(immediate, 780, 880, true)
+    end
 end
 
 local function multicast()
