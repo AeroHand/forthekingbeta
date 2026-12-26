@@ -317,6 +317,9 @@ end
 
 function CancelBuild(keys )
 	local old_build = keys.caster
+	if not IsValidEntity(old_build) or old_build._swapping or old_build._selling then
+		return
+	end
 	local pid = old_build:GetPlayerOwnerID()
 	local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
 	local food = keys.ability:GetManaCost(keys.ability:GetLevel() - 1)--keys.Food
