@@ -3,8 +3,16 @@ local vs = "game/dota_addons/wangzhetest/scripts/vscripts/"
 local started, setup, tick, count, cleaned = 0, nil, nil, 0, 0
 local state, map, secondHuman, missing = 2, "testmode", false, false
 local kv = {npc_unit_Q3_2z = {}, npc_unit_R8_00_RT = {}, npc_unit_huweidui_left_BZ = {}, npc_dummy_build_base = {}}
-for i = 1, 9 do kv["npc_unit_Q" .. i .. "_00_BZ"] = {} end
-kv.npc_general_1_LH, kv.npc_hire_3_BZ = {}, {}
+for i = 1, 8 do kv["npc_unit_Q" .. i .. "_00_BZ"] = {} end
+kv.npc_general_1_LH = {}
+local ranged = {
+    npc_hire_4_MZ = {
+        model = "models/creeps/neutral_creeps/n_creep_ogre_lrg/n_creep_ogre_lrg.vmdl",
+        attach_attack1 = 0, attach_hitloc = 1
+    },
+    npc_unit_R2_00_PW = {model = "models/heroes/viper/viper.vmdl", attach_attack1 = 2, attach_hitloc = 1}
+}
+for name in pairs(ranged) do kv[name] = {} end
 local rules = {
     GetGameModeEntity = function(self) return self end, State_Get = function() return state end,
     SetCustomGameSetupAutoLaunchDelay = function(_, delay) assert(delay == 24) started = started + 1 end
@@ -22,15 +30,16 @@ function units:CreateUnitByBuilding(building, origin)
     order[id] = order[id] or {}
     table.insert(order[id], name)
     count = count + 1
+    local sample = ranged[name]
     return {
         IsAlive = function() return true end,
-        IsRangedAttacker = function() return name == "npc_hire_3_BZ" or name == "npc_unit_Q1_00_BZ" end,
-        GetModelName = function() return "models/ogre.vmdl" end,
+        IsRangedAttacker = function() return sample ~= nil end,
+        GetModelName = function() return sample.model end,
         ScriptLookupAttachment = function(_, key)
             assert(id == 0, "one attachment sample per unit type")
-            if name == "npc_unit_Q1_00_BZ" then return 2 end
-            assert(name == "npc_hire_3_BZ", "melee unit in ranged check")
-            return key == "attach_attack1" and 0 or key == "attach_hitloc" and 1 or error(key)
+            assert(sample, "melee unit in ranged check")
+            assert(sample[key] ~= nil, key)
+            return sample[key]
         end,
         FindAbilityByName = function(_, skill)
             assert(name == "npc_general_1_LH" and skill == "spell")
@@ -83,7 +92,8 @@ assert(last:find("blocked", 1, true))
 for i = 1, 10 do assert(order[0][i] == order[1][11 - i]) end
 assert(tick() == 13 and count == 22 and cleaned == 20)
 assert(tick() == nil and cleaned == count and last == "[WZ_WAVES] PASS 11 22 2 0")
-assert(#warnings == 1 and warnings[1] == "[WZ_WAVES] missing attach_attack1 npc_hire_3_BZ models/ogre.vmdl hitloc 1")
+assert(#warnings == 1 and warnings[1] == "[WZ_WAVES] missing attach_attack1 npc_hire_4_MZ "
+    .. ranged.npc_hire_4_MZ.model .. " hitloc 1")
 assert(summary == "[WZ_WAVES] ranged 2 missing 1")
 missing = true
 rules:VerifyWzWaves()
