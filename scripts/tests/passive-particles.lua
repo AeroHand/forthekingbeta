@@ -121,4 +121,40 @@ for _, native in ipairs({true, false}) do
     assert(effect.path == "particles/units/heroes/hero_chaos_knight/chaos_knight_reality_rift_buff.vpcf")
     assert(effect.points[0] == (native and "attach_attack1" or nil))
 end
-print("PASS particles: native points, stitched models, modifier ownership, armament 32, rocket fallback and 100 popups")
+
+-- 暗影之舞有常规烟雾和带控制点的第二层。二者都跟随一秒增益，不能跟随永久被动。
+local dance = require("abilities/race_q").jn_Q5_10_particle
+local path = "particles/units/heroes/hero_slark/slark_shadow_dance.vpcf"
+local kv = assert(io.open("game/dota_addons/wangzhetest/scripts/npc/kv/abilities/race_q.kv"))
+local buffKV = assert(kv:read("*a"):match('"modifier_jn_Q5_10_buff"%s*%{(.-)"Properties"'))
+kv:close()
+assert(buffKV:find(path, 1, true) and buffKV:match('"EffectAttachType"%s*"follow_origin"'))
+assert(buffKV:match('"OnCreated"%s*%{%s*"RunScript"%s*%{.-"Function"%s*"jn_Q5_10_particle"'))
+assert(not buffKV:find('"AttachEffect"', 1, true))
+for _, points in ipairs({{attach_hitloc = 5, attach_eyeL = 3, attach_eyeR = 4}, {attach_hitloc = 9}, {attach_hitloc = 1}, {}}) do
+    local unit, skill, mark = {}, {}, {}
+    function unit:FindModifierByNameAndCaster(name, caster)
+        assert(name == "modifier_jn_Q5_10_buff" and caster == self)
+        return self.active
+    end
+    function unit:ScriptLookupAttachment(name) return points[name] or 0 end
+    function unit:GetOrigin() return 0 end
+    function mark:GetAbility() return skill end
+    function mark:AddParticle(id) particles[id].owner = self end
+    local before = count
+    local args = {caster = unit, target = unit, ability = skill}
+    dance(args)
+    unit.active = mark
+    dance({caster = unit, target = unit, ability = {}})
+    assert(count == before, "missing or stale modifier")
+    dance(args)
+    dance(args)
+    assert(count == before + 1)
+    local effect = particles[count]
+    assert(effect.owner == mark and effect.unit == unit and effect.mode == PATTACH_ABSORIGIN_FOLLOW)
+    assert(effect.path == path)
+    for i, name in ipairs({"attach_hitloc", "attach_hitloc", "attach_hitloc", "attach_eyeL", "attach_eyeR"}) do
+        assert(effect.points[i - 1] == (points[name] and name or ""))
+    end
+end
+print("PASS particles: native points, stitched models, modifier ownership, armament 32, shadow dance, rocket fallback and 100 popups")

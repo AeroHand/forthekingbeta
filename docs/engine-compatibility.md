@@ -48,3 +48,5 @@
 `CGameParticleManager` 的 `Unable to lookup attachment` 要单独查。[军备 32](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/armaments.lua)的两级火焰在增益创建时采样受益兵的模型。有 `attach_attack1` 时跟随武器，缺少时保持原来的 `follow_origin`。由该兵身上对应装备者、对应物品的修饰器管理特效。不要改变[出兵时的装备筛选和掷骰](../game/dota_addons/wangzhetest/scripts/vscripts/systems/spawn_armaments.lua)或把粒子挂在指挥官身上。
 
 隐藏分支 X8 吞噬和 E2_11 缝合可继承技能，模型挂点仍属于接收者。[被动特效](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/passive_particles.lua)先检查当前模型，眼睛、翅膀和螺旋桨需要整组挂点。护甲与导弹保留反馈，依次回退到命中点和实体原点。常驻粒子由本次修饰器通过 `AddParticle` 管理，限时跳字在设置完控制点后释放索引。`RemoveAbility` 后旧被动仍可能收到事件，此时 `keys.ability` 可能为空。验证时要分别检查技能、修饰器和实体的生命周期。
+
+Q5_10 的暗影之舞保留两层烟雾。[增益配置](../game/dota_addons/wangzhetest/scripts/npc/kv/abilities/race_q.kv)提供基础效果，[创建回调](../game/dota_addons/wangzhetest/scripts/vscripts/abilities/race_q.lua)把第二层交给一秒增益。控制点 0 至 2 跟随命中点，3 和 4 分别跟随左右眼。模型缺少哪一处挂点，只有该控制点跟随实体原点。把第二层挂在常驻被动上会令烟雾在增益结束后继续显示。

@@ -168,6 +168,26 @@ function M.jn_Q5_10(keys)
 	if IsValidEntity(keys.caster) and keys.caster:GetHealthPercent() <= 15 then common.castOnce(keys) end
 end
 
+-- 暗影之舞的基础烟雾由 KV 管理。吞噬和缝合不继承眼部挂点，第二层特效保留原来的跟随方式。
+local shadowPoints = {"attach_hitloc", "attach_hitloc", "attach_hitloc", "attach_eyeL", "attach_eyeR"}
+
+function M.jn_Q5_10_particle(keys)
+	local unit, ability = keys.caster, keys.ability
+	if not IsValidEntity(unit) or not IsValidEntity(ability) then return end
+	local buff = unit:FindModifierByNameAndCaster("modifier_jn_Q5_10_buff", unit)
+	if not buff or buff:GetAbility() ~= ability or buff.wzShadowDanceFX then return end
+
+	local id = ParticleManager:CreateParticle("particles/units/heroes/hero_slark/slark_shadow_dance.vpcf", PATTACH_ABSORIGIN_FOLLOW, unit)
+	buff.wzShadowDanceFX = id
+	buff:AddParticle(id, false, false, -1, false, false)
+	local origin = unit:GetOrigin()
+	for i, point in ipairs(shadowPoints) do
+		local attached = unit:ScriptLookupAttachment(point) > 0
+		local mode = attached and PATTACH_POINT_FOLLOW or PATTACH_ABSORIGIN_FOLLOW
+		ParticleManager:SetParticleControlEnt(id, i - 1, unit, mode, attached and point or "", origin, true)
+	end
+end
+
 local function changeTemporaryHealth(caster, delta)
 	-- 有些单位写入基础上限时会同步更新总上限，先读取两者，确保每层只增减一次。
 	local base, maximum = caster:GetBaseMaxHealth(), caster:GetMaxHealth()

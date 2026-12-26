@@ -1312,19 +1312,10 @@
 			"EffectAttachType"	"follow_origin"
 			"OnCreated"
 			{
-				"AttachEffect"
+				"RunScript"
 				{
-					"EffectName"		"particles/units/heroes/hero_slark/slark_shadow_dance.vpcf"
-					"EffectAttachType"	"follow_origin"
-					"Target"			"TARGET"
-					"ControlPointEntities"
-					{
-						"TARGET"	"attach_hitloc"
-						"TARGET"	"attach_hitloc"
-						"TARGET"	"attach_hitloc"
-						"TARGET"	"attach_eyeL"
-						"TARGET"	"attach_eyeR"
-					}
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_Q5_10_particle"
 				}
 			}
 			"Properties"
