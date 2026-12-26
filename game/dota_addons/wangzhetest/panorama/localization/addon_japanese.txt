@@ -179,6 +179,7 @@
     "WzShopRestock"	"{d:seconds}秒ごとに1体補充"
     "WzShopScore"	"兵力"
     "WzUpgrades"	"強化"
+    "WzLastKnown"	"前回値"
     "WzShortLevel"	"Lv."
     "WzTech"	"技術"
     "WzWorkers"	"採集者"

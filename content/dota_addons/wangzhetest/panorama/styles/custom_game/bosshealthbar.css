@@ -201,3 +201,6 @@
 
 .Critical .HealthValue { color: #ffbaa3; }
 .Critical .KingTrack { border-bottom-color: #b44e3a; }
+.Recorded .KingFill { saturation: 0.42; }
+.Recorded .HealthValue { color: #c9d4dc; }
+.Recorded .KingTrack { border-bottom-color: #394043; }

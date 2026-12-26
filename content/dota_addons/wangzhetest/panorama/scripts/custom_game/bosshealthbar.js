@@ -43,16 +43,30 @@
 
 	function readHealth(s) {
 		var id = meta["boss" + s.index];
-		if (!Entities.IsValidEntity(id)) return;
-		var max = Entities.GetMaxHealth(id);
-		var current = Entities.GetHealth(id);
-		if (max <= 0 || (s.max === max && s.current === current)) return;
+		var max = Entities.IsValidEntity(id) ? Entities.GetMaxHealth(id) : 0;
+		var current = max > 0 ? Entities.GetHealth(id) : -1;
+		var changed = s.id !== id || s.max !== max || s.current !== current;
+
+		// Fog can freeze a damaged enemy's replicated health while the entity stays valid.
+		// Mark the last reading, without estimating hidden regeneration or claiming lost vision.
+		var recorded = false;
+		if (s.enemy && current > 0 && current < max) {
+			var now = Game.GetGameTime();
+			if (changed || s.lastChange === undefined) s.lastChange = now;
+			recorded = now - s.lastChange >= 2;
+		} else s.lastChange = undefined;
+		if (!changed && s.recorded === recorded) return;
+		if (s.recorded !== recorded) s.status.SetHasClass("Recorded", recorded);
+		s.recorded = recorded;
+		var prefix = recorded ? $.Localize("#WzLastKnown") + " " : "";
+		s.value.text = current < 0 ? "—" : prefix + current + " / " + max;
+		if (!changed) return;
+		s.id = id;
 		s.max = max;
 		s.current = current;
-		var fraction = Math.max(0, Math.min(1, current / max));
-		s.value.text = current + " / " + max;
+		var fraction = current > 0 ? Math.min(1, current / max) : 0;
 		s.hp.style.width = s.trail.style.width = (100 * fraction).toFixed(2) + "%";
-		s.status.SetHasClass("Critical", fraction <= 0.25);
+		s.status.SetHasClass("Critical", current >= 0 && fraction <= 0.25);
 	}
 
 	function sample() {
@@ -80,6 +94,7 @@
 				s.regen += row.hrlevel;
 			}
 			s.ally = team === s.team;
+			s.enemy = !s.ally && (team === DOTATeam_t.DOTA_TEAM_GOODGUYS || team === DOTATeam_t.DOTA_TEAM_BADGUYS);
 			s.icon.visible = s.score.visible = s.ally || meta.showtoother === 1;
 			s.score.text = s.score.visible ? String(s.total) : "";
 			s.lives.text = "×" + meta["bosslife" + s.index];

@@ -173,6 +173,7 @@
     "WzShopRestock"	"Пополнение +1 каждые {d:seconds} сек."
     "WzShopScore"	"Войска"
     "WzUpgrades"	"Усил."
+    "WzLastKnown"	"Было"
     "WzShortLevel"	"Ур."
     "WzTech"	"Наука"
     "WzWorkers"	"Сборщики"

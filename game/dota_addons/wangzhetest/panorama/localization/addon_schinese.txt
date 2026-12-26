@@ -201,6 +201,7 @@
     "WzShopRestock"	"每 {d:seconds} 秒补充 1 个"
     "WzShopScore"	"兵力"
     "WzUpgrades"	"强化"
+    "WzLastKnown"	"上次记录"
     "WzShortLevel"	"等级"
     "WzTech"	"科技"
     "WzWorkers"	"采集者"

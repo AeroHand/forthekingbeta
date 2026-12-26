@@ -194,6 +194,7 @@
     "WzShopRestock"	"Restocks 1 every {d:seconds}s"
     "WzShopScore"	"Troops"
     "WzUpgrades"	"Boost"
+    "WzLastKnown"	"Last reading"
     "WzShortLevel"	"Lv."
     "WzTech"	"Tech"
     "WzWorkers"	"Workers"
