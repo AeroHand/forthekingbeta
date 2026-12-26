@@ -1,4 +1,5 @@
 local targeting = require("abilities/targeting")
+local fx = require("abilities/passive_particles")
 local M = {}
 
 function M.jn_R1_10(keys)
@@ -193,6 +194,8 @@ end
 function M.jn_R6_00(keys)
 	local caster = keys.caster
 	local ab = keys.ability
+	if not IsValidEntity(caster) then return end
+	if keys.Mode ~= 3 and not IsValidEntity(ab) then return end
 	if keys.Mode == 1 then
 		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 			caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
@@ -227,6 +230,7 @@ function M.jn_R6_00(keys)
 	end
 	if keys.Mode == 3 then
 		local target = keys.target
+		if not IsValidEntity(target) then return end
 		DamageManager:CustonDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
 	end
 end
@@ -290,7 +294,7 @@ function M.jn_R6_11b(keys)
 	if not mark then return end
 	ab.missiles[target] = true
 	local particle = ParticleManager:CreateParticle("particles/gyro_calldown_first.vpcf", PATTACH_POINT, caster)
-	ParticleManager:SetParticleControlEnt(particle, 0, caster, PATTACH_POINT, "attach_rocket" .. RandomInt(1, 2), caster:GetOrigin(), true)
+	fx.bind(particle, 0, caster, "attach_rocket" .. RandomInt(1, 2), false)
 	ParticleManager:SetParticleControlEnt(particle, 1, target, PATTACH_ABSORIGIN_FOLLOW, "", target:GetOrigin(), true)
 	mark:AddParticle(particle, false, false, -1, false, false)
 end
@@ -325,13 +329,15 @@ function M.jn_R8_00(keys)
 	end
 end
 
+local gyroPoints = {"attach_prop1", "attach_prop2", "attach_exhaust"}
+
 function M.particle_R6(keys)
 	local caster = keys.target
-	local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_gyrocopter/gyro_ambient.vpcf", PATTACH_CUSTOMORIGIN, caster)
-	ParticleManager:SetParticleControlEnt(particleId, 1, caster, PATTACH_POINT_FOLLOW, "attach_prop1", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 2, caster, PATTACH_POINT_FOLLOW, "attach_prop2", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 3, caster, PATTACH_POINT_FOLLOW, "attach_exhaust", caster:GetOrigin(), true)
-	caster:StartGesture(ACT_DOTA_CONSTANT_LAYER)
+	local owner = fx.owner(caster, keys.ability)
+	if not owner or owner.wzGyroFX then return end
+	owner.wzGyroFX = fx.modelParticle(caster, owner,
+		"particles/units/heroes/hero_gyrocopter/gyro_ambient.vpcf", gyroPoints, 1)
+	if owner.wzGyroFX then caster:StartGesture(ACT_DOTA_CONSTANT_LAYER) end
 end
 
 return M

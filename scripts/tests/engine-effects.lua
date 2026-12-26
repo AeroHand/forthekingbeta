@@ -114,6 +114,7 @@ end
 local gyro = {GetTeamNumber=function() return 2 end, GetOrigin=function() return 0 end,
     GetUnitName=function() return "npc_unit_R6_11_BZ" end}
 function gyro:IsAlive() return not self.dead end
+function gyro:ScriptLookupAttachment(name) return name == "attach_rocket1" and 9 or 0 end
 function rocket:ApplyDataDrivenModifier(caster, target, name, opts)
     assert(caster == gyro and name == "modifier_jn_R6_11b_buff" and opts.duration == 5)
     target.mark = {AddParticle=function(_, particle) target.particle = particle end}

@@ -2,6 +2,7 @@ local common = require("abilities/common")
 local createSummon = require("systems/create_summon")
 local scheduleGameTime = require("core/schedule_game_time")
 local resistance = require("abilities/resistance")
+local fx = require("abilities/passive_particles")
 local M = {}
 
 function M.jn_G2_11(keys)
@@ -32,6 +33,7 @@ end
 function M.jn_G3_11(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
+	if not IsValidEntity(caster) or not IsValidEntity(ab) then return end
 	local target = keys.unit
 	local duration = keys.Duration
 	if not IsValidEntity(target) or HasLabel(target, "SummonUnit") then return end
@@ -170,28 +172,33 @@ function M.jn_G8_11a(keys)
 	end
 end
 
+local facePoints = {"attach_eye_l", "attach_eye_r", "attach_mouth"}
+local wingPoints = {
+	"attach_hitloc", "attach_hitloc", "attach_wing_l1", "attach_wing_l2", "attach_wing_l3",
+	"attach_wing_r1", "attach_wing_r2", "attach_wing_r3"
+}
+
+local function tintParticle(id, color)
+	ParticleManager:SetParticleControl(id, 15, color)
+	ParticleManager:SetParticleControl(id, 16, Vector(1,0,0))
+end
+
 function M.particle_G3(keys)
 	local caster = keys.target
-	local color = Vector(keys.Red,keys.Green,keys.Blue)
-	local particleId = ParticleManager:CreateParticle("particles/econ/items/terrorblade/terrorblade_horns_arcana/terrorblade_ambient_eyes_arcana_horns.vpcf", PATTACH_CUSTOMORIGIN, caster)
-	ParticleManager:SetParticleControlEnt(particleId, 0, caster, PATTACH_POINT_FOLLOW, "attach_eye_l", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 1, caster, PATTACH_POINT_FOLLOW, "attach_eye_r", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 2, caster, PATTACH_POINT_FOLLOW, "attach_mouth", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControl(particleId, 15, color)
-	ParticleManager:SetParticleControl(particleId, 16, Vector(1,0,0))
-	particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_terrorblade/terrorblade_metamorphosis.vpcf", PATTACH_CUSTOMORIGIN, caster)
-	ParticleManager:SetParticleControlEnt(particleId, 0, caster, PATTACH_ABSORIGIN_FOLLOW, nil, caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 1, caster, PATTACH_POINT_FOLLOW, "attach_hitloc", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 2, caster, PATTACH_POINT_FOLLOW, "attach_hitloc", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 3, caster, PATTACH_POINT_FOLLOW, "attach_wing_l1", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 4, caster, PATTACH_POINT_FOLLOW, "attach_wing_l2", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 5, caster, PATTACH_POINT_FOLLOW, "attach_wing_l3", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 6, caster, PATTACH_POINT_FOLLOW, "attach_wing_r1", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 7, caster, PATTACH_POINT_FOLLOW, "attach_wing_r2", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 8, caster, PATTACH_POINT_FOLLOW, "attach_wing_r3", caster:GetOrigin(), true)
-	ParticleManager:SetParticleControl(particleId, 15, color)
-	ParticleManager:SetParticleControl(particleId, 16, Vector(1,0,0))
-	ParticleManager:SetParticleControl(particleId, 1, Vector(1,0,0))
+	local owner = fx.owner(caster, keys.ability)
+	if not owner or owner.wzFaceFX or owner.wzWingFX then return end
+	local color = Vector(keys.Red, keys.Green, keys.Blue)
+	owner.wzFaceFX = fx.modelParticle(caster, owner,
+		"particles/econ/items/terrorblade/terrorblade_horns_arcana/terrorblade_ambient_eyes_arcana_horns.vpcf",
+		facePoints, 0)
+	if owner.wzFaceFX then tintParticle(owner.wzFaceFX, color) end
+	owner.wzWingFX = fx.modelParticle(caster, owner,
+		"particles/units/heroes/hero_terrorblade/terrorblade_metamorphosis.vpcf", wingPoints, 1)
+	if owner.wzWingFX then
+		ParticleManager:SetParticleControlEnt(owner.wzWingFX, 0, caster, PATTACH_ABSORIGIN_FOLLOW, nil, caster:GetOrigin(), true)
+		tintParticle(owner.wzWingFX, color)
+		ParticleManager:SetParticleControl(owner.wzWingFX, 1, Vector(1,0,0))
+	end
 end
 
 return M

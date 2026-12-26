@@ -1,5 +1,6 @@
 local targeting = require("abilities/targeting")
 local resistance = require("abilities/resistance")
+local fx = require("abilities/passive_particles")
 local M = {}
 
 function M.jn_E1_10a(keys)
@@ -61,13 +62,18 @@ function M.jn_E4_00(keys)
 end
 
 function M.jn_E4_10(keys)
-	local caster = keys.caster
-	local ab = keys.ability
+	-- 旧的 DataDriven 被动可能晚于技能消失，不能累计这段时间的受击次数。
+	local caster, ab = targeting.intervalSource(keys)
+	if not ab then return end
 	if keys.Mode == 1 then
-		caster.jn_E4_10_particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_shredder/shredder_armor_lyr.vpcf", PATTACH_ABSORIGIN, caster)
-		ParticleManager:SetParticleControlEnt(caster.jn_E4_10_particleId,0,caster,PATTACH_POINT_FOLLOW,"attach_armor",caster:GetOrigin(),true)
-		ParticleManager:SetParticleControlEnt(caster.jn_E4_10_particleId,4,caster,PATTACH_POINT_FOLLOW,"attach_chimmney",caster:GetOrigin(),true)
-		ParticleManager:SetParticleControl(caster.jn_E4_10_particleId,2,Vector(0,0,0))
+		local owner = fx.owner(caster, ab)
+		if not owner or owner.wzArmorFX then return end
+		local id = ParticleManager:CreateParticle("particles/units/heroes/hero_shredder/shredder_armor_lyr.vpcf", PATTACH_ABSORIGIN, caster)
+		owner:AddParticle(id, false, false, -1, false, false)
+		owner.wzArmorFX = id
+		fx.bind(id, 0, caster, "attach_armor", true)
+		fx.bind(id, 4, caster, "attach_chimmney", true)
+		ParticleManager:SetParticleControl(id, 2, Vector(0,0,0))
 	end
 	if keys.Mode == 2 then
 		if caster.jn_E4_10_attackedcount == nil then
@@ -81,7 +87,10 @@ function M.jn_E4_10(keys)
 			caster.jn_E4_10_attackedcount = 0
 			local maxcount = ab:GetSpecialValueFor("maxcount")
 			caster.jn_E4_10_count = math.min(caster.jn_E4_10_count + 1,maxcount)
-			ParticleManager:SetParticleControl(caster.jn_E4_10_particleId,2,Vector(4/maxcount*caster.jn_E4_10_count,0,0))
+			local owner = fx.owner(caster, ab)
+			if owner and owner.wzArmorFX then
+				ParticleManager:SetParticleControl(owner.wzArmorFX, 2, Vector(4/maxcount*caster.jn_E4_10_count,0,0))
+			end
 			if not caster:HasModifier("modifier_jn_E4_10_buff") then
 				ab:ApplyDataDrivenModifier(caster, caster, "modifier_jn_E4_10_buff", nil)
 			end
