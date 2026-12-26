@@ -27,37 +27,4 @@ function chushihua:SpawnBuildBase()
 	--face_r = (left_p - right_p):Normalized()
 	self.king_left = king_left
 	self.king_right = king_right
-
-	--king_left:SetForwardVector(face_l)
-	--king_right:SetForwardVector(face_r)
-	-- print("Spawn King Done")
-
-
 end
-
---function chushihua:SetConKing(unit)
-	--给双方玩家 共享单位控制权
---function chushihua:SetConKing()
-	
-	--for _, player in pairs( AllPlayers ) do
-	
-		--local pid = player:GetPlayerID()
-		
-	--for _, pid in pairs( AllPlayers ) do
-
-	--	print("Goint to set player " .. tostring(pid) .. " able to control his King.")
-
-	--	if pid<=3 then
-			--if PlayerInstanceFromIndex(pid) ~= nil then
-	--			print("He is going to control good guy.")
-	--			self.king_left:SetControllableByPlayer(pid, true) 
-			--end
-	--	else	
-			--if PlayerInstanceFromIndex(pid) ~= nil then
-	--			print("He is going to control bad guy.")
-	--			self.king_right:SetControllableByPlayer(pid, true) 
-			--end
-	--	end
-	--	print("And it is the end of setting.")
-	--end
---end

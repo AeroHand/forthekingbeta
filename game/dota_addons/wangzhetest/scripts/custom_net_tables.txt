@@ -2,7 +2,6 @@
 {
 	custom_net_tables =
 	[
-		"PlayerRankState",
 		"player_state",
 		"scoreboard",
 		"round_state",

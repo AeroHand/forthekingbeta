@@ -332,10 +332,3 @@ function BossLevelup(index, keys)
 		NetTableSync:SyncPlayers()
 	end
 end
-
--- Replaced by pure-Lua modifier_boss_levelup_aura (modifiers/modifier_boss_levelup_aura.lua).
-function FilterUnit(keys)
-end
-
-function UpdateModifier(keys)
-end

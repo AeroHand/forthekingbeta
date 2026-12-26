@@ -318,21 +318,6 @@ function playerstarts:init(hero)
     end
 end
 
-function playerstarts:PrintAll()
-    print("Now start to test PlayerInstanceFromIndex: ")
-    for k, v in pairs({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}) do
-        p_player = PlayerInstanceFromIndex(v)
-        print("The player gotten from ID " .. tostring(v) .. " is " .. tostring(p_player))
-    end
-
-    print("Now start to test PlayerResource:GetPlayer: ")
-    for k, v in pairs({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}) do
-        p_player = PlayerResource:GetPlayer(v)
-        print("The player gotten from ID " .. tostring(v) .. " is " .. tostring(p_player))
-    end
-end
-
-
 function playerstarts:RollBuilds(unit) --(单位，字符串，True/False)
     local player = unit:GetPlayerOwnerID()
     local PlayerPosition = PlayerCalc:GetPlayerPositionByID(player)

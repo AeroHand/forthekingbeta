@@ -1,7 +1,3 @@
-local wushuang = require("md5")
-local json = require("dkjson")
-local ENABLE_LEGACY_RANK_HTTP = false
-
 function GetPlayerLevelAndAppellation(score, rank, per)
     local level = 101 - math.ceil((per or 1) * 100)
     if score == 0 then
@@ -33,40 +29,6 @@ function GetPlayerLevelAndAppellation(score, rank, per)
         appellation = 10
     end
     return level, appellation
-end
-function GetPlayerRankState(index, keys)
-    if not ENABLE_LEGACY_RANK_HTTP then
-        return
-    end
-    local pid = keys.PlayerID
-    local PlayerPosition = PlayerCalc:GetPlayerPositionByID(pid)
-    if not PlayerPosition or not PlayerS[PlayerPosition] or not keys.steamid then
-        return
-    end
-    PlayerS[PlayerPosition].steamid = keys.steamid
-    local url =
-        "http://www.dota2rpg.com/game_wz1/wz_get_ladderpoints.php?playerid=" ..
-        keys.steamid .. "&hehe=" .. math.random()
-    local req = CreateHTTPRequestScriptVM("GET", url)
-    if req then
-        req:Send(
-            function(result)
-                if not result or result.StatusCode ~= 200 or not result.Body or result.Body == "" then
-                    return
-                end
-                local data = json.decode(result.Body)
-                if type(data) == "table" and data.err ~= 1300 and PlayerS[PlayerPosition] then
-                    local playerrank = tonumber(data.rank)
-                    PlayerS[PlayerPosition].ranking_score = data.score
-                    PlayerS[PlayerPosition].ranking_rank = playerrank
-                    PlayerS[PlayerPosition].ranking_total = data.total
-                    PlayerS[PlayerPosition].ranking_per = data.per
-                    PlayerS[PlayerPosition].ranking_level, PlayerS[PlayerPosition].ranking_appellation =
-                        GetPlayerLevelAndAppellation(data.score, playerrank, data.per)
-                end
-            end
-        )
-    end
 end
 --游戏结束传递信息到UI
 local function calculateResults()
@@ -164,22 +126,6 @@ local function calculateResults()
             end
             rank_add_score[i] =
                 rank_basic_score_s + rank_extra_score + math.abs(rank_extra_score) * rank_level_coefficient
-            if ENABLE_LEGACY_RANK_HTTP and PlayerS[i].steamid then
-                local match_id = _G.Match_id .. string.sub(tostring(PlayerS[i].steamid), -10, -1)
-                local url = "http://www.dota2rpg.com/game_wz1/wz_set_ladderpoints.php?"
-                url = url .. "playerid=" .. PlayerS[i].steamid
-                url = url .. "&points=" .. rank_add_score[i]
-                url = url .. "&match_id=" .. match_id
-                url = url .. "&wu_shuang=" .. wushuang.sumhexa(match_id)
-                url = url .. "&hehe=" .. RandomInt(1000, 9999)
-                local req = CreateHTTPRequestScriptVM("GET", url)
-                if req then
-                    req:Send(
-                        function(result)
-                        end
-                    )
-                end
-            end
         end
     end
     return MVP, MVP_PlayerPosition, rank_add_score, damagetoking_team1, damagetoking_team2

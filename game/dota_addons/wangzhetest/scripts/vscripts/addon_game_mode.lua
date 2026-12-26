@@ -17,11 +17,9 @@ LinkLuaModifier("modifier_boss_levelup_aura_buff", "modifiers/modifier_boss_leve
 -- 重新执行入口时沿用当前局状态。false 的 Rank_mode 不能被默认值覆盖。
 if _G.test_mode == nil then _G.test_mode = false end
 if _G.Rank_mode == nil then _G.Rank_mode = true end
-_G.MaxPlayerCount = 6
 _G.FirstBlood = _G.FirstBlood or false
 _G.WinnerTeam = _G.WinnerTeam or DOTA_TEAM_GOODGUYS
 _G.Match_id = _G.Match_id or 0
-_G.Vesion = "v1.11"
 _G.PlayerCount = _G.PlayerCount or 0
 local goldLedger = require("core/gold")
 
@@ -78,7 +76,6 @@ function CbtfGameMode:Reload()
     Events:RegisterCustomEvent("item_purchased", ItemPurchased)
     Events:RegisterCustomEvent("boss_levelup", BossLevelup)
     Events:RegisterCustomEvent("set_boss_controllable", SetBossControllableEvent)
-    Events:RegisterCustomEvent("get_rank_state", GetPlayerRankState)
     Events:RegisterCustomEvent("reroll", Reroll)
     Events:RegisterCustomEvent("update_player_settings", UpdatePlayerSettings)
 

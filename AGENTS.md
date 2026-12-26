@@ -12,6 +12,14 @@ Uses the five default triage labels (`needs-triage`, `needs-info`, `ready-for-ag
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
 
+## Repository Map
+
+- **Terms**: `GLOSSARY.md` (domain names & legacy wire aliases)
+- **VScript**: `game/dota_addons/wangzhetest/scripts/vscripts/` (`addon_game_mode.lua` entry; boundaries in `.agents/notes/implemented/architecture/2026-12-26-vscript-boundaries.md`)
+- **KV data**: `game/dota_addons/wangzhetest/scripts/npc/kv/` (`node scripts/verify-kv-split.mjs`)
+- **Panorama**: `content/dota_addons/wangzhetest/panorama/` (source) & `game/dota_addons/wangzhetest/panorama/` (compiled/loc; `docs/panorama.md`)
+- **Checks**: `node scripts/verify-all.mjs --compiled`; engine/live guides in `docs/engine-compatibility.md` and `docs/workshop-validation.md`
+
 ## Documentation and decisions
 
 Agent Notes follow `.agents/notes/README.md`, documentation follows `docs/AGENTS.md`, and session discipline is defined below (this repository does not use bilingual Markdown pairing).

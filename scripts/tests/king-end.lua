@@ -3,7 +3,7 @@ local root = "game/dota_addons/wangzhetest/scripts/vscripts/"
 local function noop() end
 local function scenario(side, life, dispatch)
     local loser, winner = side == "left" and 2 or 3, side == "left" and 3 or 2
-    local ends, windows, messages, notices, cameras = 0, 0, 0, {}, 0
+    local ends, windows, messages, cameras = 0, 0, 0, 0
     local queue = {}
     local king = {hp = 1, lives = life}
     local env = setmetatable({
@@ -25,10 +25,7 @@ local function scenario(side, life, dispatch)
             CreateParticle = function() return 18 end, DestroyParticle = noop,
             ReleaseParticleIndex = noop, SetParticleControl = noop,
         },
-        CustomGameEventManager = {Send_ServerToAllClients = function(_, event, payload)
-            assert(event == "SetBossLifeCount" and payload.boss == 47)
-            table.insert(notices, payload.lifecount)
-        end},
+        CustomGameEventManager = {},
         require = function() return {} end,
     }, {__index = _G})
     env._G = env
@@ -68,7 +65,7 @@ local function scenario(side, life, dispatch)
         king.hp = 1
         env.Ability_holylight(keys)
         assert(king.hp == 10001 and king.lives == life - i)
-        assert(ends == 0 and notices[i] == life - i)
+        assert(ends == 0 and (side == "left" and env.GameRules.LeftLife or env.GameRules.RightLife) == life - i)
     end
     king.hp = 1
     env.Ability_holylight(keys)
@@ -78,7 +75,7 @@ local function scenario(side, life, dispatch)
     assert(cameras == (king.removed and 0 or 1))
     event()
     assert(ends == 1 and windows == 1 and messages == 1, "late notification settled twice")
-    assert(notices[life + 1] == 0)
+    assert((side == "left" and env.GameRules.LeftLife or env.GameRules.RightLife) == 0)
 end
 
 for _, side in ipairs({"left", "right"}) do

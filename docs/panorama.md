@@ -27,7 +27,22 @@
 | 回合 | `round_state/current` | 客户端用游戏时间和服务端起点、周期推算进度，暂停时不能按墙钟继续倒计时。 |
 | 水晶商店 | `crystal_shop/catalog` 与 `stock_<PlayerID>` | 只提交商品名和路线或强化类别。价格、门槛、补货、收入、强化上限归[服务端商店](../game/dota_addons/wangzhetest/scripts/vscripts/crystalshop.lua)判定。 |
 | 开局重选 | 本地拥有并控制的地基和技能 | 只有地基仍在重选状态才显示选择提示。价格表由 KV 派生，仅用于显示。客户端不提交价格。 |
-| 排行与结算 | 个人排名和 `end_screen_player_states` | [旧排名服务](../game/dota_addons/wangzhetest/scripts/vscripts/mode/settlement.lua)关闭时不补造榜单。总积分仅向本人及观战者显示，是否展示积分列由本局数据决定。 |
+| 排行与结算 | 个人排名和 `end_screen_player_states` | [旧排名服务](../game/dota_addons/wangzhetest/scripts/vscripts/mode/settlement.lua)已移除 HTTP 死分支，不补造榜单。总积分仅向本人及观战者显示，是否展示积分列由本局数据决定。 |
+
+### 自定义事件契约
+
+| 方向 | 事件名 | 主要字段 | 说明 |
+| --- | --- | --- | --- |
+| C→S | `item_purchased` | `ItemName`, `Way` | 水晶商店购买佣兵或勤王大将，`Way=0` 为本路、`1..4` 为队内相对路线；服务端校验费用、库存与阶段。 |
+| C→S | `boss_levelup` | `LevelUpType` | `attackdamage` / `health` / `healthregen`，服务端校验水晶、上限与阶段。 |
+| C→S | `set_boss_controllable` | — | 请求接管己方国王控制权并短暂聚焦镜头。 |
+| C→S | `reroll` | `Q..X`（`0\|1`） | 备战期免费自选槽位重随。 |
+| C→S | `update_player_settings` | `show_damage_message` | 更新个人伤害飘字开关（`0\|1`）。 |
+| S→C | `updatebosscontrollable` | `player`, `team` | 广播或重连补发国王控制者。 |
+| S→C | `showmessage` | `Message`, `SoundName` | 下发提示文本或音效。 |
+| S→C | `end_screen_player_states` | 并行数组与 `rank_mode` | 结算结果快照，客户端缓存以防面板晚到。 |
+
+现有 NetTable 与事件线缆字段（含 `woker`、`bossbool`、`income` 等历史命名）受 [nettable-sync.lua](../scripts/tests/nettable-sync.lua) 与 [verify-gameplay.lua](../scripts/verify-gameplay.lua) 对 `baa6c70` 的基线对比锁定；术语映射见 [GLOSSARY.md](../GLOSSARY.md)。
 
 重选提交前要确认八个槽位仍然可用。子布局单独热载失败时先隐藏整栏，保留本地选择，等待重新绑定。原生余额标签晚于资源面板加载时先有限重试，此后只在本地 HUD 变化时重查。连续的背包和选中事件合并到一次延迟查找，避免漏掉最后一次创建标签的事件。
 
@@ -43,7 +58,7 @@
 
 结算是 Lua 动态创建的 HUD。[国王最后一次死亡](../game/dota_addons/wangzhetest/scripts/vscripts/UNITS/king.lua)可能只有强制击杀后的下一帧检查能观察到。它和常规死亡事件汇合到 [OnKingKilled](../game/dota_addons/wangzhetest/scripts/vscripts/mode/entities.lua)，保证只结算一次。常驻脚本缓存本局结果，布局就绪后交给渲染函数，允许数据先于面板到达。重连错过一次性事件时保留退出入口，显示数据不可用。
 
-星数按 [结算脚本](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/end_screen.js) 中的本局人数和服务端 MVP 分值换算。是否展示积分取服务端最终的 `rank_mode`，还受参战人数、回合、测试模式和离场判定影响。[旧规则笔记](../game/dota_addons/wangzhetest/scripts/vscripts/develop_rule.txt)中的固定星级区间、等人数要求与运行代码有差异。维护显示时以实际下发数据和现有计算为准，修改计分规则需单独决定。
+星数按 [结算脚本](../content/dota_addons/wangzhetest/panorama/scripts/custom_game/end_screen.js) 中的本局人数和服务端 MVP 分值换算。是否展示积分取服务端最终的 `rank_mode`，还受参战人数、回合、测试模式和离场判定影响。维护显示时以实际下发数据和现有计算为准，修改计分规则需单独决定。
 
 ## 素材与排版
 

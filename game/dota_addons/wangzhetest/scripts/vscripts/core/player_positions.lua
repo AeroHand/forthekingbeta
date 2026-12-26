@@ -2,9 +2,6 @@ if PlayerCalc == nil then
 	PlayerCalc = class({})
 end
 
-function PlayerCalc:GetPlayerByPosition(i_player_position)
-	return PlayerS[i_player_position].player
-end
 function PlayerCalc:SetPlayerIDPosition(i_player_id,i_player_position)
 	PlayerCalc[i_player_id]=i_player_position
 end

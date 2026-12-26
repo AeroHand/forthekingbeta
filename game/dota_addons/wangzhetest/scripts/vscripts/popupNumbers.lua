@@ -24,34 +24,14 @@ function PopupHealing(target, amount)
     PopupNumbers(target, "heal", Vector(0, 255, 0), 1.0, amount, POPUP_SYMBOL_PRE_PLUS, nil)
 end
 
--- e.g. the popup you get when you suddenly take a large portion of your health pool in damage at once
-function PopupDamage(target, amount)
-    PopupNumbers(target, "damage", Vector(255, 0, 0), 1.0, amount, nil, POPUP_SYMBOL_POST_DROP)
-end
-
 -- e.g. when dealing critical damage
 function PopupCriticalDamage(target, amount)
     PopupNumbers(target, "crit", Vector(255, 0, 0), 1.0, amount, nil, POPUP_SYMBOL_POST_LIGHTNING)
 end
 
--- e.g. when taking damage over time from a poison type spell
-function PopupDamageOverTime(target, amount)
-    PopupNumbers(target, "poison", Vector(215, 50, 248), 1.0, amount, nil, POPUP_SYMBOL_POST_EYE)
-end
-
--- e.g. when blocking damage with a stout shield
-function PopupDamageBlock(target, amount)
-    PopupNumbers(target, "block", Vector(255, 255, 128), 1.0, amount, POPUP_SYMBOL_PRE_MINUS, POPUP_SYMBOL_POST_SHIELD)
-end
-
 -- e.g. when last-hitting a creep
 function PopupGoldGain(target, amount)
     PopupNumbers(target, "gold", Vector(255, 200, 33), 2.0, amount, POPUP_SYMBOL_PRE_PLUS, nil)
-end
-
--- e.g. when missing uphill
-function PopupMiss(target)
-    PopupNumbers(target, "miss", Vector(255, 0, 0), 1.0, nil, POPUP_SYMBOL_PRE_MISS, nil)
 end
 
 -- Customizable version.

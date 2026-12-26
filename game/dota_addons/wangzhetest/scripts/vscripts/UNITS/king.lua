@@ -56,5 +56,4 @@ function Ability_holylight(keys)
         finishKing(king, index)
     end
     if left then GameRules.LeftLife = life else GameRules.RightLife = life end
-    CustomGameEventManager:Send_ServerToAllClients("SetBossLifeCount", {boss = index, lifecount = life})
 end
