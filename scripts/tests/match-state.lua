@@ -89,7 +89,7 @@ assert(player.ItemNum == 4 and seals[4] and seals[5])
 print("PASS independent opening and channel locks, charge once, stale callbacks, score and research seals")
 
 -- 放弃只按引擎终态记录一次；观众或已重连玩家不保活定时器。
-DOTA_GAMERULES_STATE_POST_GAME = 11
+DOTA_GAMERULES_STATE_HERO_SELECTION, DOTA_GAMERULES_STATE_POST_GAME = 4, 11
 DOTA_CONNECTION_STATE_CONNECTED, DOTA_CONNECTION_STATE_DISCONNECTED = 2, 3
 DOTA_CONNECTION_STATE_ABANDONED, DOTA_CONNECTION_STATE_LOADING, DOTA_CONNECTION_STATE_FAILED = 4, 5, 6
 local callback, connection, state = nil, 2, 10
@@ -100,17 +100,38 @@ GameRules = {
 PlayerResource = {GetConnectionState = function(_, id) assert(id == 0) return connection end}
 function GetRound() return 13 end
 local players = require("mode/players")
+local function tick()
+    assert(callback, "engine no longer schedules a completed think")
+    local delay = callback()
+    if not delay then callback = nil end
+    return delay
+end
 players:OnPlayerDisconnect({})
-assert(callback() == nil)
+assert(not tick())
 connection = 3
-assert(callback() == 1)
+players:OnPlayerDisconnect({})
+assert(tick() == 1)
 connection = 2
-assert(callback() == nil and not player.Abandon)
+assert(not tick() and not player.Abandon)
+
+-- 房间掉线早于选人建表，之后才能根据实际路线判断是否放弃。
+AllPlayers, state, connection = {}, 2, 3
+players:OnPlayerDisconnect({})
+assert(tick() == 1, "wait for hero selection before sampling the roster")
+state, AllPlayers = 4, {1, 5}
+assert(tick() == 1)
+connection = 5
+assert(tick() == 1)
 connection = 4
-assert(callback() == nil and player.Abandon and player.AbandonRound == 13)
+assert(not tick() and player.Abandon and player.AbandonRound == 13)
 player.Abandon = false
+AllPlayers = {}
+players:OnPlayerDisconnect({})
+assert(not tick(), "no participants after selection")
+AllPlayers = {1}
 state = 11
-assert(callback() == nil and not player.Abandon)
+players:OnPlayerDisconnect({})
+assert(not tick() and not player.Abandon)
 
 -- script_reload 在同一全局环境中重执行脚本，包括 require 的模块。
 local env = setmetatable({

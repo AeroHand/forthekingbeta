@@ -28,6 +28,14 @@ end
 function Channel.start(keys, kind, validate)
 	local caster, ability = keys.caster, keys.ability
 	if not IsValidEntity(caster) or not IsValidEntity(ability) then return end
+	local pid = caster:GetPlayerOwnerID()
+	local refusal = ability._upgradeRefusal
+	if refusal then
+		-- 同帧重入没有新扣款。真实重试已由引擎再次预扣，仍需独立校验并结算。
+		if refusal.pid == pid and refusal.time == GameRules:GetGameTime()
+			and refusal.balance == PlayerResource:GetGold(pid) then return end
+		ability._upgradeRefusal = nil
+	end
 	local pending = caster._upgradeCost
 	if pending then
 		if pending.ability == ability then return end
@@ -35,7 +43,6 @@ function Channel.start(keys, kind, validate)
 		caster._upgradeCost = nil
 		Channel.refund(pending)
 	end
-	local pid = caster:GetPlayerOwnerID()
 	if not pid or pid < 0 then
 		caster:Stop()
 		return
@@ -51,6 +58,11 @@ function Channel.start(keys, kind, validate)
 	if player and validate then reason, lumber, food = validate(cost, keys) end
 	if not player or reason then
 		-- OnSpellStart 前引擎已扣金币。未通过校验时只退金币，不预扣水晶或人口。
+		if cost.gold > 0 then
+			ability._upgradeRefusal = {
+				pid = pid, time = GameRules:GetGameTime(), balance = PlayerResource:GetGold(pid) + cost.gold,
+			}
+		end
 		Channel.refund(cost)
 		if reason then BTFGeneral:ShowError(pid, reason, "General.NoGold") end
 		caster:Stop()

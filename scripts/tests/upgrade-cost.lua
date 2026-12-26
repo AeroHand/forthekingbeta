@@ -1,6 +1,8 @@
 -- Lua 5.3+，从仓库根运行 lua scripts/tests/upgrade-cost.lua。引擎在 OnSpellStart 前扣金币。
 package.path = "game/dota_addons/wangzhetest/scripts/vscripts/?.lua;" .. package.path
 local gold, player, caster, lastMessage, spawn, failSpawn
+local now = 100
+GameRules = {GetGameTime = function() return now end}
 local upgrade = require("building/upgrades")
 local banner = require("building/banner")
 function IsValidEntity(e) return e ~= nil and not e.removed end
@@ -71,10 +73,20 @@ for _, sync in ipairs({false, true}) do
     player.Lumber = 40
     local k = begin(upgrade.UpFoodStart, ability("Up_Food1", 30, 60), sync and upgrade.cancelUpgrade)
     assert(player.Lumber == 40 and gold == 5000, "rejected upgrade charged before interruption")
+    upgrade.UpFoodStart(k)
+    upgrade.UpFoodStart({caster = caster, ability = k.ability})
+    assert(gold == 5000, "replayed rejected start produced gold")
     upgrade.cancelUpgrade(k)
     upgrade.UpFoodSuccess(k)
     assert(player.Lumber == 40 and gold == 5000 and player.FullFood == 16 and k.ability.resets == 1)
     assert(lastMessage == "#NoEnoughLumber" and caster.stops == 1)
+    begin(upgrade.UpFoodStart, k.ability)
+    assert(caster.stops == 2 and gold == 5000, "a new charge in the same tick needs its own refund")
+    player.Lumber = 100
+    local funded = begin(upgrade.UpFoodStart, k.ability)
+    upgrade.UpFoodSuccess(funded)
+    assert(player.FullFood == 24 and gold == 4970 and player.Lumber == 40)
+    now = now + 1
 end
 reset()
 player.Lumber = 0

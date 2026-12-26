@@ -45,7 +45,18 @@ end
 assert(count == 114 and recipes == 37)
 
 local now, nextIndex, order, errors = 10, 500, nil, {}
-GameRules = {GetGameTime = function() return now end}
+local saleThink, paused
+GameRules = {
+    GetGameTime = function() return now end,
+    IsGamePaused = function() return paused end,
+    GetGameModeEntity = function(self) return self end,
+    SetContextThink = function(_, _, fn) assert(not saleThink); saleThink = fn end,
+}
+function DoUniqueString(name) return name end
+local function settleSale()
+    assert(saleThink and not saleThink())
+    saleThink = nil
+end
 function IsValidEntity(e) return e ~= nil and not e.removed end
 function UTIL_Remove(e) e.removed = true end
 function IsCommander(e) return e ~= nil and e.commander end
@@ -189,9 +200,21 @@ assert(not issue(17, axe.index, nil, 0, 61), "wrong seller entity")
 axe.unsellable = true
 assert(not issue(17, axe.index))
 axe.unsellable = false
-assert(PlayerS[1].Lumber == 300)
+PlayerS[1].Lumber = 299
+assert(not issue(17, axe.index) and PlayerS[1].Lumber == 299 and not saleThink)
+PlayerS[1].Lumber = 600
 assert(issue(17, axe.index, nil, 0, false), "right-click sale has no unit in the live order")
-assert(PlayerS[1].Lumber == 0 and not issue(17, axe.index), "charge once and require sufficient crystals")
+assert(not issue(17, axe.index) and PlayerS[1].Lumber == 300, "only one reservation per item")
+paused = true
+assert(saleThink() and PlayerS[1].Lumber == 300)
+paused = false
+alice:SwapItems(1, 3)
+settleSale()
+assert(PlayerS[1].Lumber == 600, "engine declined the sale, release crystals even if the item moved")
+assert(issue(17, axe.index))
+alice:RemoveItem(axe)
+settleSale()
+assert(PlayerS[1].Lumber == 300 and not issue(17, axe.index), "successful sale charges once")
 assert(filters:ModifyGoldFilter({player_id_const = 0, gold = 30, reason_const = 13}))
 assert(PlayerS[1].MVP_TotalGold == 30)
 

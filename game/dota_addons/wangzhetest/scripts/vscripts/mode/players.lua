@@ -24,7 +24,10 @@ end
 function Players:OnPlayerDisconnect(keys)
     -- 引擎会先报告掉线，再判定放弃。所有人重连或判离后停止，不为观众常驻轮询。
     GameRules:GetGameModeEntity():SetContextThink("abandon", function()
-        if GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
+        local phase = GameRules:State_Get()
+        if phase >= DOTA_GAMERULES_STATE_POST_GAME then return end
+        -- 房间阶段已有掉线事件，选人时才会把参赛者分配到路线。
+        if phase < DOTA_GAMERULES_STATE_HERO_SELECTION then return 1 end
         local disconnected = false
         for _, position in ipairs(AllPlayers) do
             local player = PlayerS[position]

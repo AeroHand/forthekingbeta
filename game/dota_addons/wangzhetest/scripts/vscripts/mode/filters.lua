@@ -15,6 +15,7 @@ function Filters:DamageFilter(filterTable)
 end
 
 local pairsByPart = require("config/armaments")
+local scheduleGameTime = require("core/schedule_game_time")
 
 local SELL_COST = 300
 local LAST_ACTIVE, LAST_BACKPACK = 5, 8
@@ -129,8 +130,18 @@ function Filters:ExecuteOrderFilter(order)
     if not LevelItemName[item:GetName()] or not item:IsSellable() or not hero:CanSellItems() then
         return false
     end
+    if item._salePending then return false end
     if (player.Lumber or 0) < SELL_COST then return reject(pid, "#SellItemLumberEnough") end
+    -- 原生出售由引擎完成。预扣期间拒绝同一物品的重复订单，成交失败才退回水晶。
+    item._salePending = true
     player.Lumber = player.Lumber - SELL_COST
+    scheduleGameTime(GameRules:GetGameModeEntity(), "armament_sale", 0, function()
+        if not IsValidEntity(item) then return end
+        item._salePending = nil
+        if PlayerS[position] == player and IsValidEntity(hero) and heldItem(hero, item:entindex()) == item then
+            player.Lumber = player.Lumber + SELL_COST
+        end
+    end)
     return true
 end
 
