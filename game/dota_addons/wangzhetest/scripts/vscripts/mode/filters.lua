@@ -66,9 +66,31 @@ local function canBuy(hero, pid, id)
         end
         if not held:IsCombineLocked() then return true end
         -- 锁定时不能原位合成。仅可在空主栏单买互补零件，不能另购同系整件。
-        if not part then return reject(pid, "#PurchaseFail") end
+        if not part or not room then return reject(pid, "#WzArmamentLocked") end
     end
     return room or reject(pid, "#PurchaseFail")
+end
+
+-- 原生商店单买卷轴时即使主栏有空位也会先放入背包。购买完成后只归位这张卷轴，
+-- 不移动旧物品、锁或已经合成的成品。监听引擎事件，不接受客户端指定槽位。
+function Filters:OnArmamentPurchased(event)
+    local id, name = event.PlayerID, event.itemname
+    if not id or not pairsByPart[name] or not name:match("^item_recipe_") then return end
+    local pos = PlayerCalc:GetPlayerPositionByID(id)
+    local hero = pos and PlayerS[pos] and PlayerS[pos].Hero
+    if not IsValidEntity(hero) or hero:GetPlayerOwnerID() ~= id or not IsCommander(hero) then return end
+    for slot = LAST_ACTIVE + 1, LAST_BACKPACK do
+        local scroll = hero:GetItemInSlot(slot)
+        if IsValidEntity(scroll) and scroll:GetName() == name then
+            for to = 0, LAST_ACTIVE do
+                if not hero:GetItemInSlot(to) then
+                    hero:SwapItems(slot, to)
+                    return
+                end
+            end
+            return
+        end
+    end
 end
 
 function Filters:ExecuteOrderFilter(order)

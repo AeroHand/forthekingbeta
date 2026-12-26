@@ -120,6 +120,19 @@ assert(issue(3, 0, nil, nil, 99), "non-inventory order")
 for recipe, def in pairs(definitions) do
     if def.ItemResult then
         local component, result = def.ItemRequirements["01"], def.ItemResult
+        alice.slots, ally.slots = {}, {}
+        for i = 0, 4 do alice:give(i, "item_score_" .. i) end
+        local scroll = alice:give(6, recipe)
+        local bought = {PlayerID = 0, itemname = recipe}
+        filters:OnArmamentPurchased({PlayerID = 1, itemname = recipe})
+        filters:OnArmamentPurchased({PlayerID = 0, itemname = component})
+        local stop = alice:give(5, "item_score_5")
+        filters:OnArmamentPurchased(bought)
+        assert(alice.slots[5] == stop and alice.slots[6] == scroll)
+        alice:RemoveItem(stop)
+        filters:OnArmamentPurchased(bought)
+        filters:OnArmamentPurchased(bought)
+        assert(alice.slots[5] == scroll and not alice.slots[6] and issue(16, items[component]))
         for _, held in ipairs({component, recipe}) do
             local missing = held == recipe and component or recipe
             alice.slots, ally.slots = {}, {}
@@ -128,6 +141,7 @@ for recipe, def in pairs(definitions) do
             for i = 1, 5 do alice:give(i, "item_score_" .. i) end
             part.locked = true
             assert(not issue(16, items[missing]) and not issue(16, items[result]), "full locked " .. held)
+            assert(errors[#errors] == "#WzArmamentLocked")
             part.locked = false
             assert(issue(16, items[missing]) and issue(16, items[result]), "combine " .. held)
             assert(not issue(16, items[held]), "duplicate " .. held)

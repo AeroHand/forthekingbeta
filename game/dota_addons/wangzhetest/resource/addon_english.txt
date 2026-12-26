@@ -187,22 +187,22 @@
 "DOTA_Tooltip_ability_Up_Food3_lumber"																"<fontcolor='#4169E1'>Crystal cost:</font>"
 																
 "DOTA_Tooltip_ability_Up_Tech1"																"Increasing collecting efficiency"
-"DOTA_Tooltip_ability_Up_Tech1_Description"																"Increase working efficiency of collectors. Collect 1 more crystal each time."
+"DOTA_Tooltip_ability_Up_Tech1_Description"																"Each level adds 1 crystal per worker per harvest. Requires more than 2000 troops."
 "DOTA_Tooltip_ability_Up_Tech1_money"																"Gold cost:"
 "DOTA_Tooltip_ability_Up_Tech1_lumber"																"<fontcolor='#4169E1'>Crystal cost:</font>"
 
 "DOTA_Tooltip_ability_Up_Tech2"																"Increasing collecting efficiency"
-"DOTA_Tooltip_ability_Up_Tech2_Description"																"Increase working efficiency of collectors. Collect 1 more crystal each time."
+"DOTA_Tooltip_ability_Up_Tech2_Description"																"Each level adds 1 crystal per worker per harvest. Requires more than 2000 troops."
 "DOTA_Tooltip_ability_Up_Tech2_money"																"Gold cost:"
 "DOTA_Tooltip_ability_Up_Tech2_lumber"																"<fontcolor='#4169E1'>Crystal cost:</font>"
 
 "DOTA_Tooltip_ability_Up_Tech3"																"Increasing collecting efficiency"
-"DOTA_Tooltip_ability_Up_Tech3_Description"																"Increase working efficiency of collectors. Collect 1 more crystal each time."
+"DOTA_Tooltip_ability_Up_Tech3_Description"																"Each level adds 1 crystal per worker per harvest. Requires more than 2000 troops."
 "DOTA_Tooltip_ability_Up_Tech3_money"																"Gold cost:"
 "DOTA_Tooltip_ability_Up_Tech3_lumber"																"<fontcolor='#4169E1'>Crystal cost:</font>"
 																
 "DOTA_Tooltip_ability_Up_Farmer"																"Recruit crystal collector"
-"DOTA_Tooltip_ability_Up_Farmer_Description"																"Recruit a spirit to collect crystal, collecting 1 crystal every 6 seconds. Every spirit occupies 1 food. 8 spirits at most."
+"DOTA_Tooltip_ability_Up_Farmer_Description"																"Each worker uses 1 population and gathers crystals every 7 seconds, starting at 2 per harvest. Limit 8.\nWorkers 2–4 require 600 troops. Workers 5–8 require 1000."
 "DOTA_Tooltip_ability_Up_Farmer_money"																"Gold cost:"
 																
 																
@@ -554,7 +554,7 @@
 "DOTA_Tooltip_modifier_jn_Q4_20_buff2"																"Dimensional Crack (Evasion)"
 																
 "DOTA_Tooltip_ability_jn_Q5_10"																"Sneak"
-"DOTA_Tooltip_ability_jn_Q5_10_Description"																"Passively activate when HP is less than 10%%. Turn to sneak status, cannot be attacked, recover health over time."
+"DOTA_Tooltip_ability_jn_Q5_10_Description"																"When attacked at 15%% health or less, the unit enters stealth, becomes immune to attacks and regenerates health. Triggers once."
 "DOTA_Tooltip_ability_jn_Q5_10_healthregenpercent"																"%Health regeneration:"
 "DOTA_Tooltip_ability_jn_Q5_10_duration"																"Duration"
 "DOTA_Tooltip_modifier_jn_Q5_10_buff"																"Sneak"
@@ -1065,10 +1065,10 @@
 																
 																
 "DOTA_Tooltip_ability_Q5_10"																"Build Guardian of the Deep"
-"DOTA_Tooltip_ability_Q5_10_Description"																"Attack: <font color='#FF8000'>35 - 36</font>           Attack Type: <font color='#FF8000'>Pierce</font>\nAttack Speed: <font color='#FF8000'>1.05s/time</font>\nAttack Range: <font color='#FF8000'>90/melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>720</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Heavy</font>\n—————————————\nAbilities: <font color='#088A29'>Sneak</font>\n<font color='#FA5858'>Passively activate when HP is less than 15%%. Turn to sneak status for 1 second, cannot be attacked, fully recover health over time. Can use only once.</font>  \n—————————————\n<font color='#FFBF00'>Break Through Reward: +8</font>"
+"DOTA_Tooltip_ability_Q5_10_Description"																"Attack: <font color='#FF8000'>35 - 36</font>           Attack Type: <font color='#FF8000'>Pierce</font>\nAttack Speed: <font color='#FF8000'>1.05s/time</font>\nAttack Range: <font color='#FF8000'>90/melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>720</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Heavy</font>\n—————————————\nAbilities: <font color='#088A29'>Sneak</font>\n<font color='#FA5858'>When attacked at 15%% health or less, the unit enters stealth for 1 second, becoming immune to attacks and regenerating health. Triggers once.</font>  \n—————————————\n<font color='#FFBF00'>Break Through Reward: +8</font>"
 																
 "DOTA_Tooltip_ability_Q5_20"																"Build Hunter of the Deep"
-"DOTA_Tooltip_ability_Q5_20_Description"																"Attack: <font color='#FF8000'>55 - 56</font>           Attack Type: <font color='#FF8000'>Pierce</font>\nAttack Speed: <font color='#FF8000'>0.85s/time</font>\nAttack Range: <font color='#FF8000'>90/melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>880</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Heavy</font>\n—————————————\nAbilities: <font color='#088A29'>Sneak, Essence Shift</font>\n<font color='#FA5858'>Passively activate when HP is less than 15%%. Turn to sneak status for 1 second, cannot be attacked, fully recover health over time. Can use only once.\nIncrease 1 attack damage and 10 max HP with attack, and recover 10 HP. Each stack's duration is 8s.</font>  \n—————————————\n<font color='#FFBF00'>Break Through Reward: +12</font>"
+"DOTA_Tooltip_ability_Q5_20_Description"																"Attack: <font color='#FF8000'>55 - 56</font>           Attack Type: <font color='#FF8000'>Pierce</font>\nAttack Speed: <font color='#FF8000'>0.85s/time</font>\nAttack Range: <font color='#FF8000'>90/melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>880</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Heavy</font>\n—————————————\nAbilities: <font color='#088A29'>Sneak, Essence Shift</font>\n<font color='#FA5858'>When attacked at 15%% health or less, the unit enters stealth for 1 second, becoming immune to attacks and regenerating health. Triggers once.\nIncrease 1 attack damage and 10 max HP with attack, and recover 10 HP. Each stack's duration is 8s.</font>  \n—————————————\n<font color='#FFBF00'>Break Through Reward: +12</font>"
 																
 																
 "DOTA_Tooltip_ability_Q5_21"																"Build King of the Deep"
@@ -1300,16 +1300,16 @@
 																
 																
 //物品"																
-"DOTA_Tooltip_ability_item_score_1"																"Unseal when troops ≥ 800"
+"DOTA_Tooltip_ability_item_score_1"																"Unlocks at 880 troops"
 "DOTA_Tooltip_ability_item_score_1_Description"																"Not enough troops, Cannot wear more commander armaments."
 																
-"DOTA_Tooltip_ability_item_score_2"																"Unseal when troops ≥ 6000"
+"DOTA_Tooltip_ability_item_score_2"																"Unlocks at 6000 troops"
 "DOTA_Tooltip_ability_item_score_2_Description"																"Not enough troops, Cannot wear more commander armaments."
 																
-"DOTA_Tooltip_ability_item_score_3"																"Unseal when troops ≥ 9000"
+"DOTA_Tooltip_ability_item_score_3"																"Unlocks at 9000 troops"
 "DOTA_Tooltip_ability_item_score_3_Description"																"Not enough troops, Cannot wear more commander armaments."
 																
-"DOTA_Tooltip_ability_item_score_4"																"Unseal when troops ≥ 12000"
+"DOTA_Tooltip_ability_item_score_4"																"Unlocks at 12000 troops"
 "DOTA_Tooltip_ability_item_score_4_Description"																"Not enough troops, Cannot wear more commander armaments."
 																
 																
@@ -1469,9 +1469,6 @@
 		"DOTA_Tooltip_ability_gushou_ability_1_radius"											"Radius:"
 		"DOTA_Tooltip_modifier_gushou_ability_1_buff"											"Firmly Defense Aura"
 		
-		"PurchaseFail"																		"Purchase fail"//new 2015.8.23
-		"ShowToEnemy"																		"Enemy info hidden before Round 8"
-		"CantGushou"																		"Your enemy has already used Firmly Defense."//new 2015.9.8
 
 		"npc_unit_R1_00_MW"                                                               "Faerie Dragon"
 		"npc_unit_R1_10_MS"                                                               "Merry Wanderer"
@@ -2466,7 +2463,7 @@
 		"DOTA_Tooltip_ability_Q7_20_Description"                                          "Attack: <font color='#FF8000'>54 - 55</font>           Attack Type: <font color='#FF8000'>Normal</font>\nAttack Speed: <font color='#FF8000'>1.35s/time</font>\nAttack Range: <font color='#FF8000'>100/melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>1600</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Heavy</font>\n—————————————\nAbilities: <font color='#088A29'>Dog Pound</font>\n<font color='#FA5858'>30%% chance to stun enemy for 1.5 seconds.(Invalid to God)</font>  \n—————————————\n<font color='#FFBF00'>Break Through Reward: +12</font>"
 
 		"DOTA_Tooltip_ability_Q7_21"                                                      "Build Cateran"
-		"DOTA_Tooltip_ability_Q7_21_Description"                                          "Attack: <font color='#FF8000'>34 - 35</font>           Attack Type: <font color='#FF8000'>Normal</font>\nAttack Speed: <font color='#FF8000'>1.35s/time</font>\nAttack Range: <font color='#FF8000'>100/melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>750</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Medium</font>\n—————————————\nAbilities: <font color='#088A29'>Rabble</font>\n<font color='#FA5858'>When Summoned, four Caterans will spawn together.</font>  \n—————————————\n<font color='#FFBF00'>Break Through Reward: +4x3</font>"
+		"DOTA_Tooltip_ability_Q7_21_Description"                                          "Attack: <font color='#FF8000'>34 - 35</font>           Attack Type: <font color='#FF8000'>Normal</font>\nAttack Speed: <font color='#FF8000'>1.35s/time</font>\nAttack Range: <font color='#FF8000'>100/melee</font>\n—————————————\nHitpoint: <font color='#FF8000'>750</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Medium</font>\n—————————————\nAbilities: <font color='#088A29'>Rabble</font>\n<font color='#FA5858'>Deploys 3 extra Caterans for a total of 4.</font>  \n—————————————\n<font color='#FFBF00'>+4 gold per Cateran that breaks through</font>"
 
 		"DOTA_Tooltip_ability_W6_00"                                                      "Build Mysterious"
 		"DOTA_Tooltip_ability_W6_00_Description"                                          "Attack: <font color='#FF8000'>16 - 18</font>           Attack Type: <font color='#FF8000'>Pierce</font>\nAttack Speed: <font color='#FF8000'>1.5s/time</font>\nAttack Range: <font color='#FF8000'>500/ranged</font>\n—————————————\nHitpoint: <font color='#FF8000'>310</font>\nArmor: <font color='#FF8000'>0</font>                   Armor Type: <font color='#FF8000'>Medium</font>\n—————————————\nAbilities: <font color='#088A29'>None</font>\n—————————————\n<font color='#FFBF00'>Break Through Reward: +4</font>"
@@ -2533,7 +2530,7 @@
 		"DOTA_Tooltip_modifier_jn_Q7_20_buff"								"Dog Pound"
 
 		"DOTA_Tooltip_ability_jn_Q7_21"										"Rabble"
-		"DOTA_Tooltip_ability_jn_Q7_21_Description"							"Three Caterans will be summoned at the same time."
+		"DOTA_Tooltip_ability_jn_Q7_21_Description"							"Deploys 3 extra Caterans for a total of 4."
 
 		"DOTA_Tooltip_ability_jn_W6_10"										"Accurate Assassinate"
 		"DOTA_Tooltip_ability_jn_W6_10_Description"							"Throw a deadly dagger, deal critical damage to the target."
@@ -2669,10 +2666,10 @@
 		"DOTA_Tooltip_modifier_jn_X5_10c_buff"								"Blessing of Dragon Wings"
 
 		"DOTA_Tooltip_ability_techlevel_1"									"Basic battle research"
-		"DOTA_Tooltip_ability_techlevel_1_Description"						"Invest 550 gold and crystal on basic battle research\n<font color='#00FF80'>Food threshold increases from 72 to 184\nFood production increases from 8 to 16\nCollect efficiency increases from 4 to 8\nUnlock one more slot of Commander's inventory</font>"
+		"DOTA_Tooltip_ability_techlevel_1_Description"						"Costs 550 gold and 550 crystals.\n<font color='#00FF80'>Unlocks intermediate food production. Each upgrade adds 16 population capacity, raising the limit from 72 to 184.\nAllows gathering efficiency upgrades up to level 8.\nUnlocks 1 commander armament slot.</font>"
 
 		"DOTA_Tooltip_ability_techlevel_2"									"Advanced battle research"
-		"DOTA_Tooltip_ability_techlevel_2_Description"						"Invest 1700 gold and crystal on basic battle research\n<font color='#00FF80'>Food threshold increases from 184 to 288\nFood production increases from 16 to 24\nCollect efficiency increases from 8 to 16\nUnlock one more slot of Commander's inventory\nGet a chance to sold one thing with fully refund.</font>"
+		"DOTA_Tooltip_ability_techlevel_2_Description"						"Costs 1700 gold and 1700 crystals.\n<font color='#00FF80'>Unlocks advanced food production. Each upgrade adds 24 population capacity, raising the limit from 184 to 304.\nAllows gathering efficiency upgrades up to level 16.\nUnlocks 1 commander armament slot.\nGrants one extra use of Sell at Full Price on your own statues.</font>"
 
 		"DOTA_Tooltip_ability_X5_00"			"Build Ancient Black Dragon"
 		"DOTA_Tooltip_ability_X5_00_Description"	"<font color='#FA5858'>Can build only one Divine Arm, Cannot be sold!</font>\nAttack: <font color='#FF8000'>42 - 58</font>           Attack Type: <font color='#FF8000'>Divine</font>\nAttack Speed: <font color='#FF8000'>1.35s/time</font>\nAttack Range: <font color='#FF8000'>500/Ranged</font>\n—————————————\nHitpoint: <font color='#FF8000'>780</font>  Mana Regen: <font color='#FF8000'>2/s</font>\nArmor: <font color='#FF8000'>3</font>                   Armor Type: <font color='#FF8000'>Divine</font>\n—————————————\nAbilities: <font color='#088A29'>Black Dragon Breath  Purifying Inferno Flames  Blessign of Dragon Wings</font>\n<font color='#FA5858'>Deal 275 damage to 3 enemies in front. CD: 15s, Mana Cost: 60. \nGet 20%% chance to repel target's buffs, disable it for 1 second (Invalid to God). Deal 300 extra Magical damage to summonned units. \nEnchanted dragon wings will block 320 magical damage and damage from abilities in total. </font>\n—————————————\n<font color='#FFBF00'>Break Through Reward: +20</font>"
@@ -2681,10 +2678,10 @@
 		"DOTA_Tooltip_ability_X5_10_Description"	"<font color='#FA5858'>Can build only one Divine Arm, Cannot be sold!</font>\nAttack: <font color='#FF8000'>82 - 98</font>           Attack Type: <font color='#FF8000'>Divine</font>\nAttack Speed: <font color='#FF8000'>1.15s/time</font>\nAttack Range: <font color='#FF8000'>500/Ranged</font>\n—————————————\nHitpoint: <font color='#FF8000'>1280</font>  Mana Regen: <font color='#FF8000'>3/s</font>\nArmor: <font color='#FF8000'>5</font>                   Armor Type: <font color='#FF8000'>Divine</font>\n—————————————\nAbilities: <font color='#088A29'>Black Dragon Breath  Purifying Inferno Flames  Blessign of Dragon Wings</font>\n<font color='#FA5858'>Deal 275 damage to 5 enemies in front. CD: 15s. Mana Cost: 60. \n Get 20%% chance to repel target's buffs, disable it for 1 second (Invalid to God). Deal 300 extra Magical damage to summonned units. \nEnchanted dragon wings will block 320 magical damage and damage from abilites in total.</font>\n—————————————\n<font color='#FFBF00'>Break Through Reward: +36</font>"
 
 		"DOTA_Tooltip_ability_item_score_5"                                               "Unlock when basic battle research is completed"
-		"DOTA_Tooltip_ability_item_score_5_Description"                                   "Basic battle research not completed, cannot wear more commander armaments."
+		"DOTA_Tooltip_ability_item_score_5_Description"                                   "Complete basic combat research to unlock this armament slot."
 
 		"DOTA_Tooltip_ability_item_score_6"                                               "Unlock when advanced battle research is completed."
-		"DOTA_Tooltip_ability_item_score_6_Description"                                   "Advanced battle research note completed, cannot wear more commander armaments."
+		"DOTA_Tooltip_ability_item_score_6_Description"                                   "Complete advanced combat research to unlock this armament slot."
 
 		"npc_unit_X5_00_HH"                                                               "Ancient Black Dragon"
 		"npc_unit_X5_10_HH"                                                               "Devildom Dragon"
@@ -2763,7 +2760,6 @@
 		"DOTA_Tooltip_ability_jn_F8_10b_period"								"Period: "
 		"DOTA_Tooltip_ability_jn_F8_10b_radius"								"Range: "
 
-		"BannerManaMax"				"Your banner has reach max Mana Point!"
 
 		"DOTA_Tooltip_ability_banner_remana"											"Banner Mana Regeneration"
 		"DOTA_Tooltip_ability_banner_remana_Description"								"Cost some crystal to recover 10 mana for banner.\nNeed 1000 troops"

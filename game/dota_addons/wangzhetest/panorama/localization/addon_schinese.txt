@@ -52,7 +52,7 @@
     "NoEnoughScore""兵力不足！"
     "NoEnoughScore600""需要至少 600 兵力。"
     "NoEnoughScore1000""需要至少 1000 兵力。"
-    "NoEnoughScore2000""需要至少 2000 兵力。"
+    "NoEnoughScore2000""兵力需超过 2000。"
     "NoEnoughScore5000""需要至少 5000 兵力。"
     "MaxFarmerNum""已达到最多采集者数量！"
     "MaxFullFood""人口上限已升至最高等级！"
@@ -61,8 +61,9 @@
     "UpFarmerFinish""水晶采集者招募完成！"
     "CantTarget""不能对该目标使用！"
     "PurchaseFail""物品栏已满，无法购买。" // new 2015.8.23
+    "WzArmamentLocked"	"此军备已锁定合成，请先解锁。"
     "ShowToEnemy""在第8回合之前不显示敌方信息"
-    "CantGushou""这条战线已有固守碑。" // new 2015.9.8
+    "CantGushou""同一条战线只能建造一座固守碑。" // new 2015.9.8
     // 王升级
     "BossLevelup_AttackDamage""攻击强化"
     "BossLevelup_AttackDamage_Description""每级攻击力<br>王者 +10 · 亲卫队 +1 · 将领 +2<br><font color='#FA5858'>最高 20 级</font><br><font color='#FFD700'>收入 +2</font>"
@@ -166,7 +167,7 @@
     "ranking_level_appellation_10""大将军"
     "Ranking_score""积分: "
     "Ranking_rank""排名: "
-    "SellItemLumberEnough""出售军备所需水晶不足！"
+    "SellItemLumberEnough""出售军备需要 300 水晶。"
     "HaveHEX""已拥有此种法术"
     "ftk_settings""设置"
     "ftk_settings_description""一些特殊的设置。例如：镜头高度"

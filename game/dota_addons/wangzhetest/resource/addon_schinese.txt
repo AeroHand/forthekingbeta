@@ -193,23 +193,23 @@
         "DOTA_Tooltip_ability_Up_Food3_lumber" "<font color='#4169E1'>消耗水晶:</font> "
 
         "DOTA_Tooltip_ability_Up_Tech1" "提升采集效率"
-        "DOTA_Tooltip_ability_Up_Tech1_Description" "提升采集者的工作效率，每次多采集1点水晶。"
+        "DOTA_Tooltip_ability_Up_Tech1_Description" "每升 1 级，每名采集者每次多采集 1 水晶。兵力需超过 2000。"
         "DOTA_Tooltip_ability_Up_Tech1_money" "消耗金币:"
         "DOTA_Tooltip_ability_Up_Tech1_lumber" "<font color='#4169E1'>消耗水晶:</font> "
 
         "DOTA_Tooltip_ability_Up_Tech2" "提升采集效率"
-        "DOTA_Tooltip_ability_Up_Tech2_Description" "提升采集者的工作效率，每次多采集1点水晶。"
+        "DOTA_Tooltip_ability_Up_Tech2_Description" "每升 1 级，每名采集者每次多采集 1 水晶。兵力需超过 2000。"
         "DOTA_Tooltip_ability_Up_Tech2_money" "消耗金币:"
         "DOTA_Tooltip_ability_Up_Tech2_lumber" "<font color='#4169E1'>消耗水晶:</font> "
 
         "DOTA_Tooltip_ability_Up_Tech3" "提升采集效率"
-        "DOTA_Tooltip_ability_Up_Tech3_Description" "提升采集者的工作效率，每次多采集1点水晶。"
+        "DOTA_Tooltip_ability_Up_Tech3_Description" "每升 1 级，每名采集者每次多采集 1 水晶。兵力需超过 2000。"
         "DOTA_Tooltip_ability_Up_Tech3_money" "消耗金币:"
         "DOTA_Tooltip_ability_Up_Tech3_lumber" "<font color='#4169E1'>消耗水晶:</font> "
 
 
         "DOTA_Tooltip_ability_Up_Farmer" "招募水晶采集者"
-        "DOTA_Tooltip_ability_Up_Farmer_Description" "招募一名水晶采集的精灵，每8秒会采集1次水晶。每位精灵占用1点食物，最多拥有8位精灵。"
+        "DOTA_Tooltip_ability_Up_Farmer_Description" "每名采集者占用 1 人口，每 7 秒采集一次水晶，基础产量为 2。最多可拥有 8 名采集者。\n招募第 2 至 4 名需要 600 兵力，第 5 至 8 名需要 1000 兵力。"
         "DOTA_Tooltip_ability_Up_Farmer_money" "消耗金币:"
 
 
@@ -561,7 +561,7 @@
         "DOTA_Tooltip_modifier_jn_Q4_20_buff2""超维缝隙（闪避）"
 
         "DOTA_Tooltip_ability_jn_Q5_10""潜行"
-        "DOTA_Tooltip_ability_jn_Q5_10_Description""当生命少于10%%后被攻击主动使用。进入潜行状态，无法被攻击，持续时间内回复一定生命。"
+        "DOTA_Tooltip_ability_jn_Q5_10_Description""生命值不高于 15%% 时受到攻击，会进入潜行状态，免疫攻击并持续回复生命值。只能触发一次。"
         "DOTA_Tooltip_ability_jn_Q5_10_healthregenpercent""%回复生命："
         "DOTA_Tooltip_ability_jn_Q5_10_duration""持续时间："
         "DOTA_Tooltip_modifier_jn_Q5_10_buff""潜行"
@@ -1074,11 +1074,11 @@
 
 
         "DOTA_Tooltip_ability_Q5_10" "建造深海守卫"
-        "DOTA_Tooltip_ability_Q5_10_Description" "攻击:<font color='#FF8000'>35 - 36</font>           攻击类型:<font color='#FF8000'>穿刺</font>\n攻速:<font color='#FF8000'>1.05s/次</font>\n射程:<font color='#FF8000'>90/近战</font>\n—————————————\n生命值:<font color='#FF8000'>770</font>\n护甲:<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>重甲</font>\n—————————————\n技能:<font color='#088A29'>潜行</font>\n<font color='#FA5858'>当生命低于15%%时，受到攻击会立即会进入潜行状态1秒，无法被攻击，同时回复满生命值。
-只能使用一次。 </font>  \n—————————————\n<font color='#FFBF00'>突破奖励:+8</font>"
+        "DOTA_Tooltip_ability_Q5_10_Description" "攻击:<font color='#FF8000'>35 - 36</font>           攻击类型:<font color='#FF8000'>穿刺</font>\n攻速:<font color='#FF8000'>1.05s/次</font>\n射程:<font color='#FF8000'>90/近战</font>\n—————————————\n生命值:<font color='#FF8000'>770</font>\n护甲:<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>重甲</font>\n—————————————\n技能:<font color='#088A29'>潜行</font>\n<font color='#FA5858'>生命值不高于 15%% 时受到攻击，会潜行 1 秒，免疫攻击并持续回复生命值。
+只能触发一次。</font>  \n—————————————\n<font color='#FFBF00'>突破奖励:+8</font>"
 
         "DOTA_Tooltip_ability_Q5_20" "建造深海猎食者"
-        "DOTA_Tooltip_ability_Q5_20_Description" "攻击:<font color='#FF8000'>55 - 56</font>           攻击类型:<font color='#FF8000'>穿刺</font>\n攻速:<font color='#FF8000'>0.85s/次</font>\n射程:<font color='#FF8000'>90/近战</font>\n—————————————\n生命值:<font color='#FF8000'>880</font>\n护甲:<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>重甲</font>\n—————————————\n技能:<font color='#088A29'>潜行    能量转移</font>\n<font color='#FA5858'>当生命低于15%%时，受到攻击会立即进入潜行状态1秒，无法被攻击，同时回复满生命值。只能使用一次。\n每次攻击增加自身1点攻击力，10点生命和生命上限，每层增加只持续8秒。</font>  \n—————————————\n<font color='#FFBF00'>突破奖励:+12</font>"
+        "DOTA_Tooltip_ability_Q5_20_Description" "攻击:<font color='#FF8000'>55 - 56</font>           攻击类型:<font color='#FF8000'>穿刺</font>\n攻速:<font color='#FF8000'>0.85s/次</font>\n射程:<font color='#FF8000'>90/近战</font>\n—————————————\n生命值:<font color='#FF8000'>880</font>\n护甲:<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>重甲</font>\n—————————————\n技能:<font color='#088A29'>潜行    能量转移</font>\n<font color='#FA5858'>生命值不高于 15%% 时受到攻击，会潜行 1 秒，免疫攻击并持续回复生命值。只能触发一次。\n每次攻击增加自身1点攻击力，10点生命和生命上限，每层增加只持续8秒。</font>  \n—————————————\n<font color='#FFBF00'>突破奖励:+12</font>"
 
 
         "DOTA_Tooltip_ability_Q5_21" "建造海霸王"
@@ -2463,7 +2463,7 @@
 "DOTA_Tooltip_ability_Q7_20_Description" "攻击:<font color='#FF8000'>54 - 55</font>           攻击类型:<font color='#FF8000'>普通</font>\n攻速:<font color='#FF8000'>1.35s/次</font>\n射程:<font color='#FF8000'>100/近战</font>\n—————————————\n生命值:<font color='#FF8000'>1600</font>\n护甲:<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>重甲</font>\n—————————————\n技能:<font color='#088A29'>打狗棒法</font>\n<font color='#FA5858'>30%%的概率打晕敌人1.5秒。（对王无效）</font>  \n—————————————\n<font color='#FFBF00'>突破奖励:+12</font>"
 
 "DOTA_Tooltip_ability_Q7_21" "建造江湖劫匪"
-"DOTA_Tooltip_ability_Q7_21_Description" "攻击:<font color='#FF8000'>34 - 35</font>           攻击类型:<font color='#FF8000'>普通</font>\n攻速:<font color='#FF8000'>1.35s/次</font>\n射程:<font color='#FF8000'>100/近战</font>\n—————————————\n生命值:<font color='#FF8000'>750</font>\n护甲:<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>中甲</font>\n—————————————\n技能:<font color='#088A29'>乌合之众</font>\n<font color='#FA5858'>被召唤时，会有四位江湖劫匪同时出战。</font>  \n—————————————\n<font color='#FFBF00'>突破奖励:+4x3</font>"
+"DOTA_Tooltip_ability_Q7_21_Description" "攻击:<font color='#FF8000'>34 - 35</font>           攻击类型:<font color='#FF8000'>普通</font>\n攻速:<font color='#FF8000'>1.35s/次</font>\n射程:<font color='#FF8000'>100/近战</font>\n—————————————\n生命值:<font color='#FF8000'>750</font>\n护甲:<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>中甲</font>\n—————————————\n技能:<font color='#088A29'>乌合之众</font>\n<font color='#FA5858'>每次出兵时额外派出 3 名江湖劫匪，共 4 名。</font>  \n—————————————\n<font color='#FFBF00'>每名劫匪突破奖励 +4 金币</font>"
 
 "DOTA_Tooltip_ability_W6_00" "建造诡秘刺客"
 "DOTA_Tooltip_ability_W6_00_Description" "攻击:<font color='#FF8000'>16 - 18</font>           攻击类型:<font color='#FF8000'>穿刺</font>\n攻速:<font color='#FF8000'>1.5s/次</font>\n射程:<font color='#FF8000'>500/远程</font>\n—————————————\n生命值:<font color='#FF8000'>310</font>\n护甲:<font color='#FF8000'>0</font>                   护甲类型:<font color='#FF8000'>中甲</font>\n—————————————\n技能:<font color='#088A29'>无</font>\n—————————————\n<font color='#FFBF00'>突破奖励:+4</font>"
@@ -2530,7 +2530,7 @@
 "DOTA_Tooltip_modifier_jn_Q7_20_buff""打狗棒法"
 
 "DOTA_Tooltip_ability_jn_Q7_21""乌合之众"
-"DOTA_Tooltip_ability_jn_Q7_21_Description""诞生时，会有三个出战。"
+"DOTA_Tooltip_ability_jn_Q7_21_Description""每次出兵时额外派出 3 名江湖劫匪，共 4 名。"
 
 "DOTA_Tooltip_ability_jn_W6_10""精准暗杀"
 "DOTA_Tooltip_ability_jn_W6_10_Description""投出一枚致命的匕首，对目标造成暴击。"
@@ -2668,10 +2668,10 @@
 "DOTA_Tooltip_modifier_jn_X5_10c_buff""龙翼庇佑"
 
 "DOTA_Tooltip_ability_techlevel_1""基础作战研究"
-"DOTA_Tooltip_ability_techlevel_1_Description""花费550金钱和水晶来研究基础作战。\n<font color='#00FF80'>-研究之后，食物上限从72增至184。\n-研究之后，允许开启中级生产食物研究(产量从8增至16)\n-研究之后，采集效率可研究至8级。\n-解锁一个指挥官军备槽位。</font>"
+"DOTA_Tooltip_ability_techlevel_1_Description""消耗 550 金币和 550 水晶。\n<font color='#00FF80'>解锁中级食物生产，每次升级增加 16 人口，可将上限从 72 提升至 184。\n采集效率可升至 8 级。\n解锁 1 个指挥官军备槽。</font>"
 
 "DOTA_Tooltip_ability_techlevel_2""高级作战研究"
-"DOTA_Tooltip_ability_techlevel_2_Description""花费1700金钱和水晶来研究高级作战。\n<font color='#00FF80'>-研究之后，食物上限从184增至288。\n-研究之后，允许开启高级生产食物研究(产量从16增至24)\n-研究之后，采集效率可研究至16级。\n-解锁一个指挥官军备槽位。\n-获得一次使用 原价出售 的机会</font>"
+"DOTA_Tooltip_ability_techlevel_2_Description""消耗 1700 金币和 1700 水晶。\n<font color='#00FF80'>解锁高级食物生产，每次升级增加 24 人口，可将上限从 184 提升至 304。\n采集效率可升至 16 级。\n解锁 1 个指挥官军备槽。\n可额外原价出售 1 座自己的雕像。</font>"
 
 "DOTA_Tooltip_ability_X5_00""建造远古黑龙"
 "DOTA_Tooltip_ability_X5_00_Description""<font color='#FA5858'>神授兵种只能建造一个，不能售出！</font>\n攻击：<font color='#FF8000'>42 - 58</font>           攻击类型:<font color='#FF8000'>神授</font>\n攻速：<font color='#FF8000'>1.35s/次</font>\n射程：<font color='#FF8000'>500/远程</font>\n—————————————\n生命值：<font color='#FF8000'>780</font>          魔法恢复:<font color='#FF8000'>2/s</font>\n护甲：<font color='#FF8000'>3</font>                   护甲类型:<font color='#FF8000'>神授</font>\n—————————————\n技能：<font color='#088A29'>黑龙吐息  涤魂业火  龙翼庇佑</font>\n<font color='#FA5858'>对前方3个敌人造成275点法术伤害，15sCD MP：60。\n每次攻击有20%%的几率清除目标身上的增益效果，并使其静止1秒（对王者无效），如果目标是召唤单位会造成额外300点魔法伤害。\n龙族附魔的巨翼会抵挡总计320点来自魔法攻击类型和技能的伤害。</font>\n—————————————\n<font color='#FFBF00'>突破奖励：+20</font>"
@@ -2756,7 +2756,6 @@
 "DOTA_Tooltip_ability_jn_F8_10b_period""周期："
 "DOTA_Tooltip_ability_jn_F8_10b_radius""范围："
 
-"BannerManaMax""旗帜已达到最大魔法量！"
 
 "DOTA_Tooltip_ability_banner_remana""旗帜魔法恢复"
 "DOTA_Tooltip_ability_banner_remana_Description""花费一定量水晶，为旗帜补充10点魔法值。\n需要兵力达到1000"

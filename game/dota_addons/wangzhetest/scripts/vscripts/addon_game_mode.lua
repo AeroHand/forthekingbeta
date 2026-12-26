@@ -39,6 +39,7 @@ local Filters = require("mode/filters")
 CbtfGameMode.ModifyGoldFilter = Filters.ModifyGoldFilter
 CbtfGameMode.DamageFilter = Filters.DamageFilter
 CbtfGameMode.ExecuteOrderFilter = Filters.ExecuteOrderFilter
+CbtfGameMode.OnArmamentPurchased = Filters.OnArmamentPurchased
 
 local Lifecycle = require("mode/lifecycle")
 CbtfGameMode.OnGameRulesStateChange = Lifecycle.OnGameRulesStateChange
@@ -70,6 +71,7 @@ function CbtfGameMode:Reload()
     Events:ListenGameEvent("npc_spawned", Dynamic_Wrap(CbtfGameMode, "OnNPCSpawned"), self) --单位重生和创建
     Events:ListenGameEvent("entity_killed", Dynamic_Wrap(CbtfGameMode, "OnEntityKilled"), self) --单位被杀死
     Events:ListenGameEvent("dota_unit_event", Dynamic_Wrap(CbtfGameMode, "OnEvent"), self) --???
+    Events:ListenGameEvent("dota_item_purchased", Dynamic_Wrap(CbtfGameMode, "OnArmamentPurchased"), self)
     Events:ListenGameEvent("player_disconnect", Dynamic_Wrap(CbtfGameMode, "OnPlayerDisconnect"), self)
     Events:ListenGameEvent("player_reconnected", Dynamic_Wrap(CbtfGameMode, "OnPlayerReconnected"), self) --玩家重连事件
 

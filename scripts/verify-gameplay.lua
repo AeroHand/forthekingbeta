@@ -53,12 +53,15 @@ local function equal(a, b, path)
 end
 
 local before, after = loadMode(true), loadMode(false)
--- 唯一新增的地图回调供 DataDriven 末次死亡确认使用，行为见 tests/king-end.lua。
-local kingHook = after.require("mode/entities").OnKingKilled
-assert(type(kingHook) == "function" and after.CbtfGameMode.OnKingKilled == kingHook, "king death hook not bound")
+-- 新增的引擎入口单独验证绑定，原入口继续与重构前逐一对照。
+local newHooks = {OnKingKilled = "mode/entities", OnArmamentPurchased = "mode/filters"}
+for name, module in pairs(newHooks) do
+    local hook = after.require(module)[name]
+    assert(type(hook) == "function" and after.CbtfGameMode[name] == hook, name .. " not bound")
+end
 local previousBindings = {}
 for name, method in pairs(after.CbtfGameMode) do
-    if name ~= "OnKingKilled" then previousBindings[name] = method end
+    if not newHooks[name] then previousBindings[name] = method end
 end
 equal(before.CbtfGameMode, previousBindings, "CbtfGameMode")
 -- 旧表将 19 号卷轴划到 18，漏掉传送权杖。所有其他映射仍逐项对照。
