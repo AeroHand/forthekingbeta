@@ -1,20 +1,7 @@
 local targeting = require("abilities/targeting")
 local attackMove = require("systems/attack_move")
+local scheduleGameTime = require("core/schedule_game_time")
 local M = {}
-
--- 首次按实际延时唤醒。暂停期间游戏时钟冻结，提前唤醒只补等剩余时间。
--- 回调返回下一跳间隔时，从本次实际命中开始计时，避免卡顿后连续补发。
-function M.scheduleGameTime(owner, name, delay, callback)
-	local deadline = GameRules:GetGameTime() + delay
-	owner:SetContextThink(DoUniqueString(name), function()
-		local now = GameRules:GetGameTime()
-		if now < deadline then return deadline - now end
-		if GameRules:IsGamePaused() then return 1/30 end
-		local interval = callback()
-		if interval then deadline = now + interval end
-		return interval
-	end, delay)
-end
 
 -- 这些被动只在首次满足条件时触发，刷新军备可提前重置。源引擎的
 -- m_flCooldownLength 只能同步到 1024 秒，完整期限保存在本局的技能实体上。
@@ -171,7 +158,7 @@ function M.Lightning(caster,old,target,damage,period,radius,count,count_const,_g
 		DamageManager:SpellDamage(caster,target,damage)
 		if count < count_const then
 			table.insert(_group,target)
-			M.scheduleGameTime(caster, "Lightning", period, function()
+			scheduleGameTime(caster, "Lightning", period, function()
 				if not IsValidEntity(target) then return end
 				local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, radius,
 					DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC,

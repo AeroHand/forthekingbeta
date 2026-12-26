@@ -30,11 +30,14 @@ local function simulate(old, scenario, initialWave, frames)
         return tag .. serial
     end
     function env.GameRules:GetGameTime() return now end
+    function env.GameRules:IsGamePaused() return false end
     function env.GameRules:State_Get() return 10 end
     function env.GameRules:GetGameModeEntity() return self end
     function env.GameRules:SetContextThink(key, fn, delay)
-        record("timer", self.id, key, delay, now)
-        queue[#queue + 1] = {key = key, fn = fn}
+        local hire = key:match("^HireUnit")
+        if hire then assert(delay == (old and 0 or 1)) end
+        record("timer", self.id, key, hire and 1 or delay, now)
+        queue[#queue + 1] = {key = key, fn = fn, at = now + delay, deployAt = hire and now + 1}
     end
     function env.PlayerCalc:GetPlayerIDByPosition(pos)
         reads.pid = reads.pid + 1
@@ -180,9 +183,20 @@ local function simulate(old, scenario, initialWave, frames)
         local due = queue
         queue = {}
         for _, task in ipairs(due) do
-            local delay = task.fn()
-            record("think", task.key, delay)
-            if delay ~= nil then queue[#queue + 1] = task end
+            if now < task.at then
+                queue[#queue + 1] = task
+            else
+                local delay = task.fn()
+                if task.deployAt then reads.hireWakes = (reads.hireWakes or 0) + 1 end
+                if delay ~= nil then
+                    -- 只有基线的逐帧空轮询允许在一秒前返回。出发帧及所有可见效果仍逐条比较。
+                    assert(old and delay == 0 and task.deployAt and now < task.deployAt)
+                    queue[#queue + 1] = task
+                else
+                    assert(not task.deployAt or now >= task.deployAt)
+                    record("think", task.key, delay)
+                end
+            end
         end
         record("frame", frame, env.GetRound(), env.RoundThinker_Last_time1, env.RoundThinker_Last_time2, #queue)
         snapshot()
@@ -231,8 +245,9 @@ end
 table.insert(scenarios, {positions = {1, 2, 5, 6}, abandoned = {[1] = true}, period = 5})
 compare(#scenarios, 99, {5.99, 6, 6.999, 7, 10.99, 11, 12, 16, 17})
 print(("PASS RoundThinker vs baa6c70: %d cases, %d effects and snapshots"):format(cases, events))
-for _, key in ipairs({"name", "pid", "team", "gold"}) do
+for _, key in ipairs({"name", "pid", "team", "gold", "hireWakes"}) do
     local counts = totals[key]
     assert(counts[2] <= counts[1], "more engine reads for " .. key)
     print(("  %s reads: %d -> %d"):format(key, counts[1], counts[2]))
 end
+assert(totals.hireWakes[2] < totals.hireWakes[1])

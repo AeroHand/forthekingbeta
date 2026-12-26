@@ -1,5 +1,5 @@
 local targeting = require("abilities/targeting")
-local scheduleGameTime = require("abilities/common").scheduleGameTime
+local scheduleGameTime = require("core/schedule_game_time")
 local SPEED = 900
 
 -- 伤害和续跳按飞行时间结算。脚本投射物没有原生攻击记录，不能标记为普攻。

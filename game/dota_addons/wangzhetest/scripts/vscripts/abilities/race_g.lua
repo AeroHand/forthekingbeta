@@ -1,4 +1,5 @@
 local common = require("abilities/common")
+local scheduleGameTime = require("core/schedule_game_time")
 local resistance = require("abilities/resistance")
 local M = {}
 
@@ -14,7 +15,7 @@ function M.jn_G2_11(keys)
 	egg:AddNewModifier(nil, nil, "modifier_phased", {})
 	-- 母体可能在孵化前被清理，保留产卵时的概率与玩家归属。
 	local chance = keys.ability:GetSpecialValueFor("chance")
-	common.scheduleGameTime(egg, "jn_G2_11", 5, function()
+	scheduleGameTime(egg, "jn_G2_11", 5, function()
 		if not egg:IsAlive() then return nil end
 		if IsValidEntity(hero) then
 			local owner = IsValidEntity(caster) and caster or hero
@@ -36,7 +37,7 @@ function M.jn_G3_11(keys)
 	local spawnunit = common.createSummon(caster, target:GetUnitName(), target:GetOrigin())
 	if not spawnunit then return end
 	ab:ApplyDataDrivenModifier(caster, spawnunit, "modifier_jn_G3_11_buff", nil)
-	common.scheduleGameTime(spawnunit, "jn_G3_11", duration, function()
+	scheduleGameTime(spawnunit, "jn_G3_11", duration, function()
 		spawnunit:RemoveSelf()
 	end)
 end

@@ -1,5 +1,5 @@
 local targeting = require("abilities/targeting")
-local scheduleGameTime = require("abilities/common").scheduleGameTime
+local scheduleGameTime = require("core/schedule_game_time")
 local resistance = require("abilities/resistance")
 local M = {}
 

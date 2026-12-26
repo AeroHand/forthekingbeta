@@ -15,7 +15,9 @@ local function scenario()
         ParticleManager = {SetParticleControl = noop, SetParticleControlEnt = noop},
     }, {__index = _G})
     env._G = env
+    function env.require(name) return assert(loadfile(root .. name .. ".lua", "t", env))() end
     function env.GameRules:State_Get() return s.phase end
+    function env.GameRules:IsGamePaused() return s.paused end
     function env.GameRules:GetGameTime() return s.now end
     function env.PlayerCalc:GetPlayerPositionByID(pid) return ({[0] = 1, [7] = 5})[pid] end
     function env.PlayerResource:GetTeam(pid) return pid == 0 and 2 or 3 end
@@ -96,7 +98,6 @@ local function scenario()
     end
     -- 圣礼必须经过实际出兵和单位技能表，才能覆盖只在副本上发生的遗漏。
     function s.loadDeployment()
-        function env.require(name) return assert(loadfile(root .. name .. ".lua", "t", env))() end
         env.require("systems/unit_abilities")
         env.require("systems/unit_spawn")
         local common = env.require("abilities/common")
@@ -309,6 +310,9 @@ for _, duration in ipairs({"70", "%duration"}) do
     s.now = 89
     assert(a.expire() == 1 and not a.dead)
     s.now, b.removed, c.dead = 90, true, true
+    s.paused = true
+    assert(a.expire() > 0 and not a.dead)
+    s.paused = false
     assert(a.expire() == nil and a.dead and a.expire() == nil)
     assert(b.expire() == nil and c.expire() == nil)
     s.phase = 11

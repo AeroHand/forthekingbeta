@@ -1,4 +1,5 @@
 local Deployment = {}
+local scheduleGameTime = require("core/schedule_game_time")
 local attackMove = require("systems/attack_move")
 local excluded = require("config/round").excludedBuildings
 
@@ -19,15 +20,10 @@ local function scheduleHires(position, portal)
 	-- 回合开始时固定传送点，满一秒才读取队列。即使当前为空，期间也可能有新雇佣兵入队。
 	local player = PlayerS[position]
 	if not player or not player.NewHire then return end
-	local start = GameRules:GetGameTime()
-	GameRules:GetGameModeEntity():SetContextThink(DoUniqueString("HireUnit"), function()
+	scheduleGameTime(GameRules:GetGameModeEntity(), "HireUnit", 1, function()
 		if PlayerS[position] ~= player or GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
-		if GameRules:GetGameTime() - start >= 1 then
-			deployHires(player, position, portal)
-			return nil
-		end
-		return 0
-	end, 0)
+		deployHires(player, position, portal)
+	end)
 end
 
 function Deployment.forPlayer(position, pid, portal)

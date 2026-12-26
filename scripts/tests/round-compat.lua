@@ -25,8 +25,8 @@ for pos = 1, 8 do
     env.PlayerS[pos] = {Hero = {HasItemInInventory = noop}, NewHire = {}, Unit = {}, Hire = {}}
 end
 local nextFrame, orders, now, serial, phase = {}, {}, 0, 0, 10
-local function schedule(_, _, fn, delay)
-    assert(delay == 0)
+local function schedule(_, key, fn, delay)
+    assert(delay == (key == "HireUnit" and 1 or 0))
     table.insert(nextFrame, fn)
 end
 local function flush()
@@ -34,6 +34,7 @@ local function flush()
     nextFrame = {}
 end
 env.GameRules.SetContextThink = schedule
+function env.GameRules:IsGamePaused() return self.paused end
 function env.GameRules:GetGameTime() return now end
 function env.GameRules:State_Get() return phase end
 function env.GameRules:GetGameModeEntity() return self end
@@ -120,6 +121,22 @@ delayedHire()
 delayedHire("replaced")
 delayedHire("ended")
 print("PASS delayed hires: stale, dead, replaced and postgame")
+-- 模拟暂停、早唤醒和临近出发才入队的兵。必须用最初捕获的传送点。
+local portal = vector(-4000)
+deployment.forPlayer(2, 1, portal)
+local due = assert(nextFrame[1])
+assert(#nextFrame == 1 and due() == 1)
+now = now + 0.75
+assert(due() == 0.25)
+local hire = env.CreateUnitByName("npc_hire_1_BS", vector(0))
+env.PlayerS[2].NewHire = {hire}
+env.GameRules.paused = true
+now = now + 0.25
+assert(due() > 0 and not orders[hire.id])
+env.GameRules.paused = false
+flush()
+assert(orders[hire.id] == 4500 and hire.origin == portal and #env.PlayerS[2].NewHire == 0)
+print("PASS hire timer: initial deadline, early wake, pause and late enqueuing")
 
 -- 模拟引擎分配失败。单次失败跳过当前单位，不能中断本波剩余出兵。
 local function spawnFailures()

@@ -1,3 +1,4 @@
+local scheduleGameTime = require("core/schedule_game_time")
 local Commander = {}
 
 local function alive(unit)
@@ -212,17 +213,11 @@ local function markSummon(unit, duration)
 	unit:SetMinimumGoldBounty(0)
 	AddLabel(unit, "SummonUnit")
 
-	-- 每个召唤物只在预计到期时唤醒。暂停或计时精度导致提前唤醒时，按游戏时间补足剩余时长。
-	local start = GameRules:GetGameTime()
-	unit:SetContextThink(DoUniqueString("legion_shengli"), function()
-		if not alive(unit) or GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
-		local elapsed = GameRules:GetGameTime() - start
-		if elapsed >= duration then
+	scheduleGameTime(unit, "legion_shengli", duration, function()
+		if alive(unit) and GameRules:State_Get() < DOTA_GAMERULES_STATE_POST_GAME then
 			unit:ForceKill(false)
-			return nil
 		end
-		return duration - elapsed
-	end, duration)
+	end)
 end
 
 local function summonArmy(keys, point, pid)

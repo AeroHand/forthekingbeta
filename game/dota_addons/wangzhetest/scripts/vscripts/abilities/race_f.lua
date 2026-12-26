@@ -1,5 +1,6 @@
 local targeting = require("abilities/targeting")
 local common = require("abilities/common")
+local scheduleGameTime = require("core/schedule_game_time")
 local goldLedger = require("core/gold")
 local M = {}
 
@@ -369,7 +370,7 @@ function M.jn_F9_10(keys)
 	local count = 1
 	local particle = multicastParticle(target, count, false, delay)
 	EmitSoundOn("Hero_OgreMagi.Fireblast.x" .. (total - 1), caster)
-	common.scheduleGameTime(GameRules:GetGameModeEntity(), "jn_F9_10", delay, function()
+	scheduleGameTime(GameRules:GetGameModeEntity(), "jn_F9_10", delay, function()
 		ParticleManager:DestroyParticle(particle, true)
 		ParticleManager:ReleaseParticleIndex(particle)
 		if not IsValidEntity(caster) or not IsValidEntity(target) or not IsValidEntity(fire) then return end

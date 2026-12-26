@@ -1,5 +1,6 @@
 local bounce = require("abilities/bounce")
 local common = require("abilities/common")
+local scheduleGameTime = require("core/schedule_game_time")
 local targeting = require("abilities/targeting")
 local M = {}
 
@@ -180,7 +181,7 @@ function M.jn_Q5_20(keys)
 	caster:SetBaseMaxHealth(caster:GetBaseMaxHealth() + health)
 	caster:SetMaxHealth(caster:GetMaxHealth() + health)
 	caster:Heal(ab:GetSpecialValueFor("heal"), caster)
-	common.scheduleGameTime(caster, "jn_Q5_20", ab:GetSpecialValueFor("duration"), function()
+	scheduleGameTime(caster, "jn_Q5_20", ab:GetSpecialValueFor("duration"), function()
 		if not IsValidEntity(caster) then return end
 		local count = caster:GetModifierStackCount(buff, caster)
 		if count > 1 then

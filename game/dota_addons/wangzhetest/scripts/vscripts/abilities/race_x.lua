@@ -1,6 +1,6 @@
 local bounce = require("abilities/bounce")
 local targeting = require("abilities/targeting")
-local scheduleGameTime = require("abilities/common").scheduleGameTime
+local scheduleGameTime = require("core/schedule_game_time")
 local M = {}
 
 function M.jn_X1_00a(keys)
