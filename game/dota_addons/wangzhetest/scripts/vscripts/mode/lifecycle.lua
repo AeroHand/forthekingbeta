@@ -167,6 +167,9 @@ function Lifecycle:OnPlayerReconnected(keys)
         EnsureCommanderHeroAsync(pid, position)
     end
     player.show_damage_message = false
+    if CombatSystem and CombatSystem.RefreshDamageMessageViewers then
+        CombatSystem:RefreshDamageMessageViewers()
+    end
     GameRules:GetGameModeEntity():SetContextThink("reconnect_hud_" .. pid, function() restoreHud(pid, position) end, 2)
     PlayerResource:SetCameraTarget(pid, nil)
 end

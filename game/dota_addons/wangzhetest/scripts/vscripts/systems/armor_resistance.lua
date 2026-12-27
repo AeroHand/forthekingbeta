@@ -18,6 +18,54 @@ local DEFENSE_SHORT = {
 	none = "B",
 }
 
+local ATTACK_SHORT_TO_NAME = {
+	B = "normal",
+	P = "pierce",
+	M = "magic",
+	S = "siege",
+	L = "chaos",
+	H = "hero",
+}
+
+local DEFENSE_SHORT_TO_NAME = {
+	W = "small",
+	S = "medium",
+	Z = "large",
+	C = "fort",
+	H = "hero",
+	B = "none",
+}
+
+local ATTACKTYPE_ABILITY = {
+	normal = "AB",
+	pierce = "AP",
+	magic = "AM",
+	siege = "AS",
+	chaos = "AL",
+	hero = "AH",
+}
+
+local DEFENSETYPE_ABILITY = {
+	small = "DW",
+	medium = "DS",
+	large = "DZ",
+	fort = "DC",
+	hero = "DH",
+	none = "DB",
+}
+
+local ZERO_RESISTANCE = {
+	normal = 0,
+	pierce = 0,
+	magic = 0,
+	siege = 0,
+	chaos = 0,
+	hero = 0,
+}
+
+local _spawnCount = 0
+local CLEANUP_INTERVAL = 256
+
 if AandDSystem == nil then
 	AandDSystem = class({})
 end
@@ -39,46 +87,41 @@ function AandDSystem:new(o)
 end
 
 -- 从 config/armor_multipliers.lua 派生初始抗性，保持单一数据源。
+AandDSystem.attacktype_ability = ATTACKTYPE_ABILITY
+AandDSystem.defensetype_ability = DEFENSETYPE_ABILITY
 AandDSystem.DefaultResistance = {}
-for atkName, atkShort in pairs(ATTACK_SHORT) do
-	for defName, defShort in pairs(DEFENSE_SHORT) do
-		AandDSystem.DefaultResistance[atkName .. "VS" .. defName] = 1 - armorMultipliers[atkShort .. defShort]
+local DEFAULT_RESISTANCE_BY_DEFENSE = {}
+for defName, defShort in pairs(DEFENSE_SHORT) do
+	local row = {}
+	for atkName, atkShort in pairs(ATTACK_SHORT) do
+		local value = 1 - armorMultipliers[atkShort .. defShort]
+		row[atkName] = value
+		AandDSystem.DefaultResistance[atkName .. "VS" .. defName] = value
 	end
+	DEFAULT_RESISTANCE_BY_DEFENSE[defName] = row
 end
 
-function AandDSystem:Init()
-	self.attacktype_ability = {
-		normal = "AB",
-		pierce = "AP",
-		magic = "AM",
-		siege = "AS",
-		chaos = "AL",
-		hero = "AH",
-	}
-	self.defensetype_ability = {
-		small = "DW",
-		medium = "DS",
-		large = "DZ",
-		fort = "DC",
-		hero = "DH",
-		none = "DB",
-	}
-	self.ResistanceTable = {
-		["normal"] = {},
-		["pierce"] = {},
-		["magic"] = {},
-		["siege"] = {},
-		["chaos"] = {},
-		["hero"] = {},
-	}
-	self.Resistance = {
-		["normal"] = 0,
-		["pierce"] = 0,
-		["magic"] = 0,
-		["siege"] = 0,
-		["chaos"] = 0,
-		["hero"] = 0,
-	}
+local function ensureMutableResistance(self)
+	if self.ResistanceTable ~= nil then
+		return
+	end
+	local base = self.Resistance
+	local baseDefense = self._baseDefenseType
+	local rt = {}
+	local res = {}
+	for atkName, abName in pairs(ATTACKTYPE_ABILITY) do
+		local v = base[atkName]
+		rt[atkName] = baseDefense and { [abName] = v } or {}
+		res[atkName] = v
+	end
+	self.ResistanceTable = rt
+	self.Resistance = res
+end
+
+function AandDSystem:Init(defenseType)
+	self.Resistance = (defenseType and DEFAULT_RESISTANCE_BY_DEFENSE[defenseType]) or ZERO_RESISTANCE
+	self._baseDefenseType = defenseType
+	self.ResistanceTable = nil
 end
 
 function AandDSystem:UpdateResistance(sattacktype)
@@ -94,6 +137,7 @@ function AandDSystem:AddAttacktypeResistance(sattacktype, fresistance, sname)
 	if not ATTACK_SHORT[sattacktype] then
 		return
 	end
+	ensureMutableResistance(self)
 	sname = sname or DoUniqueString(sattacktype)
 	self.ResistanceTable[sattacktype][sname] = fresistance
 	self:UpdateResistance(sattacktype)
@@ -107,7 +151,11 @@ function AandDSystem:RemoveAttacktypeResistance(sattacktype, sname)
 	if type(sname) ~= "string" then
 		return
 	end
-	self.ResistanceTable[sattacktype][sname] = 0
+	if not self.ResistanceTable and not (self._baseDefenseType and sname == ATTACKTYPE_ABILITY[sattacktype]) then
+		return
+	end
+	ensureMutableResistance(self)
+	self.ResistanceTable[sattacktype][sname] = nil
 	self:UpdateResistance(sattacktype)
 end
 
@@ -128,47 +176,40 @@ function AandDSystem:GetDefensetype()
 end
 
 function AandDSystem:TransDefenseType(sdefensetype)
-	if sdefensetype == "W" then return "small" end
-	if sdefensetype == "S" then return "medium" end
-	if sdefensetype == "Z" then return "large" end
-	if sdefensetype == "C" then return "fort" end
-	if sdefensetype == "H" then return "hero" end
-	if sdefensetype == "B" then return "none" end
-	return sdefensetype
+	return DEFENSE_SHORT_TO_NAME[sdefensetype] or sdefensetype
 end
 
 function AandDSystem:TransAttackType(sattacktype)
-	if sattacktype == "B" then return "normal" end
-	if sattacktype == "P" then return "pierce" end
-	if sattacktype == "M" then return "magic" end
-	if sattacktype == "S" then return "siege" end
-	if sattacktype == "L" then return "chaos" end
-	if sattacktype == "H" then return "hero" end
-	return sattacktype
+	return ATTACK_SHORT_TO_NAME[sattacktype] or sattacktype
 end
 
 -- 给单位添加攻防系统，并且初始化抗性。
 function CreateAandDSystem(hunit, sattacktype, sdefensetype)
+	_spawnCount = _spawnCount + 1
+	if _spawnCount >= CLEANUP_INTERVAL then
+		_spawnCount = 0
+		for idx, rec in pairs(AandDSystemTable) do
+			if not IsValidEntity(rec.Unit) then
+				AandDSystemTable[idx] = nil
+			end
+		end
+	end
+
 	local AandD = AandDSystem:new()
 	local s = hunit:entindex()
 	AandDSystemTable[s] = AandD
-	AandD:Init()
-	AandD.Unit = hunit
 	sattacktype = AandD:TransAttackType(sattacktype)
 	sdefensetype = AandD:TransDefenseType(sdefensetype)
+	AandD:Init(sdefensetype)
+	AandD.Unit = hunit
 	-- 注册被动技能时 OnCreated 可以立即读取攻防类型。
 	AandD.AttackType = sattacktype
 	AandD.Defensetype = sdefensetype
 
-	-- 初始化抗性
-	for i, v in pairs(AandD.attacktype_ability) do
-		AandD:AddAttacktypeResistance(i, AandD.DefaultResistance[i .. "VS" .. sdefensetype], v)
-	end
-
 	UnitManager:AddDefaultAbility(AandD.Unit)
 
-	AandD.AttackTypeAbility = AbilityManager:AddAndSet(AandD.Unit, AandD.attacktype_ability[sattacktype])
-	AandD.DefenseTypeAbility = AbilityManager:AddAndSet(AandD.Unit, AandD.defensetype_ability[sdefensetype])
+	AandD.AttackTypeAbility = AbilityManager:AddAndSet(AandD.Unit, ATTACKTYPE_ABILITY[sattacktype])
+	AandD.DefenseTypeAbility = AbilityManager:AddAndSet(AandD.Unit, DEFENSETYPE_ABILITY[sdefensetype])
 
 	return AandD
 end

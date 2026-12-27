@@ -52,12 +52,6 @@ local SHIELD_ORDER = {
 	SHIELD_MODIFIERS.modifier_jn_X5_10c_buff,
 }
 
--- Melee reflect modifiers ordered by priority (10a 15% overrides 00 10%).
-local REFLECT_MODIFIERS = {
-	modifier_jn_G2_10a_buff = { ratio = 0.15, priority = 2 },
-	modifier_jn_G2_00_buff = { ratio = 0.10, priority = 1 },
-}
-
 -- Pre-indexed unit-name cache for passive lifesteal abilities (fallback if passive mod absent).
 local UNIT_LIFESTEAL_ABILITY = {
 	npc_unit_Q3_10_BZ = { abilityName = "jn_Q3_10", fallback = 0.18 },
@@ -67,6 +61,8 @@ local UNIT_LIFESTEAL_ABILITY = {
 local _matrix = nil
 local _abilityLifestealCache = {}
 local _unitLifestealCache = {}
+local _damageMessageViewers = nil
+local _damageMessageSynced = false
 
 function CombatSystem:RebuildMatrix()
 	local source = _G.AandD_table or DEFAULT_AANDD_TABLE
@@ -82,10 +78,26 @@ function CombatSystem:RebuildMatrix()
 	return matrix
 end
 
+function CombatSystem:RefreshDamageMessageViewers()
+	local viewers = {}
+	if AllPlayers and PlayerS then
+		for _, playerPosition in pairs(AllPlayers) do
+			local ps = PlayerS[playerPosition]
+			if ps and ps.show_damage_message == true then
+				viewers[#viewers + 1] = playerPosition
+			end
+		end
+	end
+	_damageMessageViewers = viewers
+	_damageMessageSynced = true
+end
+
 function CombatSystem:ResetCaches()
 	_matrix = nil
 	_abilityLifestealCache = {}
 	_unitLifestealCache = {}
+	_damageMessageViewers = nil
+	_damageMessageSynced = false
 end
 
 function CombatSystem:GetAttackArmorMultiplier(attackType, defenseType)
@@ -128,15 +140,20 @@ local function getModifierSpecialLifesteal(modName, mod, entry)
 	return entry.fallback
 end
 
-local function getUnitInnateLifesteal(unit)
+local function getUnitInnateLifesteal(unit, sourceAandD)
+	if sourceAandD._innateLifesteal ~= nil then
+		return sourceAandD._innateLifesteal
+	end
 	local unitName = unit:GetUnitName()
 	local cached = _unitLifestealCache[unitName]
 	if cached ~= nil then
+		sourceAandD._innateLifesteal = cached
 		return cached
 	end
 	local entry = UNIT_LIFESTEAL_ABILITY[unitName]
 	if not entry then
 		_unitLifestealCache[unitName] = 0
+		sourceAandD._innateLifesteal = 0
 		return 0
 	end
 	local ab = unit:FindAbilityByName(entry.abilityName)
@@ -145,6 +162,7 @@ local function getUnitInnateLifesteal(unit)
 	end
 	local val = ab:GetSpecialValueFor("lifesteal") * 0.01
 	_unitLifestealCache[unitName] = val
+	sourceAandD._innateLifesteal = val
 	return val
 end
 
@@ -252,30 +270,17 @@ function CombatSystem:DamageFilter(filterTable)
 			local hasShield1 = false
 			local hasShield2 = false
 			local reflectRatio = 0
-			local reflectPriority = 0
 
-			-- Skip scanning damagedUnit entirely for non-magic ranged attacks.
-			if isMagicAttack or not isRanged then
-				local victimMods = damagedUnit:FindAllModifiers()
-				for i = 1, #victimMods do
-					local modName = victimMods[i]:GetName()
-					if isMagicAttack then
-						local shieldCfg = SHIELD_MODIFIERS[modName]
-						if shieldCfg then
-							if shieldCfg.slot == 1 then
-								hasShield1 = true
-							else
-								hasShield2 = true
-							end
-						end
-					end
-					if not isRanged then
-						local reflectCfg = REFLECT_MODIFIERS[modName]
-						if reflectCfg and reflectCfg.priority > reflectPriority then
-							reflectPriority = reflectCfg.priority
-							reflectRatio = reflectCfg.ratio
-						end
-					end
+			-- Victim checks cover only 2 shield and 2 reflect modifiers; direct HasModifier avoids FindAllModifiers allocation.
+			if isMagicAttack then
+				hasShield1 = damagedUnit:HasModifier("modifier_jn_X5_00c_buff")
+				hasShield2 = damagedUnit:HasModifier("modifier_jn_X5_10c_buff")
+			end
+			if not isRanged then
+				if damagedUnit:HasModifier("modifier_jn_G2_10a_buff") then
+					reflectRatio = 0.15
+				elseif damagedUnit:HasModifier("modifier_jn_G2_00_buff") then
+					reflectRatio = 0.10
 				end
 			end
 
@@ -325,7 +330,7 @@ function CombatSystem:DamageFilter(filterTable)
 			end
 
 			if not sawQ3Modifier then
-				local innate = getUnitInnateLifesteal(sourceUnit)
+				local innate = getUnitInnateLifesteal(sourceUnit, sourceAandD)
 				if innate > lifesteal1 then
 					lifesteal1 = innate
 				end
@@ -367,8 +372,13 @@ function CombatSystem:DamageFilter(filterTable)
 		end
 	end
 
-	if PlayerResource:IsValidPlayer(sourceOwnerID) then
-		for _, playerPosition in pairs(AllPlayers) do
+	if not _damageMessageSynced then
+		self:RefreshDamageMessageViewers()
+	end
+	local viewerCount = #_damageMessageViewers
+	if viewerCount > 0 and PlayerResource:IsValidPlayer(sourceOwnerID) then
+		for i = 1, viewerCount do
+			local playerPosition = _damageMessageViewers[i]
 			local ps = PlayerS[playerPosition]
 			if ps and ps.show_damage_message == true then
 				local pid = PlayerCalc:GetPlayerIDByPosition(playerPosition)

@@ -52,6 +52,9 @@ function UpdatePlayerSettings(_, keys)
     local player = position and PlayerS[position]
     if player and keys.show_damage_message then
         player.show_damage_message = (keys.show_damage_message == 1)
+        if CombatSystem and CombatSystem.RefreshDamageMessageViewers then
+            CombatSystem:RefreshDamageMessageViewers()
+        end
     end
 end
 
@@ -130,6 +133,9 @@ function Players:InitPlayer(PlayerID, PlayerPosition)
 
         --玩家设置
         player.show_damage_message = false --显示真实伤害
+        if CombatSystem and CombatSystem.RefreshDamageMessageViewers then
+            CombatSystem:RefreshDamageMessageViewers()
+        end
         --测试模式
         if _G.test_mode then
             player.Lumber = 10000

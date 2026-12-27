@@ -123,10 +123,146 @@ local function shields()
     assert(not next(victim.modifiers))
 end
 
+local function cowAndCleanup()
+    local a, b = unit(10), unit(11)
+    local recA = CreateAandDSystem(a, "B", "Z")
+    local recB = CreateAandDSystem(b, "B", "Z")
+    assert(recA.Resistance == recB.Resistance and recA.ResistanceTable == nil)
+    -- Removing a nonexistent buff must keep the shared read-only table intact.
+    recA:RemoveAttacktypeResistance("magic", "nonexistent")
+    assert(recA.ResistanceTable == nil and recA.Resistance == recB.Resistance)
+    recA:AddAttacktypeResistance("magic", 0.5, "tmp")
+    assert(recA.Resistance ~= recB.Resistance)
+    assert(math.abs(recA:GetAttacktypeResistance("magic") - (1 - 1.3 * 0.5)) < 1e-8)
+    assert(math.abs(recB:GetAttacktypeResistance("magic") - (-0.3)) < 1e-8)
+    recA:RemoveAttacktypeResistance("magic", "tmp")
+    assert(recA.ResistanceTable.magic.tmp == nil)
+    assert(math.abs(recA:GetAttacktypeResistance("magic") - (-0.3)) < 1e-8)
+    -- Removing the base defense key on an untouched record must still work.
+    recB:RemoveAttacktypeResistance("magic", "AM")
+    assert(recB:GetAttacktypeResistance("magic") == 0)
+
+    -- Populate dead entries and trigger the 256-spawn cleanup sweep.
+    local stale = unit(1000)
+    CreateAandDSystem(stale, "B", "Z")
+    stale.removed = true
+    local keeper = unit(1001)
+    CreateAandDSystem(keeper, "B", "Z")
+    for i = 1100, 1360 do
+        local temp = unit(i)
+        CreateAandDSystem(temp, "B", "Z")
+    end
+    assert(AandDSystemTable[1000] == nil, "stale entry survived cleanup sweep")
+    assert(GetAandDSystem(keeper) ~= nil, "live entry removed by cleanup sweep")
+end
+
+local function hotPathBehavior()
+    -- Magic physical attack applies 00c then 10c shield order.
+    local mSrc, mDst = unit(2001), unit(2002)
+    mDst.modifiers.modifier_jn_X5_00c_buff = true
+    mDst.modifiers.modifier_jn_X5_10c_buff = true
+    mDst.contexts.jn_X5_00c_absorb = 30
+    mDst.contexts.jn_X5_10c_absorb = 25
+    CreateAandDSystem(mSrc, "M", "W")
+    CreateAandDSystem(mDst, "B", "W")
+    local ev = {
+        entindex_attacker_const = 2001, entindex_victim_const = 2002,
+        damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100
+    }
+    assert(combat:DamageFilter(ev))
+    assert(mDst.contexts.jn_X5_00c_absorb == -70 and mDst.contexts.jn_X5_10c_absorb == -45)
+    assert(not next(mDst.modifiers) and math.abs(ev.damage - 45 * 1.1) < 1e-6)
+
+    -- Melee reflect priority: 10a (15%) overrides 00 (10%).
+    local rSrc, rDst = unit(2003), unit(2004)
+    function rSrc:IsRangedAttacker() return false end
+    function rDst:GetOrigin() return 0 end
+    function rSrc:GetOrigin() return 0 end
+    rDst.modifiers.modifier_jn_G2_00_buff = true
+    rDst.modifiers.modifier_jn_G2_10a_buff = true
+    local prevPM = ParticleManager
+    ParticleManager = {
+        CreateParticle = function() return 1 end,
+        SetParticleControlEnt = function() end,
+        SetParticleControl = function() end,
+        ReleaseParticleIndex = function() end,
+    }
+    function Vector(...) return {...} end
+    CreateAandDSystem(rSrc, "B", "W")
+    CreateAandDSystem(rDst, "B", "W")
+    local rev = {
+        entindex_attacker_const = 2003, entindex_victim_const = 2004,
+        damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100
+    }
+    assert(combat:DamageFilter(rev))
+    local reflectHit = table.remove(hits)
+    assert(reflectHit and reflectHit.damagetype_const == DAMAGE_TYPE_MAGICAL and math.abs(reflectHit.damage - 12) < 1e-6)
+
+    -- Lifesteal bucket stacking (total 15% + b1 32% + b2 15% = 62%).
+    local healed = 0
+    function rSrc:GetHealthPercent() return 50 end
+    function rSrc:Heal(amount) healed = healed + amount end
+    rSrc.modifiers.modifier_jn_king_50_buff = true
+    rSrc.modifiers.modifier_jn_E5_10b_buff = true
+    rSrc.modifiers.modifier_jn_G1_00_buff = true
+    function rSrc:FindAllModifiers()
+        return {
+            { GetName = function() return "modifier_jn_king_50_buff" end },
+            { GetName = function() return "modifier_jn_E5_10b_buff" end },
+            { GetName = function() return "modifier_jn_G1_00_buff" end },
+        }
+    end
+    local lDst = unit(2005)
+    CreateAandDSystem(lDst, "B", "W")
+    local lev = {
+        entindex_attacker_const = 2003, entindex_victim_const = 2005,
+        damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100
+    }
+    assert(combat:DamageFilter(lev))
+    assert(math.abs(healed - 49.6) < 1e-6, "unexpected lifesteal total: " .. tostring(healed))
+
+    -- Overhead damage message zero-viewer fast path and toggle refresh.
+    local sent, validChecks = 0, 0
+    local prevPR = PlayerResource
+    local prevPC = PlayerCalc
+    local prevAll, prevPS = AllPlayers, PlayerS
+    local prevSend = SendOverheadEventMessage
+    local prevOwner = rSrc.GetPlayerOwnerID
+    rSrc.GetPlayerOwnerID = function() return 0 end
+    PlayerResource = {
+        IsValidPlayer = function(_, pid) validChecks = validChecks + 1; return pid == 0 end,
+        GetPlayer = function(_, pid) return { id = pid } end,
+    }
+    PlayerCalc = { GetPlayerIDByPosition = function(_, pos) return pos - 1 end }
+    AllPlayers = { 1, 2 }
+    PlayerS = {
+        [1] = { show_damage_message = false },
+        [2] = { show_damage_message = false },
+    }
+    SendOverheadEventMessage = function() sent = sent + 1 end
+    combat:ResetCaches()
+    assert(combat:DamageFilter({ entindex_attacker_const = 2003, entindex_victim_const = 2005, damagetype_const = DAMAGE_TYPE_PURE, damage = 10 }))
+    assert(validChecks == 0 and sent == 0, "zero-viewer fast path still checked PlayerResource")
+    PlayerS[1].show_damage_message = true
+    combat:RefreshDamageMessageViewers()
+    assert(combat:DamageFilter({ entindex_attacker_const = 2003, entindex_victim_const = 2005, damagetype_const = DAMAGE_TYPE_PURE, damage = 10 }))
+    assert(sent == 1 and validChecks == 2)
+    PlayerS[1].show_damage_message = false
+    combat:RefreshDamageMessageViewers()
+    validChecks = 0
+    assert(combat:DamageFilter({ entindex_attacker_const = 2003, entindex_victim_const = 2005, damagetype_const = DAMAGE_TYPE_PURE, damage = 10 }))
+    assert(sent == 1 and validChecks == 0)
+
+    rSrc.GetPlayerOwnerID = prevOwner
+    PlayerResource, PlayerCalc, AllPlayers, PlayerS = prevPR, prevPC, prevAll, prevPS
+    SendOverheadEventMessage, ParticleManager = prevSend, prevPM
+    combat:ResetCaches()
+end
+
 local failures = {}
-for _, run in ipairs({reload, reuse, matrix, fallback, shields}) do
+for _, run in ipairs({reload, reuse, matrix, fallback, shields, cowAndCleanup, hotPathBehavior}) do
     local ok, err = pcall(run)
     if not ok then failures[#failures + 1] = err end
 end
 assert(#failures == 0, table.concat(failures, "\n"))
-print("combat compatibility: reload, index reuse, 36 armor pairs, damage fallback and shields passed")
+print("combat compatibility: reload, index reuse, 36 armor pairs, damage fallback, shields, cow cleanup and hot path passed")
