@@ -119,12 +119,16 @@ local function ensureMutableResistance(self)
 end
 
 function AandDSystem:Init(defenseType)
-	self.Resistance = (defenseType and DEFAULT_RESISTANCE_BY_DEFENSE[defenseType]) or ZERO_RESISTANCE
-	self._baseDefenseType = defenseType
+	local base = defenseType and DEFAULT_RESISTANCE_BY_DEFENSE[defenseType]
+	self.Resistance = base or ZERO_RESISTANCE
+	self._baseDefenseType = base and defenseType or nil
 	self.ResistanceTable = nil
 end
 
 function AandDSystem:UpdateResistance(sattacktype)
+	if not self.ResistanceTable then
+		return
+	end
 	local r = 1
 	for _, resistance in pairs(self.ResistanceTable[sattacktype]) do
 		r = r * (1 - resistance)

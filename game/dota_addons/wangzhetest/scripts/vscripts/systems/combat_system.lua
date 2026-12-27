@@ -43,13 +43,9 @@ local ARMAMENT_24_TIERS = {
 }
 
 -- Magic-attack absorb shields, applied in fixed order to match DamageFilter.
-local SHIELD_MODIFIERS = {
-	modifier_jn_X5_00c_buff = { slot = 1, contextKey = "jn_X5_00c_absorb", modifierName = "modifier_jn_X5_00c_buff" },
-	modifier_jn_X5_10c_buff = { slot = 2, contextKey = "jn_X5_10c_absorb", modifierName = "modifier_jn_X5_10c_buff" },
-}
 local SHIELD_ORDER = {
-	SHIELD_MODIFIERS.modifier_jn_X5_00c_buff,
-	SHIELD_MODIFIERS.modifier_jn_X5_10c_buff,
+	{ contextKey = "jn_X5_00c_absorb", modifierName = "modifier_jn_X5_00c_buff" },
+	{ contextKey = "jn_X5_10c_absorb", modifierName = "modifier_jn_X5_10c_buff" },
 }
 
 -- Pre-indexed unit-name cache for passive lifesteal abilities (fallback if passive mod absent).
@@ -61,6 +57,7 @@ local UNIT_LIFESTEAL_ABILITY = {
 local _matrix = nil
 local _abilityLifestealCache = {}
 local _unitLifestealCache = {}
+local _recordInnateLifesteal = setmetatable({}, { __mode = "k" })
 local _damageMessageViewers = nil
 local _damageMessageSynced = false
 
@@ -96,6 +93,7 @@ function CombatSystem:ResetCaches()
 	_matrix = nil
 	_abilityLifestealCache = {}
 	_unitLifestealCache = {}
+	_recordInnateLifesteal = setmetatable({}, { __mode = "k" })
 	_damageMessageViewers = nil
 	_damageMessageSynced = false
 end
@@ -141,19 +139,20 @@ local function getModifierSpecialLifesteal(modName, mod, entry)
 end
 
 local function getUnitInnateLifesteal(unit, sourceAandD)
-	if sourceAandD._innateLifesteal ~= nil then
-		return sourceAandD._innateLifesteal
+	local recCached = _recordInnateLifesteal[sourceAandD]
+	if recCached ~= nil then
+		return recCached
 	end
 	local unitName = unit:GetUnitName()
 	local cached = _unitLifestealCache[unitName]
 	if cached ~= nil then
-		sourceAandD._innateLifesteal = cached
+		_recordInnateLifesteal[sourceAandD] = cached
 		return cached
 	end
 	local entry = UNIT_LIFESTEAL_ABILITY[unitName]
 	if not entry then
 		_unitLifestealCache[unitName] = 0
-		sourceAandD._innateLifesteal = 0
+		_recordInnateLifesteal[sourceAandD] = 0
 		return 0
 	end
 	local ab = unit:FindAbilityByName(entry.abilityName)
@@ -162,7 +161,7 @@ local function getUnitInnateLifesteal(unit, sourceAandD)
 	end
 	local val = ab:GetSpecialValueFor("lifesteal") * 0.01
 	_unitLifestealCache[unitName] = val
-	sourceAandD._innateLifesteal = val
+	_recordInnateLifesteal[sourceAandD] = val
 	return val
 end
 
@@ -273,8 +272,8 @@ function CombatSystem:DamageFilter(filterTable)
 
 			-- Victim checks cover only 2 shield and 2 reflect modifiers; direct HasModifier avoids FindAllModifiers allocation.
 			if isMagicAttack then
-				hasShield1 = damagedUnit:HasModifier("modifier_jn_X5_00c_buff")
-				hasShield2 = damagedUnit:HasModifier("modifier_jn_X5_10c_buff")
+				hasShield1 = damagedUnit:HasModifier(SHIELD_ORDER[1].modifierName)
+				hasShield2 = damagedUnit:HasModifier(SHIELD_ORDER[2].modifierName)
 			end
 			if not isRanged then
 				if damagedUnit:HasModifier("modifier_jn_G2_10a_buff") then

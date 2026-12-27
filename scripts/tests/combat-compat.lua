@@ -141,6 +141,12 @@ local function cowAndCleanup()
     -- Removing the base defense key on an untouched record must still work.
     recB:RemoveAttacktypeResistance("magic", "AM")
     assert(recB:GetAttacktypeResistance("magic") == 0)
+    -- Unknown defenseType leaves _baseDefenseType nil and UpdateResistance safe when unmaterialized.
+    local bare = AandDSystem:new()
+    bare:Init("invalid")
+    assert(bare._baseDefenseType == nil and bare.ResistanceTable == nil)
+    bare:UpdateResistance("magic")
+    assert(bare.ResistanceTable == nil and bare:GetAttacktypeResistance("magic") == 0)
 
     -- Populate dead entries and trigger the 256-spawn cleanup sweep.
     local stale = unit(1000)
@@ -181,6 +187,7 @@ local function hotPathBehavior()
     rDst.modifiers.modifier_jn_G2_00_buff = true
     rDst.modifiers.modifier_jn_G2_10a_buff = true
     local prevPM = ParticleManager
+    local prevVec = Vector
     ParticleManager = {
         CreateParticle = function() return 1 end,
         SetParticleControlEnt = function() end,
@@ -253,9 +260,39 @@ local function hotPathBehavior()
     assert(combat:DamageFilter({ entindex_attacker_const = 2003, entindex_victim_const = 2005, damagetype_const = DAMAGE_TYPE_PURE, damage = 10 }))
     assert(sent == 1 and validChecks == 0)
 
+    -- Innate lifesteal cache: per-record hit, ResetCaches invalidation, and Q3 missing ability not caching 0.
+    combat:ResetCaches()
+    local nameCalls = 0
+    local plainAttacker, q3Attacker, plainVictim = unit(2006), unit(2007), unit(2008)
+    function plainAttacker:GetUnitName() nameCalls = nameCalls + 1; return "npc_plain_cache_test" end
+    CreateAandDSystem(plainAttacker, "B", "W")
+    CreateAandDSystem(plainVictim, "B", "W")
+    local pev = { entindex_attacker_const = 2006, entindex_victim_const = 2008, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }
+    assert(combat:DamageFilter(pev))
+    assert(combat:DamageFilter(pev))
+    assert(nameCalls == 1, "expected weak-key cache hit to avoid repeat GetUnitName, got " .. tostring(nameCalls))
+    combat:ResetCaches()
+    assert(combat:DamageFilter(pev))
+    assert(nameCalls == 2, "expected ResetCaches to invalidate weak-key cache, got " .. tostring(nameCalls))
+
+    local q3Healed, q3Ability = 0, nil
+    function q3Attacker:GetUnitName() return "npc_unit_Q3_10_BZ" end
+    function q3Attacker:GetOrigin() return 0 end
+    function q3Attacker:FindAbilityByName(abName) assert(abName == "jn_Q3_10"); return q3Ability end
+    function q3Attacker:GetHealthPercent() return 50 end
+    function q3Attacker:Heal(amount) q3Healed = q3Healed + amount end
+    CreateAandDSystem(q3Attacker, "B", "W")
+    local qev = { entindex_attacker_const = 2007, entindex_victim_const = 2008, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }
+    assert(combat:DamageFilter(qev))
+    assert(q3Healed == 0, "expected 0 lifesteal while jn_Q3_10 handle is missing")
+    q3Ability = { GetSpecialValueFor = function(_, k) assert(k == "lifesteal"); return 18 end }
+    qev.damage = 100
+    assert(combat:DamageFilter(qev))
+    assert(math.abs(q3Healed - 100 * 0.8 * 0.18) < 1e-6, "missing Q3 handle erroneously cached 0: " .. tostring(q3Healed))
+
     rSrc.GetPlayerOwnerID = prevOwner
     PlayerResource, PlayerCalc, AllPlayers, PlayerS = prevPR, prevPC, prevAll, prevPS
-    SendOverheadEventMessage, ParticleManager = prevSend, prevPM
+    SendOverheadEventMessage, ParticleManager, Vector = prevSend, prevPM, prevVec
     combat:ResetCaches()
 end
 
