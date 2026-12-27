@@ -240,7 +240,7 @@ local missileMark = "modifier_jn_R6_11b_buff"
 local function explodeMissile(caster, target, ab)
 	local origin = target:GetOrigin()
 	local targets = FindUnitsInRadius(caster:GetTeamNumber(), origin, nil, ab:GetSpecialValueFor("radius"),
-		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
+		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO, 0, FIND_ANY_ORDER, false)
 	local attack = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
 	for _, enemy in ipairs(targets) do
 		if enemy ~= target then

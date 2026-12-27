@@ -1,7 +1,7 @@
 -- Lua 5.3+. Exercise the bindings used by DataDriven RunScript.
 package.path = "game/dota_addons/wangzhetest/scripts/vscripts/?.lua;" .. package.path
 require("abilities")
-DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_BASIC = 1, 18
+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_BASIC, FIND_ANY_ORDER = 1, 18, 0
 function IsValidEntity(value) return value and not value.removed end
 
 local function shields()
@@ -50,7 +50,10 @@ local function necromancy()
     end
     function unit:RemoveAbility() self.ab = nil end
     local aura = {HasAbility = function(_, name) return name == "jn_F4_11b" end}
-    function FindUnitsInRadius() return {aura, aura, aura, aura, aura} end
+    function FindUnitsInRadius(_, _, _, _, _, _, _, order, canGrow)
+        assert(order == FIND_ANY_ORDER and not canGrow)
+        return {aura, aura, aura, aura, aura}
+    end
     local initial = dummy(1)
     unit.ab = initial
     npc_unit_F4_1a_BZ_spawn({caster = unit, UnitCount = 2})
@@ -443,6 +446,30 @@ local function multicast()
     jn_F9_10({Mode = 3, attacker = caster})
     assert(caster.mana == 0, "removed donor still granted mana")
     nextDonor.removed = false
+    local picked
+    local fireCast = {
+        IsCooldownReady = function() return true end,
+        GetManaCost = function() return 10 end,
+        GetCastRange = function() return 400 end,
+    }
+    local enemy1, enemy2 = {}, {}
+    local fireCaster = {
+        GetTeamNumber = function() return 2 end,
+        GetOrigin = function() return 0 end,
+        GetMana = function() return 20 end,
+        GetPlayerOwnerID = function() return 1 end,
+        CastAbilityOnTarget = function(_, u, ab, pid)
+            assert(ab == fireCast and pid == 1)
+            picked = u
+        end,
+    }
+    function FindUnitsInRadius(_, _, _, radius, _, _, _, order, canGrow)
+        assert(radius == 400 and order == FIND_ANY_ORDER and not canGrow)
+        return {enemy1, enemy2}
+    end
+    function RandomInt(lo, hi) assert(lo == 1 and hi == 2); return 2 end
+    jn_F9_00({attacker = fireCaster, ability = fireCast})
+    assert(picked == enemy2)
     local function cast(mode, roll1, roll2, total, lost, source)
         local game, rolls, released, created = clock(), {roll1, roll2}, {}, 0
         fire.hits, target.king = 0, mode == 2

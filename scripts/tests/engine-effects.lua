@@ -120,7 +120,7 @@ function rocket:ApplyDataDrivenModifier(caster, target, name, opts)
     target.mark = {AddParticle=function(_, particle) target.particle = particle end}
     target.slow = true
 end
-DOTA_UNIT_TARGET_BASIC, DOTA_UNIT_TARGET_HERO = 2, 1
+DOTA_UNIT_TARGET_BASIC, DOTA_UNIT_TARGET_HERO, FIND_ANY_ORDER = 2, 1, 0
 function UnitFilter() return UF_SUCCESS end
 function RandomInt() return 1 end
 UnitManager = {GetAttackTypeFromName = function() return "B" end}
@@ -142,7 +142,10 @@ local function markTarget()
     return t
 end
 local primary, secondary = markTarget(), markTarget()
-function FindUnitsInRadius() return {primary, secondary} end
+function FindUnitsInRadius(_, _, _, _, _, _, _, order, canGrow)
+    assert(order == FIND_ANY_ORDER and not canGrow)
+    return {primary, secondary}
+end
 assert(primary.particle == 3 and secondary.particle == 4)
 primary:RemoveModifierByNameAndCaster()
 primary:RemoveModifierByNameAndCaster()

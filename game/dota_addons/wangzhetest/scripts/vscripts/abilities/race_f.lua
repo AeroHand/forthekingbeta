@@ -163,7 +163,7 @@ function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
 	local ab = common.labelAbility(u_unit, true)
 	if not ab then return false end
 	local modifiername = "npc_unit_F4_1a_BZ_spawn"
-	local targets = FindUnitsInRadius(u_unit:GetTeamNumber(), u_unit:GetOrigin(), nil, 300, DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
+	local targets = FindUnitsInRadius(u_unit:GetTeamNumber(), u_unit:GetOrigin(), nil, 300, DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_ANY_ORDER, false)
 	local count = 0
 	for i = #targets, 1, -1 do
 		if targets[i]:HasAbility("jn_F4_11b") then
@@ -323,7 +323,7 @@ function M.jn_F9_00(keys)
 	local ab = keys.ability
 	local target = keys.target
 	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_ANY_ORDER, false)
 		if #targets > 0 then
 			local target = targets[RandomInt(1, #targets)]
 			caster:CastAbilityOnTarget(target, ab, caster:GetPlayerOwnerID())
