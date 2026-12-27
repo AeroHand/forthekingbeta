@@ -48,7 +48,6 @@ function UnitManager:CreateUnitByBuilding(u_building, s_ability_name, onCreated)
 	queueAttack(u_unit, v_unit_point, i_teamnumber, 8500, 6400)
 	applyArmaments(u_unit, position, i_teamnumber)
 
-	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	if not s_ability_name then
 		if u_unit:HasAbility("jn_G3_00b") then
 			UnitManager:CreateUnitByBuilding(u_building, "jn_G3_00b", onCreated)
@@ -83,7 +82,6 @@ function UnitManager:SummonUnit(u_caster,u_unit)
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
 	queueAttack(u_unit, v_unit_point, i_teamnumber, 9500, 5120)
 
-	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	return u_unit
 end
 --购买雇佣兵
@@ -128,7 +126,6 @@ function UnitManager:HireUnit(i_playerID,s_item,position)
 		if PlayerS[position] == route and route.NewHire then table.insert(route.NewHire, u_unit) end
 	end, 0)
 
-	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	AbilityManager:AddAndSet( u_unit, "kexuanmajia" )
 	return u_unit
 end
@@ -173,6 +170,5 @@ function UnitManager:CreateGeneral(i_playerID,s_item)
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
 	queueAttack(u_unit, v_unit_point, i_teamnumber, 8500, 5120)
 
-	AbilityManager:AddAndSet( u_unit, "buff_register" )
 	return u_unit
 end

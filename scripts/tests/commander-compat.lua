@@ -50,7 +50,7 @@ local function scenario()
     function unit:AddAbility(name)
         assert(not self.abilities[name], "duplicate ability " .. name)
         if self.failAdd then self.failAdd = false return nil end
-        local a = {name = name, cooldowns = 0}
+        local a = {name = name, level = 0, cooldowns = 0}
         function a:GetAbilityName() return name end
         function a:GetLevel() return self.level end
         function a:SetLevel(level) self.level = level end
@@ -118,7 +118,11 @@ local function scenario()
             table.insert(s.statues, u)
             return u
         end
-        function env.CreateAandDSystem(u) env.UnitManager:AddDefaultAbility(u) end
+        function env.CreateAandDSystem(u)
+            u._aandd = true
+            env.UnitManager:AddDefaultAbility(u)
+        end
+        function env.GetAandDSystem(u) return u and u._aandd end
         -- 穿过传送门仍会进攻，但不能触发首破或赏金结算。
         env.RandomInt = function() return 1 end
         env.FindClearSpaceForUnit = noop
@@ -335,13 +339,13 @@ local function multiSpawn(name, count, failAt)
     assert(s.created == 2 and s.released == 2, "one cast effect and one effect per statue")
     s.now = 90
     for i, u in ipairs(s.statues) do
-        assert(u.owner == k.caster and u:HasAbility("buff_register"))
+        assert(u.owner == k.caster and not u:HasAbility("buff_register"))
         u.advance()
         assert(s.orders[u.index] == 6400)
         if i <= count then
-            assert(u.minGold == 2 and u.maxGold == 2 and not u:HasModifier("label_SummonUnit") and not u.expire)
+            assert(u.minGold == 2 and u.maxGold == 2 and not u:HasModifier("label_SummonUnit") and not u:HasAbility("ability_dummy") and not u.expire)
         else
-            assert(u.minGold == 0 and u.maxGold == 0 and u:HasModifier("label_SummonUnit"), name .. " summon #" .. (i - count))
+            assert(u.minGold == 0 and u.maxGold == 0 and u:HasModifier("label_SummonUnit") and u:HasAbility("ability_dummy"), name .. " summon #" .. (i - count))
             s.cross(u)
             assert(u.delay == 70 and u.expire() == nil and u.dead)
         end

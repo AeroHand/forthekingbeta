@@ -13,7 +13,8 @@ PlayerCalc = {GetPlayerPositionByID = function(_, pid) if pid == 0 then return 1
 PlayerResource = {GetTeam = function() return 2 end}
 function IsValidEntity(u) return u and not u.gone end
 function DoUniqueString(name) return name end
-function CreateAandDSystem(u) UnitManager:AddDefaultAbility(u) end
+function CreateAandDSystem(u) u._aandd = true UnitManager:AddDefaultAbility(u) end
+function GetAandDSystem(u) return u and u._aandd end
 local vec = {}
 function Vector(x, y, z) return setmetatable({x = x, y = y, z = z}, vec) end
 function vec.__add(a, b) return Vector(a.x + b.x, a.y + b.y, a.z + b.z) end
@@ -89,7 +90,7 @@ local function checkSpawn()
         local u, expected = keys.target, 375 + tier * 30
         assert(u.base == expected and u.max == expected and u.hp == expected, name .. " HP " .. u.hp)
         assert(calls == 1 and action == "Spawn" and u.owner == hero and u.orders == 1)
-        assert(common.HasLabel(u, "SummonUnit") and u:HasAbility("buff_register"))
+        assert(common.HasLabel(u, "SummonUnit") and not u:HasAbility("buff_register"))
         common.Spawn(keys)
         assert(u.hp == expected and u.orders == 1 and caster.hp == 100)
     end

@@ -173,10 +173,15 @@ local function abilities(env, name)
     })
     return added
 end
+local function stripLazyDummy(list, label)
+    assert(list[#list] == "ability_dummy", label .. " missing baseline ability_dummy")
+    table.remove(list)
+    return list
+end
 local n = 0
 for name in pairs(before.UnitManager.AbilityTable) do
-    equal(abilities(before, name), abilities(after, name), name)
+    equal(stripLazyDummy(abilities(before, name), name), abilities(after, name), name)
     n = n + 1
 end
-equal(abilities(before, "unknown"), abilities(after, "unknown"), "fallback")
+equal(stripLazyDummy(abilities(before, "unknown"), "fallback"), abilities(after, "unknown"), "fallback")
 print(("PASS mode: %d units, 256 rerolls, 256 settlements, armor and armament mappings"):format(n))

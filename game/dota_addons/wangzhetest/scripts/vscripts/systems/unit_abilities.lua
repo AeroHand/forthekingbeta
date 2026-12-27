@@ -3,8 +3,7 @@ if AbilityManager == nil then
 end
 
 function AbilityManager:AddAndSet( u_unit, s_ability_name )
-	u_unit:AddAbility(s_ability_name)
-	local a_ability = u_unit:FindAbilityByName(s_ability_name)
+	local a_ability = u_unit:AddAbility(s_ability_name) or u_unit:FindAbilityByName(s_ability_name)
 	a_ability:SetLevel(1)
 	return a_ability
 end
@@ -55,5 +54,5 @@ function UnitManager:AddDefaultAbility( u_unit )
 			if ab then ab:ApplyDataDrivenModifier(u_unit, u_unit, "modifier_jn_Q3_20z", {}) end
 		end
 	end
-	AbilityManager:AddAndSet(u_unit, "ability_dummy")
+	-- ability_dummy is added lazily by common.labelAbility on first label/summon use.
 end
