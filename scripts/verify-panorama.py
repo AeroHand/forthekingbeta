@@ -42,7 +42,7 @@ def roster_prices(write):
 
 
 def dynamic_assets(prices, tokens):
-    """Resolve the computed paths used by action_bar_ability and hireshop_item."""
+    """Resolve the computed paths used by action_bar_ability and crystal_shop_card."""
     types = (GAME / "scripts/vscripts/config/tech_tree.lua").read_text("utf-8-sig")
     source = re.sub(r"--[^\n]*", "", types)
     groups = re.findall(r'^\s*AllTypes\["([QWEDFGRX])"\]\s*=\s*\{([^}]+)\}', source, re.M)
