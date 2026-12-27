@@ -26,7 +26,6 @@ local function check(sequence, layout)
             GetTeam = function(_, id) return assert(slots[id]) end,
             GetPlayerCountForTeam = function(_, team) return count[team] end,
         },
-        
         NetTableSync = { SyncPlayers = function() sync = sync + 1 end },
         require = function(m) if m == "mode/king_spawn" then return { SpawnKings = function() spawn = spawn + 1 end } end return {} end,
     }, {__index = _G})

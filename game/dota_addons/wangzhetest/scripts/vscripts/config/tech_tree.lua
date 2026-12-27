@@ -1,4 +1,4 @@
--- 可选兵种池与雕像升级科技树（从原 playerstarts.lua 拆出的纯数据模块）
+-- 可选兵种池与雕像升级科技树。
 --可选兵种列表
 AllTypes = {}
 AllTypes["Q"] = {"Q1_00", "Q2_00", "Q3_00", "Q4_00", "Q5_00", "Q6_00", "Q7_00", "Q8_00",}
@@ -11,8 +11,8 @@ AllTypes["R"] = {"R1_00", "R2_00", "R3_00", "R4_00", "R5_00", "R6_00", "R7_00",}
 AllTypes["X"] = {"X1_00", "X2_00", "X3_00", "X4_00", "X5_00", "X6_00", "X7_00",} --"X8_00", 
 
 --升级科技树
-building_tech = {}
-building_tech.t_tech = {}
+building_tech = building_tech or {}
+building_tech.t_tech = building_tech.t_tech or {}
 building_tech.t_tech["Q1_00"] = {"Q1_10"}
 building_tech.t_tech["Q1_10"] = {"Q1_20", "Q1_21"}
 building_tech.t_tech["Q1_20"] = {}
@@ -234,4 +234,3 @@ building_tech.t_tech["G7_11"] = {}
 building_tech.t_tech["G8_00"] = {"G8_10", "G8_11"}
 building_tech.t_tech["G8_10"] = {}
 building_tech.t_tech["G8_11"] = {}
-

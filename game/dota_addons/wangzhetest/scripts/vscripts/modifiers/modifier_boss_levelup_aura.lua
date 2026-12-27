@@ -1,4 +1,4 @@
--- Pure-Lua replacement for BossLevelup's 1s UpdateModifier polling loop (crystalshop.lua).
+-- Pure-Lua replacement for BossLevelup's 1s UpdateModifier polling loop (systems/crystal_shop.lua).
 -- Damage and regeneration use modifier properties. Creature health is adjusted by delta on aura events.
 
 local applyHealthBonus = require("systems/health_bonus")

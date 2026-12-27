@@ -76,15 +76,15 @@ local function crossPortal(trigger, team)
 	end
 end
 
-function OnStartLeft(trigger)
+local function OnStartLeft(trigger)
 	crossPortal(trigger, DOTA_TEAM_BADGUYS)
 end
 
-function OnStartRight(trigger)
+local function OnStartRight(trigger)
 	crossPortal(trigger, DOTA_TEAM_GOODGUYS)
 end
 
-function StopHero(trigger)
+local function StopHero(trigger)
 	local hero = activeUnit(trigger)
 	if not hero or not hero:IsHero() then return end
 	local _, owner = ownerPosition(hero)
@@ -107,11 +107,11 @@ local function approachPortal(trigger, team)
 	ExecuteOrderFromTable(attackMove.order(unit:entindex(), point))
 end
 
-function order_portal_player(trigger)
+local function order_portal_player(trigger)
 	approachPortal(trigger, DOTA_TEAM_GOODGUYS)
 end
 
-function order_portal_player2(trigger)
+local function order_portal_player2(trigger)
 	approachPortal(trigger, DOTA_TEAM_BADGUYS)
 end
 

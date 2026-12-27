@@ -43,5 +43,5 @@ for (const test of [...sources("scripts/tests")].sort()) {
   if (test.endsWith(".cjs")) check(node, test);
   if (test.endsWith(".py")) check(python, "-B", test);
 }
-check(python, "scripts/verify-dota-resources.py", "--self-test");
-check(python, "scripts/verify-panorama.py", ...extra);
+check(python, "-B", "scripts/verify-dota-resources.py", "--self-test");
+check(python, "-B", "scripts/verify-panorama.py", ...extra);

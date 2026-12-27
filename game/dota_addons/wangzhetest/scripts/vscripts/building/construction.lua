@@ -11,7 +11,7 @@ local function addSaleItem(unit, unitName)
 	unit:AddItem(item)
 end
 
--- 绑定到 playerstarts 创建的 building_tech，BuildSwap 也通过该方法装配升级技能。
+-- 绑定到 config/tech_tree.lua（经 mode/player_setup.lua）创建的 building_tech，BuildSwap 也通过该方法装配升级技能。
 function Construction.ApplyTechSkills(self, unit)
 	local name = unit:GetUnitName()
 	local tech = string.sub(name, -8, -4)

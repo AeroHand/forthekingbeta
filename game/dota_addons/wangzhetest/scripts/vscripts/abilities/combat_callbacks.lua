@@ -72,7 +72,7 @@ function DuoChongGongJi( keys )
 							bProvidesVision = false,
 							iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_1
 						}
-			projectile = ProjectileManager:CreateTrackingProjectile(info)
+			ProjectileManager:CreateTrackingProjectile(info)
 
 		end
 	end

@@ -1,5 +1,5 @@
 local Lifecycle = {}
-local bossControl = require("mode/king_control")
+local kingControl = require("mode/king_control")
 local KingSpawn = require("mode/king_spawn")
 local support = require("mode/support_units")
 local reroll = require("building/reroll")
@@ -93,7 +93,7 @@ function Lifecycle:OnGameRulesStateChange(keys)
         runTable()
     elseif newState == DOTA_GAMERULES_STATE_HERO_SELECTION then
         initRoster(self)
-        KingSpawn:SpawnKings() --刷王和地基等物体
+        KingSpawn:SpawnKings() --生成双王
         --总兵力默认
         GameRules.LeftScore = 0
         GameRules.RightScore = 0
@@ -140,7 +140,7 @@ local lastEffectRefresh
 local function restoreHud(pid, position)
     local player = PlayerS[position]
     if not player or player.playerid ~= pid or GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then return end
-    bossControl.syncPlayer(pid)
+    kingControl.syncPlayer(pid)
     support.restore(player)
     local now = GameRules:GetGameTime()
     if now == lastEffectRefresh then return end

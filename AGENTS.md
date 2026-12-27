@@ -14,7 +14,7 @@ Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `doc
 
 ## Repository Map
 
-- **Terms**: `GLOSSARY.md` (domain names & legacy wire aliases)
+- **Terms**: `GLOSSARY.md` (domain terms)
 - **VScript**: `game/dota_addons/wangzhetest/scripts/vscripts/` (`addon_game_mode.lua` entry; boundaries in `.agents/notes/implemented/architecture/2026-12-26-vscript-boundaries.md`)
 - **KV data**: `game/dota_addons/wangzhetest/scripts/npc/kv/` (`node scripts/verify-kv-split.mjs`)
 - **Panorama**: `content/dota_addons/wangzhetest/panorama/` (source) & `game/dota_addons/wangzhetest/panorama/` (compiled/loc; `docs/panorama.md`)

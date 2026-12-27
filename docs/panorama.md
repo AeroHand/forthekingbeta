@@ -27,7 +27,7 @@
 | 回合 | `round_state/current` | 客户端用游戏时间和服务端起点、周期推算进度，暂停时不能按墙钟继续倒计时。 |
 | 水晶商店 | `crystal_shop/catalog` 与 `stock_<PlayerID>` | 只提交商品名和路线或强化类别。价格、门槛、补货、收入、强化上限归[服务端商店](../game/dota_addons/wangzhetest/scripts/vscripts/systems/crystal_shop.lua)判定。 |
 | 开局重选 | 本地拥有并控制的地基和技能 | 只有地基仍在重选状态才显示选择提示。价格表由 KV 派生，仅用于显示。客户端不提交价格。 |
-| 排行与结算 | 个人排名和 `end_screen_player_states` | [旧排名服务](../game/dota_addons/wangzhetest/scripts/vscripts/mode/settlement.lua)已移除 HTTP 死分支，不补造榜单。总积分仅向本人及观战者显示，是否展示积分列由本局数据决定。 |
+| 排行与结算 | 个人排名和 `end_screen_player_states` | [排名与结算](../game/dota_addons/wangzhetest/scripts/vscripts/mode/settlement.lua)不启用外部排名服务，不补造榜单。总积分仅向本人及观战者显示，是否展示积分列由本局数据决定。 |
 
 ### 自定义事件契约
 
@@ -42,7 +42,7 @@
 | S→C | `showmessage` | `Message`, `SoundName` | 下发提示文本或音效。 |
 | S→C | `end_screen_player_states` | 并行数组与 `rank_mode` | 结算结果快照，客户端缓存以防面板晚到。 |
 
-现有 NetTable 与事件线缆字段（含 `woker`、`bossbool`、`income` 等历史命名）受 [nettable-sync.lua](../scripts/tests/nettable-sync.lua) 与 [verify-gameplay.lua](../scripts/verify-gameplay.lua) 对 `baa6c70` 的基线对比锁定；术语映射见 [GLOSSARY.md](../GLOSSARY.md)。
+现有 NetTable 与事件线缆字段受 [nettable-sync.lua](../scripts/tests/nettable-sync.lua) 与 [verify-gameplay.lua](../scripts/verify-gameplay.lua) 对 `baa6c70` 的基线对比锁定，术语定义见 [GLOSSARY.md](../GLOSSARY.md)。历史线缆别名：`woker` 为采集者数量；`crystal` / `Lumber` / `lumber_cost` / `MVP_TotalLumer` 均指水晶；`player_state.income` 为额外收入、`scoreboard/pos_*.income` 为基础与额外之和；`Score` / `score` 为兵力（区别于 `ranking_score` 天梯积分）；`AllPlayers` / `PlayerS[pos]` 按战线位置 1–8 索引；`bossbool` / `boss1` / `boss2` / `bosslife1` / `bosslife2` 为国王可见性、实体索引与剩余生命。
 
 重选提交前要确认八个槽位仍然可用。子布局单独热载失败时先隐藏整栏，保留本地选择，等待重新绑定。原生余额标签晚于资源面板加载时先有限重试，此后只在本地 HUD 变化时重查。连续的背包和选中事件合并到一次延迟查找，避免漏掉最后一次创建标签的事件。
 

@@ -7,7 +7,7 @@ Status: implemented
 
 ## Decision
 
-保留 [地图入口](../../../../game/dota_addons/wangzhetest/scripts/vscripts/addon_game_mode.lua) 及 KV 引用的脚本路径。地图入口把 mode 模块的方法绑定到地图自己的类。abilities 和 building 的子模块返回回调，旧入口按原顺序显式绑定。playerstarts 必须先创建 building_tech。服务端与客户端分别注册强化光环，客户端不执行购买或加成结算。
+保留 [地图入口](../../../../game/dota_addons/wangzhetest/scripts/vscripts/addon_game_mode.lua) 以及 `abilities.lua`、`building.lua` 与地图触发器入口 `CHUANSONG/teleport.lua`（转发至 `systems/portal_teleport.lua`）。少量独立的 KV 回调已迁往 `abilities/combat_callbacks.lua` 与 `systems/king_revival.lua`。地图入口把 mode 模块的方法绑定到地图自己的类。abilities 和 building 的子模块返回回调，旧入口按原顺序显式绑定。`config/tech_tree.lua`（由 `mode/player_setup.lua` 引入）必须先于 `building.lua` 创建 `building_tech`。服务端与客户端分别注册强化光环，客户端不执行购买或加成结算。
 
 静态映射放在 config，跨玩法的玩家位置和网络同步放在 core，单位创建和伤害处理放在 systems。技能执行采用原有 DataDriven 定义。按单位名直接取技能列表，保留列表内部顺序。只复用未向引擎提交的临时表，已发送对象和比较缓存保持独立。
 

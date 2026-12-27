@@ -78,13 +78,13 @@ function playerstarts:init(hero)
             placeBase(state, hero, marker, opening, active)
         end
 
-        local farmer_ent = Entities:FindByName(nil, "player_"..tostring(PlayerPosition) .. "_farmer_1") 
-        local farmer = UnitManager:CreateUnitByName("npc_dummy_farmer", farmer_ent:GetAbsOrigin(), false, playerID, PlayerResource:GetTeam(playerID)) 
+        local farmer_ent = Entities:FindByName(nil, "player_"..tostring(PlayerPosition) .. "_farmer_1")
+        local farmer = UnitManager:CreateUnitByName("npc_dummy_farmer", farmer_ent:GetAbsOrigin(), false, playerID, PlayerResource:GetTeam(playerID))
         table.insert(PlayerS[PlayerPosition].Farmer, farmer)
     end
 end
 
-function playerstarts:RollBuilds(unit) --(单位，字符串，True/False)
+function playerstarts:RollBuilds(unit)
     local player = unit:GetPlayerOwnerID()
     local PlayerPosition = PlayerCalc:GetPlayerPositionByID(player)
 

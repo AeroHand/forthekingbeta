@@ -11,3 +11,5 @@ game/dota_addons/wangzhetest/panorama_debugger.cfg
 *.bin
 *.cfg
 steam_appid.txt
+__pycache__/
+*.pyc

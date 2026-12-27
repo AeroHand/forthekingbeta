@@ -285,4 +285,49 @@ for team = 2, 3 do
         crossing(team, kind)
     end
 end
-print("PASS portals: both sides, cross-lane, hold, vacant opponent, first blood and invalid activators")
+-- Loading systems/portal_teleport must not leak globals, and a second trigger scope must re-bind from the cached module.
+do
+    local modEnv = setmetatable({
+        require = function(name)
+            if name == "core/gold" then return {credit = credit} end
+            return loadModule(name)
+        end,
+    }, {__index = _G})
+    modEnv._G = modEnv
+    local cached = assert(loadfile(root .. "systems/portal_teleport.lua", "t", modEnv))()
+    for _, name in ipairs({"OnStartLeft", "OnStartRight", "StopHero", "order_portal_player", "order_portal_player2"}) do
+        assert(rawget(modEnv, name) == nil, "portal module leaked to _G: " .. name)
+    end
+    local msgs, stopped = {}, 0
+    local scope = setmetatable({
+        require = function(name)
+            assert(name == "systems/portal_teleport")
+            return cached
+        end,
+    }, {__index = env})
+    scope._G = scope
+    assert(loadfile(root .. "CHUANSONG/teleport.lua", "t", scope))()
+    for _, name in ipairs({"OnStartLeft", "OnStartRight", "StopHero", "order_portal_player", "order_portal_player2"}) do
+        assert(type(rawget(scope, name)) == "function", "shim missing " .. name)
+    end
+    local hero = {
+        pid = 0, team = 2, origin = vector(999),
+        IsAlive = function() return true end,
+        IsHero = function() return true end,
+        GetPlayerOwnerID = function(self) return self.pid end,
+        GetTeamNumber = function(self) return self.team end,
+        Stop = function() stopped = stopped + 1 end,
+    }
+    env.PlayerS[1].StartPoint = vector(123)
+    modEnv.IsValidEntity = env.IsValidEntity
+    modEnv.DOTA_GAMERULES_STATE_POST_GAME = env.DOTA_GAMERULES_STATE_POST_GAME
+    modEnv.GameRules = env.GameRules
+    modEnv.PlayerCalc = env.PlayerCalc
+    modEnv.PlayerS = env.PlayerS
+    modEnv.PlayerResource = env.PlayerResource
+    modEnv.FindClearSpaceForUnit = env.FindClearSpaceForUnit
+    modEnv.HudFeedback = {ShowMessage = function(_, pid, msg) msgs[#msgs + 1] = {pid = pid, msg = msg} end}
+    scope.StopHero({activator = hero})
+    assert(hero.origin.x == 123 and stopped == 1 and #msgs == 1 and msgs[1].pid == 0 and msgs[1].msg == "#StopHeroWarning")
+end
+print("PASS portals: both sides, cross-lane, hold, vacant opponent, first blood, invalid activators, shim scope and StopHero")

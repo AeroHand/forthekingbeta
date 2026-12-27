@@ -1,10 +1,10 @@
-local BossControl = {}
+local KingControl = {}
 
 left_king_controller_id = left_king_controller_id or -1
 right_king_controller_id = right_king_controller_id or -1
 
 -- 重连只补发己方已确认的控制者，不重新授权，也不拉动视角。
-function BossControl.syncPlayer(pid)
+function KingControl.syncPlayer(pid)
     local team = PlayerResource:GetTeam(pid)
     local owner
     if team == DOTA_TEAM_GOODGUYS then
@@ -49,4 +49,4 @@ function SetBossControllableEvent(_, keys)
     end, 0.2)
 end
 
-return BossControl
+return KingControl
