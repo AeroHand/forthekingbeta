@@ -105,7 +105,7 @@ local function settlePlayer(position)
 	end
 	player.BaseIncome = base + 3
 	if player.Abandon then shareAbandonedResources(pid, player) end
-	deployment.forPlayer(position, pid, portal)
+	return deployment.collectLane(position, pid, portal)
 end
 
 function RoundThinker(now)
@@ -119,9 +119,17 @@ function RoundThinker(now)
 		RoundThinker_wave = RoundThinker_wave + 1
 		if NetTableSync then NetTableSync:SyncRound(RoundThinker_wave, now, RoundThinker_Period) end
 		unlockKingSkills(RoundThinker_wave)
+		local leftLanes, rightLanes = {}, {}
 		for _, position in pairs(AllPlayers) do
-			settlePlayer(position)
+			local lane = settlePlayer(position)
+			if lane and #lane > 0 then
+				if position <= 4 then
+					leftLanes[#leftLanes + 1] = lane
+				else
+					rightLanes[#rightLanes + 1] = lane
+				end
+			end
 		end
-		deployment.guards(RoundThinker_wave)
+		deployment.startWave(leftLanes, rightLanes, RoundThinker_wave)
 	end
 end

@@ -14,20 +14,60 @@ local function simulate(old, scenario, initialWave, frames)
     }, {__index = _G})
     env._G = env
     local log, gold, teams, queue = {}, {}, {}, {}
-    local now, serial, guards, seed = 0, 0, 0, 7
+    local chargeSet, guardSet = {}, {}
+    local stepCharges, stepGuards = 0, 0
+    local now, serials, guards, seed = 0, {}, 0, 7
     local reads = {name = 0, pid = 0, team = 0, gold = 0}
     local function record(...)
         local args = {}
         for i = 1, select("#", ...) do args[i] = tostring(select(i, ...)) end
-        log[#log + 1] = table.concat(args, "|")
+        local line = table.concat(args, "|")
+        local tag = args[1]
+        if tag == "charge" then
+            -- Compare spawned building IDs as a multiset; symmetric interleaving reorders pseudo-random seed steps.
+            chargeSet[#chargeSet + 1] = "charge|" .. (args[2] or "")
+            stepCharges = stepCharges + 1
+            return
+        end
+        if tag == "guard" then
+            -- Normalize interleaved spawn ID so multiset checks exact wave guards regardless of batch order.
+            local norm = {}
+            for i = 3, #args do norm[#norm + 1] = args[i] end
+            guardSet[#guardSet + 1] = "guard|" .. table.concat(norm, "|")
+            stepGuards = stepGuards + 1
+            return
+        end
+        if tag == "combat" or tag == "min" or tag == "max" or tag == "hp" or tag == "modifier" then
+            guardSet[#guardSet + 1] = tag .. "|" .. (args[3] or "") .. "|" .. (args[4] or "") .. "|" .. (args[5] or "")
+            return
+        end
+        if tag == "timer" and args[3] and args[3]:match("^order_later") then
+            guardSet[#guardSet + 1] = "order_later|" .. (args[4] or "")
+            return
+        end
+        if tag == "think" and args[2] and args[2]:match("^order_later") then
+            guardSet[#guardSet + 1] = "think_order_later|" .. (args[3] or "")
+            return
+        end
+        if tag == "order" and (args[6] == "4160,22.8232,265" or args[6] == "-4172.98,22.8232,265") then
+            guardSet[#guardSet + 1] = "guard_order|" .. (args[3] or "") .. "|" .. (args[6] or "") .. "|" .. (args[7] or "")
+            return
+        end
+        if tag == "timer" and args[3] and args[3]:match("^WaveDeploy") then
+            return
+        end
+        if tag == "think" and args[2] and args[2]:match("^WaveDeploy") then
+            return
+        end
+        log[#log + 1] = line
     end
     local vector = {}
     function env.Vector(x, y, z) return setmetatable({x = x, y = y, z = z}, vector) end
     function vector.__add(a, b) return env.Vector(a.x + b.x, a.y + b.y, a.z + b.z) end
     function vector.__tostring(v) return v.x .. "," .. v.y .. "," .. v.z end
     function env.DoUniqueString(tag)
-        serial = serial + 1
-        return tag .. serial
+        serials[tag] = (serials[tag] or 0) + 1
+        return tag .. serials[tag]
     end
     function env.GameRules:GetGameTime() return now end
     function env.GameRules:IsGamePaused() return false end
@@ -168,7 +208,12 @@ local function simulate(old, scenario, initialWave, frames)
     for _, frame in ipairs(frames) do
         now = frame + 11.5 -- delayed hires use GameRules time, not the caller's timestamp
         local before = env.GetRound()
+        stepCharges, stepGuards = 0, 0
         env.RoundThinker(frame)
+        if not old then
+            assert(stepCharges <= 8 and stepGuards <= 6,
+                ("tick 0 exceeded batch cap: %d/%d"):format(stepCharges, stepGuards))
+        end
         if before ~= env.GetRound() then
             -- The portal is captured now, but the hire queue can change before deployment.
             for _, pos in pairs(env.AllPlayers) do
@@ -180,6 +225,32 @@ local function simulate(old, scenario, initialWave, frames)
                 if not scenario.empty and pos % 3 ~= 0 then table.insert(ps.NewHire, entity("late" .. pos)) end
             end
         end
+        -- Drain staggered WaveDeploy and guard order_later callbacks within the wave window.
+        local waveSavedNow = now
+        while true do
+            local waveTaskIdx
+            for idx, task in ipairs(queue) do
+                if task.key:match("^WaveDeploy") or task.key:match("^order_later") then
+                    waveTaskIdx = idx
+                    break
+                end
+            end
+            if not waveTaskIdx then break end
+            local task = table.remove(queue, waveTaskIdx)
+            now = task.at
+            if task.key:match("^WaveDeploy") then
+                stepCharges, stepGuards = 0, 0
+                local delay = task.fn()
+                assert(stepCharges <= 8 and stepGuards <= 6,
+                    ("WaveDeploy exceeded batch cap: %d/%d"):format(stepCharges, stepGuards))
+                if delay ~= nil then
+                    queue[#queue + 1] = {key = task.key, fn = task.fn, at = now + delay}
+                end
+            else
+                assert(task.fn() == nil)
+            end
+        end
+        now = waveSavedNow
         local due = queue
         queue = {}
         for _, task in ipairs(due) do
@@ -202,7 +273,9 @@ local function simulate(old, scenario, initialWave, frames)
         snapshot()
     end
     assert(#queue == 0, "pending hire or guard after final frame")
-    return log, reads
+    table.sort(chargeSet)
+    table.sort(guardSet)
+    return log, reads, chargeSet, guardSet
 end
 
 local scenarios = {
@@ -218,13 +291,21 @@ local scenarios = {
 
 local cases, events, totals = 0, 0, {}
 local function compare(index, wave, frames)
-    local expected, before = simulate(true, scenarios[index], wave - 1, frames)
-    local actual, after = simulate(false, scenarios[index], wave - 1, frames)
+    local expected, before, expCharges, expGuards = simulate(true, scenarios[index], wave - 1, frames)
+    local actual, after, actCharges, actGuards = simulate(false, scenarios[index], wave - 1, frames)
     for i = 1, math.max(#expected, #actual) do
         if expected[i] ~= actual[i] then
             error(("scenario %d wave %d event %d: %s != %s"):format(index, wave, i,
                 tostring(expected[i]), tostring(actual[i])))
         end
+    end
+    assert(#expCharges == #actCharges, ("scenario %d wave %d charge count mismatch: %d != %d"):format(index, wave, #expCharges, #actCharges))
+    for i = 1, #expCharges do
+        assert(expCharges[i] == actCharges[i], ("scenario %d wave %d charge %d: %s != %s"):format(index, wave, i, expCharges[i], actCharges[i]))
+    end
+    assert(#expGuards == #actGuards, ("scenario %d wave %d guard count mismatch: %d != %d"):format(index, wave, #expGuards, #actGuards))
+    for i = 1, #expGuards do
+        assert(expGuards[i] == actGuards[i], ("scenario %d wave %d guard %d: %s != %s"):format(index, wave, i, expGuards[i], actGuards[i]))
     end
     for key, n in pairs(before) do
         local counts = totals[key] or {0, 0}
