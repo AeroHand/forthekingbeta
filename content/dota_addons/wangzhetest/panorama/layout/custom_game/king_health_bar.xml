@@ -1,0 +1,60 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
+		<include src="file://{resources}/styles/custom_game/king_health_bar.css" />
+	</styles>
+	<scripts>
+		<include src="file://{resources}/scripts/custom_game/king_health_bar.js" />
+	</scripts>
+	<Panel class="BossHealthBarRoot" hittest="false">
+		<Panel id="BossHealthBarPanel" hittest="false" visibility="collapse">
+			<Panel class="Wing Radiant" hittest="false">
+				<Panel id="BossImage1" class="KingPortrait" hittestchildren="false"
+					onmouseover="DOTAShowTextTooltip(#WzLives)" onmouseout="DOTAHideTextTooltip()">
+					<Image class="KingImage" src="file://{images}/custom_game/Boss/Boss1.psd" />
+					<Label id="LifeCount1" class="Lives" />
+				</Panel>
+				<Panel id="BossHealthBar1" class="KingStatus" hittest="false">
+					<Panel id="BossLevel1" class="KingLevel" hittestchildren="false">
+						<Label id="LevelNumber1" />
+					</Panel>
+					<Panel id="TeamAllScore1" class="KingTeam" hittestchildren="false">
+						<Label id="TeamName1" class="SideName" text="#Team1Name" />
+						<Image id="StrengthIcon1" class="StrengthIcon" src="file://{images}/custom_game/regalia/score.png" />
+						<Label id="TeamScore1" class="TeamStrength" />
+					</Panel>
+					<Panel class="KingTrack" hittest="false" hittestchildren="false">
+						<Panel id="Damage1" class="DamageTrail" />
+						<Panel id="BossHealth1" class="KingFill" />
+						<Panel class="KingBevel" />
+						<Label id="HealthValue1" class="HealthValue" text="—" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="Wing Dire" hittest="false">
+				<Panel id="BossImage2" class="KingPortrait" hittestchildren="false"
+					onmouseover="DOTAShowTextTooltip(#WzLives)" onmouseout="DOTAHideTextTooltip()">
+					<Image class="KingImage" src="file://{images}/custom_game/Boss/Boss2.psd" />
+					<Label id="LifeCount2" class="Lives" />
+				</Panel>
+				<Panel id="BossHealthBar2" class="KingStatus" hittest="false">
+					<Panel id="BossLevel2" class="KingLevel" hittestchildren="false">
+						<Label id="LevelNumber2" />
+					</Panel>
+					<Panel id="TeamAllScore2" class="KingTeam" hittestchildren="false">
+						<Label id="TeamName2" class="SideName" text="#Team2Name" />
+						<Image id="StrengthIcon2" class="StrengthIcon" src="file://{images}/custom_game/regalia/score.png" />
+						<Label id="TeamScore2" class="TeamStrength" />
+					</Panel>
+					<Panel class="KingTrack" hittest="false" hittestchildren="false">
+						<Panel id="Damage2" class="DamageTrail" />
+						<Panel id="BossHealth2" class="KingFill" />
+						<Panel class="KingBevel" />
+						<Label id="HealthValue2" class="HealthValue" text="—" />
+					</Panel>
+				</Panel>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>

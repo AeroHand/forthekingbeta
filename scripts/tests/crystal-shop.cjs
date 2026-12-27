@@ -8,7 +8,7 @@ const vm = require("node:vm");
 
 const base = path.resolve(__dirname, "../../content/dota_addons/wangzhetest/panorama");
 const read = (folder, file) => fs.readFileSync(path.join(base, folder, "custom_game", file), "utf8");
-const layout = read("layout", "crystalshop.xml");
+const layout = read("layout", "crystal_shop.xml");
 const commands = {}, bindings = {}, cfg = {}, sent = [];
 const listeners = new Set(), timers = new Set();
 let nativeOpen = true, now = 10, worldClick, tip, missing;

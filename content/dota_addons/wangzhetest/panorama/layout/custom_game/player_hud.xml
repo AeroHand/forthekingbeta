@@ -1,0 +1,58 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
+		<include src="file://{resources}/styles/custom_game/player_hud.css" />
+	</styles>
+	<scripts>
+		<include src="file://{resources}/scripts/custom_game/native_shop.js" />
+		<include src="file://{resources}/scripts/custom_game/native_portrait.js" />
+		<include src="file://{resources}/scripts/custom_game/player_hud.js" />
+	</scripts>
+	<Panel class="PlayerStatesPanel" hittest="false">
+		<Image id="WzFoundation" src="file://{images}/custom_game/regalia/foundation.png" visibility="collapse" hittest="false" />
+		<Panel id="ResourceDock" class="WzResourceColumn" hittest="false">
+			<Panel id="CommanderRankWrap" hittestchildren="false">
+				<Label id="LevelNumber" />
+				<Label id="RankingAppellation" />
+				<Panel id="FallbackGold" visibility="collapse">
+					<Image src="s2r://panorama/images/hud/reborn/gold_small_psd.vtex" />
+					<Label id="Gold_count" />
+				</Panel>
+				<Label id="Rank" />
+			</Panel>
+			<Panel class="Ledger" hittest="false">
+				<Panel class="ResourceLine" hittest="false">
+					<Panel id="Crystal" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/crystal.png" />
+						<Label id="Crystal_count" text="—" />
+					</Panel>
+					<Panel id="Income" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/income.png" />
+						<Label id="Income_count" text="—" />
+					</Panel>
+				</Panel>
+				<Panel class="ResourceLine" hittest="false">
+					<Panel id="Worker" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/worker.png" />
+						<Label id="Worker_count" text="—" />
+					</Panel>
+					<Panel id="Tech" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="s2r://panorama/images/control_icons/24px/crafting_hammer.vsvg" />
+						<Label id="Tech_count" text="—" />
+					</Panel>
+				</Panel>
+				<Panel class="ResourceLine" hittest="false">
+					<Panel id="Food" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/food.png" />
+						<Label id="Food_count" text="—" />
+					</Panel>
+					<Panel id="Score" class="Resource" hittestchildren="false">
+						<Image class="ResourceIcon" src="file://{images}/custom_game/regalia/score.png" />
+						<Label id="Score_count" text="—" />
+					</Panel>
+				</Panel>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>

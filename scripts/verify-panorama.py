@@ -148,7 +148,7 @@ def main():
     prices = roster_prices(args.write_prices)
     assets = dynamic_assets(prices, tokens)
     # These roots are loaded by the engine, Lua or a computed JS path.
-    for name in ("custom_ui_manifest", "custom_loading_screen", "end_screen", "general", "hireshop_item"):
+    for name in ("custom_ui_manifest", "custom_loading_screen", "end_screen", "general_card", "mercenary_card"):
         if not (PAN / "layout/custom_game" / f"{name}.xml").is_file():
             errors.append(f"Missing layout {name}.xml")
     for folder, ext in (("layout", "xml"), ("scripts", "js"), ("styles", "css")):

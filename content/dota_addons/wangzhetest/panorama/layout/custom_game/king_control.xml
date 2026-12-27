@@ -1,0 +1,15 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
+		<include src="file://{resources}/styles/custom_game/king_control.css" />
+	</styles>
+	<scripts>
+		<include src="file://{resources}/scripts/custom_game/king_control.js" />
+	</scripts>
+	<Panel class="BossControlRoot" hittest="false">
+		<Button id="BossControlButton" class="WzToolButton" hittestchildren="false">
+			<Image class="Crown" src="file://{images}/spellicons/custom/bosslevelup.png" />
+		</Button>
+	</Panel>
+</root>

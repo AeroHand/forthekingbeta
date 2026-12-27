@@ -1,0 +1,122 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
+		<include src="file://{resources}/styles/custom_game/crystal_shop.css" />
+	</styles>
+	<scripts>
+		<include src="file://{resources}/scripts/custom_game/king_upgrades.js" />
+		<include src="file://{resources}/scripts/custom_game/crystal_shop_card.js" />
+		<include src="file://{resources}/scripts/custom_game/crystal_shop.js" />
+	</scripts>
+	<Panel class="CrystalShopRoot" hittest="false">
+		<Panel id="CrystalShopPanel" hittest="false">
+			<Panel id="CrystalShop" class="WzPanel">
+				<Panel class="ShopTitleBar WzHeader">
+					<Label class="ShopTitle" text="#WzCrystalShop" />
+					<Label id="PurchaseHint" text="#WzShopPurchase" />
+					<Button id="CloseShop" class="WzCloseButton" />
+				</Panel>
+				<Panel id="ShopContent">
+					<Panel class="ShopSide" id="KingSide">
+						<Panel class="ShopHeading">
+							<Label class="ShopHeadingText" text="#WzShopKing" />
+							<Panel class="ShopBenefit">
+								<Label class="BenefitName" text="#Income" />
+								<Image class="ShopResource" src="file://{images}/custom_game/regalia/income.png" />
+								<Label id="KingIncome" />
+							</Panel>
+						</Panel>
+						<Panel id="BossLevelup_States">
+							<Button id="BossLevelup_AttackDamage" class="KingUpgrade" hittestchildren="false">
+								<Image class="UpgradeIcon" src="file://{images}/custom_game/regalia/attack.png" />
+								<Panel class="UpgradeInfo">
+									<Label class="UpgradeTitle" text="#WzShopAttack" />
+									<Panel class="UpgradeProgress">
+										<Label id="AttackDamage_Level" class="UpgradeLevel" />
+										<Panel class="UpgradeTrack">
+											<Panel id="AttackDamage_Fill" class="UpgradeFill" />
+										</Panel>
+									</Panel>
+								</Panel>
+								<Panel class="UpgradePrice">
+									<Image class="ShopResource" src="file://{images}/custom_game/regalia/crystal.png" />
+									<Label id="AttackDamage_Cost" class="UpgradeCost" />
+								</Panel>
+								<Label class="UpgradeMax" text="#WzShopMax" />
+							</Button>
+							<Button id="BossLevelup_Health" class="KingUpgrade" hittestchildren="false">
+								<Image class="UpgradeIcon" src="file://{images}/custom_game/regalia/health.png" />
+								<Panel class="UpgradeInfo">
+									<Label class="UpgradeTitle" text="#WzShopHealth" />
+									<Panel class="UpgradeProgress">
+										<Label id="Health_Level" class="UpgradeLevel" />
+										<Panel class="UpgradeTrack">
+											<Panel id="Health_Fill" class="UpgradeFill" />
+										</Panel>
+									</Panel>
+								</Panel>
+								<Panel class="UpgradePrice">
+									<Image class="ShopResource" src="file://{images}/custom_game/regalia/crystal.png" />
+									<Label id="Health_Cost" class="UpgradeCost" />
+								</Panel>
+								<Label class="UpgradeMax" text="#WzShopMax" />
+							</Button>
+							<Button id="BossLevelup_HealthRegen" class="KingUpgrade" hittestchildren="false">
+								<Image class="UpgradeIcon" src="file://{images}/custom_game/regalia/regen.png" />
+								<Panel class="UpgradeInfo">
+									<Label class="UpgradeTitle" text="#WzShopRegen" />
+									<Panel class="UpgradeProgress">
+										<Label id="HealthRegen_Level" class="UpgradeLevel" />
+										<Panel class="UpgradeTrack">
+											<Panel id="HealthRegen_Fill" class="UpgradeFill" />
+										</Panel>
+									</Panel>
+								</Panel>
+								<Panel class="UpgradePrice">
+									<Image class="ShopResource" src="file://{images}/custom_game/regalia/crystal.png" />
+									<Label id="HealthRegen_Cost" class="UpgradeCost" />
+								</Panel>
+								<Label class="UpgradeMax" text="#WzShopMax" />
+							</Button>
+						</Panel>
+						<Panel class="ShopHeading">
+							<Label class="ShopHeadingText" text="#WzShopGenerals" />
+							<Panel id="GeneralRequirement" class="ShopBenefit">
+								<Label class="BenefitName" text="#WzShopScore" />
+								<Image class="ShopResource" src="file://{images}/custom_game/regalia/score.png" />
+								<Label id="GeneralScore" />
+							</Panel>
+						</Panel>
+						<Panel id="Generals" class="ShopGrid">
+							<Panel id="generals_column_1" class="ShopGridCol" />
+							<Panel id="generals_column_2" class="ShopGridCol" />
+						</Panel>
+					</Panel>
+					<Panel class="ShopSide" id="HireSide">
+						<Panel class="ShopHeading">
+							<Label class="ShopHeadingText" text="#WzShopHires" />
+							<Panel id="HireRoutes">
+								<Button class="ShopRoute" id="hire_way0"><Label hittest="false" text="#WzShopSelf" /></Button>
+								<Button class="ShopRoute" id="hire_way1"><Label hittest="false" text="1" /></Button>
+								<Button class="ShopRoute" id="hire_way2"><Label hittest="false" text="2" /></Button>
+								<Button class="ShopRoute" id="hire_way3"><Label hittest="false" text="3" /></Button>
+								<Button class="ShopRoute" id="hire_way4"><Label hittest="false" text="4" /></Button>
+							</Panel>
+						</Panel>
+						<Panel id="hireshop_items" class="ShopGrid">
+							<Panel id="hireshop_items_column_1" class="ShopGridCol" />
+							<Panel id="hireshop_items_column_2" class="ShopGridCol" />
+						</Panel>
+					</Panel>
+				</Panel>
+				<Label id="ShopWaiting" text="#WzShopWaiting" />
+			</Panel>
+			<Button id="CrystalShop_Button" class="WzResourceColumn">
+				<Image class="ShopEmblem" hittest="false" src="file://{images}/custom_game/regalia/crystal.png" />
+				<Panel class="ShopLaunchTitle" hittest="false"><Label class="ShopLaunchLabel" hittest="false" text="#WzCrystalShop" /></Panel>
+				<Panel class="ShopLaunchKey" hittest="false"><Label hittest="false" text="K" /></Panel>
+			</Button>
+		</Panel>
+	</Panel>
+</root>

@@ -114,7 +114,7 @@ function start(layout) {
 }
 
 {
-  const t = start("playerstates");
+  const t = start("player_hud");
   const { hud, root, ui, cfg, state } = t;
   assert.deepEqual([0, 9, 60, 61].map(cfg.ClockText), ["0:00", "0:09", "1:00", "1:01"]);
   const crystal = new Panel("CrystalShop", root);
@@ -126,7 +126,7 @@ function start(layout) {
   const row = { crystal: 480, income: 3, baseincome: 45, woker: 6, tech: 2, score: 150, gold: 900,
     food_count: 8, food_max: 8, ranking_level: 2, ranking_appellation: 1, ranking_rank: 0 };
   state.data.player_state = { p_0: row };
-  for (const name of ["init", "native_shop", "native_portrait", "playerstates"]) t.load(name);
+  for (const name of ["init", "native_shop", "native_portrait", "player_hud"]) t.load(name);
   assert.equal(ui.Income_count.text, "48");
   assert.equal(ui.Worker_count.text, "6");
   assert.equal(ui.Food.BHasClass("AtCap"), true);
@@ -168,7 +168,7 @@ function start(layout) {
   assert.deepEqual(chat.style, {marginLeft: "389px"});
   assert.equal(hud.lookups, lookups, "a stable HUD must not be re-scanned on every tick");
   t.load("native_shop");
-  t.load("playerstates");
+  t.load("player_hud");
   assert.equal(t.tables.size, 1);
   assert.equal(t.jobs.size, 1);
   t.key("J");
@@ -234,9 +234,9 @@ function start(layout) {
 }
 
 {
-  const t = start("playerstates");
+  const t = start("player_hud");
   t.load("native_portrait");
-  t.load("playerstates");
+  t.load("player_hud");
   for (let i = 0; i < 12; i++) t.tick();
   assert.equal(t.jobs.size, 0, "a client without the native inventory must stop scanning");
   assert.equal(t.ui.FallbackGold.visible, true);
@@ -248,9 +248,9 @@ function start(layout) {
 }
 
 {
-  const t = start("playerstates");
+  const t = start("player_hud");
   t.load("native_portrait");
-  t.load("playerstates");
+  t.load("player_hud");
   for (let i = 0; i < 12; i++) t.tick();
   t.event("dota_player_update_selected_unit");
   t.tick();
@@ -309,11 +309,11 @@ function start(layout) {
 }
 
 {
-  const t = start("bosshealthbar");
+  const t = start("king_health_bar");
   const meta = { bossbool: 1, boss1: 10, boss2: 12, bosslife1: 3, bosslife2: 2, showtoother: 0 };
   const ally = { playerteam: 2, playerid: 0, score: 1200, adlevel: 3, hlevel: 2, hrlevel: 1 };
   t.state.data.scoreboard = { meta, pos_1: ally, pos_5: { ...ally, playerteam: 3, playerid: 1, score: 640 } };
-  t.load("bosshealthbar");
+  t.load("king_health_bar");
   assert.equal(t.ui.TeamScore1.text, "1200");
   assert.equal(t.ui.TeamScore2.text, "");
   t.ui.TeamAllScore1.onmouseover();
@@ -383,9 +383,9 @@ function start(layout) {
 }
 
 {
-  const t = start("BossControl");
+  const t = start("king_control");
   t.state.player = -1;
-  t.load("BossControl");
+  t.load("king_control");
   t.event("updatebosscontrollable", { team: 2, player: 0 });
   t.event("updatebosscontrollable", { team: 3, player: 3 });
   t.state.player = 0;
@@ -394,9 +394,9 @@ function start(layout) {
 }
 
 {
-  const t = start("BossControl");
+  const t = start("king_control");
   t.cfg.bossController = 0;
-  t.load("BossControl");
+  t.load("king_control");
   const button = t.ui.BossControlButton;
   assert.equal(button.BHasClass("Selected"), true);
   button.onactivate();
@@ -408,11 +408,11 @@ function start(layout) {
   button.onmouseover();
   assert.match(t.state.tooltip, /&lt;A&amp;B&gt;/);
   t.event("updatebosscontrollable", { team: 3, player: 1 });
-  t.load("BossControl");
+  t.load("king_control");
   assert.equal(button.BHasClass("Selected"), true);
   button.invalid = true;
   const replacement = t.ui.BossControlButton = new Panel("BossControlButton", button.parent);
-  t.load("BossControl");
+  t.load("king_control");
   assert.equal(t.tables.size, 1, "the host must release subscriptions owned by a replaced button");
   t.change("scoreboard", "meta", { bossbool: 1 });
   assert.equal(replacement.enabled, true);
@@ -426,10 +426,10 @@ function start(layout) {
 }
 
 {
-  const t = start("PlayerTools");
+  const t = start("player_tools");
   t.state.player = -1;
   t.ui.PlayerTools.visible = false;
-  t.load("PlayerTools");
+  t.load("player_tools");
   assert.equal(t.ui.PlayerToolsButton.visible, false);
   t.state.player = 0;
   t.event("dota_player_update_selected_unit");
@@ -445,8 +445,8 @@ function start(layout) {
 }
 
 {
-  const t = start("showmessage");
-  t.load("showmessage");
+  const t = start("hud_notice");
+  t.load("hud_notice");
   const error = { Message: "#Low", SoundName: "General.NoGold" };
   t.event("showmessage", error);
   t.event("showmessage", error);
@@ -454,7 +454,7 @@ function start(layout) {
   assert.deepEqual(t.sounds, ["General.NoGold", "General.Buy"]);
   assert.equal(t.ui.Notice.BHasClass("Error"), true);
   assert.equal(t.ui.Message.text, "#Low");
-  t.load("showmessage");
+  t.load("hud_notice");
   assert.equal(t.jobs.size, 0);
   t.event("showmessage", { Message: "#Ok", SoundName: "General.Buy" });
   assert.equal(t.ui.Notice.BHasClass("Success"), true);

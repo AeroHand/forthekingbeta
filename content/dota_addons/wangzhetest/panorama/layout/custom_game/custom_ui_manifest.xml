@@ -6,14 +6,14 @@
 
 	<Panel>
 		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/flyout_scoreboard.xml" />
-		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/bosshealthbar.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/king_health_bar.xml" />
 		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/round.xml" />
-		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/BossControl.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/king_control.xml" />
 		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/action_bar.xml" />
-		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/PlayerTools.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/player_tools.xml" />
 		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/rank_board.xml" />
-		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/crystalshop.xml" />
-		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/playerstates.xml" />
-		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/showmessage.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/crystal_shop.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/player_hud.xml" />
+		<CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/hud_notice.xml" />
 	</Panel>
 </root>

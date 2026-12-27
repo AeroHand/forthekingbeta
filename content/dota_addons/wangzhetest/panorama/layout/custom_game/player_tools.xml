@@ -1,0 +1,31 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/dotastyles.vcss_c" />
+		<include src="file://{resources}/styles/custom_game/wangzhe_theme.css" />
+		<include src="file://{resources}/styles/custom_game/player_tools.css" />
+	</styles>
+	<scripts>
+		<include src="file://{resources}/scripts/custom_game/player_tools.js" />
+	</scripts>
+	<Panel class="PlayerToolsPanel" hittest="false">
+		<Button id="PlayerToolsButton" class="WzToolButton" hittestchildren="false"
+			onmouseover="DOTAShowTitleTextTooltip( #WzSettingsTitle, #WzSettingsTip )"
+			onmouseout="DOTAHideTitleTextTooltip()">
+			<Image class="WzToolIcon" src="s2r://panorama/images/control_icons/24px/settings.vsvg" />
+		</Button>
+		<Panel id="PlayerTools" class="WzPanel">
+			<Panel class="WzHeader">
+				<Label class="WzHeaderTitle" text="#WzSettingsTitle" />
+				<Button id="CloseSettings" class="WzCloseButton" />
+			</Panel>
+			<Panel class="PlayerToolsBody">
+				<DOTASettingsSlider id="CameraDistanceSlider" text="#CameraDistance" min="1134" max="2134" convar="dota_camera_distance" />
+				<Label class="SettingHint" text="#WzCameraTip" />
+				<Panel class="WzDivider PlayerToolsDivider" />
+				<ToggleButton id="ShowRealDamageToggle" selected="false" text="#WzDamage"
+					onmouseover="DOTAShowTextTooltip( #WzToggleHint )"
+					onmouseout="DOTAHideTextTooltip()" />
+			</Panel>
+		</Panel>
+	</Panel>
+</root>
