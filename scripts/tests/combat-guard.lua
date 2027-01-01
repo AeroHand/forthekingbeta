@@ -5,12 +5,15 @@ DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_BASIC, FIND_ANY_ORDER = 1, 18, 0
 function IsValidEntity(value) return value and not value.removed end
 
 local function shields()
+    local prevGetAandD = GetAandDSystem
+    GetAandDSystem = function() return true end
     for _, tier in ipairs({"10", "00"}) do
         local name = "jn_F6_" .. tier
         local buff = "modifier_" .. name .. "_buff"
-        local unit = {mods = {[buff] = true, label_jn_F6_00 = true}}
+        local unit = {mods = {[buff] = true}}
         function unit:HasModifier(key) return self.mods[key] end
         function unit:RemoveModifierByName(key) self.mods[key] = nil end
+        assert(AddLabel(unit, "jn_F6_00") and HasLabel(unit, "jn_F6_00"))
         local ab = {GetAbilityName = function() return name end}
         local limit = tier == "10" and 350 or 200
         local event = {unit = unit, ability = ab, DamageAbsorb = limit, Damage = limit - 1}
@@ -20,11 +23,12 @@ local function shields()
         jn_F6_00_buff(event)
         assert(not unit.mods[buff], "wrong shield removed for " .. name)
         jn_F6_00_removelabel({target = unit})
-        assert(unit.jn_F6_00_absorb == 0 and not unit.mods.label_jn_F6_00)
+        assert(unit.jn_F6_00_absorb == 0 and not HasLabel(unit, "jn_F6_00"))
         unit.mods[buff], event.ability, event.Damage = true, nil, limit
         jn_F6_00_buff(event)
         assert(not unit.mods[buff], "expired ability left an exhausted shield")
     end
+    GetAandDSystem = prevGetAandD
 end
 
 local function necromancy()
@@ -59,21 +63,27 @@ local function necromancy()
     npc_unit_F4_1a_BZ_spawn({caster = unit, UnitCount = 2})
     assert(unit.ab == initial and added == 0, "replaced an existing ability_dummy")
     assert(#applied == 2 and applied[2] == "npc_unit_F4_1a_BZ_spawn_4")
-    AddLabel(unit, "jn_F6_00")
-    assert(applied[3] == "label_jn_F6_00")
+    local prevGetAandD = GetAandDSystem
+    GetAandDSystem = nil
+    assert(not AddLabel(unit, "jn_F6_00") and not HasLabel(unit, "jn_F6_00") and added == 0)
+    GetAandDSystem = function() return true end
+    assert(AddLabel(unit, "jn_F6_00") and HasLabel(unit, "jn_F6_00") and added == 0 and #applied == 2)
+    RemoveLabel(unit, "jn_F6_00")
+    assert(not HasLabel(unit, "jn_F6_00") and added == 0 and #applied == 2)
+    GetAandDSystem = prevGetAandD
     unit.ab = nil
     npc_unit_F4_1a_BZ_spawn({caster = unit, UnitCount = 1})
     assert(added == 1 and unit.ab.level == 1)
     unit.ab.level = 0
     npc_unit_F4_1a_BZ_spawn({caster = unit, UnitCount = 1})
-    assert(added == 1 and unit.ab.level == 1 and #applied == 5)
+    assert(added == 1 and unit.ab.level == 1 and #applied == 4)
     local event = {caster = unit, unit = {GetUnitName = function() return "npc_unit_F4_10_PZ" end}}
     for _ = 1, 4 do jn_F4_11a(event) end
-    assert(unit.jn_F4_11a_count == 3 and #applied == 8)
+    assert(unit.jn_F4_11a_count == 3 and #applied == 7)
     npc_unit_F4_10_PZ_death({caster = unit})
     unit.ab, unit.full = nil, true
     jn_F4_11a(event)
-    assert(unit.jn_F4_11a_count == 2 and #applied == 8, "failed summon consumed its slot")
+    assert(unit.jn_F4_11a_count == 2 and #applied == 7, "failed summon consumed its slot")
 end
 
 local function statues()
@@ -322,26 +332,32 @@ local function support()
         assert(ability == ab)
         self.chosen = target
     end
+    local prevGetAandD = GetAandDSystem
     function IsCommander() return false end
     function GetAandDSystem(unit) return unit.active end
     function RandomInt(_, upper) return upper end
     local event = {attacker = caster, ability = ab, ModifierName = "modifier_jn_F6_10_buff"}
     function FindUnitsInRadius() return {phantom, full, decoy, caster, soldier1, soldier2, egg} end
     jn_F6_00(event)
-    assert(caster.chosen == soldier1 and soldier1.mods.label_jn_F6_00, "invalid support candidate selected")
+    assert(caster.chosen == full and HasLabel(full, "jn_F6_00"), "full-slot combat unit should be eligible with pure-Lua labels")
     jn_F6_00(event)
-    assert(caster.chosen == soldier2 and soldier2.mods.label_jn_F6_00, "duplicate shield")
+    assert(caster.chosen == soldier1 and HasLabel(soldier1, "jn_F6_00"), "invalid support candidate selected")
+    jn_F6_00(event)
+    assert(caster.chosen == soldier2 and HasLabel(soldier2, "jn_F6_00"), "duplicate shield")
     event.ModifierName = "modifier_jn_F5_00_buff"
     jn_F5_00(event)
-    assert(caster.chosen == soldier2 and soldier2.mods.label_jn_F5_00)
-    assert(soldier1.added == 1 and soldier2.added == 1 and decoy.added + egg.added == 0)
-    caster.chosen, soldier1.reject = nil, true
+    assert(caster.chosen == soldier2 and HasLabel(soldier2, "jn_F5_00"))
+    assert(full.added == 0 and soldier1.added == 0 and soldier2.added == 0 and decoy.added + egg.added == 0)
+    -- Unregistered units and SummonUnit-labeled units are rejected without casting.
+    caster.chosen, soldier1.active = nil, nil
+    assert(AddLabel(full, "SummonUnit") and AddLabel(soldier2, "SummonUnit"))
     jn_F5_00(event)
-    assert(not caster.chosen, "cast without a label")
+    assert(not caster.chosen, "cast on unregistered or summoned unit")
     function FindUnitsInRadius() return {caster} end
     event.ModifierName = "modifier_jn_F1_00_buff"
     jn_F1_00(event)
-    assert(caster.chosen == caster and caster.mods.label_jn_F1_00)
+    assert(caster.chosen == caster and HasLabel(caster, "jn_F1_00"))
+    GetAandDSystem = prevGetAandD
 end
 
 function DoUniqueString(name) return name end

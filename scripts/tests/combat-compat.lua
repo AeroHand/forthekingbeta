@@ -296,10 +296,106 @@ local function hotPathBehavior()
     combat:ResetCaches()
 end
 
+local function particleThrottle()
+    local prevGR = GameRules
+    local prevPM = ParticleManager
+    local prevVec = Vector
+    local now = 10.0
+    local counts = {}
+    local LIFESTEAL_FX = "particles/generic_gameplay/generic_lifesteal.vpcf"
+    local REFLECT_FX = "particles/units/heroes/hero_nyx_assassin/nyx_assassin_spiked_carapace_hit.vpcf"
+    GameRules = { GetGameTime = function() return now end }
+    ParticleManager = {
+        CreateParticle = function(_, path)
+            counts[path] = (counts[path] or 0) + 1
+            return counts[path]
+        end,
+        SetParticleControlEnt = function() end,
+        SetParticleControl = function() end,
+        ReleaseParticleIndex = function() end,
+    }
+    function Vector(...) return {...} end
+    combat:ResetCaches()
+
+    -- Lifesteal FX throttle (0.25s per attacker), full-HP hit does not arm throttle, heal still applies.
+    local function makeLifestealer(id)
+        local u = unit(id)
+        u.hpPct, u.healed = 100, 0
+        function u:GetOrigin() return 0 end
+        function u:GetHealthPercent() return self.hpPct end
+        function u:Heal(amount) self.healed = self.healed + amount end
+        function u:FindAllModifiers()
+            return { { GetName = function() return "modifier_jn_king_50_buff" end } }
+        end
+        CreateAandDSystem(u, "B", "W")
+        return u
+    end
+    local ls1, ls2, lsDst = makeLifestealer(3001), makeLifestealer(3002), unit(3003)
+    CreateAandDSystem(lsDst, "B", "W")
+    local function hit(src, dst)
+        assert(combat:DamageFilter({
+            entindex_attacker_const = src:entindex(), entindex_victim_const = dst:entindex(),
+            damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100,
+        }))
+    end
+
+    hit(ls1, lsDst)
+    assert((counts[LIFESTEAL_FX] or 0) == 0 and ls1.healed > 0, "full-HP hit should skip FX without skipping heal")
+    now = 10.05
+    ls1.hpPct = 50
+    hit(ls1, lsDst)
+    assert(counts[LIFESTEAL_FX] == 1, "first injured hit after full-HP hit should spawn FX")
+    local healedAfterFirst = ls1.healed
+    now = 10.15
+    hit(ls1, lsDst)
+    assert(counts[LIFESTEAL_FX] == 1 and ls1.healed > healedAfterFirst, "throttled hit skipped heal")
+    ls2.hpPct = 50
+    hit(ls2, lsDst)
+    assert(counts[LIFESTEAL_FX] == 2, "throttle leaked across distinct attackers")
+    now = 10.30
+    hit(ls1, lsDst)
+    assert(counts[LIFESTEAL_FX] == 3, "lifesteal FX did not resume at 0.25s")
+    combat:ResetCaches()
+    now = 10.35
+    hit(ls1, lsDst)
+    assert(counts[LIFESTEAL_FX] == 4, "ResetCaches did not clear lifesteal FX throttle")
+
+    -- Reflect FX throttle (0.25s per victim), reflect SpellDamage still fires.
+    local meleeSrc = unit(3004)
+    function meleeSrc:IsRangedAttacker() return false end
+    function meleeSrc:GetOrigin() return 0 end
+    CreateAandDSystem(meleeSrc, "B", "W")
+    local function makeReflector(id)
+        local u = unit(id)
+        function u:GetOrigin() return 0 end
+        u.modifiers.modifier_jn_G2_00_buff = true
+        CreateAandDSystem(u, "B", "W")
+        return u
+    end
+    local rf1, rf2 = makeReflector(3005), makeReflector(3006)
+    local function hitReflect(dst)
+        hit(meleeSrc, dst)
+        return table.remove(hits)
+    end
+    now = 20.0
+    assert(hitReflect(rf1) ~= nil and counts[REFLECT_FX] == 1)
+    now = 20.1
+    assert(hitReflect(rf1) ~= nil and counts[REFLECT_FX] == 1, "throttled reflect FX suppressed damage")
+    assert(hitReflect(rf2) ~= nil and counts[REFLECT_FX] == 2, "throttle leaked across distinct victims")
+    now = 20.25
+    assert(hitReflect(rf1) ~= nil and counts[REFLECT_FX] == 3, "reflect FX did not resume at 0.25s")
+    combat:ResetCaches()
+    now = 20.30
+    assert(hitReflect(rf1) ~= nil and counts[REFLECT_FX] == 4, "ResetCaches did not clear reflect FX throttle")
+
+    GameRules, ParticleManager, Vector = prevGR, prevPM, prevVec
+    combat:ResetCaches()
+end
+
 local failures = {}
-for _, run in ipairs({reload, reuse, matrix, fallback, shields, cowAndCleanup, hotPathBehavior}) do
+for _, run in ipairs({reload, reuse, matrix, fallback, shields, cowAndCleanup, hotPathBehavior, particleThrottle}) do
     local ok, err = pcall(run)
     if not ok then failures[#failures + 1] = err end
 end
 assert(#failures == 0, table.concat(failures, "\n"))
-print("combat compatibility: reload, index reuse, 36 armor pairs, damage fallback, shields, cow cleanup and hot path passed")
+print("combat compatibility: reload, index reuse, 36 armor pairs, damage fallback, shields, cow cleanup, hot path and FX throttle passed")

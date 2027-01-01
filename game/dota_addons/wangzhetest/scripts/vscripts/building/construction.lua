@@ -133,6 +133,23 @@ function Construction.unlockScoreSlots(hero, ps)
 	end
 end
 
+function Construction.ConfigureStatueCombat(unit)
+	unit:SetMoveCapability(DOTA_UNIT_CAP_MOVE_NONE)
+	unit:SetAttackCapability(DOTA_UNIT_CAP_NO_ATTACK)
+	if unit.SetIdleAcquire then
+		unit:SetIdleAcquire(false)
+	end
+	if unit.SetAcquisitionRange then
+		unit:SetAcquisitionRange(0)
+	end
+	if unit:HasAbility("AandD") then
+		unit:RemoveAbility("AandD")
+	end
+	if unit.RemoveModifierByName then
+		unit:RemoveModifierByName("modifier_common_dont_touch_me")
+	end
+end
+
 -- 兼容已有 target 的旧回调。当前 KV 的建造成功路径由 systems/build_swap.lua 创建替换单位。
 local function finishExistingTarget(keys, isHex)
 	local old, unit = keys.caster, keys.target
@@ -175,8 +192,7 @@ local function finishExistingTarget(keys, isHex)
 	end
 	Construction.unlockScoreSlots(hero, ps)
 
-	unit:SetMoveCapability(DOTA_UNIT_CAP_MOVE_NONE)
-	unit:SetAttackCapability(DOTA_UNIT_CAP_NO_ATTACK)
+	Construction.ConfigureStatueCombat(unit)
 	unit:SetBaseManaRegen(60)
 	unit:SetBaseHealthRegen(800)
 	unit:SetModelScale(unit:GetModelScale() + 0.25)

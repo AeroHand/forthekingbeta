@@ -54,5 +54,5 @@ function UnitManager:AddDefaultAbility( u_unit )
 			if ab then ab:ApplyDataDrivenModifier(u_unit, u_unit, "modifier_jn_Q3_20z", {}) end
 		end
 	end
-	-- ability_dummy is added lazily by common.labelAbility on first label/summon use.
+	-- ability_dummy is added lazily by common.labelAbility only for DataDriven summon paths (e.g. F4).
 end

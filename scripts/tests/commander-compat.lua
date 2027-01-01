@@ -102,6 +102,7 @@ local function scenario()
         env.require("systems/unit_spawn")
         local common = env.require("abilities/common")
         env.AddLabel, env.HasLabel = common.AddLabel, common.HasLabel
+        s.hasLabel = env.HasLabel
         env.require("CHUANSONG/teleport")
         local vector = {}
         function env.Vector(x, y, z) return setmetatable({x = x, y = y, z = z}, vector) end
@@ -309,7 +310,7 @@ for _, duration in ipairs({"70", "%duration"}) do
     s.cmd.legion_shengli(k)
     assert(#s.statues == 4 and s.created == 5 and s.released == 5)
     local a, b, c, d = table.unpack(s.statues)
-    assert(a.minGold == 0 and a.maxGold == 0 and a:HasModifier("label_SummonUnit") and a.delay == 70)
+    assert(a.minGold == 0 and a.maxGold == 0 and s.hasLabel(a, "SummonUnit") and not a:HasAbility("ability_dummy") and a.delay == 70)
     assert(a.expire() == 70)
     s.now = 89
     assert(a.expire() == 1 and not a.dead)
@@ -343,9 +344,9 @@ local function multiSpawn(name, count, failAt)
         u.advance()
         assert(s.orders[u.index] == 6400)
         if i <= count then
-            assert(u.minGold == 2 and u.maxGold == 2 and not u:HasModifier("label_SummonUnit") and not u:HasAbility("ability_dummy") and not u.expire)
+            assert(u.minGold == 2 and u.maxGold == 2 and not s.hasLabel(u, "SummonUnit") and not u:HasAbility("ability_dummy") and not u.expire)
         else
-            assert(u.minGold == 0 and u.maxGold == 0 and u:HasModifier("label_SummonUnit") and u:HasAbility("ability_dummy"), name .. " summon #" .. (i - count))
+            assert(u.minGold == 0 and u.maxGold == 0 and s.hasLabel(u, "SummonUnit") and not u:HasAbility("ability_dummy"), name .. " summon #" .. (i - count))
             s.cross(u)
             assert(u.delay == 70 and u.expire() == nil and u.dead)
         end

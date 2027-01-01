@@ -123,10 +123,12 @@ end
 
 local function summonStrike()
     HasLabel = common.HasLabel
+    local prevGetAandD = GetAandDSystem
+    GetAandDSystem = function() return true end
     ability.damage, ability.mana = 45, 5
     local target, other = unit(0), unit(0)
-    function target:HasModifier(name) return name == "label_SummonUnit" end
-    function other:HasModifier() return false end
+    assert(common.AddLabel(target, "SummonUnit"))
+    GetAandDSystem = prevGetAandD
     local restored = 0
     function caster:GiveMana(amount) restored = restored + amount end
     raceD.jn_D1_10b({attacker = caster, target = other, ability = ability})

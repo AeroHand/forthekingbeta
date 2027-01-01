@@ -234,7 +234,7 @@ function M.AttackOrder(keys)
 	end, 0.1)
 end
 
--- 只有已登记的战斗单位和显式的死灵召唤者可补建标签技能。
+-- 仅在需要通过 ability_dummy 施加 DataDriven 修饰器（如死灵召唤）时补建技能。
 -- 地图马甲、未孵化的卵等也会出现在 FindUnitsInRadius 的结果里。
 function M.labelAbility(u_unit, summoner)
 	if not IsValidEntity(u_unit) then return end
@@ -248,21 +248,30 @@ function M.labelAbility(u_unit, summoner)
 	return ab
 end
 
-function M.AddLabel(u_unit,Label)
-	local ab = M.labelAbility(u_unit)
-	if not ab then return false end
-	local name = "label_" .. Label
-	ab:ApplyDataDrivenModifier(u_unit, u_unit, name, nil)
-	return u_unit:HasModifier(name)
+-- 纯 Lua 布尔标签：仅允许已登记战斗单位（GetAandDSystem）持有，避免给地图马甲或未孵化卵打标。
+function M.AddLabel(u_unit, Label)
+	if not IsValidEntity(u_unit) or not Label then return false end
+	if not (GetAandDSystem and GetAandDSystem(u_unit)) then return false end
+	local labels = u_unit._labels
+	if not labels then
+		labels = {}
+		u_unit._labels = labels
+	end
+	labels[Label] = true
+	return true
 end
 
-function M.HasLabel(u_unit,Label)
-	return IsValidEntity(u_unit) and u_unit:HasModifier("label_"..Label) or false
+function M.HasLabel(u_unit, Label)
+	if not IsValidEntity(u_unit) or not Label then return false end
+	local labels = u_unit._labels
+	return labels ~= nil and labels[Label] == true
 end
 
-function M.RemoveLabel(u_unit,Label)
-	if HasLabel(u_unit,Label) then
-		u_unit:RemoveModifierByName("label_"..Label)
+function M.RemoveLabel(u_unit, Label)
+	if not IsValidEntity(u_unit) or not Label then return end
+	local labels = u_unit._labels
+	if labels then
+		labels[Label] = nil
 	end
 end
 

@@ -90,7 +90,7 @@ local function checkSpawn()
         local u, expected = keys.target, 375 + tier * 30
         assert(u.base == expected and u.max == expected and u.hp == expected, name .. " HP " .. u.hp)
         assert(calls == 1 and action == "Spawn" and u.owner == hero and u.orders == 1)
-        assert(common.HasLabel(u, "SummonUnit") and not u:HasAbility("buff_register"))
+        assert(common.HasLabel(u, "SummonUnit") and not u:HasAbility("buff_register") and not u:HasAbility("ability_dummy"))
         common.Spawn(keys)
         assert(u.hp == expected and u.orders == 1 and caster.hp == 100)
     end

@@ -34,9 +34,9 @@ local function castSupport(keys, label)
 	for i = #targets, 1, -1 do
 		local unit = targets[i]
 		if IsValidEntity(unit) and unit ~= caster and not IsCommander(unit)
-			and not unit:HasModifier("label_" .. label) and not unit:HasModifier("label_SummonUnit")
+			and not HasLabel(unit, label) and not HasLabel(unit, "SummonUnit")
 			and not unit:HasModifier(keys.ModifierName) and not unit:HasAbility("build_base")
-			and not unit:HasAbility("kexuanmajia") and not unit:HasAbility("majia") and common.labelAbility(unit) then
+			and not unit:HasAbility("kexuanmajia") and not unit:HasAbility("majia") and GetAandDSystem and GetAandDSystem(unit) then
 			first = first - 1
 			targets[first] = unit
 			if options.preferInjured then

@@ -164,8 +164,7 @@ function BuildSwap:Replace(keys)
 
 	construction.unlockScoreSlots(hero, ps)
 
-	newUnit:SetMoveCapability(DOTA_UNIT_CAP_MOVE_NONE)
-	newUnit:SetAttackCapability(DOTA_UNIT_CAP_NO_ATTACK)
+	construction.ConfigureStatueCombat(newUnit)
 	newUnit:SetBaseManaRegen(60)
 	newUnit:SetBaseHealthRegen(800)
 	local modelScale = newUnit:GetModelScale()

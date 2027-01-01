@@ -60,6 +60,9 @@ local _unitLifestealCache = {}
 local _recordInnateLifesteal = setmetatable({}, { __mode = "k" })
 local _damageMessageViewers = nil
 local _damageMessageSynced = false
+local FX_THROTTLE_INTERVAL = 0.25
+local _lifestealFxNextTime = setmetatable({}, { __mode = "k" })
+local _reflectFxNextTime = setmetatable({}, { __mode = "k" })
 
 function CombatSystem:RebuildMatrix()
 	local source = _G.AandD_table or DEFAULT_AANDD_TABLE
@@ -96,6 +99,8 @@ function CombatSystem:ResetCaches()
 	_recordInnateLifesteal = setmetatable({}, { __mode = "k" })
 	_damageMessageViewers = nil
 	_damageMessageSynced = false
+	_lifestealFxNextTime = setmetatable({}, { __mode = "k" })
+	_reflectFxNextTime = setmetatable({}, { __mode = "k" })
 end
 
 function CombatSystem:GetAttackArmorMultiplier(attackType, defenseType)
@@ -202,27 +207,47 @@ local function getPlayerHero(playerOwnerID)
 	return ps and ps.Hero or nil
 end
 
-local function spawnLifestealFX(sourceUnit)
-	if sourceUnit:GetHealthPercent() ~= 100 then
-		local particleId = ParticleManager:CreateParticle(
-			"particles/generic_gameplay/generic_lifesteal.vpcf",
-			PATTACH_CUSTOMORIGIN,
-			sourceUnit
-		)
-		ParticleManager:SetParticleControlEnt(
-			particleId,
-			0,
-			sourceUnit,
-			PATTACH_POINT_FOLLOW,
-			nil,
-			sourceUnit:GetOrigin(),
-			true
-		)
-		ParticleManager:ReleaseParticleIndex(particleId)
+local function canSpawnThrottledFX(cache, unit)
+	if not GameRules or not GameRules.GetGameTime then
+		return true
 	end
+	local now = GameRules:GetGameTime()
+	local nextTime = cache[unit]
+	if nextTime and now < nextTime then
+		return false
+	end
+	cache[unit] = now + FX_THROTTLE_INTERVAL
+	return true
+end
+
+local function spawnLifestealFX(sourceUnit)
+	if sourceUnit:GetHealthPercent() == 100 then
+		return
+	end
+	if not canSpawnThrottledFX(_lifestealFxNextTime, sourceUnit) then
+		return
+	end
+	local particleId = ParticleManager:CreateParticle(
+		"particles/generic_gameplay/generic_lifesteal.vpcf",
+		PATTACH_CUSTOMORIGIN,
+		sourceUnit
+	)
+	ParticleManager:SetParticleControlEnt(
+		particleId,
+		0,
+		sourceUnit,
+		PATTACH_POINT_FOLLOW,
+		nil,
+		sourceUnit:GetOrigin(),
+		true
+	)
+	ParticleManager:ReleaseParticleIndex(particleId)
 end
 
 local function spawnReflectFX(damagedUnit, sourceUnit)
+	if not canSpawnThrottledFX(_reflectFxNextTime, damagedUnit) then
+		return
+	end
 	local particleId = ParticleManager:CreateParticle(
 		"particles/units/heroes/hero_nyx_assassin/nyx_assassin_spiked_carapace_hit.vpcf",
 		PATTACH_ABSORIGIN_FOLLOW,

@@ -163,4 +163,63 @@ build.conditions(tower)
 restored()
 assert(stops == 2 and errors[1] == "#NoEnoughFood" and errors[2] == "#NoTowerAfterGushou")
 assert(balance == 575 and refunds == 5, "two simultaneous restrictions refunded the same cast twice")
-print("PASS nil spawn: retry, refund once, stale callbacks, legacy casts, sale and commander recovery")
+
+-- Successful replacement strips AandD and disables idle acquire without touching vision.
+do
+	local DOTA_UNIT_CAP_MOVE_NONE, DOTA_UNIT_CAP_NO_ATTACK, DOTA_TEAM_BADGUYS = 0, 0, 3
+	_G.DOTA_UNIT_CAP_MOVE_NONE, _G.DOTA_UNIT_CAP_NO_ATTACK, _G.DOTA_TEAM_BADGUYS =
+		DOTA_UNIT_CAP_MOVE_NONE, DOTA_UNIT_CAP_NO_ATTACK, DOTA_TEAM_BADGUYS
+	local calls = {}
+	local statue = {
+		hasAandD = true, hasMod = true, contexts = {}, items = {},
+		SetOwner = function() end,
+		SetControllableByPlayer = function() end,
+		SetContextNum = function(self, k, v) self.contexts[k] = v end,
+		HasItemInInventory = function(self, name) return self.items[name] end,
+		GetUnitName = function() return "npc_unit_Q1_00_BZ" end,
+		AddAbility = function() end,
+		HasAbility = function(self, name) return name == "AandD" and self.hasAandD end,
+		RemoveAbility = function(self, name)
+			calls.removedAbility = name
+			if name == "AandD" then self.hasAandD = false end
+		end,
+		RemoveModifierByName = function(self, name)
+			calls.removedModifier = name
+			if name == "modifier_common_dont_touch_me" then self.hasMod = false end
+		end,
+		SetMoveCapability = function(_, v) calls.moveCap = v end,
+		SetAttackCapability = function(_, v) calls.attackCap = v end,
+		SetIdleAcquire = function(_, v) calls.idleAcquire = v end,
+		SetAcquisitionRange = function(_, v) calls.acquisitionRange = v end,
+		SetDayTimeVisionRange = function() error("must not modify day vision") end,
+		SetNightTimeVisionRange = function() error("must not modify night vision") end,
+		SetBaseVisionRange = function() error("must not modify base vision") end,
+		SetBaseManaRegen = function() end,
+		SetBaseHealthRegen = function() end,
+		GetModelScale = function() return 1 end,
+		SetModelScale = function() end,
+		GetAbsOrigin = function() return point end,
+		SetOrigin = function() end,
+		SetForwardVector = function() end,
+		SetContextThink = function() end,
+	}
+	building_tech = { ApplyTechSkills = function() end }
+	function ResolveNPCPositions() end
+	function GetGroundPosition() return Vector(0, 0, 0) end
+	function EmitSoundOnClient() end
+	function DoUniqueString(s) return s end
+	function GameRules:GetGameModeEntity() return { SetContextThink = function() end } end
+	local prevCreate = CreateUnitByName
+	function CreateUnitByName() return statue end
+	unit._reservedBuild, unit._buildRolledBack, unit._selling, unit._swapping = nil, nil, nil, nil
+	player.Abhere = false
+	local created = BuildSwap_Replace({ caster = unit, ability = ability, UnitName = "npc_unit_Q1_00_BZ" })
+	CreateUnitByName = prevCreate
+	assert(created == statue)
+	assert(calls.moveCap == DOTA_UNIT_CAP_MOVE_NONE and calls.attackCap == DOTA_UNIT_CAP_NO_ATTACK)
+	assert(calls.idleAcquire == false and calls.acquisitionRange == 0)
+	assert(calls.removedAbility == "AandD" and not statue.hasAandD)
+	assert(calls.removedModifier == "modifier_common_dont_touch_me" and not statue.hasMod)
+end
+
+print("PASS nil spawn: retry, refund once, stale callbacks, legacy casts, sale, commander recovery and statue combat strip")
