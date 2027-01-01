@@ -7,7 +7,6 @@ local function spawnKing(markerName, unitName, team)
 	king:SetContextNum("healthlevel", 0, 0)
 	king:SetContextNum("healthregenlevel", 0, 0)
 	CreateAandDSystem(king, "L", "C", unitName)
-	king:AddNewModifier(king, nil, "modifier_boss_levelup_aura_buff", {})
 	return king
 end
 

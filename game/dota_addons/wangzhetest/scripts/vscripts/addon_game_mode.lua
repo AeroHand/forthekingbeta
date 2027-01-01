@@ -24,6 +24,7 @@ local MissAlert = require("systems/miss_alert")
 require("precache")
 require("systems/combat_system")
 require("modifiers/modifier_boss_levelup_aura")
+require("systems/owner_armaments")
 
 LinkLuaModifier("modifier_boss_levelup_aura", "modifiers/modifier_boss_levelup_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_boss_levelup_aura_buff", "modifiers/modifier_boss_levelup_aura", LUA_MODIFIER_MOTION_NONE)

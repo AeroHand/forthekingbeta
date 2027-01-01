@@ -16,6 +16,9 @@ local function deployHires(player, position, portal)
 			FindClearSpaceForUnit(unit, portal, true)
 			unit:RemoveAbility("kexuanmajia")
 			unit:RemoveModifierByName("modifier_kexuanmajia")
+			if OwnerArmaments and OwnerArmaments.ApplyToUnit then
+				OwnerArmaments:ApplyToUnit(unit)
+			end
 			ExecuteOrderFromTable(attackMove.alongLane(unit, portal, distance, 5120))
 		end
 	end
@@ -104,10 +107,18 @@ local function spawnGuardBatch(wave, count, name, team, spawnX, targetX)
 	for _ = 1, count do
 		local guard = CreateUnitByName(name, Vector(spawnX, 20, 265), false, nil, nil, team)
 		if IsValidEntity(guard) then
-			CreateAandDSystem(guard, "B", "Z", name)
 			guard:SetBaseDamageMin(damage)
 			guard:SetBaseDamageMax(damage)
 			guard:SetBaseMaxHealth(health)
+			if guard.SetMaxHealth then
+				if guard:GetMaxHealth() ~= health then
+					guard:SetMaxHealth(health)
+				end
+				if guard.SetHealth and guard:GetHealth() ~= health then
+					guard:SetHealth(health)
+				end
+			end
+			CreateAandDSystem(guard, "B", "Z", name)
 			local order = attackMove.order(guard:entindex(), Vector(targetX, 22.8232, 265))
 			guard:SetContextThink(DoUniqueString("order_later"), function()
 				ExecuteOrderFromTable(order)

@@ -25,12 +25,13 @@ function UnitManager:CreateUnitByName(name, point, clear, pid, team)
 	return createOwnedUnit(name, point, clear, player.Hero, team)
 end
 
-local function spawnCombatUnit(name, point, pid, team)
+local function spawnCombatUnit(name, point, pid, team, onBeforeAandD)
 	local position = PlayerCalc:GetPlayerPositionByID(pid)
 	local player = position and PlayerS[position]
 	if not player or not player.Hero then return nil end
 	local unit = createOwnedUnit(name, point, true, player.Hero, team)
 	if not unit then return nil end
+	if onBeforeAandD then onBeforeAandD(unit) end
 	CreateAandDSystem(unit, UnitManager:GetAttackTypeFromName(name), UnitManager:GetDefendTypeFromName(name), name)
 	return unit, position
 end
@@ -116,7 +117,9 @@ function UnitManager:HireUnit(i_playerID,s_item,position)
 	if not IsValidEntity(marker) then return nil end
 	local v_unit_point = marker:GetAbsOrigin() + RandomVector(150)
 
-	local u_unit = spawnCombatUnit(s_unit_name, v_unit_point, i_playerID, i_teamnumber)
+	local u_unit = spawnCombatUnit(s_unit_name, v_unit_point, i_playerID, i_teamnumber, function(u)
+		AbilityManager:AddAndSet( u, "kexuanmajia" )
+	end)
 	if not u_unit then return nil end
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
 
@@ -125,7 +128,6 @@ function UnitManager:HireUnit(i_playerID,s_item,position)
 		if PlayerS[position] == route and route.NewHire then table.insert(route.NewHire, u_unit) end
 	end, 0)
 
-	AbilityManager:AddAndSet( u_unit, "kexuanmajia" )
 	return u_unit
 end
 --征召勤王大将

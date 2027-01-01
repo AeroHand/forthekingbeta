@@ -28,7 +28,7 @@
 
 [订单过滤器](../game/dota_addons/wangzhetest/scripts/vscripts/mode/filters.lua)以发令者和指挥官实际槽位核对物品。右键出售的 `units` 可以为空。成交前预留水晶，复核时仍持有原物则释放预扣。权杖切换阶段后用新实体继续核验。合成锁开启时允许有空位的主栏单买互补零件。原生商店可能先将卷轴放进背包，购买事件只将这张卷轴移入已解锁的空位。
 
-被动军备光环交给物品的 `Passive` 修饰器维护。手动监听卸下后按名称清理会误删同帧合成的新光环。核对实际加成时至少覆盖现有单位、新出兵、友方其他玩家、升级和出售，区分近战与远程限制。
+8 系仅己方生效的被动军备（`item_armament_4/16/19/23/24/25/26/33`）改由 `Passive` 修饰器的 `OnCreated`/`OnDestroy`（`Mode 3/4` → [OwnerArmaments](../game/dota_addons/wangzhetest/scripts/vscripts/systems/owner_armaments.lua)）事件驱动维护。多档 `item_datadriven` 物品的隐藏被动修饰器须按档位区分名称（`modifier_armament_X` / `_level2` / `_level3`）：Source 2 在配方自动合成时会原地复用同名被动修饰器并替换技能句柄，不会触发旧档 `OnDestroy` 或新档 `OnCreated`。升档时先移除旧档子增益再挂新档，卸下时按活跃登记表与物品句柄保护同帧合成的新装备。核对实际加成时至少覆盖现有单位、新出兵、友方其他玩家、升级、出售、近战与远程限制以及攻击免疫单位（待命雇佣兵与反射镜像）。
 
 ## 资源加载与原生警告
 

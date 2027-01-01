@@ -223,9 +223,6 @@ function CreateAandDSystem(hunit, sattacktype, sdefensetype, unitName)
 	AandD.Defensetype = sdefensetype
 
 	local resolvedName = UnitManager:AddDefaultAbility(AandD.Unit, unitName) or unitName
-	if resolvedName == "npc_unit_huweidui_left_BZ" or resolvedName == "npc_unit_huweidui_right_BZ" then
-		AbilityManager:AddAndSet(AandD.Unit, "jn_hwd_shanbi")
-	end
 
 	AandD.AttackTypeAbility = AbilityManager:AddAndSet(AandD.Unit, ATTACKTYPE_ABILITY[sattacktype])
 	AandD.DefenseTypeAbility = AbilityManager:AddAndSet(AandD.Unit, DEFENSETYPE_ABILITY[sdefensetype])

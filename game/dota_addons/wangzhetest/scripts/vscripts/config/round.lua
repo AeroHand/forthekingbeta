@@ -14,4 +14,8 @@ return {
 		npc_unit_R8_00_RT = true,
 		npc_unit_R8_10_RT = true,
 	},
+	guardAbilities = {
+		npc_unit_huweidui_left_BZ = {"jn_hwd_shanbi"},
+		npc_unit_huweidui_right_BZ = {"jn_hwd_shanbi"},
+	},
 }

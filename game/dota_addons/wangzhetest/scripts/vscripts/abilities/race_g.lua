@@ -41,6 +41,9 @@ function M.jn_G3_11(keys)
 	local spawnunit = createSummon(caster, target:GetUnitName(), target:GetOrigin())
 	if not spawnunit then return end
 	ab:ApplyDataDrivenModifier(caster, spawnunit, "modifier_jn_G3_11_buff", nil)
+	if OwnerArmaments and OwnerArmaments.RemoveFromUnit then
+		OwnerArmaments:RemoveFromUnit(spawnunit)
+	end
 	scheduleGameTime(spawnunit, "jn_G3_11", duration, function()
 		spawnunit:RemoveSelf()
 	end)

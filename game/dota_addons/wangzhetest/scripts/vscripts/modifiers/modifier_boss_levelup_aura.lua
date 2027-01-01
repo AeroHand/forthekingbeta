@@ -92,12 +92,15 @@ if IsServer() then
 		end
 	end
 
-	function KingLevelupAura:AttachIfEligible(unit, unitName)
+	function KingLevelupAura:AttachIfEligible(unit, unitName, replaceLegacy)
 		if not unitName or not UNIT_LEVEL_BONUS[unitName] then
 			return
 		end
 		if not IsValidEntity(unit) or not unit.HasModifier or not unit.AddNewModifier then
 			return
+		end
+		if replaceLegacy and unit.RemoveModifierByName and unit:HasModifier("modifier_boss_levelup_aura_buff") then
+			unit:RemoveModifierByName("modifier_boss_levelup_aura_buff")
 		end
 		if unit:HasModifier("modifier_boss_levelup_aura_buff") then
 			return
@@ -113,13 +116,13 @@ if IsServer() then
 		end
 	end
 
-	function KingLevelupAura:EnsureAll()
+	local function ensureAllEligible(replaceLegacy)
 		for _, king in ipairs({ king_left, king_right }) do
-			if IsValidEntity(king) then
-				if king.HasModifier and king.RemoveModifierByName and king:HasModifier("modifier_boss_levelup_aura") then
-					king:RemoveModifierByName("modifier_boss_levelup_aura")
+			if IsValidEntity(king) and king.HasModifier and king.AddNewModifier then
+				if replaceLegacy and king.RemoveModifierByName and king:HasModifier("modifier_boss_levelup_aura_buff") then
+					king:RemoveModifierByName("modifier_boss_levelup_aura_buff")
 				end
-				if king.HasModifier and king.AddNewModifier and not king:HasModifier("modifier_boss_levelup_aura_buff") then
+				if not king:HasModifier("modifier_boss_levelup_aura_buff") then
 					king:AddNewModifier(king, nil, "modifier_boss_levelup_aura_buff", {})
 				end
 			end
@@ -128,8 +131,32 @@ if IsServer() then
 			for _, rec in pairs(AandDSystemTable) do
 				local u = rec and rec.Unit
 				if IsValidEntity(u) and (not u.IsAlive or u:IsAlive()) and u.GetUnitName then
-					self:AttachIfEligible(u, u:GetUnitName())
+					KingLevelupAura:AttachIfEligible(u, u:GetUnitName(), replaceLegacy)
 				end
+			end
+		end
+	end
+
+	function KingLevelupAura:EnsureAll()
+		local strippedLegacy = false
+		for _, king in ipairs({ king_left, king_right }) do
+			if IsValidEntity(king) and king.HasModifier and king.RemoveModifierByName
+				and king:HasModifier("modifier_boss_levelup_aura") then
+				king:RemoveModifierByName("modifier_boss_levelup_aura")
+				strippedLegacy = true
+			end
+		end
+		ensureAllEligible(strippedLegacy)
+		if strippedLegacy and GameRules and GameRules.GetGameModeEntity then
+			local gameMode = GameRules:GetGameModeEntity()
+			if IsValidEntity(gameMode) and gameMode.SetContextThink then
+				local scheduleGameTime = require("core/schedule_game_time")
+				scheduleGameTime(gameMode, "KingLevelupAuraReattach", 0.6, function()
+					if GameRules:State_Get() < DOTA_GAMERULES_STATE_POST_GAME then
+						ensureAllEligible(false)
+					end
+					return nil
+				end)
 			end
 		end
 	end

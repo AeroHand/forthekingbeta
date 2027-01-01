@@ -15,6 +15,7 @@ if UnitManager == nil then
 	UnitManager = {}
 end
 UnitManager.AbilityTable = require("config/unit_abilities")
+local guardAbilities = require("config/round").guardAbilities
 
 function UnitManager:GetTypeFromName( s_unit_name )
 	return string.sub( s_unit_name , -8, -4)
@@ -36,7 +37,7 @@ function UnitManager:GetDefendTypeFromName( s_unit_name )
 end
 function UnitManager:AddDefaultAbility( u_unit, s_unit_name )
 	s_unit_name = s_unit_name or u_unit:GetUnitName()
-	local abilities = UnitManager.AbilityTable[s_unit_name]
+	local abilities = UnitManager.AbilityTable[s_unit_name] or (guardAbilities and guardAbilities[s_unit_name])
 	if abilities then
 		for i = 1, #abilities do
 			AbilityManager:AddAndSet(u_unit, abilities[i])

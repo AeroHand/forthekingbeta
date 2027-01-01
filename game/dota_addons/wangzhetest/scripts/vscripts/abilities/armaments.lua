@@ -20,8 +20,9 @@ end
 
 -- 装备被动改为由宿主英雄 OnCreated/OnDestroy（Mode 3/4）事件驱动维护；
 -- 保留 Mode 1/2 兼容已有测试与热更过渡期残留的旧光环子增益。
-local function ownerAura(baseName, buff, onApply)
-	local cfg = OwnerArmaments:GetFamilyConfig(baseName)
+local function ownerAura(baseName)
+	local cfg = assert(OwnerArmaments:GetFamilyConfig(baseName), "unknown owner armament: " .. tostring(baseName))
+	local buff = cfg.buff
 	return function(keys)
 		local mode = keys.Mode
 		if mode == 3 then
@@ -38,7 +39,7 @@ local function ownerAura(baseName, buff, onApply)
 			local owner = caster:GetPlayerOwnerID()
 			if owner and owner >= 0 and target:GetPlayerOwnerID() == owner then
 				keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
-				if onApply then onApply(target) end
+				OwnerArmaments:NotifySpecial(cfg)
 			end
 		elseif mode == 2 then
 			removeAuraChild(keys, buff)
@@ -46,18 +47,14 @@ local function ownerAura(baseName, buff, onApply)
 	end
 end
 
-M.item_armament_4 = ownerAura("item_armament_4", "modifier_armament_4_buff")
-M.item_armament_16 = ownerAura("item_armament_16", "modifier_armament_16_buff")
-M.item_armament_19 = ownerAura("item_armament_19", "modifier_armament_19_buff")
-M.item_armament_23 = ownerAura("item_armament_23", "modifier_armament_23_buff")
-M.item_armament_24 = ownerAura("item_armament_24", "modifier_armament_24_buff", function()
-	if CombatSystem and CombatSystem.NoteArmament24 then
-		CombatSystem:NoteArmament24()
-	end
-end)
-M.item_armament_25 = ownerAura("item_armament_25", "modifier_armament_25_buff")
-M.item_armament_26 = ownerAura("item_armament_26", "modifier_armament_26_buff")
-M.item_armament_33 = ownerAura("item_armament_33", "modifier_armament_33_buff")
+M.item_armament_4 = ownerAura("item_armament_4")
+M.item_armament_16 = ownerAura("item_armament_16")
+M.item_armament_19 = ownerAura("item_armament_19")
+M.item_armament_23 = ownerAura("item_armament_23")
+M.item_armament_24 = ownerAura("item_armament_24")
+M.item_armament_25 = ownerAura("item_armament_25")
+M.item_armament_26 = ownerAura("item_armament_26")
+M.item_armament_33 = ownerAura("item_armament_33")
 
 function M.item_armament_5(keys)
 	local target = keys.target
