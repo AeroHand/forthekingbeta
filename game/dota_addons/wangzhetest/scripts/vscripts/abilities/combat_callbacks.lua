@@ -24,7 +24,7 @@ function DuoChongGongJiDamage( keys )
 	local caster = keys.caster --攻击者
 	local target = keys.target --目标
 
-	if target:HasAbility("AandD") then
+	if (GetAandDSystem and GetAandDSystem(target)) or (target.HasAbility and target:HasAbility("AandD")) then
 		DamageManager:CustomDamage(caster, target, UnitManager:GetAttackTypeFromName(caster:GetUnitName()), caster:GetAttackDamage(), false)
 	end
 end

@@ -35,8 +35,8 @@ function UnitManager:AddDefaultAbility( u_unit )
 	local s_unit_name = u_unit:GetUnitName()
 	local abilities = UnitManager.AbilityTable[s_unit_name]
 	if abilities then
-		for _, name in pairs(abilities) do
-			AbilityManager:AddAndSet(u_unit, name)
+		for i = 1, #abilities do
+			AbilityManager:AddAndSet(u_unit, abilities[i])
 		end
 	end
 	if s_unit_name == "npc_unit_Q3_20_BZ" then

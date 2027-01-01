@@ -338,6 +338,19 @@ function verifyContracts(target, entries) {
   let calls = 0, references = 0;
   const dd = countDatadriven(entries);
   if (dd !== target.expectDatadriven) throw new Error(target.file + ": unexpected DataDriven count " + dd);
+  if (target.rootKey === "DOTAUnits") {
+    let unitCount = 0;
+    for (const [name, pairs] of entries) {
+      if (!Array.isArray(pairs)) continue;
+      unitCount++;
+      for (const [key, val] of pairs) {
+        if (/^Ability\d+$/.test(key) && val === "AandD") {
+          throw new Error(`${name}: ${key} must not prebind AandD (use global modifier_global_miss_alert)`);
+        }
+      }
+    }
+    console.log(`PASS unit KV contracts: ${unitCount} units, 0 prebound AandD`);
+  }
   for (const [name, pairs] of entries) {
     if (!Array.isArray(pairs)) continue;
     const record = Object.fromEntries(pairs);

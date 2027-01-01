@@ -19,12 +19,26 @@ function EntitiesMode:OnNPCSpawned(keys)
     local trigger_unit_team_number = trigger_unit:GetTeamNumber()
     --设置新生单位的朝向
     if trigger_unit_team_number == DOTA_TEAM_GOODGUYS then
-        FORWARD_RIGHT = FORWARD_RIGHT or Vector(1, 0, 0)
-        trigger_unit:SetForwardVector(FORWARD_RIGHT)
+        local fwd = trigger_unit.GetForwardVector and trigger_unit:GetForwardVector()
+        if not fwd or fwd.x < 0.99 then
+            if trigger_unit.SetAngles then
+                trigger_unit:SetAngles(0, 0, 0)
+            else
+                FORWARD_RIGHT = FORWARD_RIGHT or Vector(1, 0, 0)
+                trigger_unit:SetForwardVector(FORWARD_RIGHT)
+            end
+        end
      --朝右
     elseif trigger_unit_team_number == DOTA_TEAM_BADGUYS then
-        FORWARD_LEFT = FORWARD_LEFT or Vector(-1, 0, 0)
-        trigger_unit:SetForwardVector(FORWARD_LEFT)
+        local fwd = trigger_unit.GetForwardVector and trigger_unit:GetForwardVector()
+        if not fwd or fwd.x > -0.99 then
+            if trigger_unit.SetAngles then
+                trigger_unit:SetAngles(0, 180, 0)
+            else
+                FORWARD_LEFT = FORWARD_LEFT or Vector(-1, 0, 0)
+                trigger_unit:SetForwardVector(FORWARD_LEFT)
+            end
+        end
      --朝左
     end
 

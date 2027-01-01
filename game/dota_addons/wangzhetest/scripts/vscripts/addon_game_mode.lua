@@ -29,6 +29,7 @@ LinkLuaModifier("modifier_boss_levelup_aura_buff", "modifiers/modifier_boss_leve
 LinkLuaModifier("modifier_jn_Q3_00_buff", "modifiers/modifier_jn_q3_00", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_portal_aura", "modifiers/modifier_portal_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_jidiguanghuang_buff", "modifiers/modifier_portal_aura", LUA_MODIFIER_MOTION_NONE)
+LinkLuaModifier("modifier_global_miss_alert", "modifiers/modifier_global_miss_alert", LUA_MODIFIER_MOTION_NONE)
 
 -- 重新执行入口时沿用当前局状态。false 的 Rank_mode 不能被默认值覆盖。
 if _G.test_mode == nil then _G.test_mode = false end
@@ -128,6 +129,9 @@ function CbtfGameMode:Reload()
             end
         end
     end
+
+    local missAlert = require("systems/miss_alert")
+    if missAlert and missAlert.ensure then missAlert.ensure() end
 end
 
 function CbtfGameMode:InitGameMode()
