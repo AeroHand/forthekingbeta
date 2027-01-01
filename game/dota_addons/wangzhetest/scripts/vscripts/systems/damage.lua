@@ -36,15 +36,30 @@ function CalculateArmorResistance(target)
 	end
 end
 
+local function getValidAandD(unit)
+	if AandDSystemTable then
+		local record = AandDSystemTable[unit:entindex()]
+		if record and record.Unit == unit then
+			return record
+		end
+		return nil
+	end
+	return GetAandDSystem and GetAandDSystem(unit) or nil
+end
+
 function DamageManager:CustomDamage(caster, target, a_type, base_damage, isattack)
 	if base_damage == nil or not IsValidEntity(caster) or not IsValidEntity(target) then return end
 	local damageType = DAMAGE_TYPE_PHYSICAL
 	if not isattack then
-		local defense = GetAandDSystem(target)
-		local offense = GetAandDSystem(caster)
+		local defense = getValidAandD(target)
+		local offense = getValidAandD(caster)
 		if defense and offense then
 			-- 双方都有攻防记录时，溅射按既有公式一次结算，避免再次触发普攻效果。
-			local resistance = defense:GetAttacktypeResistance(offense:GetAttackType())
+			local attackType = offense.AttackType or offense:GetAttackType()
+			local resistance = defense.Resistance and defense.Resistance[attackType]
+			if resistance == nil then
+				resistance = defense:GetAttacktypeResistance(attackType)
+			end
 			base_damage = base_damage * (1 - CalculateArmorResistance(target)) * (1 - resistance)
 			damageType = DAMAGE_TYPE_PURE
 		else

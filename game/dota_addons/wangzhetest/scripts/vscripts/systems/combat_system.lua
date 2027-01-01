@@ -114,8 +114,7 @@ function CombatSystem:GetAttackArmorMultiplier(attackType, defenseType)
 	return 1
 end
 
-local function getAttackResistance(damagedAandD, sourceAandD)
-	local attackType = sourceAandD.AttackType or (sourceAandD.GetAttackType and sourceAandD:GetAttackType())
+local function getAttackResistance(damagedAandD, attackType)
 	if damagedAandD.Resistance and damagedAandD.Resistance[attackType] ~= nil then
 		return damagedAandD.Resistance[attackType]
 	end
@@ -129,18 +128,32 @@ local function getAttackResistance(damagedAandD, sourceAandD)
 	return 1 - CombatSystem:GetAttackArmorMultiplier(attackType, defenseType)
 end
 
-local function getModifierSpecialLifesteal(modName, mod, entry)
+local function getModifierSpecialLifesteal(modName, sourceUnit, mod, entry)
 	local cached = _abilityLifestealCache[modName]
 	if cached ~= nil then
 		return cached
 	end
-	local ab = mod.GetAbility and mod:GetAbility()
+	if not mod and sourceUnit.FindModifierByName then
+		mod = sourceUnit:FindModifierByName(modName)
+	end
+	local ab = mod and mod.GetAbility and mod:GetAbility()
 	if ab and not ab:IsNull() then
 		local val = ab:GetSpecialValueFor(entry.special) * entry.scale
 		_abilityLifestealCache[modName] = val
 		return val
 	end
 	return entry.fallback
+end
+
+local function lookupAandDByIndex(unit, index)
+	if AandDSystemTable then
+		local record = AandDSystemTable[index]
+		if record and record.Unit == unit then
+			return record
+		end
+		return nil
+	end
+	return GetAandDSystem and GetAandDSystem(unit) or nil
 end
 
 local function getUnitInnateLifesteal(unit, sourceAandD)
@@ -266,6 +279,69 @@ local function spawnReflectFX(damagedUnit, sourceUnit)
 	ParticleManager:ReleaseParticleIndex(particleId)
 end
 
+local function scanAttackerLifesteal(sourceUnit, sourceAandD)
+	local lifestealTotal = 0
+	local lifesteal1 = 0
+	local lifesteal2 = 0
+	local hasKing50 = false
+	local hasArmament24 = false
+	local sawQ3Modifier = false
+
+	-- Prefer GetModifierCount + GetModifierNameByIndex to avoid FindAllModifiers table allocation and handle boxing.
+	local useIndex = sourceUnit.GetModifierCount and sourceUnit.GetModifierNameByIndex
+	local mods, count
+	if useIndex then
+		count = sourceUnit:GetModifierCount()
+	else
+		mods = sourceUnit:FindAllModifiers()
+		count = #mods
+	end
+
+	for i = 1, count do
+		local mod, modName
+		if useIndex then
+			modName = sourceUnit:GetModifierNameByIndex(i - 1)
+		else
+			mod = mods[i]
+			modName = mod:GetName()
+		end
+		local entry = modName and LIFESTEAL_MODIFIERS[modName]
+		if entry then
+			local bucket = entry.bucket
+			if bucket == "total" then
+				if not hasKing50 then
+					hasKing50 = true
+					lifestealTotal = lifestealTotal + entry.value
+				end
+			elseif bucket == "b1" then
+				local val = entry.value
+				if val == nil then
+					sawQ3Modifier = true
+					val = getModifierSpecialLifesteal(modName, sourceUnit, mod, entry)
+				end
+				if val > lifesteal1 then
+					lifesteal1 = val
+				end
+			elseif bucket == "b2" then
+				if entry.value > lifesteal2 then
+					lifesteal2 = entry.value
+				end
+			elseif bucket == "item24" then
+				hasArmament24 = true
+			end
+		end
+	end
+
+	if not sawQ3Modifier then
+		local innate = getUnitInnateLifesteal(sourceUnit, sourceAandD)
+		if innate > lifesteal1 then
+			lifesteal1 = innate
+		end
+	end
+
+	return lifestealTotal, lifesteal1, lifesteal2, hasArmament24
+end
+
 function CombatSystem:DamageFilter(filterTable)
 	local victimIndex = filterTable.entindex_victim_const
 	local attackerIndex = filterTable.entindex_attacker_const
@@ -279,18 +355,22 @@ function CombatSystem:DamageFilter(filterTable)
 		return true
 	end
 
-	local sourceOwnerID = sourceUnit:GetPlayerOwnerID()
+	local sourceOwnerID = nil
 
 	if filterTable.damagetype_const == DAMAGE_TYPE_PHYSICAL then
-		local damagedAandD = GetAandDSystem(damagedUnit)
-		local sourceAandD = GetAandDSystem(sourceUnit)
+		local damagedAandD = lookupAandDByIndex(damagedUnit, victimIndex)
+		local sourceAandD = lookupAandDByIndex(sourceUnit, attackerIndex)
 		if damagedAandD and sourceAandD then
 			local attackType = sourceAandD.AttackType or sourceAandD:GetAttackType()
 			local isMagicAttack = (attackType == "magic")
-			local resistance = getAttackResistance(damagedAandD, sourceAandD)
+			local resistance = getAttackResistance(damagedAandD, attackType)
 			local damage = filterTable.damage
 
-			local isRanged = sourceUnit:IsRangedAttacker()
+			local isRanged = sourceAandD._isRanged
+			if isRanged == nil then
+				isRanged = sourceUnit:IsRangedAttacker()
+				sourceAandD._isRanged = isRanged
+			end
 			local hasShield1 = false
 			local hasShield2 = false
 			local reflectRatio = 0
@@ -315,52 +395,12 @@ function CombatSystem:DamageFilter(filterTable)
 			local pureDamage = damage * (1 - resistance)
 			filterTable.damage = pureDamage
 
-			local lifestealTotal = 0
-			local lifesteal1 = 0
-			local lifesteal2 = 0
-			local hasKing50 = false
-			local hasArmament24 = false
-			local sawQ3Modifier = false
-
-			local attackerMods = sourceUnit:FindAllModifiers()
-			for i = 1, #attackerMods do
-				local mod = attackerMods[i]
-				local modName = mod:GetName()
-				local entry = LIFESTEAL_MODIFIERS[modName]
-				if entry then
-					local bucket = entry.bucket
-					if bucket == "total" then
-						if not hasKing50 then
-							hasKing50 = true
-							lifestealTotal = lifestealTotal + entry.value
-						end
-					elseif bucket == "b1" then
-						local val = entry.value
-						if val == nil then
-							sawQ3Modifier = true
-							val = getModifierSpecialLifesteal(modName, mod, entry)
-						end
-						if val > lifesteal1 then
-							lifesteal1 = val
-						end
-					elseif bucket == "b2" then
-						if entry.value > lifesteal2 then
-							lifesteal2 = entry.value
-						end
-					elseif bucket == "item24" then
-						hasArmament24 = true
-					end
-				end
-			end
-
-			if not sawQ3Modifier then
-				local innate = getUnitInnateLifesteal(sourceUnit, sourceAandD)
-				if innate > lifesteal1 then
-					lifesteal1 = innate
-				end
-			end
+			local lifestealTotal, lifesteal1, lifesteal2, hasArmament24 = scanAttackerLifesteal(sourceUnit, sourceAandD)
 
 			if hasArmament24 then
+				if sourceOwnerID == nil then
+					sourceOwnerID = sourceUnit:GetPlayerOwnerID()
+				end
 				local sourceHero = getPlayerHero(sourceOwnerID)
 				if sourceHero then
 					for i = 1, #ARMAMENT_24_TIERS do
@@ -388,11 +428,16 @@ function CombatSystem:DamageFilter(filterTable)
 		end
 	end
 
-	if (damagedUnit == king_left or damagedUnit == king_right) and sourceOwnerID ~= -1 then
-		local playerPosition = PlayerCalc:GetPlayerPositionByID(sourceOwnerID)
-		local ps = playerPosition and PlayerS[playerPosition]
-		if ps then
-			ps.MVP_DamageToKing = ps.MVP_DamageToKing + filterTable.damage
+	if damagedUnit == king_left or damagedUnit == king_right then
+		if sourceOwnerID == nil then
+			sourceOwnerID = sourceUnit:GetPlayerOwnerID()
+		end
+		if sourceOwnerID ~= -1 then
+			local playerPosition = PlayerCalc:GetPlayerPositionByID(sourceOwnerID)
+			local ps = playerPosition and PlayerS[playerPosition]
+			if ps then
+				ps.MVP_DamageToKing = ps.MVP_DamageToKing + filterTable.damage
+			end
 		end
 	end
 
@@ -400,20 +445,25 @@ function CombatSystem:DamageFilter(filterTable)
 		self:RefreshDamageMessageViewers()
 	end
 	local viewerCount = #_damageMessageViewers
-	if viewerCount > 0 and PlayerResource:IsValidPlayer(sourceOwnerID) then
-		for i = 1, viewerCount do
-			local playerPosition = _damageMessageViewers[i]
-			local ps = PlayerS[playerPosition]
-			if ps and ps.show_damage_message == true then
-				local pid = PlayerCalc:GetPlayerIDByPosition(playerPosition)
-				if PlayerResource:IsValidPlayer(pid) then
-					SendOverheadEventMessage(
-						PlayerResource:GetPlayer(pid),
-						OVERHEAD_ALERT_DAMAGE,
-						damagedUnit,
-						filterTable.damage,
-						nil
-					)
+	if viewerCount > 0 then
+		if sourceOwnerID == nil then
+			sourceOwnerID = sourceUnit:GetPlayerOwnerID()
+		end
+		if PlayerResource:IsValidPlayer(sourceOwnerID) then
+			for i = 1, viewerCount do
+				local playerPosition = _damageMessageViewers[i]
+				local ps = PlayerS[playerPosition]
+				if ps and ps.show_damage_message == true then
+					local pid = PlayerCalc:GetPlayerIDByPosition(playerPosition)
+					if PlayerResource:IsValidPlayer(pid) then
+						SendOverheadEventMessage(
+							PlayerResource:GetPlayer(pid),
+							OVERHEAD_ALERT_DAMAGE,
+							damagedUnit,
+							filterTable.damage,
+							nil
+						)
+					end
 				end
 			end
 		end

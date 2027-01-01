@@ -392,10 +392,155 @@ local function particleThrottle()
     combat:ResetCaches()
 end
 
+local function engineBoundaryHotPath()
+    local prevPR, prevPC, prevAll, prevPS = PlayerResource, PlayerCalc, AllPlayers, PlayerS
+    local prevKingRight = king_right
+    local prevIsValid = IsValidEntity
+    local prevPM, prevVec = ParticleManager, Vector
+    ParticleManager = {
+        CreateParticle = function() return 1 end,
+        SetParticleControlEnt = function() end,
+        SetParticleControl = function() end,
+        ReleaseParticleIndex = function() end,
+    }
+    function Vector(...) return {...} end
+    combat:ResetCaches()
+
+    -- 1. GetModifierCount + GetModifierNameByIndex path (0-based, never calls FindAllModifiers)
+    local findModCalls = 0
+    local src = unit(4001)
+    local dst = unit(4002)
+    local modNames = {
+        "modifier_jn_king_50_buff",
+        "modifier_jn_king_50_buff", -- duplicate must only count once
+        "modifier_jn_Q3_20a",
+        "modifier_jn_G1_10a_buff",
+        "modifier_armament_24_buff",
+    }
+    local q3Ability = {
+        IsNull = function() return false end,
+        GetSpecialValueFor = function(_, k) assert(k == "lifesteal"); return 40 end,
+    }
+    local healed = 0
+    function src:GetOrigin() return 0 end
+    function src:GetHealthPercent() return 50 end
+    function src:Heal(amount) healed = healed + amount end
+    function src:GetPlayerOwnerID() return 0 end
+    function src:GetModifierCount() return #modNames end
+    function src:GetModifierNameByIndex(idx)
+        assert(idx >= 0 and idx < #modNames, "modifier index out of bounds: " .. tostring(idx))
+        return modNames[idx + 1]
+    end
+    function src:FindModifierByName(name)
+        findModCalls = findModCalls + 1
+        assert(name == "modifier_jn_Q3_20a")
+        return { GetAbility = function() return q3Ability end }
+    end
+    function src:FindAllModifiers()
+        error("must not call FindAllModifiers when GetModifierCount exists")
+    end
+    local hero = {
+        HasItemInInventory = function(_, name) return name == "item_armament_24_level2" end,
+    }
+    PlayerCalc = { GetPlayerPositionByID = function(_, pid) return pid == 0 and 1 or nil end }
+    PlayerS = { { Hero = hero, show_damage_message = false, MVP_DamageToKing = 0 } }
+    AllPlayers = { 1 }
+    CreateAandDSystem(src, "B", "W")
+    CreateAandDSystem(dst, "B", "W")
+    local ev = { entindex_attacker_const = 4001, entindex_victim_const = 4002, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }
+    assert(combat:DamageFilter(ev))
+    -- 100 * 0.8 (B vs W) = 80; total 15% + b1 40% + b2 max(30%, 20%) = 85% -> 68
+    assert(math.abs(healed - 68) < 1e-6, "unexpected indexed lifesteal total: " .. tostring(healed))
+    assert(findModCalls == 1, "expected 1 FindModifierByName call, got " .. tostring(findModCalls))
+
+    -- 2nd hit hits _abilityLifestealCache (0 extra FindModifierByName calls)
+    healed = 0
+    ev.damage = 100
+    assert(combat:DamageFilter(ev))
+    assert(math.abs(healed - 68) < 1e-6 and findModCalls == 1, "expected cached Q3_20a special value")
+
+    -- Without G1_10a, armament 24 level 2 contributes 20% to b2: 15% + 40% + 20% = 75% -> 60
+    modNames = { "modifier_jn_king_50_buff", "modifier_jn_Q3_20a", "modifier_armament_24_buff" }
+    healed = 0
+    ev.damage = 100
+    assert(combat:DamageFilter(ev))
+    assert(math.abs(healed - 60) < 1e-6, "expected item_armament_24_level2 b2 value: " .. tostring(healed))
+
+    -- ResetCaches invalidates _abilityLifestealCache
+    combat:ResetCaches()
+    ev.damage = 100
+    assert(combat:DamageFilter(ev))
+    assert(findModCalls == 2, "ResetCaches did not clear _abilityLifestealCache")
+
+    -- 2. Lazy GetPlayerOwnerID, cached _isRanged, and zero duplicate IsValidEntity/entindex inside DamageFilter
+    local s2, d2 = unit(4011), unit(4012)
+    local ownerCalls, rangedCalls, entCalls, validCalls = 0, 0, 0, 0
+    function s2:GetPlayerOwnerID() ownerCalls = ownerCalls + 1; return 0 end
+    function s2:IsRangedAttacker() rangedCalls = rangedCalls + 1; return true end
+    function s2:GetModifierCount() return 0 end
+    function s2:GetModifierNameByIndex() error("unexpected modifier read") end
+    CreateAandDSystem(s2, "B", "W")
+    CreateAandDSystem(d2, "B", "W")
+    function s2:entindex() entCalls = entCalls + 1; return 4011 end
+    function d2:entindex() entCalls = entCalls + 1; return 4012 end
+    IsValidEntity = function(e) validCalls = validCalls + 1; return prevIsValid(e) end
+    PlayerS[1].show_damage_message = false
+    combat:RefreshDamageMessageViewers()
+    local ev2 = { entindex_attacker_const = 4011, entindex_victim_const = 4012, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }
+    for _ = 1, 5 do
+        ev2.damage = 100
+        assert(combat:DamageFilter(ev2))
+    end
+    assert(ownerCalls == 0, "lazy GetPlayerOwnerID called unexpectedly: " .. tostring(ownerCalls))
+    assert(rangedCalls == 1, "expected _isRanged cached after 1 call, got " .. tostring(rangedCalls))
+    assert(entCalls == 0, "DamageFilter called entindex redundantly: " .. tostring(entCalls))
+    assert(validCalls == 0, "DamageFilter called IsValidEntity redundantly: " .. tostring(validCalls))
+
+    -- King hit triggers lazy GetPlayerOwnerID once and credits MVP_DamageToKing
+    king_right = d2
+    ev2.damage = 100
+    assert(combat:DamageFilter(ev2))
+    assert(ownerCalls == 1 and math.abs(PlayerS[1].MVP_DamageToKing - 80) < 1e-6)
+    king_right = nil
+
+    -- 3. Stale AandDSystemTable index safety in DamageFilter & CustomDamage
+    local other = unit(4020)
+    local recycledOld = unit(4021)
+    local recycledNew = unit(4022)
+    function recycledNew:entindex() return 4021 end
+    function recycledNew:GetTeamNumber() return 3 end
+    function other:GetTeamNumber() return 2 end
+    entities[4021] = recycledNew
+    CreateAandDSystem(other, "B", "W")
+    CreateAandDSystem(recycledOld, "M", "C") -- occupies AandDSystemTable[4021] with Unit = recycledOld
+    local prevDamage = 50
+    local sev = { entindex_attacker_const = 4020, entindex_victim_const = 4021, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = prevDamage }
+    assert(combat:DamageFilter(sev))
+    assert(sev.damage == prevDamage, "stale AandDSystemTable entry leaked into DamageFilter")
+    DamageManager:CustomDamage(other, recycledNew, "B", 100, false)
+    check(DAMAGE_TYPE_PHYSICAL, 100)
+
+    -- 4. CustomDamage checks IsValidEntity exactly twice (once for caster, once for target)
+    local cSrc, cDst = unit(4031), unit(4032)
+    CreateAandDSystem(cSrc, "P", "W")
+    CreateAandDSystem(cDst, "B", "W")
+    validCalls = 0
+    DamageManager:CustomDamage(cSrc, cDst, "P", 100, false)
+    assert(validCalls == 2, "expected 2 IsValidEntity calls in CustomDamage, got " .. tostring(validCalls))
+    check(DAMAGE_TYPE_PURE, 130)
+
+    -- Restore globals
+    IsValidEntity = prevIsValid
+    king_right = prevKingRight
+    PlayerResource, PlayerCalc, AllPlayers, PlayerS = prevPR, prevPC, prevAll, prevPS
+    ParticleManager, Vector = prevPM, prevVec
+    combat:ResetCaches()
+end
+
 local failures = {}
-for _, run in ipairs({reload, reuse, matrix, fallback, shields, cowAndCleanup, hotPathBehavior, particleThrottle}) do
+for _, run in ipairs({reload, reuse, matrix, fallback, shields, cowAndCleanup, hotPathBehavior, particleThrottle, engineBoundaryHotPath}) do
     local ok, err = pcall(run)
     if not ok then failures[#failures + 1] = err end
 end
 assert(#failures == 0, table.concat(failures, "\n"))
-print("combat compatibility: reload, index reuse, 36 armor pairs, damage fallback, shields, cow cleanup, hot path and FX throttle passed")
+print("combat compatibility: reload, index reuse, 36 armor pairs, damage fallback, shields, cow cleanup, hot path, FX throttle and engine boundaries passed")
