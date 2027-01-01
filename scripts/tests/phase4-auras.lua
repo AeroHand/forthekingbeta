@@ -508,19 +508,6 @@ local function testQ2AndArmamentsKVContract()
             assert(onDestroy:find('"Mode"%s+"4"'), itemName .. " OnDestroy must pass Mode 4")
         end
     end
-
-    local fq = assert(io.open(root .. "npc/kv/abilities/race_q.kv", "rb"))
-    local kvQ = fq:read("*a")
-    fq:close()
-    local q2Mod = assert(kvQ:match('"modifier_jn_Q2_20b"%s*(%b{})'))
-    assert(not q2Mod:find('"Aura_Flags"', 1, true), "modifier_jn_Q2_20b must not define Aura_Flags")
-
-    local fr = assert(io.open(root .. "npc/kv/abilities/race_r.kv", "rb"))
-    local kvR = fr:read("*a")
-    fr:close()
-    local r7Mod = assert(kvR:match('"modifier_jn_R7_10"%s*(%b{})'))
-    assert(r7Mod:find('"Aura_Flags"%s+"DOTA_UNIT_TARGET_FLAG_NONE"'),
-        "modifier_jn_R7_10 must use DOTA_UNIT_TARGET_FLAG_NONE")
 end
 
 local failures = {}

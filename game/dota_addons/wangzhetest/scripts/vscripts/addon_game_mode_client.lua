@@ -5,3 +5,4 @@ LinkLuaModifier("modifier_jn_Q3_00_buff", "modifiers/modifier_jn_q3_00", LUA_MOD
 LinkLuaModifier("modifier_portal_aura", "modifiers/modifier_portal_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_jidiguanghuang_buff", "modifiers/modifier_portal_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_global_miss_alert", "modifiers/modifier_global_miss_alert", LUA_MODIFIER_MOTION_NONE)
+LinkLuaModifier("modifier_facility_invulnerable", "modifiers/modifier_facility_invulnerable", LUA_MODIFIER_MOTION_NONE)

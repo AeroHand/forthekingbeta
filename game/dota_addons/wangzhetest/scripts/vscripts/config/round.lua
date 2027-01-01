@@ -18,4 +18,14 @@ return {
 		npc_unit_huweidui_left_BZ = {"jn_hwd_shanbi"},
 		npc_unit_huweidui_right_BZ = {"jn_hwd_shanbi"},
 	},
+	facilityUnits = {
+		npc_dummy_build_base = true,
+		npc_dummy_lib = true,
+		npc_dummy_pig = true,
+		npc_dummy_gushoubei = true,
+		npc_dummy_banner = true,
+		npc_unit_R8_00_RT = true,
+		npc_unit_R8_10_RT = true,
+		npc_unit_Q3_2z = true,
+	},
 }

@@ -233,6 +233,9 @@ function CreateAandDSystem(hunit, sattacktype, sdefensetype, unitName)
 	if OwnerArmaments and OwnerArmaments.ApplyToUnit then
 		OwnerArmaments:ApplyToUnit(AandD.Unit)
 	end
+	if GlobalUnitAuras and GlobalUnitAuras.ApplyToUnit then
+		GlobalUnitAuras:ApplyToUnit(AandD.Unit, resolvedName)
+	end
 
 	return AandD
 end

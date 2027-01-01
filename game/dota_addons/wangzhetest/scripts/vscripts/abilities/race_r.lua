@@ -1,5 +1,6 @@
 local targeting = require("abilities/targeting")
 local fx = require("abilities/passive_particles")
+local GlobalUnitAuras = require("systems/global_unit_auras")
 local M = {}
 
 function M.jn_R1_10(keys)
@@ -363,6 +364,13 @@ function M.jn_R7_00(keys)
 end
 
 function M.jn_R7_10(keys)
+	if keys.Mode == 3 then
+		GlobalUnitAuras:RegisterR7(keys.caster, keys.ability)
+		return
+	elseif keys.Mode == 4 then
+		GlobalUnitAuras:UnregisterR7(keys.caster, keys.ability)
+		return
+	end
 	local caster = keys.caster
 	local ab = keys.ability
 	local target = keys.target

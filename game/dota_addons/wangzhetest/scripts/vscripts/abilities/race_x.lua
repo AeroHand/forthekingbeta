@@ -155,16 +155,34 @@ function M.jn_X5_00a(keys)
 	if keys.Mode == 1 then
 		local caster = keys.attacker
 		local target = keys.target
-		if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
+		local cost = ab._manaCost
+		if cost == nil then
+			cost = ab:GetManaCost(-1)
+			ab._manaCost = cost
+		end
+		if ab:IsCooldownReady() and caster:GetMana() >= cost then
 			caster:CastAbilityOnTarget(target, ab, caster:GetPlayerOwnerID())
 		end
 	end
 	if keys.Mode == 2 then
 		local caster = keys.caster
 		local target = keys.target
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
-		local damage = ab:GetSpecialValueFor("damage")
-		local maxcount = ab:GetSpecialValueFor("count")
+		local radius = ab._x5aRadius
+		if radius == nil then
+			radius = ab:GetSpecialValueFor("radius")
+			ab._x5aRadius = radius
+		end
+		local damage = ab._x5aDamage
+		if damage == nil then
+			damage = ab:GetSpecialValueFor("damage")
+			ab._x5aDamage = damage
+		end
+		local maxcount = ab._x5aCount
+		if maxcount == nil then
+			maxcount = ab:GetSpecialValueFor("count")
+			ab._x5aCount = maxcount
+		end
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_CLOSEST, true)
 		local count = 0
 		local casterOrigin = caster:GetOrigin()
 		for i,unit in pairs(targets) do
@@ -226,7 +244,12 @@ end
 function M.jn_X6_00b(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
+	local cost = ab._manaCost
+	if cost == nil then
+		cost = ab:GetManaCost(-1)
+		ab._manaCost = cost
+	end
+	if ab:IsCooldownReady() and caster:GetMana() >= cost then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end
 end
@@ -234,7 +257,12 @@ end
 function M.jn_X8_00b(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
+	local cost = ab._manaCost
+	if cost == nil then
+		cost = ab:GetManaCost(-1)
+		ab._manaCost = cost
+	end
+	if ab:IsCooldownReady() and caster:GetMana() >= cost then
 		caster:CastAbilityNoTarget(ab, caster:GetPlayerOwnerID())
 	end
 end

@@ -1357,28 +1357,22 @@
 			"IsBuff"			"1"
 			"IsDebuff"			"0"
 			"IsStunDebuff"		"0"
-			"Aura"				"modifier_jn_R7_10_buff_hiden"
-			"Aura_Radius"		"99999"
-			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
-			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
-			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
-			"Aura_ApplyToCaster""1"
-		}
-		"modifier_jn_R7_10_buff_hiden"
-		{
-			"Passive"			"0"
-			"IsHidden"			"1"
-			"IsPurgable"		"0"
-			"IsBuff"			"1"
-			"IsDebuff"			"0"
-			"IsStunDebuff"		"0"
 			"OnCreated"
 			{
 				"RunScript"
 				{
 					"ScriptFile"	"scripts/vscripts/abilities.lua"
 					"Function"		"jn_R7_10"
-					"Mode"			"1"
+					"Mode"			"3"
+				}
+			}
+			"OnDeath"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_R7_10"
+					"Mode"			"4"
 				}
 			}
 			"OnDestroy"
@@ -1387,7 +1381,7 @@
 				{
 					"ScriptFile"	"scripts/vscripts/abilities.lua"
 					"Function"		"jn_R7_10"
-					"Mode"			"2"
+					"Mode"			"4"
 				}
 			}
 		}

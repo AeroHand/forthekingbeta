@@ -362,6 +362,9 @@ function CombatSystem:AbsorbX5Shields(target, damage)
 	if damage <= 0 then
 		return damage
 	end
+	if _matchTracking and not _active.hasX5_00c and not _active.hasX5_10c then
+		return damage
+	end
 	for i = 1, #SHIELD_ORDER do
 		local cfg = SHIELD_ORDER[i]
 		if _matchTracking then
@@ -666,12 +669,12 @@ function CombatSystem:DamageFilter(filterTable)
 			end
 
 			local totalLifesteal = lifestealTotal + lifesteal1 + lifesteal2
-			if totalLifesteal > 0 then
+			if totalLifesteal > 0 and pureDamage > 0 then
 				spawnLifestealFX(sourceUnit)
 				sourceUnit:Heal(pureDamage * totalLifesteal, sourceUnit)
 			end
 
-			if reflectRatio > 0 then
+			if reflectRatio > 0 and pureDamage > 0 then
 				spawnReflectFX(damagedUnit, sourceUnit)
 				DamageManager:SpellDamage(damagedUnit, sourceUnit, pureDamage * reflectRatio)
 			end

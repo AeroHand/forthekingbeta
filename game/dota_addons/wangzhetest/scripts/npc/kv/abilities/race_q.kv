@@ -499,88 +499,31 @@
 			"IsBuff"			"1"
 			"IsDebuff"			"0"
 			"IsStunDebuff"		"0"
-			"Aura"          	"modifier_jn_Q2_20b_aura"
-			"Aura_Radius"   	"999999"
-			"Aura_Teams"    	"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
-			"Aura_Types"    	"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
-			"Aura_ApplyToCaster""1"
-		}
-		"modifier_jn_Q2_20b_aura"
-		{
-			"Passive"			"0"
-			"IsHidden"			"1"
-			"IsPurgable"		"0"
-			"IsBuff"			"1"
-			"IsDebuff"			"0"
-			"IsStunDebuff"		"0"
 			"OnCreated"
 			{
 				"RunScript"
 				{
 					"ScriptFile"	"scripts/vscripts/abilities.lua"
 					"Function"		"jn_Q2_20b"
-					"Target"		"TARGET"
-					"Name1"			"npc_unit_Q2_1a_BZ"
-					"Name2"			"npc_unit_Q2_00_BZ"
-					"Name3"			"npc_unit_Q2_2a_BZ"
-					"Name4"			"npc_unit_Q2_10_BZ"
-					"Name5"			"npc_unit_Q2_20_BZ"
+					"Mode"			"3"
+				}
+			}
+			"OnDeath"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_Q2_20b"
+					"Mode"			"4"
 				}
 			}
 			"OnDestroy"
 			{
-				"ActOnTargets"
+				"RunScript"
 				{
-					"Target"		"TARGET"
-					"Action"
-					{
-						"ActOnTargets"
-						{
-							"Target"		"TARGET"
-							"Action"
-							{
-								"ActOnTargets"
-								{
-									"Target"		"TARGET"
-									"Action"
-									{
-										"ActOnTargets"
-										{
-											"Target"		"TARGET"
-											"Action"
-											{
-												"RemoveModifier"
-												{
-													"ModifierName"	"modifier_jn_Q2_20b_buff1"
-													"Target" 		"TARGET"
-												}
-											}
-										}
-										"RemoveModifier"
-										{
-											"ModifierName"	"modifier_jn_Q2_20b_buff2"
-											"Target" 		"TARGET"
-										}
-									}
-								}
-								"RemoveModifier"
-								{
-									"ModifierName"	"modifier_jn_Q2_20b_buff3"
-									"Target" 		"TARGET"
-								}
-							}
-						}
-						"RemoveModifier"
-						{
-							"ModifierName"	"modifier_jn_Q2_20b_buff4"
-							"Target" 		"TARGET"
-						}
-					}
-				}
-				"RemoveModifier"
-				{
-					"ModifierName"	"modifier_jn_Q2_20b_buff5"
-					"Target" 		"TARGET"
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"jn_Q2_20b"
+					"Mode"			"4"
 				}
 			}
 		}

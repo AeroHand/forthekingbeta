@@ -3,6 +3,7 @@ local common = require("abilities/common")
 local createSummon = require("systems/create_summon")
 local scheduleGameTime = require("core/schedule_game_time")
 local targeting = require("abilities/targeting")
+local GlobalUnitAuras = require("systems/global_unit_auras")
 local M = {}
 
 function M.jn_Q1_20(keys)
@@ -57,6 +58,13 @@ M.jn_Q2_10 = common.castOnce
 M.jn_Q2_20a = common.castOnce
 
 function M.jn_Q2_20b(keys)
+	if keys.Mode == 3 then
+		GlobalUnitAuras:RegisterQ2(keys.caster, keys.ability)
+		return
+	elseif keys.Mode == 4 then
+		GlobalUnitAuras:UnregisterQ2(keys.caster, keys.ability)
+		return
+	end
 	local caster = keys.caster
 	local target = keys.target
 	if not IsValidEntity(caster) or not IsValidEntity(target) then return end

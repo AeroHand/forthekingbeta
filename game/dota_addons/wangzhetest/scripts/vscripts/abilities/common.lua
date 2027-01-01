@@ -24,10 +24,20 @@ function M.Kill(keys)
 end
 
 function M.SpellDamage(keys)
+	local dmg = keys.Damage
 	local u_caster = keys.caster
-	local u_target = targeting.resolve(keys, keys.Target, keys.caster)
-	if u_caster and u_target then
-		DamageManager:SpellDamage(u_caster,u_target,keys.Damage)
+	if not dmg or dmg <= 0 or not u_caster then return end
+	local role = keys.Target
+	local u_target
+	if role == "TARGET" then
+		u_target = keys.target
+	elseif role == "ATTACKER" then
+		u_target = keys.attacker
+	else
+		u_target = targeting.resolve(keys, role, u_caster)
+	end
+	if u_target then
+		DamageManager:SpellDamage(u_caster, u_target, dmg)
 	end
 end
 

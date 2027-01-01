@@ -16,6 +16,9 @@ local function deployHires(player, position, portal)
 			FindClearSpaceForUnit(unit, portal, true)
 			unit:RemoveAbility("kexuanmajia")
 			unit:RemoveModifierByName("modifier_kexuanmajia")
+			if unit.HasModifier and unit:HasModifier("modifier_facility_invulnerable") then
+				unit:RemoveModifierByName("modifier_facility_invulnerable")
+			end
 			if OwnerArmaments and OwnerArmaments.ApplyToUnit then
 				OwnerArmaments:ApplyToUnit(unit)
 			end

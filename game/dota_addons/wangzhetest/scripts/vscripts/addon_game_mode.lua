@@ -25,6 +25,8 @@ require("precache")
 require("systems/combat_system")
 require("modifiers/modifier_boss_levelup_aura")
 require("systems/owner_armaments")
+require("systems/global_unit_auras")
+local facilityUnits = require("config/round").facilityUnits
 
 LinkLuaModifier("modifier_boss_levelup_aura", "modifiers/modifier_boss_levelup_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_boss_levelup_aura_buff", "modifiers/modifier_boss_levelup_aura", LUA_MODIFIER_MOTION_NONE)
@@ -32,6 +34,7 @@ LinkLuaModifier("modifier_jn_Q3_00_buff", "modifiers/modifier_jn_q3_00", LUA_MOD
 LinkLuaModifier("modifier_portal_aura", "modifiers/modifier_portal_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_jidiguanghuang_buff", "modifiers/modifier_portal_aura", LUA_MODIFIER_MOTION_NONE)
 LinkLuaModifier("modifier_global_miss_alert", "modifiers/modifier_global_miss_alert", LUA_MODIFIER_MOTION_NONE)
+LinkLuaModifier("modifier_facility_invulnerable", "modifiers/modifier_facility_invulnerable", LUA_MODIFIER_MOTION_NONE)
 
 -- 重新执行入口时沿用当前局状态。false 的 Rank_mode 不能被默认值覆盖。
 if _G.test_mode == nil then _G.test_mode = false end
@@ -123,11 +126,34 @@ function CbtfGameMode:Reload()
 
     if PlayerS then
         for pos = 1, 8 do
-            local portal = PlayerS[pos] and PlayerS[pos].Portal
+            local ps = PlayerS[pos]
+            local portal = ps and ps.Portal
             if IsValidEntity(portal) and portal.HasModifier and portal.AddNewModifier
                 and not portal:HasModifier("modifier_portal_aura") then
                 local ab = portal.FindAbilityByName and portal:FindAbilityByName("portal")
                 portal:AddNewModifier(portal, ab, "modifier_portal_aura", {})
+            end
+            if ps then
+                local function ensureFacility(u, checkHire)
+                    if IsValidEntity(u) and u.HasModifier and u.AddNewModifier and not u:HasModifier("modifier_facility_invulnerable") then
+                        local name = u.GetUnitName and u:GetUnitName()
+                        if (facilityUnits and name and facilityUnits[name])
+                            or (checkHire and u:HasModifier("modifier_kexuanmajia")) then
+                            u:AddNewModifier(u, nil, "modifier_facility_invulnerable", {})
+                        end
+                    end
+                end
+                ensureFacility(ps.Lib)
+                ensureFacility(ps.Pig)
+                ensureFacility(ps.Banner)
+                for _, list in ipairs({ ps.Build, ps.NewBuild }) do
+                    if type(list) == "table" then
+                        for _, u in pairs(list) do ensureFacility(u) end
+                    end
+                end
+                if type(ps.NewHire) == "table" then
+                    for _, u in pairs(ps.NewHire) do ensureFacility(u, true) end
+                end
             end
         end
     end
@@ -136,6 +162,7 @@ function CbtfGameMode:Reload()
     if CombatSystem and CombatSystem.ArmMatchTracking then CombatSystem:ArmMatchTracking() end
     if KingLevelupAura and KingLevelupAura.EnsureAll then KingLevelupAura:EnsureAll() end
     if OwnerArmaments and OwnerArmaments.RebuildFromHeroes then OwnerArmaments:RebuildFromHeroes() end
+    if GlobalUnitAuras and GlobalUnitAuras.RebuildFromField then GlobalUnitAuras:RebuildFromField() end
 end
 
 function CbtfGameMode:InitGameMode()

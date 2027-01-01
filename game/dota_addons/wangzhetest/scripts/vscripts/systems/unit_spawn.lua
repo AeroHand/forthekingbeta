@@ -1,5 +1,6 @@
 local applyArmaments = require("systems/spawn_armaments")
 local attackMove = require("systems/attack_move")
+local facilityUnits = require("config/round").facilityUnits
 
 local function queueAttack(unit, origin, team, distance, limit)
 	local offset = team == DOTA_TEAM_GOODGUYS and distance or -distance
@@ -22,7 +23,11 @@ function UnitManager:CreateUnitByName(name, point, clear, pid, team)
 	local player = position and PlayerS[position]
 	if not player then return nil end
 	-- 附属建筑允许先于指挥官创建，指挥官就绪时由 support.restore 恢复归属。
-	return createOwnedUnit(name, point, clear, player.Hero, team)
+	local unit = createOwnedUnit(name, point, clear, player.Hero, team)
+	if unit and facilityUnits and facilityUnits[name] and unit.AddNewModifier then
+		unit:AddNewModifier(unit, nil, "modifier_facility_invulnerable", {})
+	end
+	return unit
 end
 
 local function spawnCombatUnit(name, point, pid, team, onBeforeAandD)
@@ -119,6 +124,9 @@ function UnitManager:HireUnit(i_playerID,s_item,position)
 
 	local u_unit = spawnCombatUnit(s_unit_name, v_unit_point, i_playerID, i_teamnumber, function(u)
 		AbilityManager:AddAndSet( u, "kexuanmajia" )
+		if u.AddNewModifier then
+			u:AddNewModifier(u, nil, "modifier_facility_invulnerable", {})
+		end
 	end)
 	if not u_unit then return nil end
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
