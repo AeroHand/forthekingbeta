@@ -146,12 +146,8 @@ local function getModifierSpecialLifesteal(modName, sourceUnit, mod, entry)
 end
 
 local function lookupAandDByIndex(unit, index)
-	if AandDSystemTable then
-		local record = AandDSystemTable[index]
-		if record and record.Unit == unit then
-			return record
-		end
-		return nil
+	if GetAandDSystemByIndex then
+		return GetAandDSystemByIndex(unit, index)
 	end
 	return GetAandDSystem and GetAandDSystem(unit) or nil
 end

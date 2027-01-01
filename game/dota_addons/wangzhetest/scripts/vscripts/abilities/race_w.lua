@@ -13,13 +13,14 @@ function M.jn_W1_11(keys)
 	ParticleManager:SetParticleControlEnt(particleId,0,target,PATTACH_POINT,"attach_hitloc",targetOrigin,true)
 	ParticleManager:ReleaseParticleIndex(particleId)
 	local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
-	if #targets > 0 then
-		local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
-		local splashDamage = damage * ab:GetSpecialValueFor("damagepercent") * 0.01
-		for _, unit in pairs(targets) do
-			if unit ~= target then
-				DamageManager:CustomDamage(caster, unit, attackType, splashDamage, false)
+	local attackType, splashDamage
+	for _, unit in pairs(targets) do
+		if unit ~= target then
+			if not attackType then
+				attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+				splashDamage = damage * ab:GetSpecialValueFor("damagepercent") * 0.01
 			end
+			DamageManager:CustomDamage(caster, unit, attackType, splashDamage, false)
 		end
 	end
 end
@@ -197,7 +198,7 @@ function M.jn_W6_10(keys)
 		local particleId = ParticleManager:CreateParticle("particles/econ/items/phantom_assassin/phantom_assassin_arcana_elder_smith/phantom_assassin_crit_impact_dagger_arcana.vpcf", PATTACH_CUSTOMORIGIN, target)
 		ParticleManager:SetParticleControlEnt(particleId, 0, target, PATTACH_POINT, nil, targetOrigin, true)
 		ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT, nil, targetOrigin, true)
-		ParticleManager:SetParticleControlOrientation(particleId, 1, (target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized(), Vector(0,0,0), Vector(0,0,0))
+		ParticleManager:SetParticleControlOrientation(particleId, 1, (targetOrigin-caster:GetAbsOrigin()):Normalized(), Vector(0,0,0), Vector(0,0,0))
 		ParticleManager:ReleaseParticleIndex(particleId)
 		local damage = ab:GetSpecialValueFor("crit")*0.01*caster:GetAttackDamage()
 		PopupCriticalDamage(target,math.floor(damage))
@@ -212,7 +213,7 @@ function M.jn_W6_21a(keys)
 	local particleId = ParticleManager:CreateParticle("particles/econ/items/phantom_assassin/phantom_assassin_arcana_elder_smith/phantom_assassin_crit_arcana_swoop.vpcf", PATTACH_CUSTOMORIGIN, target)
 	ParticleManager:SetParticleControlEnt(particleId, 0, target, PATTACH_POINT, nil, targetOrigin, true)
 	ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT, nil, targetOrigin, true)
-	ParticleManager:SetParticleControlOrientation(particleId, 1, (target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized(), Vector(0,0,0), Vector(0,0,0))
+	ParticleManager:SetParticleControlOrientation(particleId, 1, (targetOrigin-caster:GetAbsOrigin()):Normalized(), Vector(0,0,0), Vector(0,0,0))
 	ParticleManager:ReleaseParticleIndex(particleId)
 end
 
@@ -227,9 +228,10 @@ function M.jn_W6_21b(keys)
 	end
 	if keys.Mode == 2 then
 		local stacks = caster:GetModifierStackCount("modifier_jn_W6_21b_buff", caster) - 1
-		caster:SetModifierStackCount("modifier_jn_W6_21b_buff", caster, stacks)
-		if stacks == 0 then
+		if stacks <= 0 then
 			caster:RemoveModifierByName("modifier_jn_W6_21b_buff")
+		else
+			caster:SetModifierStackCount("modifier_jn_W6_21b_buff", caster, stacks)
 		end
 	end
 end

@@ -31,6 +31,10 @@ local function scenario(side, life, dispatch)
     env._G = env
     env["king_" .. side] = king
     local mode = assert(loadfile(root .. "mode/entities.lua", "t", env))()
+    assert(env.IsNoDeathAnimation(nil) == false)
+    assert(env.IsNoDeathAnimation(false) == false)
+    assert(env.IsNoDeathAnimation({ GetUnitName = function() return "npc_unit_G4_00_BZ" end }) == true)
+    assert(env.IsNoDeathAnimation({ GetUnitName = function() return "npc_king_left_LC" end }) == false)
     assert(loadfile(root .. "mode/settlement.lua", "t", env))()
     assert(loadfile(root .. "systems/king_revival.lua", "t", env))()
     env.GameRules.btf = mode

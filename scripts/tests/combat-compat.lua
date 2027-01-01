@@ -397,6 +397,7 @@ local function engineBoundaryHotPath()
     local prevKingRight = king_right
     local prevIsValid = IsValidEntity
     local prevPM, prevVec = ParticleManager, Vector
+    local ok, err = pcall(function()
     ParticleManager = {
         CreateParticle = function() return 1 end,
         SetParticleControlEnt = function() end,
@@ -513,6 +514,10 @@ local function engineBoundaryHotPath()
     entities[4021] = recycledNew
     CreateAandDSystem(other, "B", "W")
     CreateAandDSystem(recycledOld, "M", "C") -- occupies AandDSystemTable[4021] with Unit = recycledOld
+    assert(GetAandDSystemByIndex(other, 4020) ~= nil)
+    assert(GetAandDSystemByIndex(recycledNew, 4021) == nil)
+    assert(GetAandDSystemUnchecked(other) ~= nil)
+    assert(GetAandDSystemUnchecked(recycledNew) == nil)
     local prevDamage = 50
     local sev = { entindex_attacker_const = 4020, entindex_victim_const = 4021, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = prevDamage }
     assert(combat:DamageFilter(sev))
@@ -528,6 +533,7 @@ local function engineBoundaryHotPath()
     DamageManager:CustomDamage(cSrc, cDst, "P", 100, false)
     assert(validCalls == 2, "expected 2 IsValidEntity calls in CustomDamage, got " .. tostring(validCalls))
     check(DAMAGE_TYPE_PURE, 130)
+    end)
 
     -- Restore globals
     IsValidEntity = prevIsValid
@@ -535,6 +541,7 @@ local function engineBoundaryHotPath()
     PlayerResource, PlayerCalc, AllPlayers, PlayerS = prevPR, prevPC, prevAll, prevPS
     ParticleManager, Vector = prevPM, prevVec
     combat:ResetCaches()
+    if not ok then error(err, 0) end
 end
 
 local failures = {}

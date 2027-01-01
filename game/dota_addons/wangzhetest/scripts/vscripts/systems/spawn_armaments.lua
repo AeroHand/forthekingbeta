@@ -7,7 +7,7 @@ for i, id in ipairs({7, 8, 17, 18, 32}) do
 	buffs[i] = "modifier_armament_" .. id .. "_buff"
 end
 
-local function scanHero(hero, isOwner, items, owners, isUpgraded)
+local function scanHero(hero, isOwner, allowUpgraded, items, owners, isUpgraded)
 	if not hero.GetItemInSlot then
 		return items, owners, isUpgraded
 	end
@@ -15,7 +15,7 @@ local function scanHero(hero, isOwner, items, owners, isUpgraded)
 		local item = hero:GetItemInSlot(slot)
 		if item then
 			local name = item:GetName()
-			local upIdx = upgraded[name]
+			local upIdx = allowUpgraded and upgraded[name]
 			if upIdx then
 				if not items then items, owners, isUpgraded = {}, {}, {} end
 				items[upIdx] = item
@@ -40,16 +40,16 @@ return function(unit, position, team)
 	local ownerScanned = false
 	for pos = first, first + 3 do
 		local hero = PlayerS[pos] and PlayerS[pos].Hero
+		local isOwner = (pos == position)
+		if isOwner then ownerScanned = true end
 		if IsValidEntity(hero) then
-			local isOwner = (pos == position)
-			if isOwner then ownerScanned = true end
-			items, owners, isUpgraded = scanHero(hero, isOwner, items, owners, isUpgraded)
+			items, owners, isUpgraded = scanHero(hero, isOwner, true, items, owners, isUpgraded)
 		end
 	end
 	if not ownerScanned and position then
 		local owner = PlayerS[position] and PlayerS[position].Hero
 		if IsValidEntity(owner) then
-			items, owners, isUpgraded = scanHero(owner, true, items, owners, isUpgraded)
+			items, owners, isUpgraded = scanHero(owner, true, false, items, owners, isUpgraded)
 		end
 	end
 	if not items then return end

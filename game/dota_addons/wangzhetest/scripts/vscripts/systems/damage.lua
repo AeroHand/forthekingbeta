@@ -37,12 +37,8 @@ function CalculateArmorResistance(target)
 end
 
 local function getValidAandD(unit)
-	if AandDSystemTable then
-		local record = AandDSystemTable[unit:entindex()]
-		if record and record.Unit == unit then
-			return record
-		end
-		return nil
+	if GetAandDSystemUnchecked then
+		return GetAandDSystemUnchecked(unit)
 	end
 	return GetAandDSystem and GetAandDSystem(unit) or nil
 end

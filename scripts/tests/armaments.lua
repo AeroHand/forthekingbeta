@@ -362,20 +362,55 @@ do
         removed = true,
         HasItemInInventory = function() error("should not query invalid owner") end,
     }
-    local oldPlayerS, oldRandomInt = PlayerS, RandomInt
-    PlayerS = {
-        [1] = {Hero = removedOwner},
-        [3] = {Hero = validMate},
-    }
-    RandomInt = function() return 0 end
-    local unit = {}
-    applyArmaments(unit, 1, DOTA_TEAM_GOODGUYS)
-    applyArmaments(unit, 2, DOTA_TEAM_GOODGUYS)
-    PlayerS, RandomInt = oldPlayerS, oldRandomInt
-    assert(#applied == 2)
-    for _, hit in ipairs(applied) do
-        assert(hit.caster == validMate and hit.target == unit and hit.modifier == "modifier_armament_7_buff")
-    end
+    local oldPlayerS, oldRandomInt, oldIsValid = PlayerS, RandomInt, IsValidEntity
+    local removedOwnerChecks = 0
+    local ok, err = pcall(function()
+        PlayerS = {
+            [1] = {Hero = removedOwner},
+            [3] = {Hero = validMate},
+        }
+        IsValidEntity = function(e)
+            if e == removedOwner then removedOwnerChecks = removedOwnerChecks + 1 end
+            return oldIsValid(e)
+        end
+        RandomInt = function() return 0 end
+        local unit = {}
+        applyArmaments(unit, 1, DOTA_TEAM_GOODGUYS)
+        assert(removedOwnerChecks == 1, "invalid owner hero checked " .. tostring(removedOwnerChecks) .. " times")
+        applyArmaments(unit, 2, DOTA_TEAM_GOODGUYS)
+        assert(#applied == 2)
+        for _, hit in ipairs(applied) do
+            assert(hit.caster == validMate and hit.target == unit and hit.modifier == "modifier_armament_7_buff")
+        end
+
+        -- Out-of-team owner fallback applies base item only and ignores _level2.
+        local fallbackApplied = {}
+        local function makeFallbackItem(name)
+            return {
+                GetName = function() return name end,
+                GetSpecialValueFor = function() return 100 end,
+                ApplyDataDrivenModifier = function(_, caster, dst, modifier)
+                    fallbackApplied[#fallbackApplied + 1] = { caster = caster, target = dst, modifier = modifier }
+                end,
+            }
+        end
+        local fb7 = makeFallbackItem("item_armament_7_level2")
+        local fb8 = makeFallbackItem("item_armament_8")
+        local fbOwner = {
+            GetItemInSlot = function(_, slot)
+                if slot == 0 then return fb7 end
+                if slot == 1 then return fb8 end
+                return nil
+            end,
+        }
+        PlayerS = { [5] = { Hero = fbOwner } }
+        local fbUnit = {}
+        applyArmaments(fbUnit, 5, DOTA_TEAM_GOODGUYS)
+        assert(#fallbackApplied == 1)
+        assert(fallbackApplied[1].caster == fbOwner and fallbackApplied[1].target == fbUnit and fallbackApplied[1].modifier == "modifier_armament_8_buff")
+    end)
+    PlayerS, RandomInt, IsValidEntity = oldPlayerS, oldRandomInt, oldIsValid
+    if not ok then error(err, 0) end
 
     -- Single-pass scan: never calls HasItemInInventory, teammate level2 overrides earlier owner base, last slot wins.
     local applied2 = {}

@@ -99,22 +99,27 @@ local function splashDamage(caster, target, ab, damage)
 			end
 		end
 	end
-	if #inner == 0 and #outer == 0 then return end
-	local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
-	if #inner > 0 then
-		local innerDamage = damage * ab:GetSpecialValueFor("damagepercent1") * 0.01
-		for _, unit in pairs(inner) do
-			if unit ~= target then
-				DamageManager:CustomDamage(caster, unit, attackType, innerDamage, false)
+	local attackType, innerDamage, outerDamage
+	for _, unit in pairs(inner) do
+		if unit ~= target then
+			if not attackType then
+				attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
 			end
+			if not innerDamage then
+				innerDamage = damage * ab:GetSpecialValueFor("damagepercent1") * 0.01
+			end
+			DamageManager:CustomDamage(caster, unit, attackType, innerDamage, false)
 		end
 	end
-	if #outer > 0 then
-		local outerDamage = damage * ab:GetSpecialValueFor("damagepercent2") * 0.01
-		for _, unit in pairs(outer) do
-			if unit and unit ~= target then
-				DamageManager:CustomDamage(caster, unit, attackType, outerDamage, false)
+	for _, unit in pairs(outer) do
+		if unit and unit ~= target then
+			if not attackType then
+				attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
 			end
+			if not outerDamage then
+				outerDamage = damage * ab:GetSpecialValueFor("damagepercent2") * 0.01
+			end
+			DamageManager:CustomDamage(caster, unit, attackType, outerDamage, false)
 		end
 	end
 end
@@ -194,7 +199,7 @@ function M.jn_R5_10(keys)
 	end
 end
 
-local R6_ATTACHMENTS = { DOTA_PROJECTILE_ATTACHMENT_ATTACK_1, DOTA_PROJECTILE_ATTACHMENT_ATTACK_2 }
+local R6_ATTACHMENTS
 
 function M.jn_R6_00(keys)
 	local caster = keys.caster
@@ -210,6 +215,13 @@ function M.jn_R6_00(keys)
 		local target = keys.target
 		local count = ab:GetSpecialValueFor("count")-1
 		local casterOrigin = caster:GetAbsOrigin()
+		local attachments = R6_ATTACHMENTS
+		if not attachments then
+			attachments = { DOTA_PROJECTILE_ATTACHMENT_ATTACK_1, DOTA_PROJECTILE_ATTACHMENT_ATTACK_2 }
+			if attachments[1] ~= nil then
+				R6_ATTACHMENTS = attachments
+			end
+		end
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(),casterOrigin,nil,ab:GetSpecialValueFor("radius"),DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO,DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,FIND_CLOSEST,true)
 		for i,unit in pairs(targets) do
 			if unit ~= target then
@@ -221,7 +233,7 @@ function M.jn_R6_00(keys)
 					EffectName = "particles/units/heroes/hero_gyrocopter/gyro_base_attack.vpcf",
 					iMoveSpeed = 1900,
 					vSourceLoc = casterOrigin,
-					iSourceAttachment = R6_ATTACHMENTS[RandomInt(1, #R6_ATTACHMENTS)],
+					iSourceAttachment = attachments[RandomInt(1, #attachments)],
 					bProvidesVision = false,
 					bDodgeable = true,
 					bIsAttack = false,

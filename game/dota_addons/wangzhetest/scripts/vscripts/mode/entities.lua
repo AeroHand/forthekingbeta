@@ -103,7 +103,8 @@ for i = 1, #NoDeathAnimationUnitNameTable do
     NO_DEATH_ANIMATION_SET[NoDeathAnimationUnitNameTable[i]] = true
 end
 function IsNoDeathAnimation(unit)
-    return unit ~= nil and NO_DEATH_ANIMATION_SET[unit:GetUnitName()] == true
+    if not unit then return false end
+    return NO_DEATH_ANIMATION_SET[unit:GetUnitName()] == true
 end
 -- 正常死亡事件和最后一击的延迟确认可以同时到达，结算只能发一次。
 function EntitiesMode:OnKingKilled(king)

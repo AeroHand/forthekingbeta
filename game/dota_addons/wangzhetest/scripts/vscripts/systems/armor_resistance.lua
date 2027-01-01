@@ -79,6 +79,18 @@ function GetAandDSystem(hunit)
 	return nil
 end
 
+function GetAandDSystemUnchecked(hunit)
+	local record = AandDSystemTable[hunit:entindex()]
+	if record and record.Unit == hunit then return record end
+	return nil
+end
+
+function GetAandDSystemByIndex(hunit, index)
+	local record = AandDSystemTable[index]
+	if record and record.Unit == hunit then return record end
+	return nil
+end
+
 function AandDSystem:new(o)
 	o = o or {}
 	setmetatable(o, self)

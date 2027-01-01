@@ -372,8 +372,12 @@ local function hoistedEngineCalls()
     local prevHasLabel = HasLabel
     local prevSpellDamage = DamageManager.SpellDamage
     local prevCustomDamage = DamageManager.CustomDamage
-    local prevGetAandD = GetAandDSystem
     local prevSetEnt = ParticleManager.SetParticleControlEnt
+    local prevCreateProj = ProjectileManager.CreateTrackingProjectile
+    local prevRandomInt = RandomInt
+    local prevAtt1 = DOTA_PROJECTILE_ATTACHMENT_ATTACK_1
+    local prevAtt2 = DOTA_PROJECTILE_ATTACHMENT_ATTACK_2
+    local ok, err = pcall(function()
     ParticleManager.SetParticleControlEnt = function() end
 
     -- 1. raceD.jn_D1_00 Mode 2 (3 targets incl. 1 summon + jn_D1_10b)
@@ -540,12 +544,141 @@ local function hoistedEngineCalls()
         assert(hit[1][1] == targets[1] and hit[2][1] == targets[2] and hit[1][2] == 250)
     end
 
+    -- 7. 1v1 single-target lazy checks (raceD.jn_D1_00, raceR.jn_R3_00, raceW.jn_W1_11)
+    do
+        local counts = { findAb = 0, dmg = 0, pct = 0 }
+        local src = {
+            GetTeamNumber = function() return 2 end,
+            GetUnitName = function() return "npc_unit_D1_10_MW" end,
+            FindAbilityByName = function() counts.findAb = counts.findAb + 1; return nil end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius" then return 250 end
+                if k == "damage" then counts.dmg = counts.dmg + 1; return 20 end
+                if k == "damagepercent" then counts.pct = counts.pct + 1; return 50 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local tMain = { GetOrigin = function() return origin end }
+        local dealt = {}
+        FindUnitsInRadius = function() return { tMain } end
+        DamageManager.CustomDamage = function(_, _, dst, _, amt, atk) dealt[dst] = { amt, atk } end
+        raceD.jn_D1_00({ Mode = 2, caster = src, target = tMain, ability = ab, Damage = 100 })
+        assert(counts.dmg == 1 and counts.pct == 0 and counts.findAb == 0 and dealt[tMain][1] == 20 and dealt[tMain][2] == true)
+    end
+    do
+        local counts = { name = 0, p1 = 0, p2 = 0 }
+        local src = {
+            GetTeamNumber = function() return 2 end,
+            GetUnitName = function() counts.name = counts.name + 1; return "npc_unit_R3_00_LW" end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius1" then return 100 end
+                if k == "radius2" then return 250 end
+                if k == "damagepercent1" then counts.p1 = counts.p1 + 1; return 60 end
+                if k == "damagepercent2" then counts.p2 = counts.p2 + 1; return 30 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local tMain = { GetOrigin = function() return origin end }
+        FindUnitsInRadius = function() return { tMain } end
+        DamageManager.CustomDamage = function() error("unexpected splash damage in 1v1") end
+        raceR.jn_R3_00({ caster = src, target = tMain, ability = ab, Damage = 100 })
+        assert(counts.name == 0 and counts.p1 == 0 and counts.p2 == 0)
+    end
+    do
+        local counts = { name = 0, pct = 0 }
+        local src = {
+            GetTeamNumber = function() return 2 end,
+            GetUnitName = function() counts.name = counts.name + 1; return "npc_unit_W1_11_SW" end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius" then return 200 end
+                if k == "damagepercent" then counts.pct = counts.pct + 1; return 40 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local tMain = { GetOrigin = function() return origin end }
+        FindUnitsInRadius = function() return { tMain } end
+        DamageManager.CustomDamage = function() error("unexpected splash damage in 1v1") end
+        raceW.jn_W1_11({ caster = src, target = tMain, ability = ab, Damage = 50 })
+        assert(counts.name == 0 and counts.pct == 0)
+    end
+
+    -- 8. raceR.jn_R6_00 Mode 2 lazy R6_ATTACHMENTS initialization after require
+    do
+        DOTA_PROJECTILE_ATTACHMENT_ATTACK_1 = 101
+        DOTA_PROJECTILE_ATTACHMENT_ATTACK_2 = 102
+        local absOriginCalls = 0
+        local projectiles = {}
+        local src = {
+            IsNull = function() return false end,
+            GetAbsOrigin = function() absOriginCalls = absOriginCalls + 1; return origin end,
+            GetTeamNumber = function() return 2 end,
+        }
+        local ab = {
+            IsNull = function() return false end,
+            GetSpecialValueFor = function(_, k)
+                if k == "count" then return 3 end
+                if k == "radius" then return 500 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local tMain, extra1, extra2 = {}, {}, {}
+        FindUnitsInRadius = function() return { tMain, extra1, extra2 } end
+        RandomInt = function(a, b)
+            assert(a == 1 and b == 2)
+            return b
+        end
+        ProjectileManager.CreateTrackingProjectile = function(_, info)
+            projectiles[#projectiles + 1] = info
+        end
+        raceR.jn_R6_00({ Mode = 2, caster = src, target = tMain, ability = ab })
+        assert(absOriginCalls == 1 and #projectiles == 2)
+        assert(projectiles[1].Target == extra1 and projectiles[1].iSourceAttachment == 102)
+        assert(projectiles[2].Target == extra2 and projectiles[2].iSourceAttachment == 102)
+    end
+
+    -- 9. raceW.jn_W6_21b Mode 2 stack decrement and <= 0 removal
+    do
+        local function runW6(initial)
+            local setVal, removed = nil, 0
+            local src = {
+                GetModifierStackCount = function() return initial end,
+                SetModifierStackCount = function(_, mod, _, val)
+                    assert(mod == "modifier_jn_W6_21b_buff")
+                    setVal = val
+                end,
+                RemoveModifierByName = function(_, mod)
+                    assert(mod == "modifier_jn_W6_21b_buff")
+                    removed = removed + 1
+                end,
+            }
+            raceW.jn_W6_21b({ Mode = 2, caster = src })
+            return setVal, removed
+        end
+        local s2, r2 = runW6(2)
+        assert(s2 == 1 and r2 == 0)
+        local s1, r1 = runW6(1)
+        assert(s1 == nil and r1 == 1)
+        local s0, r0 = runW6(0)
+        assert(s0 == nil and r0 == 1)
+    end
+    end)
+
     FindUnitsInRadius = prevFind
     HasLabel = prevHasLabel
     DamageManager.SpellDamage = prevSpellDamage
     DamageManager.CustomDamage = prevCustomDamage
-    GetAandDSystem = prevGetAandD
     ParticleManager.SetParticleControlEnt = prevSetEnt
+    ProjectileManager.CreateTrackingProjectile = prevCreateProj
+    RandomInt = prevRandomInt
+    DOTA_PROJECTILE_ATTACHMENT_ATTACK_1 = prevAtt1
+    DOTA_PROJECTILE_ATTACHMENT_ATTACK_2 = prevAtt2
+    if not ok then error(err, 0) end
 end
 
 local errors = {}

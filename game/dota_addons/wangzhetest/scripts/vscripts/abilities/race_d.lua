@@ -16,15 +16,27 @@ function M.jn_D1_00(keys)
 		if #targets > 0 then
 			local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
 			local bonusDamage = ab:GetSpecialValueFor("damage")
-			local splashDamage = (damage + bonusDamage) * ab:GetSpecialValueFor("damagepercent") * 0.01
-			local d1_10b = caster:FindAbilityByName("jn_D1_10b")
-			local summonExtra = d1_10b and d1_10b:GetSpecialValueFor("damage") or 0
-			local summonMana = d1_10b and d1_10b:GetSpecialValueFor("mana") or 0
+			local splashDamage, d1_10bChecked, d1_10b, summonExtra, summonMana
 			for _, unit in pairs(targets) do
 				if unit ~= target then
-					if d1_10b and HasLabel(unit, "SummonUnit") then
-						DamageManager:CustomDamage(caster, unit, attackType, splashDamage + summonExtra, false)
-						caster:GiveMana(summonMana)
+					if not splashDamage then
+						splashDamage = (damage + bonusDamage) * ab:GetSpecialValueFor("damagepercent") * 0.01
+					end
+					if HasLabel(unit, "SummonUnit") then
+						if not d1_10bChecked then
+							d1_10bChecked = true
+							d1_10b = caster:FindAbilityByName("jn_D1_10b")
+							if d1_10b then
+								summonExtra = d1_10b:GetSpecialValueFor("damage")
+								summonMana = d1_10b:GetSpecialValueFor("mana")
+							end
+						end
+						if d1_10b then
+							DamageManager:CustomDamage(caster, unit, attackType, splashDamage + summonExtra, false)
+							caster:GiveMana(summonMana)
+						else
+							DamageManager:CustomDamage(caster, unit, attackType, splashDamage, false)
+						end
 					else
 						DamageManager:CustomDamage(caster, unit, attackType, splashDamage, false)
 					end
