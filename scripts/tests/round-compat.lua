@@ -351,20 +351,41 @@ local function staggeredWave()
         }, {__index = unit})
     end
     local curTick = 0
-    local tickBuildings, tickGuards = {}, {}
+    local tickBuildingsLeft, tickBuildingsRight = {}, {}
+    local tickGuardsLeft, tickGuardsRight = {}, {}
     manager.CreateUnitByBuilding = function(_, b)
-        tickBuildings[curTick] = (tickBuildings[curTick] or 0) + 1
+        if b.side == "L" then
+            tickBuildingsLeft[curTick] = (tickBuildingsLeft[curTick] or 0) + 1
+        else
+            tickBuildingsRight[curTick] = (tickBuildingsRight[curTick] or 0) + 1
+        end
         spawnLog[#spawnLog + 1] = { tick = curTick, id = b.id, side = b.side }
     end
     env.CreateUnitByName = function(name, origin, ...)
-        tickGuards[curTick] = (tickGuards[curTick] or 0) + 1
+        if name == "npc_unit_huweidui_left_BZ" then
+            tickGuardsLeft[curTick] = (tickGuardsLeft[curTick] or 0) + 1
+        else
+            tickGuardsRight[curTick] = (tickGuardsRight[curTick] or 0) + 1
+        end
         guardLog[#guardLog + 1] = { tick = curTick, name = name }
         local g = savedCreateUnit(name, origin, ...)
         g.SetBaseDamageMin, g.SetBaseDamageMax, g.SetBaseMaxHealth, g.AddNewModifier = noop, noop, noop, noop
         return g
     end
 
-    -- 12 left (across 2 lanes) + 12 right (across 2 lanes) + 18 guards (wave 5)
+    -- Verify collectLane skips Troop Effigies marked _selling or _swapping.
+    local savedFind = env.Entities.FindAllByClassnameWithin
+    local keepEffigy = makeBuilding("KEEP", 0, "L")
+    local sellingEffigy = makeBuilding("SELL", 0, "L")
+    sellingEffigy._selling = true
+    local swappingEffigy = makeBuilding("SWAP", 0, "L")
+    swappingEffigy._swapping = true
+    env.Entities.FindAllByClassnameWithin = function() return { keepEffigy, sellingEffigy, swappingEffigy } end
+    local collected = deployment.collectLane(1, 0, vector(-4000))
+    assert(#collected == 1 and collected[1].building == keepEffigy, "collectLane included _selling or _swapping Troop Effigy")
+    env.Entities.FindAllByClassnameWithin = savedFind
+
+    -- 12 left (across 2 lanes) + 12 right (across 2 lanes) + 18 Royal Guards (Round 5)
     local leftLanes, rightLanes = { {}, {} }, { {}, {} }
     for i = 1, 12 do
         local l = ((i - 1) % 2) + 1
@@ -374,52 +395,61 @@ local function staggeredWave()
     phase = 10
     now = 100
     deployment.startWave(leftLanes, rightLanes, 5)
-    assert(tickBuildings[0] == 8 and (tickGuards[0] or 0) == 0, "tick 0 must spawn 4L+4R buildings")
+    assert(tickBuildingsLeft[0] == 4 and tickBuildingsRight[0] == 4
+        and (tickGuardsLeft[0] or 0) == 0 and (tickGuardsRight[0] or 0) == 0,
+        "tick 0 must spawn 4L+4R Troop Effigies and 0 Royal Guards")
     assert(#scheduled == 1)
     local cb = scheduled[1].fn
-    assert(math.abs(scheduled[1].delay - 1/30) < 1e-6)
+    assert(math.abs(scheduled[1].delay - 0.03) < 1e-6)
 
     -- Early wake & pause guard
     assert(cb() > 0 and #spawnLog == 8)
-    now = now + 1/30
+    now = now + 0.03
     env.GameRules.paused = true
     assert(cb() > 0 and #spawnLog == 8)
     env.GameRules.paused = false
 
-    -- Mark one upcoming building removed before tick 1
-    leftLanes[1][3].building.removed = true
+    -- Mark upcoming Troop Effigies removed, _selling, and _swapping before tick 1
+    leftLanes[1][3].building.removed = true -- L5
+    rightLanes[1][3].building._selling = true -- R5
+    rightLanes[2][3].building._swapping = true -- R6
     curTick = 1
     local d1 = cb()
-    assert(d1 and math.abs(d1 - 1/30) < 1e-6)
-    assert(tickBuildings[1] == 8)
-    for _, e in ipairs(spawnLog) do assert(e.id ~= "L5", "removed statue spawned") end
+    assert(d1 and math.abs(d1 - 0.03) < 1e-6)
+    assert(tickBuildingsLeft[1] == 4 and tickBuildingsRight[1] == 4, "tick 1 must spawn 4L+4R Troop Effigies after skipping invalid entries")
+    for _, e in ipairs(spawnLog) do
+        assert(e.id ~= "L5" and e.id ~= "R5" and e.id ~= "R6", "invalid Troop Effigy spawned: " .. e.id)
+    end
 
-    -- Drain remaining ticks until done
+    -- Drain remaining ticks until Round deployment finishes
     local stepCount = 1
     while true do
-        now = now + 1/30
+        now = now + 0.03
         curTick = curTick + 1
         local nxt = cb()
         stepCount = stepCount + 1
         if not nxt then break end
-        assert(stepCount < 10, "staggered wave did not terminate")
+        assert(stepCount < 10, "staggered Round deployment did not terminate")
     end
-    assert(#spawnLog == 23, "expected 23 valid statues, got " .. #spawnLog)
-    assert(#guardLog == 18, "expected 18 guards, got " .. #guardLog)
-    -- Verify exact guard symmetry: 3L+3R across 3 ticks
+    assert(tickBuildingsLeft[2] == 3 and tickBuildingsRight[2] == 2, "tick 2 must spawn remaining 3L+2R Troop Effigies")
+    assert(#spawnLog == 21, "expected 21 valid Troop Effigies, got " .. #spawnLog)
+    assert(#guardLog == 18, "expected 18 Royal Guards, got " .. #guardLog)
+    -- Verify exact Royal Guard symmetry: 3L+3R across 3 ticks
     for t = curTick - 2, curTick do
-        assert(tickGuards[t] == 6, "expected 3L+3R guards on tick " .. t .. ", got " .. tostring(tickGuards[t]))
+        assert(tickGuardsLeft[t] == 3 and tickGuardsRight[t] == 3,
+            "expected 3L+3R Royal Guards on tick " .. t .. ", got " .. tostring(tickGuardsLeft[t]) .. "/" .. tostring(tickGuardsRight[t]))
     end
 
-    -- Postgame immediately aborts remaining staggered spawns
-    spawnLog, guardLog, scheduled, tickBuildings, tickGuards, curTick = {}, {}, {}, {}, {}, 0
+    -- Postgame immediately aborts remaining staggered Round spawns
+    spawnLog, guardLog, scheduled, curTick = {}, {}, {}, 0
+    tickBuildingsLeft, tickBuildingsRight, tickGuardsLeft, tickGuardsRight = {}, {}, {}, {}
     local moreLeft = { { { building = makeBuilding("PL1", 0, "L"), pid = 0 }, { building = makeBuilding("PL2", 0, "L"), pid = 0 },
         { building = makeBuilding("PL3", 0, "L"), pid = 0 }, { building = makeBuilding("PL4", 0, "L"), pid = 0 },
         { building = makeBuilding("PL5", 0, "L"), pid = 0 } } }
     deployment.startWave(moreLeft, {}, 5)
-    assert(#spawnLog == 4 and #scheduled == 1)
+    assert(tickBuildingsLeft[0] == 4 and #scheduled == 1)
     phase = 11
-    now = now + 1/30
+    now = now + 0.03
     assert(scheduled[1].fn() == nil and #spawnLog == 4 and #guardLog == 0)
 
     phase = 10
@@ -429,4 +459,4 @@ local function staggeredWave()
     flush()
 end
 staggeredWave()
-print("PASS staggered wave: symmetric 4L+4R buildings, 3L+3R guards, removed skip, pause freeze and postgame abort")
+print("PASS staggered Round: symmetric 4L+4R Troop Effigies, 3L+3R Royal Guards, invalid skip, pause freeze and postgame abort")

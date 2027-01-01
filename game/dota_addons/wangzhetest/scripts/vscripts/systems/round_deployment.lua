@@ -5,7 +5,9 @@ local excluded = require("config/round").excludedBuildings
 
 local BUILDINGS_PER_SIDE_PER_TICK = 4
 local GUARDS_PER_SIDE_PER_TICK = 3
-local STAGGER_INTERVAL = 1 / 30
+local GUARDS_PER_SIDE = 9
+local MAX_GUARD_WAVE = 100
+local STAGGER_INTERVAL = 0.03
 
 local function deployHires(player, position, portal)
 	local distance = position <= 4 and 8500 or -8500
@@ -32,6 +34,7 @@ end
 
 local function isEligibleBuilding(building, pid)
 	return IsValidEntity(building) and building:IsAlive() == true
+		and not building._selling and not building._swapping
 		and not excluded[building:GetUnitName()]
 		and building:HasAbility("build_base") and building:GetPlayerOwnerID() == pid
 end
@@ -114,10 +117,14 @@ local function spawnGuardBatch(wave, count, name, team, spawnX, targetX)
 	end
 end
 
+local function spawnGuardPair(wave, count)
+	spawnGuardBatch(wave, count, "npc_unit_huweidui_left_BZ", DOTA_TEAM_GOODGUYS, -4160, 4160)
+	spawnGuardBatch(wave, count, "npc_unit_huweidui_right_BZ", DOTA_TEAM_BADGUYS, 4160, -4172.98)
+end
+
 function Deployment.guards(wave)
-	if wave <= 100 then
-		spawnGuardBatch(wave, 9, "npc_unit_huweidui_left_BZ", DOTA_TEAM_GOODGUYS, -4160, 4160)
-		spawnGuardBatch(wave, 9, "npc_unit_huweidui_right_BZ", DOTA_TEAM_BADGUYS, 4160, -4172.98)
+	if wave <= MAX_GUARD_WAVE then
+		spawnGuardPair(wave, GUARDS_PER_SIDE)
 	end
 end
 
@@ -125,7 +132,7 @@ function Deployment.startWave(leftLanes, rightLanes, wave)
 	local leftQueue = interleaveLanes(leftLanes)
 	local rightQueue = interleaveLanes(rightLanes)
 	local leftIdx, rightIdx = 1, 1
-	local guardsLeft = (wave <= 100) and 9 or 0
+	local guardsLeft = (wave <= MAX_GUARD_WAVE) and GUARDS_PER_SIDE or 0
 	local firstTick = true
 
 	local function step()
@@ -144,8 +151,7 @@ function Deployment.startWave(leftLanes, rightLanes, wave)
 			end
 		elseif guardsLeft > 0 then
 			local batch = math.min(GUARDS_PER_SIDE_PER_TICK, guardsLeft)
-			spawnGuardBatch(wave, batch, "npc_unit_huweidui_left_BZ", DOTA_TEAM_GOODGUYS, -4160, 4160)
-			spawnGuardBatch(wave, batch, "npc_unit_huweidui_right_BZ", DOTA_TEAM_BADGUYS, 4160, -4172.98)
+			spawnGuardPair(wave, batch)
 			guardsLeft = guardsLeft - batch
 		end
 

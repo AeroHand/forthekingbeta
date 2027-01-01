@@ -8,14 +8,6 @@ function AbilityManager:AddAndSet( u_unit, s_ability_name )
 	return a_ability
 end
 
-function AbilityManager:GetBuffRegister( u_unit )
-	local a_ability = u_unit:FindAbilityByName("buff_register")
-	if (a_ability == nil) then
-		a_ability = AbilityManager:AddAndSet( u_unit, "buff_register" )
-	end
-	return a_ability
-end
-
 if UnitManager == nil then
 	UnitManager = {}
 end

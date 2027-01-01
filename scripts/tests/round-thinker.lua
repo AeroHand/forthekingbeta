@@ -24,8 +24,8 @@ local function simulate(old, scenario, initialWave, frames)
         local line = table.concat(args, "|")
         local tag = args[1]
         if tag == "charge" then
-            -- Compare spawned building IDs as a multiset; symmetric interleaving reorders pseudo-random seed steps.
-            chargeSet[#chargeSet + 1] = "charge|" .. (args[2] or "")
+            -- Compare spawned Troop Effigy IDs per Round as a multiset; symmetric interleaving reorders pseudo-random seed steps.
+            chargeSet[#chargeSet + 1] = "charge|" .. tostring(env.GetRound()) .. "|" .. (args[2] or "")
             stepCharges = stepCharges + 1
             return
         end
@@ -38,15 +38,11 @@ local function simulate(old, scenario, initialWave, frames)
             return
         end
         if tag == "combat" or tag == "min" or tag == "max" or tag == "hp" or tag == "modifier" then
-            guardSet[#guardSet + 1] = tag .. "|" .. (args[3] or "") .. "|" .. (args[4] or "") .. "|" .. (args[5] or "")
+            guardSet[#guardSet + 1] = tag .. "|" .. table.concat(args, "|", 3)
             return
         end
         if tag == "timer" and args[3] and args[3]:match("^order_later") then
             guardSet[#guardSet + 1] = "order_later|" .. (args[4] or "")
-            return
-        end
-        if tag == "think" and args[2] and args[2]:match("^order_later") then
-            guardSet[#guardSet + 1] = "think_order_later|" .. (args[3] or "")
             return
         end
         if tag == "order" and (args[6] == "4160,22.8232,265" or args[6] == "-4172.98,22.8232,265") then
@@ -54,9 +50,6 @@ local function simulate(old, scenario, initialWave, frames)
             return
         end
         if tag == "timer" and args[3] and args[3]:match("^WaveDeploy") then
-            return
-        end
-        if tag == "think" and args[2] and args[2]:match("^WaveDeploy") then
             return
         end
         log[#log + 1] = line
