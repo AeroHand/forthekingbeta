@@ -46,13 +46,11 @@ function M.jn_R2_11(keys)
 	if keys.Mode == 1 then
 		caster.jn_R2_11_attackcount = caster.jn_R2_11_attackcount or ab:GetSpecialValueFor("maxsoulcount")
 		caster:SetModifierStackCount("modifier_jn_R2_11", caster, caster.jn_R2_11_attackcount)
-	end
-	if keys.Mode == 2 then
+	elseif keys.Mode == 2 then
 		-- 满魂后仍可能在下一次搜索目标前命中敌人。
 		caster.jn_R2_11_attackcount = math.min(caster.jn_R2_11_attackcount + 1, ab:GetSpecialValueFor("maxsoulcount"))
 		caster:SetModifierStackCount("modifier_jn_R2_11", caster, caster.jn_R2_11_attackcount)
-	end
-	if keys.Mode == 3 then
+	elseif keys.Mode == 3 then
 		if caster.jn_R2_11_attackcount >= ab:GetSpecialValueFor("maxsoulcount") then
 			local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, ab:GetCastRange(), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NO_INVIS, 0, true)
 			if #targets > 0 then
@@ -81,12 +79,14 @@ function M.jn_R2_11(keys)
 end
 
 local function splashDamage(caster, target, ab, damage)
+	local team = caster:GetTeamNumber()
+	local targetOrigin = target:GetOrigin()
 	local inner = FindUnitsInRadius(
-		caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius1"),
+		team, targetOrigin, nil, ab:GetSpecialValueFor("radius1"),
 		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO,
 		DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 	local outer = FindUnitsInRadius(
-		caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius2"),
+		team, targetOrigin, nil, ab:GetSpecialValueFor("radius2"),
 		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO,
 		DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 
@@ -99,16 +99,22 @@ local function splashDamage(caster, target, ab, damage)
 			end
 		end
 	end
-	for _, unit in pairs(inner) do
-		if unit ~= target then
-			DamageManager:CustomDamage(caster, unit, UnitManager:GetAttackTypeFromName(caster:GetUnitName()),
-				damage * ab:GetSpecialValueFor("damagepercent1") * 0.01, false)
+	if #inner == 0 and #outer == 0 then return end
+	local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+	if #inner > 0 then
+		local innerDamage = damage * ab:GetSpecialValueFor("damagepercent1") * 0.01
+		for _, unit in pairs(inner) do
+			if unit ~= target then
+				DamageManager:CustomDamage(caster, unit, attackType, innerDamage, false)
+			end
 		end
 	end
-	for _, unit in pairs(outer) do
-		if unit and unit ~= target then
-			DamageManager:CustomDamage(caster, unit, UnitManager:GetAttackTypeFromName(caster:GetUnitName()),
-				damage * ab:GetSpecialValueFor("damagepercent2") * 0.01, false)
+	if #outer > 0 then
+		local outerDamage = damage * ab:GetSpecialValueFor("damagepercent2") * 0.01
+		for _, unit in pairs(outer) do
+			if unit and unit ~= target then
+				DamageManager:CustomDamage(caster, unit, attackType, outerDamage, false)
+			end
 		end
 	end
 end
@@ -183,13 +189,12 @@ function M.jn_R5_10(keys)
 	local ab = keys.ability
 	local target = keys.target
 	if UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC,DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,caster:GetTeamNumber()) == UF_SUCCESS then
-		if target:HasFlyMovementCapability() then
-			DamageManager:CustomDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage2")*0.01,false)
-		else
-			DamageManager:CustomDamage(caster,target,"P",target:GetMaxHealth()*ab:GetSpecialValueFor("damage1")*0.01,false)
-		end
+		local pct = target:HasFlyMovementCapability() and ab:GetSpecialValueFor("damage2") or ab:GetSpecialValueFor("damage1")
+		DamageManager:CustomDamage(caster,target,"P",target:GetMaxHealth()*pct*0.01,false)
 	end
 end
+
+local R6_ATTACHMENTS = { DOTA_PROJECTILE_ATTACHMENT_ATTACK_1, DOTA_PROJECTILE_ATTACHMENT_ATTACK_2 }
 
 function M.jn_R6_00(keys)
 	local caster = keys.caster
@@ -204,10 +209,10 @@ function M.jn_R6_00(keys)
 	if keys.Mode == 2 then
 		local target = keys.target
 		local count = ab:GetSpecialValueFor("count")-1
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(),caster:GetAbsOrigin(),nil,ab:GetSpecialValueFor("radius"),DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO,DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,FIND_CLOSEST,true)
+		local casterOrigin = caster:GetAbsOrigin()
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(),casterOrigin,nil,ab:GetSpecialValueFor("radius"),DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO,DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,FIND_CLOSEST,true)
 		for i,unit in pairs(targets) do
 			if unit ~= target then
-				local randomtable = {DOTA_PROJECTILE_ATTACHMENT_ATTACK_1,DOTA_PROJECTILE_ATTACHMENT_ATTACK_2}
 				local projectile_info =
 				{
 					Ability = ab,
@@ -215,8 +220,8 @@ function M.jn_R6_00(keys)
 					Target = unit,
 					EffectName = "particles/units/heroes/hero_gyrocopter/gyro_base_attack.vpcf",
 					iMoveSpeed = 1900,
-					vSourceLoc = caster:GetAbsOrigin(),
-					iSourceAttachment = randomtable[RandomInt(1, #randomtable)],
+					vSourceLoc = casterOrigin,
+					iSourceAttachment = R6_ATTACHMENTS[RandomInt(1, #R6_ATTACHMENTS)],
 					bProvidesVision = false,
 					bDodgeable = true,
 					bIsAttack = false,
@@ -242,9 +247,13 @@ local function explodeMissile(caster, target, ab)
 	local targets = FindUnitsInRadius(caster:GetTeamNumber(), origin, nil, ab:GetSpecialValueFor("radius"),
 		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO, 0, FIND_ANY_ORDER, false)
 	local attack = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+	local otherDamage
 	for _, enemy in ipairs(targets) do
 		if enemy ~= target then
-			DamageManager:CustomDamage(caster, enemy, attack, ab:GetSpecialValueFor("other_damage"), false)
+			if otherDamage == nil then
+				otherDamage = ab:GetSpecialValueFor("other_damage")
+			end
+			DamageManager:CustomDamage(caster, enemy, attack, otherDamage, false)
 		end
 	end
 	if target:IsAlive() then

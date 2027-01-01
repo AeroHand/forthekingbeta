@@ -166,16 +166,17 @@ function M.jn_X5_00a(keys)
 		local damage = ab:GetSpecialValueFor("damage")
 		local maxcount = ab:GetSpecialValueFor("count")
 		local count = 0
+		local casterOrigin = caster:GetOrigin()
 		for i,unit in pairs(targets) do
-			if count < maxcount then
-				count = count + 1
-				local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_lion/lion_spell_finger_of_death.vpcf", PATTACH_CUSTOMORIGIN, target)
-				ParticleManager:SetParticleControlEnt(particleId, 0, caster, PATTACH_POINT_FOLLOW, "attach_attack1", caster:GetOrigin(), true)
-				ParticleManager:SetParticleControlEnt(particleId, 1, unit, PATTACH_POINT_FOLLOW, "attach_hitloc", unit:GetOrigin(), true)
-				ParticleManager:SetParticleControlEnt(particleId, 2, unit, PATTACH_POINT_FOLLOW, "attach_hitloc", unit:GetOrigin(), true)
-				ParticleManager:ReleaseParticleIndex(particleId)
-				DamageManager:SpellDamage(caster,unit,damage)
-			end
+			if count >= maxcount then break end
+			count = count + 1
+			local unitOrigin = unit:GetOrigin()
+			local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_lion/lion_spell_finger_of_death.vpcf", PATTACH_CUSTOMORIGIN, target)
+			ParticleManager:SetParticleControlEnt(particleId, 0, caster, PATTACH_POINT_FOLLOW, "attach_attack1", casterOrigin, true)
+			ParticleManager:SetParticleControlEnt(particleId, 1, unit, PATTACH_POINT_FOLLOW, "attach_hitloc", unitOrigin, true)
+			ParticleManager:SetParticleControlEnt(particleId, 2, unit, PATTACH_POINT_FOLLOW, "attach_hitloc", unitOrigin, true)
+			ParticleManager:ReleaseParticleIndex(particleId)
+			DamageManager:SpellDamage(caster,unit,damage)
 		end
 	end
 end

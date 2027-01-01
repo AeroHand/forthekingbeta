@@ -8,13 +8,18 @@ function M.jn_W1_11(keys)
 	local target = keys.target
 	local damage = keys.Damage
 	local ab = keys.ability
+	local targetOrigin = target:GetOrigin()
 	local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_techies/techies_land_mine_explode.vpcf", PATTACH_ABSORIGIN, target)
-	ParticleManager:SetParticleControlEnt(particleId,0,target,PATTACH_POINT,"attach_hitloc",target:GetOrigin(),true)
+	ParticleManager:SetParticleControlEnt(particleId,0,target,PATTACH_POINT,"attach_hitloc",targetOrigin,true)
 	ParticleManager:ReleaseParticleIndex(particleId)
-	local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
-	for i,unit in pairs(targets) do
-		if unit ~= target then
-			DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),damage*ab:GetSpecialValueFor("damagepercent")*0.01,false)
+	local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
+	if #targets > 0 then
+		local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+		local splashDamage = damage * ab:GetSpecialValueFor("damagepercent") * 0.01
+		for _, unit in pairs(targets) do
+			if unit ~= target then
+				DamageManager:CustomDamage(caster, unit, attackType, splashDamage, false)
+			end
 		end
 	end
 end
@@ -34,11 +39,12 @@ function M.jn_W2_10a_2(keys)
 	local caster = keys.caster
 	local target = keys.target
 	local ab = keys.ability
-	caster:SetHealth(math.max(caster:GetHealth()-ab:GetSpecialValueFor("damage"),1))
+	local dmg = ab:GetSpecialValueFor("damage")
+	caster:SetHealth(math.max(caster:GetHealth()-dmg,1))
 	local damageTable={
 		victim=target,
 		attacker=caster,
-		damage=ab:GetSpecialValueFor("damage"),
+		damage=dmg,
 		damage_type=DAMAGE_TYPE_PURE
 		}
 	ApplyDamage(damageTable)
@@ -67,7 +73,8 @@ function M.jn_W4_10(keys)
 	local target = keys.target
 	local ab = keys.ability
 	local damage = keys.Damage
-	local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
+	local targetOrigin = target:GetOrigin()
+	local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 	for i=#targets,1,-1 do
 		local unit = targets[i]
 		if unit == target then
@@ -77,7 +84,7 @@ function M.jn_W4_10(keys)
 	if #targets > 0 then
 		local target_other = targets[RandomInt(1,#targets)]
 		local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_templar_assassin/templar_assassin_psi_blade.vpcf",PATTACH_CUSTOMORIGIN,nil)
-		ParticleManager:SetParticleControlEnt(particleId,0,target,PATTACH_POINT_FOLLOW,"attach_hitloc",target:GetOrigin(),true)
+		ParticleManager:SetParticleControlEnt(particleId,0,target,PATTACH_POINT_FOLLOW,"attach_hitloc",targetOrigin,true)
 		ParticleManager:SetParticleControlEnt(particleId,1,target_other,PATTACH_POINT_FOLLOW,"attach_hitloc",target_other:GetOrigin(),true)
 		ParticleManager:ReleaseParticleIndex(particleId)
 		target_other:EmitSound("Hero_TemplarAssassin.PsiBlade")
@@ -186,9 +193,10 @@ function M.jn_W6_10(keys)
 		end
 	end
 	if keys.Mode == 2 then
+		local targetOrigin = target:GetOrigin()
 		local particleId = ParticleManager:CreateParticle("particles/econ/items/phantom_assassin/phantom_assassin_arcana_elder_smith/phantom_assassin_crit_impact_dagger_arcana.vpcf", PATTACH_CUSTOMORIGIN, target)
-		ParticleManager:SetParticleControlEnt(particleId, 0, target, PATTACH_POINT, nil, target:GetOrigin(), true)
-		ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT, nil, target:GetOrigin(), true)
+		ParticleManager:SetParticleControlEnt(particleId, 0, target, PATTACH_POINT, nil, targetOrigin, true)
+		ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT, nil, targetOrigin, true)
 		ParticleManager:SetParticleControlOrientation(particleId, 1, (target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized(), Vector(0,0,0), Vector(0,0,0))
 		ParticleManager:ReleaseParticleIndex(particleId)
 		local damage = ab:GetSpecialValueFor("crit")*0.01*caster:GetAttackDamage()
@@ -200,9 +208,10 @@ end
 function M.jn_W6_21a(keys)
 	local caster = keys.attacker
 	local target = keys.target
+	local targetOrigin = target:GetOrigin()
 	local particleId = ParticleManager:CreateParticle("particles/econ/items/phantom_assassin/phantom_assassin_arcana_elder_smith/phantom_assassin_crit_arcana_swoop.vpcf", PATTACH_CUSTOMORIGIN, target)
-	ParticleManager:SetParticleControlEnt(particleId, 0, target, PATTACH_POINT, nil, target:GetOrigin(), true)
-	ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT, nil, target:GetOrigin(), true)
+	ParticleManager:SetParticleControlEnt(particleId, 0, target, PATTACH_POINT, nil, targetOrigin, true)
+	ParticleManager:SetParticleControlEnt(particleId, 1, target, PATTACH_POINT, nil, targetOrigin, true)
 	ParticleManager:SetParticleControlOrientation(particleId, 1, (target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized(), Vector(0,0,0), Vector(0,0,0))
 	ParticleManager:ReleaseParticleIndex(particleId)
 end
@@ -217,8 +226,9 @@ function M.jn_W6_21b(keys)
 		caster:SetModifierStackCount("modifier_jn_W6_21b_buff", caster, keys.Count)
 	end
 	if keys.Mode == 2 then
-		caster:SetModifierStackCount("modifier_jn_W6_21b_buff", caster, caster:GetModifierStackCount("modifier_jn_W6_21b_buff", caster)-1)
-		if caster:GetModifierStackCount("modifier_jn_W6_21b_buff", caster) == 0 then
+		local stacks = caster:GetModifierStackCount("modifier_jn_W6_21b_buff", caster) - 1
+		caster:SetModifierStackCount("modifier_jn_W6_21b_buff", caster, stacks)
+		if stacks == 0 then
 			caster:RemoveModifierByName("modifier_jn_W6_21b_buff")
 		end
 	end

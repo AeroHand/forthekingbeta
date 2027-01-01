@@ -9,13 +9,14 @@ return function(config, caster, ability, source, damage, reduction, count, limit
 	local target = targeting.nextBounce(caster, ability, source, group)
 	if not target then return end
 
+	local sourceOrigin = source:GetAbsOrigin()
 	ProjectileManager:CreateTrackingProjectile({
 		Ability = ability,
 		Source = source,
 		Target = target,
 		EffectName = effect,
 		iMoveSpeed = SPEED,
-		vSourceLoc = source:GetAbsOrigin(),
+		vSourceLoc = sourceOrigin,
 		iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_HITLOCATION,
 		bProvidesVision = false,
 		bDodgeable = true,
@@ -23,7 +24,7 @@ return function(config, caster, ability, source, damage, reduction, count, limit
 		bReplaceExisting = false,
 	})
 
-	local travel = (target:GetAbsOrigin() - source:GetAbsOrigin()):Length2D() / SPEED
+	local travel = (target:GetAbsOrigin() - sourceOrigin):Length2D() / SPEED
 	scheduleGameTime(target, config.thinkName, travel, function()
 		if not IsValidEntity(caster) or not IsValidEntity(ability) then return nil end
 

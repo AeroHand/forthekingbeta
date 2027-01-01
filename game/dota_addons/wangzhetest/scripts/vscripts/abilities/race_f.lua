@@ -131,7 +131,8 @@ function M.jn_F3_11(keys)
 	local ab = keys.ability
 	local target = keys.target
 	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
-		caster:CastAbilityOnPosition(caster:GetAbsOrigin()+(target:GetAbsOrigin()-caster:GetAbsOrigin()):Normalized()*300, ab, caster:GetPlayerOwnerID())
+		local casterOrigin = caster:GetAbsOrigin()
+		caster:CastAbilityOnPosition(casterOrigin+(target:GetAbsOrigin()-casterOrigin):Normalized()*300, ab, caster:GetPlayerOwnerID())
 	end
 end
 

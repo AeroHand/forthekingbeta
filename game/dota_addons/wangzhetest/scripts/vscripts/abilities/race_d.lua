@@ -11,22 +11,30 @@ function M.jn_D1_00(keys)
 	if keys.Mode == 2 then
 		local target = keys.target
 		local damage = keys.Damage
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
-		for i,unit in pairs(targets) do
-			if unit ~= target then
-				if caster:HasAbility("jn_D1_10b") and HasLabel(unit,"SummonUnit") then
-					local ability = caster:FindAbilityByName("jn_D1_10b")
-					DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(damage+ab:GetSpecialValueFor("damage"))*ab:GetSpecialValueFor("damagepercent")*0.01+ability:GetSpecialValueFor("damage"),false)
-					caster:GiveMana(ability:GetSpecialValueFor("mana"))
+		local targetOrigin = target:GetOrigin()
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
+		if #targets > 0 then
+			local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+			local bonusDamage = ab:GetSpecialValueFor("damage")
+			local splashDamage = (damage + bonusDamage) * ab:GetSpecialValueFor("damagepercent") * 0.01
+			local d1_10b = caster:FindAbilityByName("jn_D1_10b")
+			local summonExtra = d1_10b and d1_10b:GetSpecialValueFor("damage") or 0
+			local summonMana = d1_10b and d1_10b:GetSpecialValueFor("mana") or 0
+			for _, unit in pairs(targets) do
+				if unit ~= target then
+					if d1_10b and HasLabel(unit, "SummonUnit") then
+						DamageManager:CustomDamage(caster, unit, attackType, splashDamage + summonExtra, false)
+						caster:GiveMana(summonMana)
+					else
+						DamageManager:CustomDamage(caster, unit, attackType, splashDamage, false)
+					end
 				else
-					DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(damage+ab:GetSpecialValueFor("damage"))*ab:GetSpecialValueFor("damagepercent")*0.01,false)
+					DamageManager:CustomDamage(caster, unit, attackType, bonusDamage, true)
 				end
-			else
-				DamageManager:CustomDamage(caster,unit,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),ab:GetSpecialValueFor("damage"),true)
 			end
 		end
 		local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_stormspirit/stormspirit_overload_discharge.vpcf", PATTACH_WORLDORIGIN, caster)
-		ParticleManager:SetParticleControl(particleId, 0, target:GetOrigin())
+		ParticleManager:SetParticleControl(particleId, 0, targetOrigin)
 		ParticleManager:ReleaseParticleIndex(particleId)
 	end
 end
@@ -111,7 +119,8 @@ function M.jn_D5_00(keys)
 	if keys.Mode == 2 then
 		local target = keys.target
 		local count = ab:GetSpecialValueFor("count")-1
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(),caster:GetAbsOrigin(),nil,ab:GetSpecialValueFor("radius"),DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO,DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,FIND_CLOSEST,true)
+		local casterOrigin = caster:GetAbsOrigin()
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(),casterOrigin,nil,ab:GetSpecialValueFor("radius"),DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO,DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,FIND_CLOSEST,true)
 		for i,unit in pairs(targets) do
 			if unit ~= target then
 				local projectile_info =
@@ -121,7 +130,7 @@ function M.jn_D5_00(keys)
 					Target = unit,
 					EffectName = "particles/units/heroes/hero_medusa/medusa_base_attack.vpcf",
 					iMoveSpeed = 900,
-					vSourceLoc = caster:GetAbsOrigin(),
+					vSourceLoc = casterOrigin,
 					iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_1,
 					bProvidesVision = false,
 					bDodgeable = true,
@@ -178,7 +187,8 @@ function M.jn_D6_10a(keys)
 	if keys.Mode == 2 then
 		local target = keys.target
 		local count = ab:GetSpecialValueFor("count")-1
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(),caster:GetAbsOrigin(),nil,ab:GetSpecialValueFor("radius"),DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO,DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,FIND_CLOSEST,true)
+		local casterOrigin = caster:GetAbsOrigin()
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(),casterOrigin,nil,ab:GetSpecialValueFor("radius"),DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO,DOTA_UNIT_TARGET_FLAG_NO_INVIS+DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE,FIND_CLOSEST,true)
 		local attackeffect = "particles/units/heroes/hero_drow/drow_frost_arrow.vpcf"
 		for i,unit in pairs(targets) do
 			if unit ~= target then
@@ -189,7 +199,7 @@ function M.jn_D6_10a(keys)
 					Target = unit,
 					EffectName = attackeffect,
 					iMoveSpeed = 900,
-					vSourceLoc = caster:GetAbsOrigin(),
+					vSourceLoc = casterOrigin,
 					iSourceAttachment = DOTA_PROJECTILE_ATTACHMENT_ATTACK_1,
 					bProvidesVision = false,
 					bDodgeable = true,
@@ -205,11 +215,9 @@ function M.jn_D6_10a(keys)
 	if keys.Mode == 3 then
 		local target = keys.target
 		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),caster:GetAttackDamage(),false)
-		if caster:HasAbility("jn_D6_10b") then
-			if UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC,DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,caster:GetTeamNumber()) == UF_SUCCESS then
-				local ab = caster:FindAbilityByName("jn_D6_10b")
-				ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_D6_10b_buff",{duration=ab:GetSpecialValueFor("duration")})
-			end
+		local d6b = caster:FindAbilityByName("jn_D6_10b")
+		if d6b and UnitFilter(target,DOTA_UNIT_TARGET_TEAM_ENEMY,DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC,DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,caster:GetTeamNumber()) == UF_SUCCESS then
+			d6b:ApplyDataDrivenModifier(caster, target, "modifier_jn_D6_10b_buff",{duration=d6b:GetSpecialValueFor("duration")})
 		end
 	end
 end

@@ -23,12 +23,13 @@ function M.jn_Q1_21a(keys)
 	local damage = ab:GetSpecialValueFor("damage")
 	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
 		if RandomInt(0, 100) <= chance and caster:GetHealthPercent() <= 35 then
+			local casterOrigin = caster:GetOrigin()
 			local particleId = ParticleManager:CreateParticle("particles/econ/items/earthshaker/egteam_set/hero_earthshaker_egset/earthshaker_aftershock_egset.vpcf", PATTACH_WORLDORIGIN, caster)
-			ParticleManager:SetParticleControl(particleId, 0, caster:GetOrigin())
+			ParticleManager:SetParticleControl(particleId, 0, casterOrigin)
 			ParticleManager:SetParticleControl(particleId, 1, Vector(radius,radius,radius))
 			ParticleManager:ReleaseParticleIndex(particleId)
 			caster:EmitSound("Hero_EarthShaker.Totem")
-			local targets = FindUnitsInRadius(caster:GetTeamNumber(), caster:GetOrigin(), nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC, 0, 0, true)
+			local targets = FindUnitsInRadius(caster:GetTeamNumber(), casterOrigin, nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC, 0, 0, true)
 			for i,target in pairs(targets) do
 				DamageManager:SpellDamage(caster,target,damage)
 			end
@@ -47,19 +48,21 @@ function M.jn_Q2_20b(keys)
 	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
 	local ab = caster:FindAbilityByName("jn_Q2_20b")
 	if not IsValidEntity(ab) then return end
-	if target:GetUnitName() == keys.Name1 and not target:HasAbility("build_base") then
+	if target:HasAbility("build_base") then return end
+	local targetName = target:GetUnitName()
+	if targetName == keys.Name1 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff1", nil)
 	end
-	if target:GetUnitName() == keys.Name2 and not target:HasAbility("build_base") then
+	if targetName == keys.Name2 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff2", nil)
 	end
-	if target:GetUnitName() == keys.Name3 and not target:HasAbility("build_base") then
+	if targetName == keys.Name3 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff3", nil)
 	end
-	if target:GetUnitName() == keys.Name4 and not target:HasAbility("build_base") then
+	if targetName == keys.Name4 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff4", nil)
 	end
-	if target:GetUnitName() == keys.Name5 and not target:HasAbility("build_base") then
+	if targetName == keys.Name5 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff5", nil)
 	end
 end
@@ -111,19 +114,19 @@ function M.jn_Q3_00(keys)
 		caster.jn_Q3_00_count = 0
 	end
 	if not target:HasAbility("build_base") then
+		local targetName = target:GetUnitName()
 		if mode == 1 then
-			if target:GetUnitName() == keys.Name1 then
+			if targetName == keys.Name1 then
 				caster.jn_Q3_00_count = caster.jn_Q3_00_count + attackspeed1
 			end
-			if target:GetUnitName() == keys.Name2 then
+			if targetName == keys.Name2 then
 				caster.jn_Q3_00_count = caster.jn_Q3_00_count + attackspeed2
 			end
-		end
-		if mode == 2 then
-			if target:GetUnitName() == keys.Name1 then
+		elseif mode == 2 then
+			if targetName == keys.Name1 then
 				caster.jn_Q3_00_count = caster.jn_Q3_00_count - attackspeed1
 			end
-			if target:GetUnitName() == keys.Name2 then
+			if targetName == keys.Name2 then
 				caster.jn_Q3_00_count = caster.jn_Q3_00_count - attackspeed2
 			end
 		end

@@ -21,9 +21,10 @@ function M.jn_G2_11(keys)
 		if not egg:IsAlive() then return nil end
 		if IsValidEntity(hero) then
 			local owner = IsValidEntity(caster) and caster or hero
-			createSummon(owner, "npc_unit_G2_1a_MC", egg:GetOrigin(), hero)
+			local eggOrigin = egg:GetOrigin()
+			createSummon(owner, "npc_unit_G2_1a_MC", eggOrigin, hero)
 			if RandomInt(0, 100) <= chance then
-				createSummon(owner, "npc_unit_G2_1a_MC", egg:GetOrigin(), hero)
+				createSummon(owner, "npc_unit_G2_1a_MC", eggOrigin, hero)
 			end
 		end
 		egg:RemoveSelf()
@@ -135,17 +136,23 @@ function M.jn_G7_11b(keys)
 	local caster = keys.attacker
 	local ab = keys.ability
 	local unit = keys.unit
+	local radius = ab:GetSpecialValueFor("radius")
 	local targets = FindUnitsInRadius(
-		caster:GetTeamNumber(), unit:GetAbsOrigin(), nil, ab:GetSpecialValueFor("radius"),
+		caster:GetTeamNumber(), unit:GetAbsOrigin(), nil, radius,
 		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC,
 		DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE + DOTA_UNIT_TARGET_FLAG_NOT_CREEP_HERO,
 		FIND_ANY_ORDER, false)
-	for n,target in pairs(targets) do
-		target:Script_ReduceMana(ab:GetSpecialValueFor("manaburn"), ab)
-		DamageManager:CustomDamage(caster,target,UnitManager:GetAttackTypeFromName(caster:GetUnitName()),(unit:GetMaxMana()-unit:GetMana())*ab:GetSpecialValueFor("coefficient"),true)
+	if #targets > 0 then
+		local manaburn = ab:GetSpecialValueFor("manaburn")
+		local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+		local dmg = (unit:GetMaxMana() - unit:GetMana()) * ab:GetSpecialValueFor("coefficient")
+		for _, target in pairs(targets) do
+			target:Script_ReduceMana(manaburn, ab)
+			DamageManager:CustomDamage(caster, target, attackType, dmg, true)
+		end
 	end
 	local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_antimage/antimage_manavoid.vpcf",PATTACH_ABSORIGIN_FOLLOW,unit)
-	ParticleManager:SetParticleControl(particleId,1,Vector(ab:GetSpecialValueFor("radius"),0,0))
+	ParticleManager:SetParticleControl(particleId,1,Vector(radius,0,0))
 	ParticleManager:ReleaseParticleIndex(particleId)
 end
 

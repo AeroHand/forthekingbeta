@@ -367,11 +367,192 @@ local function detachedIntervals()
     assert(casts == 1)
 end
 
+local function hoistedEngineCalls()
+    local prevFind = FindUnitsInRadius
+    local prevHasLabel = HasLabel
+    local prevSpellDamage = DamageManager.SpellDamage
+    local prevCustomDamage = DamageManager.CustomDamage
+    local prevGetAandD = GetAandDSystem
+    local prevSetEnt = ParticleManager.SetParticleControlEnt
+    ParticleManager.SetParticleControlEnt = function() end
+
+    -- 1. raceD.jn_D1_00 Mode 2 (3 targets incl. 1 summon + jn_D1_10b)
+    do
+        local counts = { name = 0, findAb = 0, dmg = 0, pct = 0, targetOrigin = 0, mana = 0 }
+        local src = {
+            GetTeamNumber = function() return 2 end,
+            GetUnitName = function() counts.name = counts.name + 1; return "npc_unit_D1_10_MW" end,
+            FindAbilityByName = function(_, n)
+                assert(n == "jn_D1_10b")
+                counts.findAb = counts.findAb + 1
+                return { GetSpecialValueFor = function(_, k) return k == "damage" and 15 or 7 end }
+            end,
+            GiveMana = function(_, m) counts.mana = counts.mana + m end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius" then return 250 end
+                if k == "damage" then counts.dmg = counts.dmg + 1; return 20 end
+                if k == "damagepercent" then counts.pct = counts.pct + 1; return 50 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local tMain = { GetOrigin = function() counts.targetOrigin = counts.targetOrigin + 1; return origin end }
+        local tSummon, tPlain = {}, {}
+        local dealt = {}
+        HasLabel = function(u, label) return u == tSummon and label == "SummonUnit" end
+        FindUnitsInRadius = function() return { tMain, tSummon, tPlain } end
+        DamageManager.CustomDamage = function(_, _, dst, _, amt, atk) dealt[dst] = { amt, atk } end
+        raceD.jn_D1_00({ Mode = 2, caster = src, target = tMain, ability = ab, Damage = 100 })
+        assert(counts.name == 1 and counts.findAb == 1 and counts.dmg == 1 and counts.pct == 1 and counts.targetOrigin == 1)
+        assert(dealt[tMain][1] == 20 and dealt[tMain][2] == true)
+        assert(dealt[tSummon][1] == 75 and dealt[tSummon][2] == false and counts.mana == 7)
+        assert(dealt[tPlain][1] == 60 and dealt[tPlain][2] == false)
+    end
+
+    -- 2. raceQ.jn_Q2_20b (matching Name5)
+    do
+        local counts, applied = { name = 0, hasAb = 0 }, nil
+        local src = { FindAbilityByName = function() return { ApplyDataDrivenModifier = function(_, _, _, mod) applied = mod end } end }
+        local dst = {
+            GetUnitName = function() counts.name = counts.name + 1; return "n5" end,
+            HasAbility = function(_, n) assert(n == "build_base"); counts.hasAb = counts.hasAb + 1; return false end,
+        }
+        raceQ.jn_Q2_20b({ caster = src, target = dst, Name1 = "n1", Name2 = "n2", Name3 = "n3", Name4 = "n4", Name5 = "n5" })
+        assert(counts.name == 1 and counts.hasAb == 1 and applied == "modifier_jn_Q2_20b_buff5")
+    end
+
+    -- 3. raceR.jn_R3_00 (splashDamage: 2 inner + 2 extra outer)
+    do
+        local counts = { team = 0, origin = 0, name = 0, p1 = 0, p2 = 0 }
+        local src = {
+            GetTeamNumber = function() counts.team = counts.team + 1; return 2 end,
+            GetUnitName = function() counts.name = counts.name + 1; return "npc_unit_R3_00_LW" end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius1" then return 100 end
+                if k == "radius2" then return 250 end
+                if k == "damagepercent1" then counts.p1 = counts.p1 + 1; return 60 end
+                if k == "damagepercent2" then counts.p2 = counts.p2 + 1; return 30 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local tMain = { GetOrigin = function() counts.origin = counts.origin + 1; return origin end }
+        local i1, o1, o2 = {}, {}, {}
+        local dealt = {}
+        FindUnitsInRadius = function(_, _, _, r) return r == 100 and { tMain, i1 } or { tMain, i1, o1, o2 } end
+        DamageManager.CustomDamage = function(_, _, dst, _, amt) dealt[dst] = amt end
+        raceR.jn_R3_00({ caster = src, target = tMain, ability = ab, Damage = 100 })
+        assert(counts.team == 1 and counts.origin == 1 and counts.name == 1 and counts.p1 == 1 and counts.p2 == 1)
+        assert(dealt[i1] == 60 and dealt[o1] == 30 and dealt[o2] == 30 and not dealt[tMain])
+    end
+
+    -- 4. raceW.jn_W1_11 (3 targets)
+    do
+        local counts = { origin = 0, name = 0, pct = 0 }
+        local src = {
+            GetTeamNumber = function() return 2 end,
+            GetUnitName = function() counts.name = counts.name + 1; return "npc_unit_W1_11_SW" end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius" then return 200 end
+                if k == "damagepercent" then counts.pct = counts.pct + 1; return 40 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local tMain = { GetOrigin = function() counts.origin = counts.origin + 1; return origin end }
+        local e1, e2, dealt = {}, {}, {}
+        FindUnitsInRadius = function() return { tMain, e1, e2 } end
+        DamageManager.CustomDamage = function(_, _, dst, _, amt) dealt[dst] = amt end
+        raceW.jn_W1_11({ caster = src, target = tMain, ability = ab, Damage = 50 })
+        assert(counts.origin == 1 and counts.name == 1 and counts.pct == 1 and dealt[e1] == 20 and dealt[e2] == 20)
+    end
+
+    -- 5. raceG.jn_G7_11b (3 targets)
+    do
+        local counts = { radius = 0, burn = 0, coef = 0, name = 0, maxMana = 0, mana = 0 }
+        local src = {
+            GetTeamNumber = function() return 2 end,
+            GetUnitName = function() counts.name = counts.name + 1; return "npc_unit_G7_11_BS" end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius" then counts.radius = counts.radius + 1; return 200 end
+                if k == "manaburn" then counts.burn = counts.burn + 1; return 20 end
+                if k == "coefficient" then counts.coef = counts.coef + 1; return 1.5 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local victim = {
+            GetAbsOrigin = function() return origin end,
+            GetMaxMana = function() counts.maxMana = counts.maxMana + 1; return 100 end,
+            GetMana = function() counts.mana = counts.mana + 1; return 60 end,
+        }
+        local targets = { unit(50), unit(50), unit(50) }
+        for _, t in ipairs(targets) do
+            function t:Script_ReduceMana(amount, source)
+                assert(source == ab and amount == 20)
+                self.mana = math.max(0, self.mana - amount)
+            end
+        end
+        local dealt = {}
+        FindUnitsInRadius = function() return targets end
+        DamageManager.CustomDamage = function(_, _, dst, _, amt) dealt[dst] = amt end
+        raceG.jn_G7_11b({ attacker = src, unit = victim, ability = ab })
+        assert(counts.radius == 1 and counts.burn == 1 and counts.coef == 1
+            and counts.name == 1 and counts.maxMana == 1 and counts.mana == 1)
+        for _, t in ipairs(targets) do assert(t.mana == 30 and dealt[t] == 60) end
+    end
+
+    -- 6. raceX.jn_X5_00a Mode 2 (4 targets, count = 2)
+    do
+        local counts, hit = { casterOrigin = 0, unitOrigin = 0 }, {}
+        local src = {
+            GetTeamNumber = function() return 2 end,
+            GetOrigin = function() counts.casterOrigin = counts.casterOrigin + 1; return origin end,
+        }
+        local ab = {
+            GetSpecialValueFor = function(_, k)
+                if k == "radius" then return 500 end
+                if k == "damage" then return 250 end
+                if k == "count" then return 2 end
+                error("unexpected key: " .. k)
+            end,
+        }
+        local function makeTarget()
+            local t = { origins = 0 }
+            function t:GetOrigin()
+                self.origins = self.origins + 1
+                counts.unitOrigin = counts.unitOrigin + 1
+                return origin
+            end
+            return t
+        end
+        local targets = { makeTarget(), makeTarget(), makeTarget(), makeTarget() }
+        FindUnitsInRadius = function() return targets end
+        DamageManager.SpellDamage = function(_, _, dst, dmg) hit[#hit + 1] = { dst, dmg } end
+        raceX.jn_X5_00a({ Mode = 2, caster = src, target = targets[1], ability = ab })
+        -- 1 FindUnitsInRadius center read on targets[1] + 1 read per hit target (targets[1], targets[2])
+        assert(counts.casterOrigin == 1 and counts.unitOrigin == 3 and #hit == 2)
+        assert(targets[1].origins == 2 and targets[2].origins == 1 and targets[3].origins == 0 and targets[4].origins == 0)
+        assert(hit[1][1] == targets[1] and hit[2][1] == targets[2] and hit[1][2] == 250)
+    end
+
+    FindUnitsInRadius = prevFind
+    HasLabel = prevHasLabel
+    DamageManager.SpellDamage = prevSpellDamage
+    DamageManager.CustomDamage = prevCustomDamage
+    GetAandDSystem = prevGetAandD
+    ParticleManager.SetParticleControlEnt = prevSetEnt
+end
+
 local errors = {}
-for _, run in ipairs({manaBreak, manaVoid, projectile, summonStrike, lightning, soulAssumption, summons, healing, detachedIntervals}) do
+for _, run in ipairs({manaBreak, manaVoid, projectile, summonStrike, lightning, soulAssumption, summons, healing, detachedIntervals, hoistedEngineCalls}) do
     GameRules.paused = false
     local ok, err = pcall(run)
     if not ok then errors[#errors + 1] = err end
 end
 assert(#errors == 0, table.concat(errors, "\n"))
-print("ability compatibility: mana burn, bounce, summon strike, arc lightning, souls, summons and healing passed")
+print("ability compatibility: mana burn, bounce, summon strike, arc lightning, souls, summons, healing and hoisted engine calls passed")

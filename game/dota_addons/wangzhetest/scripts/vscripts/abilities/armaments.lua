@@ -90,11 +90,12 @@ function M.item_armament_13(keys)
 		end
 	end
 	if ab then
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(), target:GetAbsOrigin(), nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC, DOTA_UNIT_TARGET_FLAG_NO_INVIS, 0, true)
+		local targetOrigin = target:GetAbsOrigin()
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC, DOTA_UNIT_TARGET_FLAG_NO_INVIS, 0, true)
 		if #targets > 0 then
 			local target_other = targets[RandomInt(1,#targets)]
 			local particleId = ParticleManager:CreateParticle("particles/units/heroes/hero_razor_reduced_flash/razor_unstable_current_reduced_flash.vpcf", PATTACH_ABSORIGIN, target_other)
-			ParticleManager:SetParticleControl(particleId, 0, target:GetAbsOrigin()+Vector(0,0,512))
+			ParticleManager:SetParticleControl(particleId, 0, targetOrigin+Vector(0,0,512))
 			ParticleManager:SetParticleControlEnt(particleId, 1, target_other, PATTACH_POINT_FOLLOW, "attach_hitloc", target_other:GetAbsOrigin(), true)
 			ParticleManager:ReleaseParticleIndex(particleId)
 			DamageManager:SpellDamage(caster,target_other,ab:GetSpecialValueFor("damage"))
