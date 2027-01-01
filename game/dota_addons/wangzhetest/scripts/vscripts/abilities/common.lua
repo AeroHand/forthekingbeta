@@ -282,6 +282,20 @@ function M.UnitLabel(keys)
 	end
 end
 
+function M.PortalAuraInit(keys)
+	local caster = keys and keys.caster
+	if IsValidEntity(caster) and caster.AddNewModifier then
+		caster:AddNewModifier(caster, keys.ability, "modifier_portal_aura", {})
+	end
+end
+
+function M.PortalAuraDestroy(keys)
+	local caster = keys and keys.caster
+	if IsValidEntity(caster) and caster.RemoveModifierByName then
+		caster:RemoveModifierByName("modifier_portal_aura")
+	end
+end
+
 --打断动作
 function M.InterruptUnit(keys)
 	local u_unit = keys.caster

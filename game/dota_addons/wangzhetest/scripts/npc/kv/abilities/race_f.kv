@@ -996,6 +996,7 @@
 			"Function"		"npc_unit_F4_1a_BZ_spawn"
 			"UnitCount"		"%count"
 			"TargetUnit"	"CASTER"
+			"NotifyF4_11a"	"1"
 		}
 	}
 	"Modifiers"
@@ -1041,6 +1042,7 @@
 			"Function"		"npc_unit_F4_1a_BZ_spawn"
 			"UnitCount"		"%count"
 			"TargetUnit"	"CASTER"
+			"NotifyF4_11a"	"1"
 		}
 	}
 	"Modifiers"
@@ -1075,42 +1077,6 @@
 	{
 		"maxcount"		"3"
 		"radius"		"500"
-	}
-	"Modifiers"
-	{
-		"modifier_jn_F4_11a"
-		{
-			"Passive"			"1"
-			"IsHidden"			"1"
-			"IsPurgable"		"0"
-			"IsBuff"			"1"
-			"IsDebuff"			"0"
-			"IsStunDebuff"		"0"
-			"Aura"				"modifier_jn_F4_11a_buff"
-			"Aura_Radius"		"%radius"
-			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
-			"Aura_Types"		"DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
-			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
-			"Aura_ApplyToCaster""1"
-		}
-		"modifier_jn_F4_11a_buff"
-		{
-			"Attributes"		"MODIFIER_ATTRIBUTE_MULTIPLE"
-			"Passive"			"0"
-			"IsHidden"			"1"
-			"IsPurgable"		"0"
-			"IsBuff"			"1"
-			"IsDebuff"			"0"
-			"IsStunDebuff"		"0"
-			"OnAbilityExecuted"
-			{
-				"RunScript"
-				{
-					"ScriptFile"	"scripts/vscripts/abilities.lua"
-					"Function"		"jn_F4_11a"
-				}
-			}
-		}
 	}
 }
 

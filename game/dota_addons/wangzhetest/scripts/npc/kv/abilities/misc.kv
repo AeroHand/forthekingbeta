@@ -187,25 +187,21 @@
 			"IsBuff"			"1"
 			"IsDebuff"			"0"
 			"IsStunDebuff"		"0"
-
-			"Aura"				"modifier_jidiguanghuang_buff"
-			"Aura_Radius"		"1000"
-			"Aura_Types"		"DOTA_UNIT_TARGET_CREEP"
-			"Aura_Teams"		"DOTA_UNIT_TARGET_TEAM_FRIENDLY"
-			"Aura_Flags"		"DOTA_UNIT_TARGET_FLAG_NONE"
-		}
-		"modifier_jidiguanghuang_buff"
-		{
-			"Passive"			"0"
-			"IsHidden"			"0"
-			"IsPurgable"		"0"
-			"IsBuff"			"1"
-			"IsDebuff"			"0"
-			"IsStunDebuff"		"0"
-			"Properties"
+			"OnCreated"
 			{
-				"MODIFIER_PROPERTY_PHYSICAL_ARMOR_BONUS"		"3"
-				"MODIFIER_PROPERTY_PREATTACK_BONUS_DAMAGE"		"3"
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"PortalAuraInit"
+				}
+			}
+			"OnDestroy"
+			{
+				"RunScript"
+				{
+					"ScriptFile"	"scripts/vscripts/abilities.lua"
+					"Function"		"PortalAuraDestroy"
+				}
 			}
 		}
 	}

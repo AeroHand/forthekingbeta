@@ -156,6 +156,25 @@ function M.jn_F3_11_pulse(keys)
 	wardPulse(keys, keys.Damage)
 end
 
+local function notifyNearbyF4_11a(caster)
+	if not IsValidEntity(caster) or caster:GetUnitName() ~= "npc_unit_F4_10_PZ" then return end
+	local origin = caster:GetOrigin()
+	local allies = FindUnitsInRadius(
+		caster:GetTeamNumber(), origin, nil, 500,
+		DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC,
+		DOTA_UNIT_TARGET_FLAG_NONE or 0, FIND_ANY_ORDER, false
+	)
+	for i = 1, #allies do
+		local ally = allies[i]
+		if IsValidEntity(ally) and (not ally.IsAlive or ally:IsAlive()) and not (ally.HasAbility and ally:HasAbility("build_base")) then
+			local ab = ally.FindAbilityByName and ally:FindAbilityByName("jn_F4_11a")
+			if IsValidEntity(ab) then
+				M.jn_F4_11a({caster = ally, unit = caster, ability = ab})
+			end
+		end
+	end
+end
+
 function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
 	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	local amount = tonumber(keys.UnitCount)
@@ -177,6 +196,9 @@ function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
 	end
 	for i = 1, amount do
 		ab:ApplyDataDrivenModifier(u_unit, u_unit, modifiername, nil)
+	end
+	if keys.NotifyF4_11a == "1" or keys.NotifyF4_11a == 1 then
+		notifyNearbyF4_11a(u_unit)
 	end
 	return true
 end
@@ -201,7 +223,8 @@ function M.jn_F4_11a(keys)
 	local unit = keys.unit
 	if not IsValidEntity(caster) or not IsValidEntity(unit) or unit:GetUnitName() ~= "npc_unit_F4_10_PZ" then return end
 	local count = caster.jn_F4_11a_count or 0
-	if count >= 3 then return end
+	local maxCount = (IsValidEntity(keys.ability) and keys.ability.GetSpecialValueFor and keys.ability:GetSpecialValueFor("maxcount")) or 3
+	if count >= maxCount then return end
 	caster.jn_F4_11a_count = count + 1
 	if not M.npc_unit_F4_1a_BZ_spawn({caster = caster, UnitCount = 1}) then
 		caster.jn_F4_11a_count = count

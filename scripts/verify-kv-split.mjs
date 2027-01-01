@@ -17,7 +17,7 @@ const targetRef = args[3];
 
 const TARGETS = [
   { file: "npc_units_custom.txt", rootKey: "DOTAUnits", expectDatadriven: 0 },
-  { file: "npc_abilities_custom.txt", rootKey: "DOTAAbilities", expectDatadriven: 478 },
+  { file: "npc_abilities_custom.txt", rootKey: "DOTAAbilities", expectDatadriven: 477 },
   { file: "npc_items_custom.txt", rootKey: "DOTAAbilities", expectDatadriven: 0 },
   { file: "npc_abilities_override.txt", rootKey: "DOTAAbilities", expectDatadriven: 0 },
 ];

@@ -21,6 +21,8 @@ AddLabel = common.AddLabel
 HasLabel = common.HasLabel
 RemoveLabel = common.RemoveLabel
 UnitLabel = common.UnitLabel
+PortalAuraInit = common.PortalAuraInit
+PortalAuraDestroy = common.PortalAuraDestroy
 InterruptUnit = common.InterruptUnit
 
 local king = require("abilities/king")
