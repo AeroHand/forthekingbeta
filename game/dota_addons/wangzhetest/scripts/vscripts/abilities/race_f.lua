@@ -162,14 +162,26 @@ local function notifyNearbyF4_11a(caster)
 	local allies = FindUnitsInRadius(
 		caster:GetTeamNumber(), origin, nil, 500,
 		DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_HERO + DOTA_UNIT_TARGET_BASIC,
-		DOTA_UNIT_TARGET_FLAG_NONE or 0, FIND_ANY_ORDER, false
+		DOTA_UNIT_TARGET_FLAG_INVULNERABLE or 0, FIND_ANY_ORDER, false
 	)
 	for i = 1, #allies do
 		local ally = allies[i]
 		if IsValidEntity(ally) and (not ally.IsAlive or ally:IsAlive()) and not (ally.HasAbility and ally:HasAbility("build_base")) then
 			local ab = ally.FindAbilityByName and ally:FindAbilityByName("jn_F4_11a")
-			if IsValidEntity(ab) then
-				M.jn_F4_11a({caster = ally, unit = caster, ability = ab})
+			if IsValidEntity(ab) and (not ab.GetLevel or ab:GetLevel() > 0) then
+				local rawRadius = ab.GetSpecialValueFor and ab:GetSpecialValueFor("radius")
+				local radius = (rawRadius and rawRadius > 0) and rawRadius or 500
+				local inRange = true
+				if radius < 500 and ally.GetOrigin and origin and origin.x ~= nil and origin.y ~= nil then
+					local ao = ally:GetOrigin()
+					if ao and ao.x ~= nil and ao.y ~= nil then
+						local dx, dy = ao.x - origin.x, ao.y - origin.y
+						inRange = (dx * dx + dy * dy) <= radius * radius
+					end
+				end
+				if inRange then
+					M.jn_F4_11a({caster = ally, unit = caster, ability = ab})
+				end
 			end
 		end
 	end
@@ -179,9 +191,13 @@ function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
 	local u_unit = targeting.resolve(keys, keys.TargetUnit, keys.caster)
 	local amount = tonumber(keys.UnitCount)
 	if not IsValidEntity(u_unit) or not amount or amount < 1 then return false end
+	local shouldNotify = (keys.NotifyF4_11a == "1" or keys.NotifyF4_11a == 1)
 	-- 兵种默认技能也负责标签。重复添加再移除会把已有实例降至 0 级。
 	local ab = common.labelAbility(u_unit, true)
-	if not ab then return false end
+	if not ab then
+		if shouldNotify then notifyNearbyF4_11a(u_unit) end
+		return false
+	end
 	local modifiername = "npc_unit_F4_1a_BZ_spawn"
 	local targets = FindUnitsInRadius(u_unit:GetTeamNumber(), u_unit:GetOrigin(), nil, 300, DOTA_UNIT_TARGET_TEAM_FRIENDLY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, 0, FIND_ANY_ORDER, false)
 	local count = 0
@@ -197,7 +213,7 @@ function M.npc_unit_F4_1a_BZ_spawn(keys) --召唤死灵战士
 	for i = 1, amount do
 		ab:ApplyDataDrivenModifier(u_unit, u_unit, modifiername, nil)
 	end
-	if keys.NotifyF4_11a == "1" or keys.NotifyF4_11a == 1 then
+	if shouldNotify then
 		notifyNearbyF4_11a(u_unit)
 	end
 	return true
@@ -223,7 +239,8 @@ function M.jn_F4_11a(keys)
 	local unit = keys.unit
 	if not IsValidEntity(caster) or not IsValidEntity(unit) or unit:GetUnitName() ~= "npc_unit_F4_10_PZ" then return end
 	local count = caster.jn_F4_11a_count or 0
-	local maxCount = (IsValidEntity(keys.ability) and keys.ability.GetSpecialValueFor and keys.ability:GetSpecialValueFor("maxcount")) or 3
+	local rawMax = IsValidEntity(keys.ability) and keys.ability.GetSpecialValueFor and keys.ability:GetSpecialValueFor("maxcount")
+	local maxCount = (rawMax and rawMax > 0) and rawMax or 3
 	if count >= maxCount then return end
 	caster.jn_F4_11a_count = count + 1
 	if not M.npc_unit_F4_1a_BZ_spawn({caster = caster, UnitCount = 1}) then

@@ -1,14 +1,15 @@
 -- O(N) Lua replacement for jn_Q3_00's MODIFIER_ATTRIBUTE_MULTIPLE aura explosion.
--- Self-contained for LinkLuaModifier's isolated VM.
+-- Self-contained for LinkLuaModifier's isolated VM; registry persists across script_reload.
 
 local SOURCE_NAME_1 = "npc_unit_Q3_10_BZ"
 local SOURCE_NAME_2 = "npc_unit_Q3_20_BZ"
-local SOURCES_BY_TEAM = {}
+_Q3_SOURCES_BY_TEAM = _Q3_SOURCES_BY_TEAM or {}
+local SOURCES_BY_TEAM = _Q3_SOURCES_BY_TEAM
 
 local function readSpecial(ability, key, fallback)
 	if ability and not ability:IsNull() and ability.GetSpecialValueFor then
 		local value = ability:GetSpecialValueFor(key)
-		if value ~= nil then
+		if value ~= nil and value > 0 then
 			return value
 		end
 	end
@@ -28,7 +29,8 @@ end
 modifier_jn_Q3_00_buff = class({})
 
 function modifier_jn_Q3_00_buff._ResetRegistry()
-	SOURCES_BY_TEAM = {}
+	_Q3_SOURCES_BY_TEAM = {}
+	SOURCES_BY_TEAM = _Q3_SOURCES_BY_TEAM
 end
 
 function modifier_jn_Q3_00_buff:IsHidden()
@@ -70,10 +72,25 @@ function modifier_jn_Q3_00_buff:_LoadValues()
 	self._radiusSq = radius * radius
 end
 
+function modifier_jn_Q3_00_buff:_RegisterSource()
+	if not self._sourceKind or not self._team then
+		return
+	end
+	local bucket = SOURCES_BY_TEAM[self._team]
+	if not bucket then
+		bucket = {}
+		SOURCES_BY_TEAM[self._team] = bucket
+	end
+	bucket[self] = true
+end
+
 function modifier_jn_Q3_00_buff:_UpdateStacks()
 	local parent = self._parent
 	if not IsValidEntity(parent) or not parent:IsAlive() then
 		return
+	end
+	if self._sourceKind and self._team then
+		self:_RegisterSource()
 	end
 	local sources = SOURCES_BY_TEAM[self._team]
 	local bonus = 0
@@ -108,35 +125,35 @@ function modifier_jn_Q3_00_buff:OnCreated()
 	if not IsServer() then
 		return
 	end
-	self:_LoadValues()
 	local parent = self:GetParent()
+	if not IsValidEntity(parent) then
+		return
+	end
+	if parent.HasAbility and parent:HasAbility("build_base") then
+		return
+	end
+	self:_LoadValues()
 	self._parent = parent
 	self._team = parent:GetTeamNumber()
 	self._posTime = -1
 	self._lastStacks = 0
 	self._sourceKind = nil
-	if IsValidEntity(parent) and not (parent.HasAbility and parent:HasAbility("build_base")) then
-		local name = parent:GetUnitName()
-		if name == SOURCE_NAME_1 then
-			self._sourceKind = 1
-		elseif name == SOURCE_NAME_2 then
-			self._sourceKind = 2
-		end
-		if self._sourceKind then
-			local bucket = SOURCES_BY_TEAM[self._team]
-			if not bucket then
-				bucket = {}
-				SOURCES_BY_TEAM[self._team] = bucket
-			end
-			bucket[self] = true
-		end
+	local name = parent:GetUnitName()
+	if name == SOURCE_NAME_1 then
+		self._sourceKind = 1
+	elseif name == SOURCE_NAME_2 then
+		self._sourceKind = 2
 	end
+	self:_RegisterSource()
 	self:_UpdateStacks()
 	self:StartIntervalThink(0.5)
 end
 
 function modifier_jn_Q3_00_buff:OnRefresh()
 	if not IsServer() then
+		return
+	end
+	if not IsValidEntity(self._parent) then
 		return
 	end
 	self:_LoadValues()

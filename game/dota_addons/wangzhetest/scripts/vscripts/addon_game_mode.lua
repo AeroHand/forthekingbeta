@@ -117,6 +117,17 @@ function CbtfGameMode:Reload()
     if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
         self:StartGlobalThink(self._roundLastTime or RoundThinker_Last_time1)
     end
+
+    if PlayerS then
+        for pos = 1, 8 do
+            local portal = PlayerS[pos] and PlayerS[pos].Portal
+            if IsValidEntity(portal) and portal.HasModifier and portal.AddNewModifier
+                and not portal:HasModifier("modifier_portal_aura") then
+                local ab = portal.FindAbilityByName and portal:FindAbilityByName("portal")
+                portal:AddNewModifier(portal, ab, "modifier_portal_aura", {})
+            end
+        end
+    end
 end
 
 function CbtfGameMode:InitGameMode()

@@ -343,6 +343,18 @@ function verifyContracts(target, entries) {
     const record = Object.fromEntries(pairs);
     const values = new Map(record.AbilityValues ?? []);
     verifyPointThinker(name, record, values);
+    if (record.BaseClass === "ability_lua") {
+      if (!record.ScriptFile) throw new Error(name + ": ability_lua missing ScriptFile");
+      const luaRel = "scripts/vscripts/" + record.ScriptFile + (record.ScriptFile.endsWith(".lua") ? "" : ".lua");
+      if (!/^scripts\/vscripts\/[\w/]+\.lua$/.test(luaRel)) {
+        throw new Error(name + ": invalid ability_lua ScriptFile " + record.ScriptFile);
+      }
+      let dir = REPO_ROOT;
+      for (const part of ["game", "dota_addons", "wangzhetest", ...luaRel.split("/")]) {
+        if (!fs.readdirSync(dir).includes(part)) throw new Error(name + ": check case and path " + luaRel);
+        dir = path.join(dir, part);
+      }
+    }
     if (record.BaseClass === "item_datadriven" && record.AbilityBehavior === "DOTA_ABILITY_BEHAVIOR_PASSIVE") {
       for (const [modifier, body] of record.Modifiers ?? []) {
         const root = Object.fromEntries(body);
