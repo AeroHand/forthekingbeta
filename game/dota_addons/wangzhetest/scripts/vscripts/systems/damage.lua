@@ -12,29 +12,6 @@ local function absorbSpell(target, damage, modifier, context)
 	return math.max(0, -absorb)
 end
 
-local _dmgPool = {}
-local _dmgDepth = 0
-
-local function applyPooledDamage(target, caster, amount, damageType)
-	_dmgDepth = _dmgDepth + 1
-	local tbl = _dmgPool[_dmgDepth]
-	if not tbl then
-		tbl = {}
-		_dmgPool[_dmgDepth] = tbl
-	end
-	tbl.victim = target
-	tbl.attacker = caster
-	tbl.damage = amount
-	tbl.damage_type = damageType
-	local ok, err = pcall(ApplyDamage, tbl)
-	tbl.victim = nil
-	tbl.attacker = nil
-	_dmgDepth = _dmgDepth - 1
-	if not ok then
-		error(err, 0)
-	end
-end
-
 function DamageManager:SpellDamage(caster, target, damage)
 	if damage == nil or damage <= 0 or not IsValidEntity(caster) or not IsValidEntity(target)
 		or (target.IsAlive and not target:IsAlive()) then
@@ -49,7 +26,12 @@ function DamageManager:SpellDamage(caster, target, damage)
 		end
 	end
 	if damage > 0 then
-		applyPooledDamage(target, caster, damage, DAMAGE_TYPE_MAGICAL)
+		ApplyDamage({
+			victim = target,
+			attacker = caster,
+			damage = damage,
+			damage_type = DAMAGE_TYPE_MAGICAL,
+		})
 	end
 end
 function CalculateArmorResistance(target)
@@ -99,5 +81,10 @@ function DamageManager:CustomDamage(caster, target, a_type, base_damage, isattac
 			end
 		end
 	end
-	applyPooledDamage(target, caster, base_damage, damageType)
+	ApplyDamage({
+		victim = target,
+		attacker = caster,
+		damage = base_damage,
+		damage_type = damageType,
+	})
 end

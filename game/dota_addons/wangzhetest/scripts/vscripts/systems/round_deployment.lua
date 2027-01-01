@@ -22,6 +22,9 @@ local function deployHires(player, position, portal)
 			if OwnerArmaments and OwnerArmaments.ApplyToUnit then
 				OwnerArmaments:ApplyToUnit(unit)
 			end
+			if GlobalUnitAuras and GlobalUnitAuras.ApplyToUnit then
+				GlobalUnitAuras:ApplyToUnit(unit)
+			end
 			ExecuteOrderFromTable(attackMove.alongLane(unit, portal, distance, 5120))
 		end
 	end

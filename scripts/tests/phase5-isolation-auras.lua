@@ -199,21 +199,104 @@ local function testFacilityIsolation()
     if not ok then error(err, 0) end
 
     -- KV contracts: build_base & modifier_hero_hidden have INVULNERABLE; majia & kexuanmajia do NOT
+    -- Building modifiers applied onto invulnerable bases/statues must IGNORE_INVULNERABLE
     local miscKv = readFile(root .. "npc/kv/abilities/misc.kv"):gsub("//[^\n]*", "")
     local buildBase = assert(miscKv:match('"build_base"%s*(%b{})'))
+    local buildBasePartic = assert(buildBase:match('"modifier_buildbase_partic"%s*(%b{})'))
     local majia = assert(miscKv:match('"majia"%s*(%b{})'))
     local kexuan = assert(miscKv:match('"kexuanmajia"%s*(%b{})'))
     assert(buildBase:find('"MODIFIER_STATE_INVULNERABLE"%s+"MODIFIER_STATE_VALUE_ENABLED"'))
+    assert(buildBasePartic:find("MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE", 1, true))
     assert(not majia:find('"MODIFIER_STATE_INVULNERABLE"', 1, true))
     assert(not kexuan:find('"MODIFIER_STATE_INVULNERABLE"', 1, true))
 
     local kcKv = readFile(root .. "npc/kv/abilities/king_and_commander.kv"):gsub("//[^\n]*", "")
     local heroHidden = assert(kcKv:match('"modifier_hero_hidden"%s*(%b{})'))
     local nice = assert(kcKv:match('"legion_nice"%s*(%b{})'))
+    local niceBuff = assert(nice:match('"modifier_nice_buff"%s*(%b{})'))
+    local reroll = assert(kcKv:match('"legion_rerollbuilds"%s*(%b{})'))
+    local rerollBuff = assert(reroll:match('"modifier_rerollbuilds"%s*(%b{})'))
     local gushou = assert(kcKv:match('"legion_gushou"%s*(%b{})'))
     assert(heroHidden:find('"MODIFIER_STATE_INVULNERABLE"%s+"MODIFIER_STATE_VALUE_ENABLED"'))
     assert(nice:find('"AbilityUnitTargetFlags"%s+"DOTA_UNIT_TARGET_FLAG_INVULNERABLE"'))
+    assert(niceBuff:find("MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE", 1, true))
+    assert(rerollBuff:find("MODIFIER_ATTRIBUTE_IGNORE_INVULNERABLE", 1, true))
     assert(gushou:find('"AbilityUnitTargetFlags"%s+"DOTA_UNIT_TARGET_FLAG_INVULNERABLE"'))
+
+    -- Reload() scans live npc_dota_creature entities against facilityUnits (covers gushoubei, Q3_2z, restored base)
+    local prevFindAll = Entities.FindAllByClassname
+    local prevPrecache = Precache
+    local prevLink = LinkLuaModifier
+    local prevListen = ListenToGameEvent
+    local prevGameMode = GameRules.GetGameModeEntity
+    local prevBt = GameRules.btf
+    local reloadOk, reloadErr = pcall(function()
+        local gushoubei = makeUnit(51, "npc_dummy_gushoubei", 0, DOTA_TEAM_GOODGUYS)
+        local q3Hex = makeUnit(52, "npc_unit_Q3_2z", 0, DOTA_TEAM_GOODGUYS)
+        local restoredBase = makeUnit(53, "npc_dummy_build_base", 0, DOTA_TEAM_GOODGUYS)
+        local combatUnit = makeUnit(54, "npc_unit_Q1_10_BZ", 0, DOTA_TEAM_GOODGUYS)
+        local waitingHire = makeUnit(55, "npc_unit_Q1_10_BZ", 0, DOTA_TEAM_GOODGUYS)
+        waitingHire:AddAbility("kexuanmajia")
+        local allCreatures = { gushoubei, q3Hex, restoredBase, combatUnit, waitingHire }
+        Entities.FindAllByClassname = function(_, cls)
+            return cls == "npc_dota_creature" and allCreatures or {}
+        end
+        LinkLuaModifier = function() end
+        ListenToGameEvent = function() end
+        LUA_MODIFIER_MOTION_NONE = 0
+        local savedDofile = dofile
+        local modeStub = {
+            SetThink = function() end,
+            SetContextThink = function() end,
+            SetDamageFilter = function() end,
+            SetModifyGoldFilter = function() end,
+            SetExecuteOrderFilter = function() end,
+        }
+        GameRules.GetGameModeEntity = function() return modeStub end
+        PlayerS = { [1] = { NewHire = { waitingHire } } }
+        -- Exercise Reload() directly by loading its body from addon_game_mode.lua
+        local reloadSrc = readFile(vscripts .. "addon_game_mode.lua")
+        local fnBody = assert(reloadSrc:match("(function CbtfGameMode:Reload%(%).-\nend)\r?\n\r?\nfunction CbtfGameMode:InitGameMode"))
+        local reloadEnv = setmetatable({
+            facilityUnits = require("config/round").facilityUnits,
+            PlayerS = PlayerS,
+            Entities = Entities,
+            GameRules = GameRules,
+            IsValidEntity = IsValidEntity,
+            DOTA_GAMERULES_STATE_GAME_IN_PROGRESS = 10,
+            RoundThinker_Last_time1 = 0.03,
+            EventRegistry = {
+                Cleanup = function() end,
+                ListenGameEvent = function() end,
+                RegisterCustomEvent = function() end,
+                SetGameThink = function() end,
+            },
+            Dynamic_Wrap = function(t, name) return t[name] end,
+            CbtfGameMode = {},
+            MissAlert = nil,
+            CombatSystem = nil,
+            KingLevelupAura = nil,
+            OwnerArmaments = nil,
+            GlobalUnitAuras = nil,
+            type = type,
+            pairs = pairs,
+        }, { __index = _G })
+        local chunk = assert(load("return function(self)\n" .. fnBody:gsub("^function CbtfGameMode:Reload%(%)", ""), "Reload", "t", reloadEnv))
+        local reloadFn = chunk()
+        reloadFn({ StartGlobalThink = function() end })
+        assert(gushoubei:HasModifier("modifier_facility_invulnerable"), "Reload must heal gushoubei")
+        assert(q3Hex:HasModifier("modifier_facility_invulnerable"), "Reload must heal Q3_2z")
+        assert(restoredBase:HasModifier("modifier_facility_invulnerable"), "Reload must heal restored build_base")
+        assert(waitingHire:HasModifier("modifier_facility_invulnerable"), "Reload must heal waiting hire")
+        assert(not combatUnit:HasModifier("modifier_facility_invulnerable"), "Reload must NOT mark combat unit")
+    end)
+    Entities.FindAllByClassname = prevFindAll
+    Precache = prevPrecache
+    LinkLuaModifier = prevLink
+    ListenToGameEvent = prevListen
+    GameRules.GetGameModeEntity = prevGameMode
+    GameRules.btf = prevBt
+    if not reloadOk then error(reloadErr, 0) end
 end
 
 -- Part 2: Event-driven jn_Q2_20b & jn_R7_10 auras
@@ -257,11 +340,32 @@ local function testGlobalUnitAuras()
     GlobalUnitAuras:ApplyToUnit(wLate, wLate.name)
     assert(wLate.mods.modifier_jn_Q2_20b_buff3:GetCaster() == qSrc1)
 
-    -- Multi-source handoff: register qSrc2, kill qSrc1 -> buffs rebind to qSrc2; OnDestroy idempotency check
+    -- Stale ability handle / nil while live ability still attached must NOT unregister Q2
+    local oldQAb = { removed = false, GetLevel = function() return 1 end, ApplyDataDrivenModifier = function() end }
+    raceQ.jn_Q2_20b({ Mode = 4, caster = qSrc1, ability = oldQAb })
+    assert(GlobalUnitAuras._q2ByTeam[DOTA_TEAM_GOODGUYS][qSrc1] == qAb1 and w4.mods.modifier_jn_Q2_20b_buff4)
+    raceQ.jn_Q2_20b({ Mode = 4, caster = qSrc1, ability = nil })
+    assert(GlobalUnitAuras._q2ByTeam[DOTA_TEAM_GOODGUYS][qSrc1] == qAb1 and w4.mods.modifier_jn_Q2_20b_buff4)
+
+    -- Nil ability DOES unregister when registered ability was removed
+    local qSrcTemp = makeUnit(112, "npc_unit_Q2_20_BZ", 0, DOTA_TEAM_GOODGUYS)
+    local qAbTemp = qSrcTemp:AddAbility("jn_Q2_20b"); qAbTemp:SetLevel(1)
+    AandDSystemTable[qSrcTemp.idx] = { Unit = qSrcTemp }
+    raceQ.jn_Q2_20b({ Mode = 3, caster = qSrcTemp, ability = qAbTemp })
+    qSrcTemp:RemoveAbility("jn_Q2_20b")
+    raceQ.jn_Q2_20b({ Mode = 4, caster = qSrcTemp, ability = nil })
+    assert(GlobalUnitAuras._q2ByTeam[DOTA_TEAM_GOODGUYS][qSrcTemp] == nil)
+
+    -- Multi-source handoff: register qSrc2, kill qSrc1 -> buffs rebind to qSrc2 (including nil / dead-but-valid casters)
     raceQ.jn_Q2_20b({ Mode = 3, caster = qSrc2, ability = qAb2 })
+    w1.mods.modifier_jn_Q2_20b_buff1 = { GetCaster = function() return nil end }
+    local corpse = makeUnit(113, "npc_unit_Q2_20_BZ", 0, DOTA_TEAM_GOODGUYS, { alive = false })
+    w2.mods.modifier_jn_Q2_20b_buff2 = { GetCaster = function() return corpse end }
     qSrc1.alive = false
     raceQ.jn_Q2_20b({ Mode = 4, caster = qSrc1, ability = qAb1 })
     raceQ.jn_Q2_20b({ Mode = 4, caster = qSrc1, ability = qAb1 })
+    assert(w1.mods.modifier_jn_Q2_20b_buff1:GetCaster() == qSrc2, "nil-caster Q2 buff must rebind")
+    assert(w2.mods.modifier_jn_Q2_20b_buff2:GetCaster() == qSrc2, "dead-caster Q2 buff must rebind")
     assert(w4.mods.modifier_jn_Q2_20b_buff4:GetCaster() == qSrc2)
     assert(w4Imm.mods.modifier_jn_Q2_20b_buff4:GetCaster() == qSrc2)
 
@@ -289,6 +393,34 @@ local function testGlobalUnitAuras()
     assert(rFly.mods.modifier_jn_R7_10_buff and rFlyImm.mods.modifier_jn_R7_10_buff)
     assert(not rGround.mods.modifier_jn_R7_10_buff and not rMateFly.mods.modifier_jn_R7_10_buff)
 
+    -- Stale ability handle / nil while live ability still attached must NOT unregister R7
+    local oldRAb = { removed = false, GetLevel = function() return 1 end, ApplyDataDrivenModifier = function() end }
+    raceR.jn_R7_10({ Mode = 4, caster = rSrc1, ability = oldRAb })
+    assert(GlobalUnitAuras._r7ByOwner[0][rSrc1] == rAb1 and rFly.mods.modifier_jn_R7_10_buff)
+    raceR.jn_R7_10({ Mode = 4, caster = rSrc1, ability = nil })
+    assert(GlobalUnitAuras._r7ByOwner[0][rSrc1] == rAb1 and rFly.mods.modifier_jn_R7_10_buff)
+
+    -- Nil ability DOES unregister R7 when registered ability was removed
+    local rSrcTemp = makeUnit(207, "npc_unit_R7_10_BZ", 0, DOTA_TEAM_GOODGUYS, { flying = true })
+    local rAbTemp = rSrcTemp:AddAbility("jn_R7_10"); rAbTemp:SetLevel(1)
+    AandDSystemTable[rSrcTemp.idx] = { Unit = rSrcTemp }
+    raceR.jn_R7_10({ Mode = 3, caster = rSrcTemp, ability = rAbTemp })
+    rSrcTemp:RemoveAbility("jn_R7_10")
+    raceR.jn_R7_10({ Mode = 4, caster = rSrcTemp, ability = nil })
+    assert(GlobalUnitAuras._r7ByOwner[0][rSrcTemp] == nil)
+
+    -- deployHires applies active GlobalUnitAuras to newly deployed flying hire
+    local hiredFly = makeUnit(208, "npc_unit_R7_00_BZ", 0, DOTA_TEAM_GOODGUYS, { flying = true })
+    hiredFly:AddAbility("kexuanmajia")
+    hiredFly:AddNewModifier(hiredFly, nil, "modifier_facility_invulnerable")
+    scheduledThinks = {}
+    PlayerS = { [1] = { Hero = makeUnit(209, "hero0", 0, DOTA_TEAM_GOODGUYS), NewHire = { hiredFly } } }
+    Deployment.forPlayer(1, 0, Vector(-4000, 0, 0))
+    simTime = simTime + 1
+    assert(scheduledThinks[1] and scheduledThinks[1].fn() == nil)
+    assert(not hiredFly:HasModifier("modifier_kexuanmajia") and not hiredFly:HasModifier("modifier_facility_invulnerable"))
+    assert(hiredFly.mods.modifier_jn_R7_10_buff and hiredFly.mods.modifier_jn_R7_10_buff:GetCaster() == rSrc1)
+
     raceR.jn_R7_10({ Mode = 3, caster = rSrc2, ability = rAb2 })
     rSrc1.alive = false
     raceR.jn_R7_10({ Mode = 4, caster = rSrc1, ability = rAb1 })
@@ -297,13 +429,24 @@ local function testGlobalUnitAuras()
     raceR.jn_R7_10({ Mode = 4, caster = rSrc2, ability = rAb2 })
     assert(GlobalUnitAuras._r7Count == 0 and not rFly.mods.modifier_jn_R7_10_buff and not rFlyImm.mods.modifier_jn_R7_10_buff)
 
-    -- RebuildFromField strips legacy hidden aura modifiers and re-registers live sources
+    -- RebuildFromField strips legacy hidden aura modifiers and re-registers live sources, rebinding dead-caster buffs
     qSrc1.alive = true; rSrc1.alive = true
     qSrc1:AddNewModifier(qSrc1, qAb1, "modifier_jn_Q2_20b_aura")
     rSrc1:AddNewModifier(rSrc1, rAb1, "modifier_jn_R7_10_buff_hiden")
+    w4.mods.modifier_jn_Q2_20b_buff4 = { GetCaster = function() return corpse end }
+    rFly.mods.modifier_jn_R7_10_buff = { GetCaster = function() return nil end }
     GlobalUnitAuras:RebuildFromField()
     assert(not qSrc1.mods.modifier_jn_Q2_20b_aura and not rSrc1.mods.modifier_jn_R7_10_buff_hiden)
+    assert(w4.mods.modifier_jn_Q2_20b_buff4:GetCaster() == qSrc1)
+    assert(rFly.mods.modifier_jn_R7_10_buff:GetCaster() == rSrc1)
     assert(w4Imm.mods.modifier_jn_Q2_20b_buff4 and rFlyImm.mods.modifier_jn_R7_10_buff)
+
+    -- RebuildFromField strips orphaned Q2/R7 buffs when zero live sources remain
+    qSrc1.alive = false; rSrc1.alive = false
+    GlobalUnitAuras:RebuildFromField()
+    assert(GlobalUnitAuras._q2Count == 0 and GlobalUnitAuras._r7Count == 0)
+    assert(not w4.mods.modifier_jn_Q2_20b_buff4 and not w4Imm.mods.modifier_jn_Q2_20b_buff4)
+    assert(not rFly.mods.modifier_jn_R7_10_buff and not rFlyImm.mods.modifier_jn_R7_10_buff)
 
     -- KV contracts for event-driven Q2_20b and R7_10
     local kvQ = readFile(root .. "npc/kv/abilities/race_q.kv")
@@ -347,14 +490,17 @@ local function testSpellDamageHotPath()
         entities[301], entities[302], entities[303], entities[304] = caster, dead, mid, inner
 
         local seen = {}
+        local rawTables = {}
         local nestedDone = false
         ApplyDamage = function(tbl)
             seen[#seen + 1] = { victim = tbl.victim, attacker = tbl.attacker, damage = tbl.damage, t = tbl.damage_type }
+            rawTables[#rawTables + 1] = tbl
             if not nestedDone and tbl.victim == mid then
                 nestedDone = true
                 DamageManager:SpellDamage(caster, inner, 7)
-                -- Outer payload must remain intact after reentrant call
+                -- Outer payload must remain intact and distinct from inner table after reentrant call
                 assert(tbl.victim == mid and tbl.attacker == caster and tbl.damage == 19 and tbl.damage_type == DAMAGE_TYPE_MAGICAL)
+                assert(rawTables[1] ~= rawTables[2], "ApplyDamage must receive fresh unpooled tables")
             end
         end
 

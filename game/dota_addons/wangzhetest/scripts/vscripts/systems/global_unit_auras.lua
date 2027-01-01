@@ -68,11 +68,11 @@ local function applyIfMissing(src, ab, unit, buff)
 	ab:ApplyDataDrivenModifier(src, unit, buff, nil)
 end
 
-local function rebindFromDeadSource(oldCaster, nextSrc, nextAb, unit, buff)
+local function rebindFromDeadSource(oldCaster, bucket, nextSrc, nextAb, unit, buff)
 	local existing = unit.FindModifierByName and unit:FindModifierByName(buff)
 	if existing then
 		local existingCaster = existing.GetCaster and existing:GetCaster()
-		if existingCaster ~= oldCaster and (not existingCaster or IsValidEntity(existingCaster)) then
+		if existingCaster and existingCaster ~= oldCaster and isLiveSource(existingCaster, bucket and bucket[existingCaster]) then
 			return
 		end
 		if unit.RemoveModifierByName then
@@ -166,12 +166,32 @@ function GlobalUnitAuras:UnregisterQ2(caster, ability)
 	if type(team) ~= "number" then
 		return
 	end
-	if meta then
-		meta.q2Team = nil
-	end
 	local bucket = self._q2ByTeam[team]
 	if not bucket then
+		if meta and meta.q2Team == team then
+			meta.q2Team = nil
+		end
 		return
+	end
+	local curAb = bucket[caster]
+	if not curAb then
+		if meta and meta.q2Team == team then
+			meta.q2Team = nil
+		end
+		return
+	end
+	if ability ~= nil then
+		if curAb ~= ability then
+			return
+		end
+	else
+		if isLiveSource(caster, curAb)
+			and (not caster.FindAbilityByName or caster:FindAbilityByName("jn_Q2_20b") == curAb) then
+			return
+		end
+	end
+	if meta then
+		meta.q2Team = nil
 	end
 	bucket[caster] = nil
 	local nextSrc, nextAb = pickLiveSource(bucket)
@@ -206,7 +226,7 @@ function GlobalUnitAuras:UnregisterQ2(caster, ability)
 				local name = u.GetUnitName and u:GetUnitName()
 				local buff = name and Q2_BUFF_BY_NAME[name]
 				if buff then
-					rebindFromDeadSource(caster, nextSrc, nextAb, u, buff)
+					rebindFromDeadSource(caster, bucket, nextSrc, nextAb, u, buff)
 				end
 			end
 		end
@@ -269,12 +289,32 @@ function GlobalUnitAuras:UnregisterR7(caster, ability)
 	if type(owner) ~= "number" or owner < 0 then
 		return
 	end
-	if meta then
-		meta.r7Owner = nil
-	end
 	local bucket = self._r7ByOwner[owner]
 	if not bucket then
+		if meta and meta.r7Owner == owner then
+			meta.r7Owner = nil
+		end
 		return
+	end
+	local curAb = bucket[caster]
+	if not curAb then
+		if meta and meta.r7Owner == owner then
+			meta.r7Owner = nil
+		end
+		return
+	end
+	if ability ~= nil then
+		if curAb ~= ability then
+			return
+		end
+	else
+		if isLiveSource(caster, curAb)
+			and (not caster.FindAbilityByName or caster:FindAbilityByName("jn_R7_10") == curAb) then
+			return
+		end
+	end
+	if meta then
+		meta.r7Owner = nil
 	end
 	bucket[caster] = nil
 	local nextSrc, nextAb = pickLiveSource(bucket)
@@ -299,7 +339,7 @@ function GlobalUnitAuras:UnregisterR7(caster, ability)
 			local u = rec and rec.Unit
 			if isCombatUnit(u) and u.GetPlayerOwnerID and u:GetPlayerOwnerID() == owner
 				and u.HasFlyMovementCapability and u:HasFlyMovementCapability() then
-				rebindFromDeadSource(caster, nextSrc, nextAb, u, R7_BUFF)
+				rebindFromDeadSource(caster, bucket, nextSrc, nextAb, u, R7_BUFF)
 			end
 		end
 	end
@@ -368,6 +408,36 @@ function GlobalUnitAuras:RebuildFromField()
 				local r7 = u:FindAbilityByName("jn_R7_10")
 				if IsValidEntity(r7) and (not r7.GetLevel or r7:GetLevel() >= 1) then
 					self:RegisterR7(u, r7)
+				end
+			end
+		end
+	end
+	-- Pass 2: sweep orphaned Q2/R7 buffs or rebind buffs left on dead/nil casters.
+	for _, rec in pairs(AandDSystemTable) do
+		local u = rec and rec.Unit
+		if IsValidEntity(u) and (not u.IsAlive or u:IsAlive()) then
+			local combat = isCombatUnit(u)
+			local name = u.GetUnitName and u:GetUnitName()
+			local q2Buff = name and Q2_BUFF_BY_NAME[name]
+			if q2Buff and u.HasModifier and u:HasModifier(q2Buff) then
+				local team = combat and u.GetTeamNumber and u:GetTeamNumber()
+				local bucket = type(team) == "number" and self._q2ByTeam[team] or nil
+				local src, ab = pickLiveSource(bucket)
+				if src then
+					rebindFromDeadSource(nil, bucket, src, ab, u, q2Buff)
+				else
+					removeBuff(u, q2Buff)
+				end
+			end
+			if u.HasModifier and u:HasModifier(R7_BUFF) then
+				local owner = (combat and u.HasFlyMovementCapability and u:HasFlyMovementCapability()
+					and u.GetPlayerOwnerID and u:GetPlayerOwnerID()) or nil
+				local bucket = (type(owner) == "number" and owner >= 0) and self._r7ByOwner[owner] or nil
+				local src, ab = pickLiveSource(bucket)
+				if src then
+					rebindFromDeadSource(nil, bucket, src, ab, u, R7_BUFF)
+				else
+					removeBuff(u, R7_BUFF)
 				end
 			end
 		end

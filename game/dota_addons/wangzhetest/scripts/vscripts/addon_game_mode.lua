@@ -124,6 +124,16 @@ function CbtfGameMode:Reload()
         self:StartGlobalThink(self._roundLastTime or RoundThinker_Last_time1)
     end
 
+    local function ensureFacilityModifier(u, checkHire)
+        if IsValidEntity(u) and u.HasModifier and u.AddNewModifier and not u:HasModifier("modifier_facility_invulnerable") then
+            local name = u.GetUnitName and u:GetUnitName()
+            if (facilityUnits and name and facilityUnits[name])
+                or (checkHire and u:HasModifier("modifier_kexuanmajia")) then
+                u:AddNewModifier(u, nil, "modifier_facility_invulnerable", {})
+            end
+        end
+    end
+
     if PlayerS then
         for pos = 1, 8 do
             local ps = PlayerS[pos]
@@ -133,27 +143,16 @@ function CbtfGameMode:Reload()
                 local ab = portal.FindAbilityByName and portal:FindAbilityByName("portal")
                 portal:AddNewModifier(portal, ab, "modifier_portal_aura", {})
             end
-            if ps then
-                local function ensureFacility(u, checkHire)
-                    if IsValidEntity(u) and u.HasModifier and u.AddNewModifier and not u:HasModifier("modifier_facility_invulnerable") then
-                        local name = u.GetUnitName and u:GetUnitName()
-                        if (facilityUnits and name and facilityUnits[name])
-                            or (checkHire and u:HasModifier("modifier_kexuanmajia")) then
-                            u:AddNewModifier(u, nil, "modifier_facility_invulnerable", {})
-                        end
-                    end
-                end
-                ensureFacility(ps.Lib)
-                ensureFacility(ps.Pig)
-                ensureFacility(ps.Banner)
-                for _, list in ipairs({ ps.Build, ps.NewBuild }) do
-                    if type(list) == "table" then
-                        for _, u in pairs(list) do ensureFacility(u) end
-                    end
-                end
-                if type(ps.NewHire) == "table" then
-                    for _, u in pairs(ps.NewHire) do ensureFacility(u, true) end
-                end
+            if ps and type(ps.NewHire) == "table" then
+                for _, u in pairs(ps.NewHire) do ensureFacilityModifier(u, true) end
+            end
+        end
+    end
+
+    if Entities and Entities.FindAllByClassname and facilityUnits then
+        for _, u in pairs(Entities:FindAllByClassname("npc_dota_creature")) do
+            if IsValidEntity(u) and (not u.IsAlive or u:IsAlive()) then
+                ensureFacilityModifier(u)
             end
         end
     end
