@@ -91,6 +91,48 @@ if IsServer() then
 			end
 		end
 	end
+
+	function KingLevelupAura:AttachIfEligible(unit, unitName)
+		if not unitName or not UNIT_LEVEL_BONUS[unitName] then
+			return
+		end
+		if not IsValidEntity(unit) or not unit.HasModifier or not unit.AddNewModifier then
+			return
+		end
+		if unit:HasModifier("modifier_boss_levelup_aura_buff") then
+			return
+		end
+		local king
+		if unitName == "npc_king_left_LC" or unitName == "npc_king_right_LC" then
+			king = unit
+		else
+			king = (unit:GetTeamNumber() == DOTA_TEAM_GOODGUYS) and king_left or king_right
+		end
+		if IsValidEntity(king) then
+			unit:AddNewModifier(king, nil, "modifier_boss_levelup_aura_buff", {})
+		end
+	end
+
+	function KingLevelupAura:EnsureAll()
+		for _, king in ipairs({ king_left, king_right }) do
+			if IsValidEntity(king) then
+				if king.HasModifier and king.RemoveModifierByName and king:HasModifier("modifier_boss_levelup_aura") then
+					king:RemoveModifierByName("modifier_boss_levelup_aura")
+				end
+				if king.HasModifier and king.AddNewModifier and not king:HasModifier("modifier_boss_levelup_aura_buff") then
+					king:AddNewModifier(king, nil, "modifier_boss_levelup_aura_buff", {})
+				end
+			end
+		end
+		if AandDSystemTable then
+			for _, rec in pairs(AandDSystemTable) do
+				local u = rec and rec.Unit
+				if IsValidEntity(u) and (not u.IsAlive or u:IsAlive()) and u.GetUnitName then
+					self:AttachIfEligible(u, u:GetUnitName())
+				end
+			end
+		end
+	end
 end
 
 modifier_boss_levelup_aura = class({})

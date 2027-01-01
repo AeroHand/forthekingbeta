@@ -60,23 +60,19 @@ function M.jn_Q2_20b(keys)
 	local caster = keys.caster
 	local target = keys.target
 	if not IsValidEntity(caster) or not IsValidEntity(target) then return end
-	local ab = caster:FindAbilityByName("jn_Q2_20b")
+	local ab = keys.ability or caster:FindAbilityByName("jn_Q2_20b")
 	if not IsValidEntity(ab) then return end
 	if target:HasAbility("build_base") then return end
 	local targetName = target:GetUnitName()
 	if targetName == keys.Name1 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff1", nil)
-	end
-	if targetName == keys.Name2 then
+	elseif targetName == keys.Name2 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff2", nil)
-	end
-	if targetName == keys.Name3 then
+	elseif targetName == keys.Name3 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff3", nil)
-	end
-	if targetName == keys.Name4 then
+	elseif targetName == keys.Name4 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff4", nil)
-	end
-	if targetName == keys.Name5 then
+	elseif targetName == keys.Name5 then
 		ab:ApplyDataDrivenModifier(caster, target, "modifier_jn_Q2_20b_buff5", nil)
 	end
 end

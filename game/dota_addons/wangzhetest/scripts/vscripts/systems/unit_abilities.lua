@@ -34,8 +34,8 @@ end
 function UnitManager:GetDefendTypeFromName( s_unit_name )
 	return string.sub( s_unit_name , -1, -1)
 end
-function UnitManager:AddDefaultAbility( u_unit )
-	local s_unit_name = u_unit:GetUnitName()
+function UnitManager:AddDefaultAbility( u_unit, s_unit_name )
+	s_unit_name = s_unit_name or u_unit:GetUnitName()
 	local abilities = UnitManager.AbilityTable[s_unit_name]
 	if abilities then
 		for i = 1, #abilities do
@@ -50,4 +50,5 @@ function UnitManager:AddDefaultAbility( u_unit )
 		end
 	end
 	-- ability_dummy is added lazily by common.labelAbility only for DataDriven summon paths (e.g. F4).
+	return s_unit_name
 end

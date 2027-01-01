@@ -104,7 +104,7 @@ local function spawnGuardBatch(wave, count, name, team, spawnX, targetX)
 	for _ = 1, count do
 		local guard = CreateUnitByName(name, Vector(spawnX, 20, 265), false, nil, nil, team)
 		if IsValidEntity(guard) then
-			CreateAandDSystem(guard, "B", "Z")
+			CreateAandDSystem(guard, "B", "Z", name)
 			guard:SetBaseDamageMin(damage)
 			guard:SetBaseDamageMax(damage)
 			guard:SetBaseMaxHealth(health)

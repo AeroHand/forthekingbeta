@@ -133,6 +133,8 @@ function CbtfGameMode:Reload()
 
     if MissAlert and MissAlert.ensure then MissAlert.ensure() end
     if CombatSystem and CombatSystem.ArmMatchTracking then CombatSystem:ArmMatchTracking() end
+    if KingLevelupAura and KingLevelupAura.EnsureAll then KingLevelupAura:EnsureAll() end
+    if OwnerArmaments and OwnerArmaments.RebuildFromHeroes then OwnerArmaments:RebuildFromHeroes() end
 end
 
 function CbtfGameMode:InitGameMode()

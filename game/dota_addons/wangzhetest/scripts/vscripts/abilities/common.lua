@@ -38,7 +38,7 @@ function M.CreateIllusionByUnit(hunit,ability,vposition,fincomingdamage,foutgoin
 	if not IsValidEntity(illusion) then return nil end
 	illusion:SetControllableByPlayer(-1, true)
 	illusion:SetAngles( unitAngles.x, unitAngles.y, unitAngles.z )
-	CreateAandDSystem(illusion,UnitManager:GetAttackTypeFromName( unitName ),UnitManager:GetDefendTypeFromName( unitName ))
+	CreateAandDSystem(illusion,UnitManager:GetAttackTypeFromName( unitName ),UnitManager:GetDefendTypeFromName( unitName ), unitName)
 	illusion:AddNewModifier(hunit, ability, "modifier_illusion", { duration = fduration, outgoing_damage = foutgoingdamage, incoming_damage = fincomingdamage })
 	illusion:MakeIllusion()
 	illusion:SetHealth(hunit:GetHealth())

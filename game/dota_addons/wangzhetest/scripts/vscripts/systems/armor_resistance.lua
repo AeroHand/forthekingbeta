@@ -200,7 +200,7 @@ function AandDSystem:TransAttackType(sattacktype)
 end
 
 -- 给单位添加攻防系统，并且初始化抗性。
-function CreateAandDSystem(hunit, sattacktype, sdefensetype)
+function CreateAandDSystem(hunit, sattacktype, sdefensetype, unitName)
 	_spawnCount = _spawnCount + 1
 	if _spawnCount >= CLEANUP_INTERVAL then
 		_spawnCount = 0
@@ -222,10 +222,20 @@ function CreateAandDSystem(hunit, sattacktype, sdefensetype)
 	AandD.AttackType = sattacktype
 	AandD.Defensetype = sdefensetype
 
-	UnitManager:AddDefaultAbility(AandD.Unit)
+	local resolvedName = UnitManager:AddDefaultAbility(AandD.Unit, unitName) or unitName
+	if resolvedName == "npc_unit_huweidui_left_BZ" or resolvedName == "npc_unit_huweidui_right_BZ" then
+		AbilityManager:AddAndSet(AandD.Unit, "jn_hwd_shanbi")
+	end
 
 	AandD.AttackTypeAbility = AbilityManager:AddAndSet(AandD.Unit, ATTACKTYPE_ABILITY[sattacktype])
 	AandD.DefenseTypeAbility = AbilityManager:AddAndSet(AandD.Unit, DEFENSETYPE_ABILITY[sdefensetype])
+
+	if KingLevelupAura and KingLevelupAura.AttachIfEligible then
+		KingLevelupAura:AttachIfEligible(AandD.Unit, resolvedName)
+	end
+	if OwnerArmaments and OwnerArmaments.ApplyToUnit then
+		OwnerArmaments:ApplyToUnit(AandD.Unit)
+	end
 
 	return AandD
 end

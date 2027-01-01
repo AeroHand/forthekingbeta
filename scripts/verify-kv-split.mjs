@@ -344,12 +344,12 @@ function verifyContracts(target, entries) {
       if (!Array.isArray(pairs)) continue;
       unitCount++;
       for (const [key, val] of pairs) {
-        if (/^Ability\d+$/.test(key) && val === "AandD") {
-          throw new Error(`${name}: ${key} must not prebind AandD (use global modifier_global_miss_alert)`);
+        if (/^Ability\d+$/.test(key) && (val === "AandD" || val === "jn_hwd_shanbi")) {
+          throw new Error(`${name}: ${key} must not prebind ${val}`);
         }
       }
     }
-    console.log(`PASS unit KV contracts: ${unitCount} units, 0 prebound AandD`);
+    console.log(`PASS unit KV contracts: ${unitCount} units, 0 prebound AandD/jn_hwd_shanbi`);
   }
   for (const [name, pairs] of entries) {
     if (!Array.isArray(pairs)) continue;

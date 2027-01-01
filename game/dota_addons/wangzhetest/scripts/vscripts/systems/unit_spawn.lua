@@ -31,7 +31,7 @@ local function spawnCombatUnit(name, point, pid, team)
 	if not player or not player.Hero then return nil end
 	local unit = createOwnedUnit(name, point, true, player.Hero, team)
 	if not unit then return nil end
-	CreateAandDSystem(unit, UnitManager:GetAttackTypeFromName(name), UnitManager:GetDefendTypeFromName(name))
+	CreateAandDSystem(unit, UnitManager:GetAttackTypeFromName(name), UnitManager:GetDefendTypeFromName(name), name)
 	return unit, position
 end
 
@@ -76,7 +76,7 @@ function UnitManager:SummonUnit(u_caster,u_unit)
 	u_unit:SetControllableByPlayer(-1,true)
 	local attack_type_name = UnitManager:GetAttackTypeFromName( s_unit_name )
 	local defend_type_name = UnitManager:GetDefendTypeFromName( s_unit_name )
-	CreateAandDSystem(u_unit,attack_type_name,defend_type_name)
+	CreateAandDSystem(u_unit,attack_type_name,defend_type_name,s_unit_name)
 	AddLabel(u_unit,"SummonUnit")--标记为召唤单位
 	u_unit:AddNewModifier(nil, nil, "modifier_phased", {duration=0.3})
 	queueAttack(u_unit, v_unit_point, i_teamnumber, 9500, 5120)

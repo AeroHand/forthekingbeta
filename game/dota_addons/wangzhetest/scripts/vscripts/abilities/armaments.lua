@@ -2,6 +2,7 @@ local targeting = require("abilities/targeting")
 local removeAuraChild = require("abilities/aura_child")
 local attackMove = require("systems/attack_move")
 local applyHealthBonus = require("systems/health_bonus")
+local OwnerArmaments = require("systems/owner_armaments")
 local M = {}
 
 function M.FilterTarget(keys)
@@ -17,36 +18,46 @@ function M.FilterTarget(keys)
 	end
 end
 
--- 装备的被动光环由引擎随物品创建和销毁。子效果只给购买者自己的单位。
-local function ownerAura(buff, onApply)
+-- 装备被动改为由宿主英雄 OnCreated/OnDestroy（Mode 3/4）事件驱动维护；
+-- 保留 Mode 1/2 兼容已有测试与热更过渡期残留的旧光环子增益。
+local function ownerAura(baseName, buff, onApply)
+	local cfg = OwnerArmaments:GetFamilyConfig(baseName)
 	return function(keys)
+		local mode = keys.Mode
+		if mode == 3 then
+			OwnerArmaments:Register(keys.caster, keys.ability, cfg)
+			return
+		elseif mode == 4 then
+			OwnerArmaments:Unregister(keys.caster, keys.ability, cfg)
+			return
+		end
 		local caster, target = keys.caster, keys.target
 		if not IsValidEntity(target) then return end
-		if keys.Mode == 1 then
+		if mode == 1 then
 			if not IsValidEntity(caster) or not IsValidEntity(keys.ability) then return end
 			local owner = caster:GetPlayerOwnerID()
 			if owner and owner >= 0 and target:GetPlayerOwnerID() == owner then
 				keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
 				if onApply then onApply(target) end
 			end
-		elseif keys.Mode == 2 then
+		elseif mode == 2 then
 			removeAuraChild(keys, buff)
 		end
 	end
 end
 
-M.item_armament_4 = ownerAura("modifier_armament_4_buff")
-M.item_armament_16 = ownerAura("modifier_armament_16_buff")
-M.item_armament_19 = ownerAura("modifier_armament_19_buff")
-M.item_armament_23 = ownerAura("modifier_armament_23_buff")
-M.item_armament_24 = ownerAura("modifier_armament_24_buff", function()
+M.item_armament_4 = ownerAura("item_armament_4", "modifier_armament_4_buff")
+M.item_armament_16 = ownerAura("item_armament_16", "modifier_armament_16_buff")
+M.item_armament_19 = ownerAura("item_armament_19", "modifier_armament_19_buff")
+M.item_armament_23 = ownerAura("item_armament_23", "modifier_armament_23_buff")
+M.item_armament_24 = ownerAura("item_armament_24", "modifier_armament_24_buff", function()
 	if CombatSystem and CombatSystem.NoteArmament24 then
 		CombatSystem:NoteArmament24()
 	end
 end)
-M.item_armament_25 = ownerAura("modifier_armament_25_buff")
-M.item_armament_26 = ownerAura("modifier_armament_26_buff")
-M.item_armament_33 = ownerAura("modifier_armament_33_buff")
+M.item_armament_25 = ownerAura("item_armament_25", "modifier_armament_25_buff")
+M.item_armament_26 = ownerAura("item_armament_26", "modifier_armament_26_buff")
+M.item_armament_33 = ownerAura("item_armament_33", "modifier_armament_33_buff")
 
 function M.item_armament_5(keys)
 	local target = keys.target
