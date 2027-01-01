@@ -203,7 +203,7 @@ function M.jn_X5_00c(keys)
 	ab:ApplyDataDrivenModifier(caster, target, keys.ModifierName, nil)
 	target:SetContextNum("jn_X5_00c_absorb", absorb, 0)
 	if CombatSystem and CombatSystem.NoteX5Shield then
-		CombatSystem:NoteX5Shield(target, 1, absorb)
+		CombatSystem:NoteX5Shield(target, "jn_X5_00c", absorb)
 	end
 end
 
@@ -219,7 +219,7 @@ function M.jn_X5_10c(keys)
 	ab:ApplyDataDrivenModifier(caster, target, keys.ModifierName, nil)
 	target:SetContextNum("jn_X5_10c_absorb", absorb, 0)
 	if CombatSystem and CombatSystem.NoteX5Shield then
-		CombatSystem:NoteX5Shield(target, 2, absorb)
+		CombatSystem:NoteX5Shield(target, "jn_X5_10c", absorb)
 	end
 end
 

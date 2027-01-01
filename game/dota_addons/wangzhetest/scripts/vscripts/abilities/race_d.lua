@@ -19,10 +19,10 @@ function M.jn_D1_00(keys)
 		end
 		local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 		if #targets > 0 then
-			local attackType = caster._d1AttackType
+			local attackType = caster._attackTypeShort
 			if not attackType then
 				attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
-				caster._d1AttackType = attackType
+				caster._attackTypeShort = attackType
 			end
 			local bonusDamage = ab._d1Damage
 			if bonusDamage == nil then

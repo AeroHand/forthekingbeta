@@ -44,9 +44,24 @@ local ARMAMENT_24_TIERS = {
 
 -- Magic-attack absorb shields, applied in fixed order to match DamageFilter.
 local SHIELD_ORDER = {
-	{ contextKey = "jn_X5_00c_absorb", modifierName = "modifier_jn_X5_00c_buff", field = "_x5Shield00" },
-	{ contextKey = "jn_X5_10c_absorb", modifierName = "modifier_jn_X5_10c_buff", field = "_x5Shield10" },
+	{ key = "jn_X5_00c", contextKey = "jn_X5_00c_absorb", modifierName = "modifier_jn_X5_00c_buff", field = "_x5Shield00", activeKey = "hasX5_00c" },
+	{ key = "jn_X5_10c", contextKey = "jn_X5_10c_absorb", modifierName = "modifier_jn_X5_10c_buff", field = "_x5Shield10", activeKey = "hasX5_10c" },
 }
+
+local SHIELD_BY_KEY = {
+	jn_X5_00c = SHIELD_ORDER[1],
+	jn_X5_10c = SHIELD_ORDER[2],
+	[1] = SHIELD_ORDER[1],
+	[2] = SHIELD_ORDER[2],
+}
+
+local VAL_KING_50 = LIFESTEAL_MODIFIERS.modifier_jn_king_50_buff.value
+local VAL_E5_10B = LIFESTEAL_MODIFIERS.modifier_jn_E5_10b_buff.value
+local VAL_HIRE_10B = LIFESTEAL_MODIFIERS.modifier_jn_hire_10b_buff.value
+local VAL_G1_10A = LIFESTEAL_MODIFIERS.modifier_jn_G1_10a_buff.value
+local VAL_G1_00 = LIFESTEAL_MODIFIERS.modifier_jn_G1_00_buff.value
+local VAL_GENERAL_3 = LIFESTEAL_MODIFIERS.modifier_jn_general_3_buff.value
+local MAX_ARMAMENT_24 = ARMAMENT_24_TIERS[1].value
 
 local TRACKED_SELF_ABILITIES = {
 	jn_king_50 = "_hasKing50",
@@ -159,16 +174,14 @@ function CombatSystem:NoteArmament24()
 	_active.hasArmament24 = true
 end
 
-function CombatSystem:NoteX5Shield(target, tier, absorb)
+function CombatSystem:NoteX5Shield(target, keyOrTier, absorb)
 	if not target then
 		return
 	end
-	if tier == 1 then
-		_active.hasX5_00c = true
-		target._x5Shield00 = absorb
-	elseif tier == 2 then
-		_active.hasX5_10c = true
-		target._x5Shield10 = absorb
+	local cfg = SHIELD_BY_KEY[keyOrTier]
+	if cfg then
+		_active[cfg.activeKey] = true
+		target[cfg.field] = absorb
 	end
 end
 
@@ -194,13 +207,12 @@ local function scanUnitForTracking(self, u)
 				_active[field] = true
 			end
 		end
-		if u:HasModifier("modifier_jn_X5_00c_buff") then
-			_active.hasX5_00c = true
-			u._x5Shield00 = (u.GetContext and u:GetContext("jn_X5_00c_absorb")) or 0
-		end
-		if u:HasModifier("modifier_jn_X5_10c_buff") then
-			_active.hasX5_10c = true
-			u._x5Shield10 = (u.GetContext and u:GetContext("jn_X5_10c_absorb")) or 0
+		for i = 1, #SHIELD_ORDER do
+			local cfg = SHIELD_ORDER[i]
+			if u:HasModifier(cfg.modifierName) then
+				_active[cfg.activeKey] = true
+				u[cfg.field] = (u.GetContext and u:GetContext(cfg.contextKey)) or 0
+			end
 		end
 	end
 end
@@ -219,11 +231,14 @@ function CombatSystem:ArmMatchTracking()
 	if PlayerS then
 		for pos = 1, 8 do
 			local hero = PlayerS[pos] and PlayerS[pos].Hero
-			if hero and (not IsValidEntity or IsValidEntity(hero)) and hero.HasItemInInventory then
-				for i = 1, #ARMAMENT_24_TIERS do
-					if hero:HasItemInInventory(ARMAMENT_24_TIERS[i].item) then
-						_active.hasArmament24 = true
-						break
+			if hero and (not IsValidEntity or IsValidEntity(hero)) then
+				scanUnitForTracking(self, hero)
+				if hero.HasItemInInventory then
+					for i = 1, #ARMAMENT_24_TIERS do
+						if hero:HasItemInInventory(ARMAMENT_24_TIERS[i].item) then
+							_active.hasArmament24 = true
+							break
+						end
 					end
 				end
 			end
@@ -307,6 +322,18 @@ local function getUnitInnateLifesteal(unit, sourceAandD)
 	return val
 end
 
+local function applyShieldDelta(target, absorb, damage, cfg, writeField)
+	absorb = absorb - damage
+	if writeField then
+		target[cfg.field] = absorb
+	end
+	target:SetContextNum(cfg.contextKey, absorb, 0)
+	if absorb <= 0 then
+		target:RemoveModifierByName(cfg.modifierName)
+	end
+	return absorb < 0 and -absorb or 0
+end
+
 local function absorbOneUntracked(target, damage, cfg)
 	if not target:HasModifier(cfg.modifierName) then
 		return damage
@@ -315,12 +342,7 @@ local function absorbOneUntracked(target, damage, cfg)
 	if absorb <= 0 then
 		return damage
 	end
-	absorb = absorb - damage
-	target:SetContextNum(cfg.contextKey, absorb, 0)
-	if absorb <= 0 then
-		target:RemoveModifierByName(cfg.modifierName)
-	end
-	return absorb < 0 and -absorb or 0
+	return applyShieldDelta(target, absorb, damage, cfg, false)
 end
 
 local function absorbOneTracked(target, damage, cfg)
@@ -333,36 +355,27 @@ local function absorbOneTracked(target, damage, cfg)
 		target[field] = 0
 		return damage
 	end
-	absorb = absorb - damage
-	target[field] = absorb
-	target:SetContextNum(cfg.contextKey, absorb, 0)
-	if absorb <= 0 then
-		target:RemoveModifierByName(cfg.modifierName)
-	end
-	return absorb < 0 and -absorb or 0
+	return applyShieldDelta(target, absorb, damage, cfg, true)
 end
 
 function CombatSystem:AbsorbX5Shields(target, damage)
 	if damage <= 0 then
 		return damage
 	end
-	if _matchTracking then
-		if _active.hasX5_00c then
-			damage = absorbOneTracked(target, damage, SHIELD_ORDER[1])
-			if damage <= 0 then
-				return 0
+	for i = 1, #SHIELD_ORDER do
+		local cfg = SHIELD_ORDER[i]
+		if _matchTracking then
+			if _active[cfg.activeKey] then
+				damage = absorbOneTracked(target, damage, cfg)
 			end
+		else
+			damage = absorbOneUntracked(target, damage, cfg)
 		end
-		if _active.hasX5_10c then
-			damage = absorbOneTracked(target, damage, SHIELD_ORDER[2])
+		if damage <= 0 then
+			return 0
 		end
-		return damage
 	end
-	damage = absorbOneUntracked(target, damage, SHIELD_ORDER[1])
-	if damage <= 0 then
-		return 0
-	end
-	return absorbOneUntracked(target, damage, SHIELD_ORDER[2])
+	return damage
 end
 
 local function syncKingIndex(king, ref, idx, unknown)
@@ -449,6 +462,7 @@ local function spawnReflectFX(damagedUnit, sourceUnit)
 	ParticleManager:ReleaseParticleIndex(particleId)
 end
 
+-- Untracked fallback intentionally omits isRanged filtering for G1 to match standalone combat-compat.lua mocks.
 local function scanAttackerLifesteal(sourceUnit, sourceAandD)
 	local lifestealTotal = 0
 	local lifesteal1 = 0
@@ -520,7 +534,7 @@ local function scanAttackerLifestealTracked(sourceUnit, sourceAandD, isRanged)
 	local sawQ3Modifier = false
 
 	if sourceUnit._hasKing50 and sourceUnit:HasModifier("modifier_jn_king_50_buff") then
-		lifestealTotal = 0.15
+		lifestealTotal = VAL_KING_50
 	end
 
 	if sourceUnit._hasQ3_20a and sourceUnit:HasModifier("modifier_jn_Q3_20a") then
@@ -537,11 +551,11 @@ local function scanAttackerLifestealTracked(sourceUnit, sourceAandD, isRanged)
 			lifesteal1 = val
 		end
 	end
-	if lifesteal1 < 0.32 and sourceUnit._hasE5_10b and sourceUnit:HasModifier("modifier_jn_E5_10b_buff") then
-		lifesteal1 = 0.32
+	if lifesteal1 < VAL_E5_10B and sourceUnit._hasE5_10b and sourceUnit:HasModifier("modifier_jn_E5_10b_buff") then
+		lifesteal1 = VAL_E5_10B
 	end
-	if lifesteal1 < 0.20 and _active.hasHire10b and sourceUnit:HasModifier("modifier_jn_hire_10b_buff") then
-		lifesteal1 = 0.20
+	if lifesteal1 < VAL_HIRE_10B and _active.hasHire10b and sourceUnit:HasModifier("modifier_jn_hire_10b_buff") then
+		lifesteal1 = VAL_HIRE_10B
 	end
 	if not sawQ3Modifier and (sourceUnit._hasQ3_10 or sourceUnit._hasQ3_20a) then
 		local innate = getUnitInnateLifesteal(sourceUnit, sourceAandD)
@@ -552,15 +566,15 @@ local function scanAttackerLifestealTracked(sourceUnit, sourceAandD, isRanged)
 
 	if not isRanged then
 		if _active.hasG1_10a and sourceUnit:HasModifier("modifier_jn_G1_10a_buff") then
-			lifesteal2 = 0.30
+			lifesteal2 = VAL_G1_10A
 		elseif _active.hasG1_00 and sourceUnit:HasModifier("modifier_jn_G1_00_buff") then
-			lifesteal2 = 0.15
+			lifesteal2 = VAL_G1_00
 		end
 	end
-	if lifesteal2 < 0.15 and _active.hasGeneral3 and sourceUnit:HasModifier("modifier_jn_general_3_buff") then
-		lifesteal2 = 0.15
+	if lifesteal2 < VAL_GENERAL_3 and _active.hasGeneral3 and sourceUnit:HasModifier("modifier_jn_general_3_buff") then
+		lifesteal2 = VAL_GENERAL_3
 	end
-	if lifesteal2 < 0.30 and _active.hasArmament24 and sourceUnit:HasModifier("modifier_armament_24_buff") then
+	if lifesteal2 < MAX_ARMAMENT_24 and _active.hasArmament24 and sourceUnit:HasModifier("modifier_armament_24_buff") then
 		hasArmament24 = true
 	end
 
@@ -633,7 +647,7 @@ function CombatSystem:DamageFilter(filterTable)
 				lifestealTotal, lifesteal1, lifesteal2, hasArmament24 = scanAttackerLifesteal(sourceUnit, sourceAandD)
 			end
 
-			if hasArmament24 and lifesteal2 < 0.30 then
+			if hasArmament24 and lifesteal2 < MAX_ARMAMENT_24 then
 				if sourceOwnerID == nil then
 					sourceOwnerID = sourceUnit:GetPlayerOwnerID()
 				end

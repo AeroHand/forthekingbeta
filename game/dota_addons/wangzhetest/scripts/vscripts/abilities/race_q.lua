@@ -18,7 +18,7 @@ end
 function M.jn_Q1_21a(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	if not (ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) and caster:GetHealthPercent() <= 35) then
+	if not (ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1)) then
 		return
 	end
 	local chance = ab._q121Chance
@@ -26,7 +26,8 @@ function M.jn_Q1_21a(keys)
 		chance = ab:GetSpecialValueFor("chance")
 		ab._q121Chance = chance
 	end
-	if RandomInt(0, 100) <= chance then
+	-- Keep RandomInt before the HP check so the shared server PRNG draw order stays identical.
+	if RandomInt(0, 100) <= chance and caster:GetHealthPercent() <= 35 then
 		local radius = ab._q121Radius
 		if radius == nil then
 			radius = ab:GetSpecialValueFor("radius")

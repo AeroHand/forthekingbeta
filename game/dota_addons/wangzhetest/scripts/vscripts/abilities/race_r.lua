@@ -78,6 +78,15 @@ function M.jn_R2_11(keys)
 	end
 end
 
+local function getCasterAttackType(caster)
+	local attackType = caster._attackTypeShort
+	if not attackType then
+		attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+		caster._attackTypeShort = attackType
+	end
+	return attackType
+end
+
 local function splashDamage(caster, target, ab, damage)
 	local team = caster:GetTeamNumber()
 	local targetOrigin = target:GetOrigin()
@@ -113,11 +122,7 @@ local function splashDamage(caster, target, ab, damage)
 	for _, unit in pairs(inner) do
 		if unit ~= target then
 			if not attackType then
-				attackType = caster._splashAttackType
-				if not attackType then
-					attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
-					caster._splashAttackType = attackType
-				end
+				attackType = getCasterAttackType(caster)
 			end
 			if not innerDamage then
 				local p1 = ab._splashP1
@@ -133,11 +138,7 @@ local function splashDamage(caster, target, ab, damage)
 	for _, unit in pairs(outer) do
 		if unit and unit ~= target then
 			if not attackType then
-				attackType = caster._splashAttackType
-				if not attackType then
-					attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
-					caster._splashAttackType = attackType
-				end
+				attackType = getCasterAttackType(caster)
 			end
 			if not outerDamage then
 				local p2 = ab._splashP2

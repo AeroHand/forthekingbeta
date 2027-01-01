@@ -200,6 +200,17 @@ local function testNonPhysicalFastExit()
     assert(combat:DamageFilter({ entindex_attacker_const = 10, entindex_victim_const = 13, damagetype_const = DAMAGE_TYPE_PURE, damage = 30 }))
     assert(entLookups == 0, "expired king handle still triggered EntIndexToHScript")
 
+    -- Previously cached king expiring after caching must not error or falsely credit recycled index
+    local liveKing = makeUnit(14)
+    king_right = liveKing
+    assert(combat:DamageFilter({ entindex_attacker_const = 10, entindex_victim_const = 14, damagetype_const = DAMAGE_TYPE_MAGICAL, damage = 15 }))
+    assert(PlayerS[1].MVP_DamageToKing == 90)
+    liveKing.removed = true
+    local recycled = makeUnit(14)
+    assert(recycled ~= liveKing)
+    assert(combat:DamageFilter({ entindex_attacker_const = 10, entindex_victim_const = 14, damagetype_const = DAMAGE_TYPE_MAGICAL, damage = 20 }))
+    assert(PlayerS[1].MVP_DamageToKing == 90, "recycled index after cached king expired credited MVP_DamageToKing")
+
     -- King mock without entindex falls back conservatively
     local weirdKing = { }
     king_right = weirdKing
@@ -304,7 +315,7 @@ local function testTrackedDispatch()
         assert(combat:DamageFilter({ entindex_attacker_const = 27, entindex_victim_const = 26, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }))
         assert(plain.modCalls == 0)
 
-        -- Q3_10 innate fallback when passive modifier is absent
+        -- Q3_10 and Q3_20a innate fallback when passive modifier is absent
         resetEnv()
         local q3 = makeUnit(28, { name = "npc_unit_Q3_10_BZ", ranged = false })
         local qDst = makeUnit(29, { ranged = false })
@@ -315,7 +326,33 @@ local function testTrackedDispatch()
         assert(combat:DamageFilter({ entindex_attacker_const = 28, entindex_victim_const = 29, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }))
         assert(math.abs(q3.healed - 14.4) < 1e-6, "Q3_10 innate fallback failed: " .. q3.healed)
 
-        -- Hot-reload rescan: ArmMatchTracking recovers self abilities, lingering aura buffs, hero armament_24, and X5 shields.
+        local q20 = makeUnit(280, { name = "npc_unit_Q3_20_BZ", ranged = false })
+        CreateAandDSystem(q20, "B", "W")
+        local q20InnateAb = AbilityManager:AddAndSet(q20, "jn_Q3_20a")
+        q20InnateAb.specials = { lifesteal = 40 }
+        assert(combat:DamageFilter({ entindex_attacker_const = 280, entindex_victim_const = 29, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }))
+        assert(math.abs(q20.healed - 32) < 1e-6, "Q3_20a innate fallback failed: " .. q20.healed)
+
+        -- Direct AddAndSet activation of jn_G1_00, jn_general_3, and jn_G2_00
+        resetEnv()
+        local gSrc = makeUnit(281, { ranged = false })
+        local gDst = makeUnit(282, { ranged = false })
+        CreateAandDSystem(gSrc, "B", "W")
+        CreateAandDSystem(gDst, "B", "W")
+        AbilityManager:AddAndSet(gSrc, "jn_G1_00")
+        AbilityManager:AddAndSet(gDst, "jn_G2_00")
+        gSrc.modifiers.modifier_jn_G1_00_buff = true
+        gDst.modifiers.modifier_jn_G2_00_buff = true
+        assert(combat:DamageFilter({ entindex_attacker_const = 281, entindex_victim_const = 282, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }))
+        assert(math.abs(gSrc.healed - 12) < 1e-6 and #appliedHits == 1 and math.abs(appliedHits[1].damage - 8) < 1e-6)
+        AbilityManager:AddAndSet(gSrc, "jn_general_3")
+        gSrc.modifiers.modifier_jn_G1_00_buff = nil
+        gSrc.modifiers.modifier_jn_general_3_buff = true
+        gSrc.healed = 0
+        assert(combat:DamageFilter({ entindex_attacker_const = 281, entindex_victim_const = 282, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }))
+        assert(math.abs(gSrc.healed - 12) < 1e-6, "jn_general_3 lifesteal failed: " .. gSrc.healed)
+
+        -- Hot-reload rescan: ArmMatchTracking recovers self abilities, lingering aura buffs, hero armament_24, and hero X5 shields.
         resetEnv()
         local k = makeUnit(30, { ranged = false })
         CreateAandDSystem(k, "B", "W")
@@ -330,16 +367,21 @@ local function testTrackedDispatch()
         CreateAandDSystem(linger, "B", "W")
         linger.modifiers.modifier_jn_hire_10b_buff = true
         linger.modifiers.modifier_armament_24_buff = true
-        local hero24 = { HasItemInInventory = function(_, n) return n == "item_armament_24_level3" end }
+        local hero24 = makeUnit(32, { ranged = false }) -- outside AandDSystemTable
+        hero24.HasItemInInventory = function(_, n) return n == "item_armament_24_level3" end
+        hero24.modifiers.modifier_jn_X5_10c_buff = true
+        hero24.contexts.jn_X5_10c_absorb = 90
         PlayerS[1] = { Hero = hero24, show_damage_message = false, MVP_DamageToKing = 0 }
         combat:ResetCaches()
         assert(not combat:IsMatchTracking())
         combat:ArmMatchTracking()
         assert(combat:IsMatchTracking())
-        assert(k._hasKing50 and k._x5Shield10 == 120)
+        assert(k._hasKing50 and k._x5Shield10 == 120 and hero24._x5Shield10 == 90)
         appliedHits = {}
         DamageManager:SpellDamage(linger, k, 50)
         assert(#appliedHits == 0 and k._x5Shield10 == 70 and k.contexts.jn_X5_10c_absorb == 70)
+        DamageManager:SpellDamage(linger, hero24, 40)
+        assert(#appliedHits == 0 and hero24._x5Shield10 == 50 and hero24.contexts.jn_X5_10c_absorb == 50)
         linger.owner = 0
         assert(combat:DamageFilter({ entindex_attacker_const = 31, entindex_victim_const = 30, damagetype_const = DAMAGE_TYPE_PHYSICAL, damage = 100 }))
         -- B vs W = 80; hire_10b (0.20) + armament_24_level3 (0.30) = 0.50 -> 40 heal; G2_00 reflect = 8.
@@ -361,10 +403,21 @@ local function testUnifiedX5Shields()
     local prevValid = IsValidEntity
     local validCalls = 0
     IsValidEntity = function(e) validCalls = validCalls + 1; return prevValid(e) end
-    DamageManager:SpellDamage(caster, plain, 0)
-    DamageManager:SpellDamage(caster, plain, -10)
+    local okZero, errZero = pcall(function()
+        DamageManager:SpellDamage(caster, plain, 0)
+        DamageManager:SpellDamage(caster, plain, -10)
+    end)
     IsValidEntity = prevValid
+    if not okZero then error(errZero, 0) end
     assert(validCalls == 0 and plain.modCalls == 0 and #appliedHits == 0)
+
+    -- DamageManager must not gain new keys (verify-gameplay.lua parity)
+    local dmKeys = {}
+    for k in pairs(DamageManager) do dmKeys[k] = true end
+    assert(dmKeys.SpellDamage and dmKeys.CustomDamage)
+    for k in pairs(dmKeys) do
+        assert(k == "SpellDamage" or k == "CustomDamage", "unexpected DamageManager key: " .. tostring(k))
+    end
 
     -- No X5 active -> 0 HasModifier calls
     DamageManager:SpellDamage(caster, plain, 50)
@@ -418,6 +471,26 @@ local function testUnifiedX5Shields()
     shielded.modCalls = 0
     DamageManager:SpellDamage(caster, shielded, 40)
     assert(shielded.modCalls == 0)
+
+    -- Combined tracked X5_00c -> X5_10c absorption order
+    local dual = makeUnit(43)
+    local x500Ab = {
+        GetSpecialValueFor = function() return 30 end,
+        ApplyDataDrivenModifier = function(_, _, target, modName) target.modifiers[modName] = true end,
+    }
+    local x510Ab = {
+        GetSpecialValueFor = function() return 25 end,
+        ApplyDataDrivenModifier = function(_, _, target, modName) target.modifiers[modName] = true end,
+    }
+    raceX.jn_X5_00c({ caster = caster, ability = x500Ab, target = dual, ModifierName = "modifier_jn_X5_00c_buff" })
+    raceX.jn_X5_10c({ caster = caster, ability = x510Ab, target = dual, ModifierName = "modifier_jn_X5_10c_buff" })
+    appliedHits = {}
+    DamageManager:SpellDamage(caster, dual, 20)
+    assert(#appliedHits == 0 and dual._x5Shield00 == 10 and dual._x5Shield10 == 25)
+    DamageManager:SpellDamage(caster, dual, 50)
+    assert(dual._x5Shield00 == -40 and dual._x5Shield10 == -15)
+    assert(not dual.modifiers.modifier_jn_X5_00c_buff and not dual.modifiers.modifier_jn_X5_10c_buff)
+    assert(#appliedHits == 1 and appliedHits[1].damage == 15)
 end
 
 -- 4. Hot combat callback caching (R3_10, R3_00, D1_00, Q1_21a) and CreateUnitByBuilding G3/Q7 guard.
@@ -489,59 +562,80 @@ local function testCallbackCaches()
         dSummon._labels = { SummonUnit = true }
         local prevHasLabel = HasLabel
         HasLabel = function(u, lbl) return u._labels and u._labels[lbl] == true end
-        FindUnitsInRadius = function() return { dMain, dSummon } end
-        raceD.jn_D1_00({ Mode = 2, caster = d1Src, target = dMain, ability = d1Ab, Damage = 100 })
-        assert(d1Reads == 3 and d1Names == 1 and d1bReads == 0)
-        d1Src.abilities.jn_D1_10b = d1bAb -- inherited later
-        raceD.jn_D1_00({ Mode = 2, caster = d1Src, target = dMain, ability = d1Ab, Damage = 100 })
-        assert(d1Reads == 3 and d1Names == 1 and d1bReads == 2, "nil d1_10b should not be cached")
-        raceD.jn_D1_00({ Mode = 2, caster = d1Src, target = dMain, ability = d1Ab, Damage = 100 })
-        assert(d1bReads == 2, "d1_10b values should be cached")
+        local okLabel, errLabel = pcall(function()
+            FindUnitsInRadius = function() return { dMain, dSummon } end
+            raceD.jn_D1_00({ Mode = 2, caster = d1Src, target = dMain, ability = d1Ab, Damage = 100 })
+            assert(d1Reads == 3 and d1Names == 1 and d1bReads == 0)
+            d1Src.abilities.jn_D1_10b = d1bAb -- inherited later
+            raceD.jn_D1_00({ Mode = 2, caster = d1Src, target = dMain, ability = d1Ab, Damage = 100 })
+            assert(d1Reads == 3 and d1Names == 1 and d1bReads == 2, "nil d1_10b should not be cached")
+            raceD.jn_D1_00({ Mode = 2, caster = d1Src, target = dMain, ability = d1Ab, Damage = 100 })
+            assert(d1bReads == 2, "d1_10b values should be cached")
+        end)
         HasLabel = prevHasLabel
+        if not okLabel then error(errLabel, 0) end
 
-        -- jn_Q1_21a short-circuits before GetSpecialValueFor when on cooldown / high HP
-        local qReads, qReady = 0, false
-        local qAb = {
-            IsCooldownReady = function() return qReady end,
-            GetManaCost = function() return 10 end,
-            GetCooldown = function() return 5 end,
-            StartCooldown = function() end,
-            GetSpecialValueFor = function(_, k)
-                qReads = qReads + 1
-                if k == "chance" then return 100 end
-                if k == "radius" then return 200 end
-                return 50
-            end,
-        }
-        local qSrc = makeUnit(58, { hp = 80, mana = 50 })
-        FindUnitsInRadius = function() return { tMain } end
-        raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
-        qReady = true
-        raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
-        assert(qReads == 0, "jn_Q1_21a read specials despite failing cooldown/HP gate")
-        qSrc.hp = 20
-        raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
-        assert(qReads == 3)
-        raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
-        assert(qReads == 3)
+        -- jn_Q1_21a: 0 RandomInt/special reads on cooldown; PRNG draw preserved when ready & HP > 35% with 0 radius/damage reads.
+        local prevRandomInt = RandomInt
+        local rngCalls, qReads, qReady = 0, 0, false
+        RandomInt = function(lo) rngCalls = rngCalls + 1; return lo end
+        local okQ, errQ = pcall(function()
+            local qAb = {
+                IsCooldownReady = function() return qReady end,
+                GetManaCost = function() return 10 end,
+                GetCooldown = function() return 5 end,
+                StartCooldown = function() end,
+                GetSpecialValueFor = function(_, k)
+                    qReads = qReads + 1
+                    if k == "chance" then return 100 end
+                    if k == "radius" then return 200 end
+                    return 50
+                end,
+            }
+            local qSrc = makeUnit(58, { hp = 80, mana = 50 })
+            FindUnitsInRadius = function() return { tMain } end
+            raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
+            assert(rngCalls == 0 and qReads == 0, "jn_Q1_21a rolled or read specials on cooldown")
+            qReady = true
+            raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
+            assert(rngCalls == 1 and qReads == 1, "jn_Q1_21a must preserve PRNG draw when ready and read only chance above 35% HP")
+            qSrc.hp = 20
+            raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
+            assert(rngCalls == 2 and qReads == 3)
+            raceQ.jn_Q1_21a({ caster = qSrc, ability = qAb })
+            assert(rngCalls == 3 and qReads == 3)
+        end)
+        RandomInt = prevRandomInt
+        if not okQ then error(errQ, 0) end
 
-        -- CreateUnitByBuilding skips HasAbility("jn_G3_00b") / ("jn_Q7_21") for other units
-        local hasAbCalls = 0
+        -- CreateUnitByBuilding skips HasAbility("jn_G3_00b") / ("jn_Q7_21") for other units, and still spawns extras for G3/Q7.
+        local hasAbCalls, spawnedCount = 0, 0
         local plainHero = { HasItemInInventory = function() return false end }
         PlayerS[1] = { Hero = plainHero }
         local prevAddDefault = UnitManager.AddDefaultAbility
         UnitManager.AddDefaultAbility = function() end
         CreateUnitByName = function(name)
-            local u = makeUnit(60, { name = name, owner = 0 })
+            spawnedCount = spawnedCount + 1
+            local u = makeUnit(60 + spawnedCount, { name = name, owner = 0 })
             function u:SetOwner() end
             function u:AddNewModifier() end
             function u:SetContextThink() end
-            function u:HasAbility() hasAbCalls = hasAbCalls + 1; return false end
+            function u:HasAbility(abName)
+                hasAbCalls = hasAbCalls + 1
+                return (name == "npc_unit_G3_00_MB" and abName == "jn_G3_00b")
+                    or (name == "npc_unit_Q7_21_BS" and abName == "jn_Q7_21")
+            end
             return u
         end
         local bldg = makeUnit(59, { name = "npc_unit_Q1_10_BZ", owner = 0 })
         assert(UnitManager:CreateUnitByBuilding(bldg) ~= nil)
-        assert(hasAbCalls == 0, "expected 0 G3/Q7 HasAbility checks for Q1_10, got " .. hasAbCalls)
+        assert(hasAbCalls == 0 and spawnedCount == 1, "expected 0 G3/Q7 HasAbility checks for Q1_10, got " .. hasAbCalls)
+        spawnedCount = 0
+        assert(UnitManager:CreateUnitByBuilding(makeUnit(60, { name = "npc_unit_G3_00_MB", owner = 0 })) ~= nil)
+        assert(spawnedCount == 2, "expected 2 spawns for G3_00_MB, got " .. spawnedCount)
+        spawnedCount = 0
+        assert(UnitManager:CreateUnitByBuilding(makeUnit(61, { name = "npc_unit_Q7_21_BS", owner = 0 })) ~= nil)
+        assert(spawnedCount == 4, "expected 4 spawns for Q7_21_BS, got " .. spawnedCount)
         UnitManager.AddDefaultAbility = prevAddDefault
     end)
     FindUnitsInRadius = prevFind
