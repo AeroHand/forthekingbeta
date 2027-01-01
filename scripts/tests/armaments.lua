@@ -376,5 +376,41 @@ do
     for _, hit in ipairs(applied) do
         assert(hit.caster == validMate and hit.target == unit and hit.modifier == "modifier_armament_7_buff")
     end
+
+    -- Single-pass scan: never calls HasItemInInventory, teammate level2 overrides earlier owner base, last slot wins.
+    local applied2 = {}
+    local function makeItem(name, tag)
+        return {
+            tag = tag,
+            GetName = function() return name end,
+            GetSpecialValueFor = function() return 100 end,
+            ApplyDataDrivenModifier = function(self, caster, dst, modifier)
+                applied2[#applied2 + 1] = { item = self.tag, caster = caster, target = dst, modifier = modifier }
+            end,
+        }
+    end
+    local mate7 = makeItem("item_armament_7_level2", "mate7_l2")
+    local owner7a, owner7b = makeItem("item_armament_7", "owner7_0"), makeItem("item_armament_7", "owner7_5")
+    local owner8a, owner8b = makeItem("item_armament_8", "owner8_0"), makeItem("item_armament_8", "owner8_4")
+    local mateHero = {
+        HasItemInInventory = function() error("must not call HasItemInInventory during single-pass scan") end,
+        GetItemInSlot = function(_, slot) return slot == 0 and mate7 or nil end,
+    }
+    local ownerSlots = { [0] = owner7a, [1] = owner8a, [4] = owner8b, [5] = owner7b }
+    local ownerSlotReads = 0
+    local ownerHero = {
+        HasItemInInventory = function() error("must not call HasItemInInventory during single-pass scan") end,
+        GetItemInSlot = function(_, slot) ownerSlotReads = ownerSlotReads + 1; return ownerSlots[slot] end,
+    }
+    oldPlayerS, oldRandomInt = PlayerS, RandomInt
+    PlayerS = { [1] = { Hero = mateHero }, [2] = { Hero = ownerHero } }
+    RandomInt = function() return 0 end
+    local unit2 = {}
+    applyArmaments(unit2, 2, DOTA_TEAM_GOODGUYS)
+    PlayerS, RandomInt = oldPlayerS, oldRandomInt
+    assert(ownerSlotReads == 6, "expected 6 GetItemInSlot calls on owner, got " .. tostring(ownerSlotReads))
+    assert(#applied2 == 2)
+    assert(applied2[1].item == "mate7_l2" and applied2[1].caster == mateHero and applied2[1].modifier == "modifier_armament_7_buff")
+    assert(applied2[2].item == "owner8_4" and applied2[2].caster == ownerHero and applied2[2].modifier == "modifier_armament_8_buff")
 end
-print("PASS spawn armaments: sparse PlayerS and invalid hero handles")
+print("PASS spawn armaments: sparse PlayerS, invalid hero handles and single-pass inventory scan")

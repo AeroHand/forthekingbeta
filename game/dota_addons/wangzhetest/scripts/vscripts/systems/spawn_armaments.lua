@@ -1,45 +1,55 @@
 -- 同一军备取最后命中的栏位。队友二级军备覆盖自己的一级，按原顺序掷骰。
 local base, upgraded, buffs = {}, {}, {}
-local selfNames, teamNames = {}, {}
 for i, id in ipairs({7, 8, 17, 18, 32}) do
 	local name = "item_armament_" .. id
-	selfNames[i], teamNames[i] = name, name .. "_level2"
 	base[name] = i
 	upgraded[name .. "_level2"] = i
 	buffs[i] = "modifier_armament_" .. id .. "_buff"
 end
 
-local function hasAny(hero, names)
-	for _, name in ipairs(names) do
-		if hero:HasItemInInventory(name) then return true end
+local function scanHero(hero, isOwner, items, owners, isUpgraded)
+	if not hero.GetItemInSlot then
+		return items, owners, isUpgraded
 	end
-	return false
-end
-
-local function collect(hero, names, items, owners)
 	for slot = 0, 5 do
 		local item = hero:GetItemInSlot(slot)
-		local index = item and names[item:GetName()]
-		if index then
-			items[index] = item
-			owners[index] = hero
+		if item then
+			local name = item:GetName()
+			local upIdx = upgraded[name]
+			if upIdx then
+				if not items then items, owners, isUpgraded = {}, {}, {} end
+				items[upIdx] = item
+				owners[upIdx] = hero
+				isUpgraded[upIdx] = true
+			elseif isOwner then
+				local baseIdx = base[name]
+				if baseIdx and (not isUpgraded or not isUpgraded[baseIdx]) then
+					if not items then items, owners, isUpgraded = {}, {}, {} end
+					items[baseIdx] = item
+					owners[baseIdx] = hero
+				end
+			end
 		end
 	end
+	return items, owners, isUpgraded
 end
 
 return function(unit, position, team)
-	local items, owners
-	local owner = PlayerS[position] and PlayerS[position].Hero
-	if IsValidEntity(owner) and hasAny(owner, selfNames) then
-		items, owners = {}, {}
-		collect(owner, base, items, owners)
-	end
+	local items, owners, isUpgraded
 	local first = team == DOTA_TEAM_GOODGUYS and 1 or 5
+	local ownerScanned = false
 	for pos = first, first + 3 do
 		local hero = PlayerS[pos] and PlayerS[pos].Hero
-		if IsValidEntity(hero) and hasAny(hero, teamNames) then
-			if not items then items, owners = {}, {} end
-			collect(hero, upgraded, items, owners)
+		if IsValidEntity(hero) then
+			local isOwner = (pos == position)
+			if isOwner then ownerScanned = true end
+			items, owners, isUpgraded = scanHero(hero, isOwner, items, owners, isUpgraded)
+		end
+	end
+	if not ownerScanned and position then
+		local owner = PlayerS[position] and PlayerS[position].Hero
+		if IsValidEntity(owner) then
+			items, owners, isUpgraded = scanHero(owner, true, items, owners, isUpgraded)
 		end
 	end
 	if not items then return end

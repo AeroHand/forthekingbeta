@@ -75,4 +75,29 @@ for _, id in ipairs({4, 5, 10, 16, 19, 20, 23, 24, 25, 26, 31, 33, 34, 35, 37}) 
         spells["item_armament_" .. id]({Mode = mode})
     end
 end
-print("PASS creature health: armament tiers, aura refreshes, damage, removal, death and missing entities")
+
+-- GetAuraEntityReject caches eligibility per unit handle and handles nil/null safely.
+do
+    local function makeProbe(name, isNull)
+        local p = { calls = 0 }
+        function p:IsNull() return isNull == true end
+        function p:GetUnitName()
+            assert(not isNull, "must not query unit name on null handle")
+            self.calls = self.calls + 1
+            return name
+        end
+        return p
+    end
+    local soldier = makeProbe("npc_unit_Q1_00_BZ")
+    local guard = makeProbe("npc_unit_huweidui_left_BZ")
+    local nullUnit = makeProbe("npc_unit_Q1_00_BZ", true)
+    for _ = 1, 5 do
+        assert(modifier_boss_levelup_aura:GetAuraEntityReject(soldier) == true)
+        assert(modifier_boss_levelup_aura:GetAuraEntityReject(guard) == false)
+        assert(modifier_boss_levelup_aura:GetAuraEntityReject(nil) == true)
+        assert(modifier_boss_levelup_aura:GetAuraEntityReject(nullUnit) == true)
+    end
+    assert(soldier.calls == 1 and guard.calls == 1)
+end
+
+print("PASS creature health: armament tiers, aura refreshes, damage, removal, death, missing entities and cached aura reject")

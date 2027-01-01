@@ -143,7 +143,13 @@ function modifier_boss_levelup_aura:GetAuraEntityReject(hEntity)
 	if not hEntity or hEntity:IsNull() then
 		return true
 	end
-	return UNIT_LEVEL_BONUS[hEntity:GetUnitName()] == nil
+	local reject = hEntity._rejectKingAura
+	if reject ~= nil then
+		return reject
+	end
+	reject = UNIT_LEVEL_BONUS[hEntity:GetUnitName()] == nil
+	hEntity._rejectKingAura = reject
+	return reject
 end
 
 modifier_boss_levelup_aura_buff = class({})

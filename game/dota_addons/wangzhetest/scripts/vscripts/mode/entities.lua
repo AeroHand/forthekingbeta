@@ -4,6 +4,7 @@ local support = require("mode/support_units")
 local commanderAbilities = require("config/commander_abilities")
 
 local tpSlot = DOTA_ITEM_TP_SCROLL or 15
+local FORWARD_RIGHT, FORWARD_LEFT
 local function removeFreeScroll(hero)
     local scroll = hero:GetItemInSlot(tpSlot)
     if scroll and scroll:GetName() == "item_tpscroll" then UTIL_Remove(scroll) end
@@ -18,11 +19,12 @@ function EntitiesMode:OnNPCSpawned(keys)
     local trigger_unit_team_number = trigger_unit:GetTeamNumber()
     --设置新生单位的朝向
     if trigger_unit_team_number == DOTA_TEAM_GOODGUYS then
-        trigger_unit:SetForwardVector(Vector(1, 0, 0))
+        FORWARD_RIGHT = FORWARD_RIGHT or Vector(1, 0, 0)
+        trigger_unit:SetForwardVector(FORWARD_RIGHT)
      --朝右
-    end
-    if trigger_unit_team_number == DOTA_TEAM_BADGUYS then
-        trigger_unit:SetForwardVector(Vector(-1, 0, 0))
+    elseif trigger_unit_team_number == DOTA_TEAM_BADGUYS then
+        FORWARD_LEFT = FORWARD_LEFT or Vector(-1, 0, 0)
+        trigger_unit:SetForwardVector(FORWARD_LEFT)
      --朝左
     end
 
@@ -96,16 +98,12 @@ NoDeathAnimationUnitNameTable = {
     "npc_unit_R7_00_BZ",
     "npc_unit_R7_10_BZ"
 }
+local NO_DEATH_ANIMATION_SET = {}
+for i = 1, #NoDeathAnimationUnitNameTable do
+    NO_DEATH_ANIMATION_SET[NoDeathAnimationUnitNameTable[i]] = true
+end
 function IsNoDeathAnimation(unit)
-    if unit then
-        local name = unit:GetUnitName()
-        for _, v in pairs(NoDeathAnimationUnitNameTable) do
-            if name == v then
-                return true
-            end
-        end
-    end
-    return false
+    return unit ~= nil and NO_DEATH_ANIMATION_SET[unit:GetUnitName()] == true
 end
 -- 正常死亡事件和最后一击的延迟确认可以同时到达，结算只能发一次。
 function EntitiesMode:OnKingKilled(king)
@@ -123,15 +121,13 @@ function EntitiesMode:OnEntityKilled(keys)
     if not IsValidEntity(killed_unit) then return end
     local killing_unit = keys.entindex_attacker and EntIndexToHScript(keys.entindex_attacker)
 
-    if IsValidEntity(killing_unit) then
+    if IsValidEntity(killing_unit) and not HasLabel(killed_unit, "SummonUnit") then
         local killed_player = killed_unit:GetPlayerOwnerID()
         local killing_player = killing_unit:GetPlayerOwnerID()
         if killing_player ~= -1 and killed_player ~= -1 then
-            if not HasLabel(killed_unit, "SummonUnit") then
-                local PlayerPosition = PlayerCalc:GetPlayerPositionByID(killing_player)
-                local player = PlayerPosition and PlayerS[PlayerPosition]
-                if player then player.MVP_KillCount = player.MVP_KillCount + 1 end
-            end
+            local PlayerPosition = PlayerCalc:GetPlayerPositionByID(killing_player)
+            local player = PlayerPosition and PlayerS[PlayerPosition]
+            if player then player.MVP_KillCount = player.MVP_KillCount + 1 end
         end
     end
     if killed_unit == king_left or killed_unit == king_right then
