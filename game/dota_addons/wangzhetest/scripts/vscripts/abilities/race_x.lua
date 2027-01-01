@@ -195,16 +195,32 @@ function M.jn_X5_00c(keys)
 	local caster = keys.caster
 	local ab = keys.ability
 	local target = keys.target
+	local absorb = ab._x5Absorb
+	if absorb == nil then
+		absorb = ab:GetSpecialValueFor("absorb")
+		ab._x5Absorb = absorb
+	end
 	ab:ApplyDataDrivenModifier(caster, target, keys.ModifierName, nil)
-	target:SetContextNum("jn_X5_00c_absorb", ab:GetSpecialValueFor("absorb"), 0)
+	target:SetContextNum("jn_X5_00c_absorb", absorb, 0)
+	if CombatSystem and CombatSystem.NoteX5Shield then
+		CombatSystem:NoteX5Shield(target, 1, absorb)
+	end
 end
 
 function M.jn_X5_10c(keys)
 	local caster, ab = targeting.intervalSource(keys)
 	local target = keys.target
 	if not caster or not IsValidEntity(target) or not target:IsAlive() then return end
+	local absorb = ab._x5Absorb
+	if absorb == nil then
+		absorb = ab:GetSpecialValueFor("absorb")
+		ab._x5Absorb = absorb
+	end
 	ab:ApplyDataDrivenModifier(caster, target, keys.ModifierName, nil)
-	target:SetContextNum("jn_X5_10c_absorb", ab:GetSpecialValueFor("absorb"), 0)
+	target:SetContextNum("jn_X5_10c_absorb", absorb, 0)
+	if CombatSystem and CombatSystem.NoteX5Shield then
+		CombatSystem:NoteX5Shield(target, 2, absorb)
+	end
 end
 
 function M.jn_X6_00b(keys)

@@ -18,7 +18,7 @@ function M.FilterTarget(keys)
 end
 
 -- 装备的被动光环由引擎随物品创建和销毁。子效果只给购买者自己的单位。
-local function ownerAura(buff)
+local function ownerAura(buff, onApply)
 	return function(keys)
 		local caster, target = keys.caster, keys.target
 		if not IsValidEntity(target) then return end
@@ -27,6 +27,7 @@ local function ownerAura(buff)
 			local owner = caster:GetPlayerOwnerID()
 			if owner and owner >= 0 and target:GetPlayerOwnerID() == owner then
 				keys.ability:ApplyDataDrivenModifier(caster, target, buff, nil)
+				if onApply then onApply(target) end
 			end
 		elseif keys.Mode == 2 then
 			removeAuraChild(keys, buff)
@@ -38,7 +39,11 @@ M.item_armament_4 = ownerAura("modifier_armament_4_buff")
 M.item_armament_16 = ownerAura("modifier_armament_16_buff")
 M.item_armament_19 = ownerAura("modifier_armament_19_buff")
 M.item_armament_23 = ownerAura("modifier_armament_23_buff")
-M.item_armament_24 = ownerAura("modifier_armament_24_buff")
+M.item_armament_24 = ownerAura("modifier_armament_24_buff", function()
+	if CombatSystem and CombatSystem.NoteArmament24 then
+		CombatSystem:NoteArmament24()
+	end
+end)
 M.item_armament_25 = ownerAura("modifier_armament_25_buff")
 M.item_armament_26 = ownerAura("modifier_armament_26_buff")
 M.item_armament_33 = ownerAura("modifier_armament_33_buff")

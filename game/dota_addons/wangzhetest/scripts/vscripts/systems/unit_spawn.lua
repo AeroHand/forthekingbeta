@@ -49,10 +49,9 @@ function UnitManager:CreateUnitByBuilding(u_building, s_ability_name, onCreated)
 	applyArmaments(u_unit, position, i_teamnumber)
 
 	if not s_ability_name then
-		if u_unit:HasAbility("jn_G3_00b") then
+		if s_unit_name == "npc_unit_G3_00_MB" and u_unit:HasAbility("jn_G3_00b") then
 			UnitManager:CreateUnitByBuilding(u_building, "jn_G3_00b", onCreated)
-		end
-		if u_unit:HasAbility("jn_Q7_21") then
+		elseif s_unit_name == "npc_unit_Q7_21_BS" and u_unit:HasAbility("jn_Q7_21") then
 			for _ = 1, 3 do
 				UnitManager:CreateUnitByBuilding(u_building, "jn_Q7_21", onCreated)
 			end

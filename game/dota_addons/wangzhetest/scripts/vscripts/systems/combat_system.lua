@@ -44,8 +44,37 @@ local ARMAMENT_24_TIERS = {
 
 -- Magic-attack absorb shields, applied in fixed order to match DamageFilter.
 local SHIELD_ORDER = {
-	{ contextKey = "jn_X5_00c_absorb", modifierName = "modifier_jn_X5_00c_buff" },
-	{ contextKey = "jn_X5_10c_absorb", modifierName = "modifier_jn_X5_10c_buff" },
+	{ contextKey = "jn_X5_00c_absorb", modifierName = "modifier_jn_X5_00c_buff", field = "_x5Shield00" },
+	{ contextKey = "jn_X5_10c_absorb", modifierName = "modifier_jn_X5_10c_buff", field = "_x5Shield10" },
+}
+
+local TRACKED_SELF_ABILITIES = {
+	jn_king_50 = "_hasKing50",
+	jn_Q3_10 = "_hasQ3_10",
+	jn_Q3_20a = "_hasQ3_20a",
+	jn_E5_10b = "_hasE5_10b",
+}
+
+local TRACKED_MATCH_ABILITIES = {
+	jn_hire_10b = "hasHire10b",
+	jn_G1_00 = "hasG1_00",
+	jn_G1_10a = "hasG1_10a",
+	jn_general_3 = "hasGeneral3",
+	jn_G2_00 = "hasG2_00",
+	jn_G2_10a = "hasG2_10a",
+	jn_X5_00c = "hasX5_00c",
+	jn_X5_10c = "hasX5_10c",
+}
+
+-- Used on script_reload to recover auras lingering up to 0.5s after source death.
+local RESCAN_AURA_MODIFIERS = {
+	modifier_jn_hire_10b_buff = "hasHire10b",
+	modifier_armament_24_buff = "hasArmament24",
+	modifier_jn_G1_00_buff = "hasG1_00",
+	modifier_jn_G1_10a_buff = "hasG1_10a",
+	modifier_jn_general_3_buff = "hasGeneral3",
+	modifier_jn_G2_00_buff = "hasG2_00",
+	modifier_jn_G2_10a_buff = "hasG2_10a",
 }
 
 -- Pre-indexed unit-name cache for passive lifesteal abilities (fallback if passive mod absent).
@@ -63,6 +92,10 @@ local _damageMessageSynced = false
 local FX_THROTTLE_INTERVAL = 0.25
 local _lifestealFxNextTime = setmetatable({}, { __mode = "k" })
 local _reflectFxNextTime = setmetatable({}, { __mode = "k" })
+local _kingLeftRef, _kingLeftIdx, _kingLeftUnknown = nil, nil, false
+local _kingRightRef, _kingRightIdx, _kingRightUnknown = nil, nil, false
+local _matchTracking = false
+local _active = {}
 
 function CombatSystem:RebuildMatrix()
 	local source = _G.AandD_table or DEFAULT_AANDD_TABLE
@@ -101,6 +134,101 @@ function CombatSystem:ResetCaches()
 	_damageMessageSynced = false
 	_lifestealFxNextTime = setmetatable({}, { __mode = "k" })
 	_reflectFxNextTime = setmetatable({}, { __mode = "k" })
+	_kingLeftRef, _kingLeftIdx, _kingLeftUnknown = nil, nil, false
+	_kingRightRef, _kingRightIdx, _kingRightUnknown = nil, nil, false
+	_matchTracking = false
+	_active = {}
+end
+
+function CombatSystem:NoteAbility(unit, abilityName)
+	if not abilityName then
+		return
+	end
+	local selfField = TRACKED_SELF_ABILITIES[abilityName]
+	if selfField and unit then
+		unit[selfField] = true
+		return
+	end
+	local matchField = TRACKED_MATCH_ABILITIES[abilityName]
+	if matchField then
+		_active[matchField] = true
+	end
+end
+
+function CombatSystem:NoteArmament24()
+	_active.hasArmament24 = true
+end
+
+function CombatSystem:NoteX5Shield(target, tier, absorb)
+	if not target then
+		return
+	end
+	if tier == 1 then
+		_active.hasX5_00c = true
+		target._x5Shield00 = absorb
+	elseif tier == 2 then
+		_active.hasX5_10c = true
+		target._x5Shield10 = absorb
+	end
+end
+
+function CombatSystem:IsMatchTracking()
+	return _matchTracking
+end
+
+local function scanUnitForTracking(self, u)
+	if not u or (IsValidEntity and not IsValidEntity(u)) then
+		return
+	end
+	if u.GetAbilityCount and u.GetAbilityByIndex then
+		for i = 0, u:GetAbilityCount() - 1 do
+			local ab = u:GetAbilityByIndex(i)
+			if ab and (not IsValidEntity or IsValidEntity(ab)) then
+				self:NoteAbility(u, ab:GetAbilityName())
+			end
+		end
+	end
+	if u.HasModifier then
+		for modName, field in pairs(RESCAN_AURA_MODIFIERS) do
+			if not _active[field] and u:HasModifier(modName) then
+				_active[field] = true
+			end
+		end
+		if u:HasModifier("modifier_jn_X5_00c_buff") then
+			_active.hasX5_00c = true
+			u._x5Shield00 = (u.GetContext and u:GetContext("jn_X5_00c_absorb")) or 0
+		end
+		if u:HasModifier("modifier_jn_X5_10c_buff") then
+			_active.hasX5_10c = true
+			u._x5Shield10 = (u.GetContext and u:GetContext("jn_X5_10c_absorb")) or 0
+		end
+	end
+end
+
+function CombatSystem:ArmMatchTracking()
+	_matchTracking = true
+	if AandDSystemTable then
+		for _, rec in pairs(AandDSystemTable) do
+			if rec and rec.Unit then
+				scanUnitForTracking(self, rec.Unit)
+			end
+		end
+	end
+	scanUnitForTracking(self, king_left)
+	scanUnitForTracking(self, king_right)
+	if PlayerS then
+		for pos = 1, 8 do
+			local hero = PlayerS[pos] and PlayerS[pos].Hero
+			if hero and (not IsValidEntity or IsValidEntity(hero)) and hero.HasItemInInventory then
+				for i = 1, #ARMAMENT_24_TIERS do
+					if hero:HasItemInInventory(ARMAMENT_24_TIERS[i].item) then
+						_active.hasArmament24 = true
+						break
+					end
+				end
+			end
+		end
+	end
 end
 
 function CombatSystem:GetAttackArmorMultiplier(attackType, defenseType)
@@ -179,32 +307,78 @@ local function getUnitInnateLifesteal(unit, sourceAandD)
 	return val
 end
 
-local function applyMagicShields(damagedUnit, damage, hasShield1, hasShield2)
-	if hasShield1 then
-		local cfg = SHIELD_ORDER[1]
-		local absorb = damagedUnit:GetContext(cfg.contextKey) or 0
-		if absorb > 0 then
-			absorb = absorb - damage
-			damagedUnit:SetContextNum(cfg.contextKey, absorb, 0)
-			damage = math.max(0, -absorb)
-			if absorb <= 0 then
-				damagedUnit:RemoveModifierByName(cfg.modifierName)
+local function absorbOneUntracked(target, damage, cfg)
+	if not target:HasModifier(cfg.modifierName) then
+		return damage
+	end
+	local absorb = target:GetContext(cfg.contextKey) or 0
+	if absorb <= 0 then
+		return damage
+	end
+	absorb = absorb - damage
+	target:SetContextNum(cfg.contextKey, absorb, 0)
+	if absorb <= 0 then
+		target:RemoveModifierByName(cfg.modifierName)
+	end
+	return absorb < 0 and -absorb or 0
+end
+
+local function absorbOneTracked(target, damage, cfg)
+	local field = cfg.field
+	local absorb = target[field]
+	if not absorb or absorb <= 0 then
+		return damage
+	end
+	if not target:HasModifier(cfg.modifierName) then
+		target[field] = 0
+		return damage
+	end
+	absorb = absorb - damage
+	target[field] = absorb
+	target:SetContextNum(cfg.contextKey, absorb, 0)
+	if absorb <= 0 then
+		target:RemoveModifierByName(cfg.modifierName)
+	end
+	return absorb < 0 and -absorb or 0
+end
+
+function CombatSystem:AbsorbX5Shields(target, damage)
+	if damage <= 0 then
+		return damage
+	end
+	if _matchTracking then
+		if _active.hasX5_00c then
+			damage = absorbOneTracked(target, damage, SHIELD_ORDER[1])
+			if damage <= 0 then
+				return 0
 			end
 		end
-	end
-	if hasShield2 then
-		local cfg = SHIELD_ORDER[2]
-		local absorb = damagedUnit:GetContext(cfg.contextKey) or 0
-		if absorb > 0 then
-			absorb = absorb - damage
-			damagedUnit:SetContextNum(cfg.contextKey, absorb, 0)
-			damage = math.max(0, -absorb)
-			if absorb <= 0 then
-				damagedUnit:RemoveModifierByName(cfg.modifierName)
-			end
+		if _active.hasX5_10c then
+			damage = absorbOneTracked(target, damage, SHIELD_ORDER[2])
 		end
+		return damage
 	end
-	return damage
+	damage = absorbOneUntracked(target, damage, SHIELD_ORDER[1])
+	if damage <= 0 then
+		return 0
+	end
+	return absorbOneUntracked(target, damage, SHIELD_ORDER[2])
+end
+
+local function syncKingIndex(king, ref, idx, unknown)
+	if king == ref then
+		return ref, idx, unknown
+	end
+	if king == nil then
+		return nil, nil, false
+	end
+	if IsValidEntity and not IsValidEntity(king) then
+		return king, nil, false
+	end
+	if king.entindex then
+		return king, king:entindex(), false
+	end
+	return king, nil, true
 end
 
 local function getPlayerHero(playerOwnerID)
@@ -338,10 +512,79 @@ local function scanAttackerLifesteal(sourceUnit, sourceAandD)
 	return lifestealTotal, lifesteal1, lifesteal2, hasArmament24
 end
 
+local function scanAttackerLifestealTracked(sourceUnit, sourceAandD, isRanged)
+	local lifestealTotal = 0
+	local lifesteal1 = 0
+	local lifesteal2 = 0
+	local hasArmament24 = false
+	local sawQ3Modifier = false
+
+	if sourceUnit._hasKing50 and sourceUnit:HasModifier("modifier_jn_king_50_buff") then
+		lifestealTotal = 0.15
+	end
+
+	if sourceUnit._hasQ3_20a and sourceUnit:HasModifier("modifier_jn_Q3_20a") then
+		sawQ3Modifier = true
+		local val = getModifierSpecialLifesteal("modifier_jn_Q3_20a", sourceUnit, nil, LIFESTEAL_MODIFIERS.modifier_jn_Q3_20a)
+		if val > lifesteal1 then
+			lifesteal1 = val
+		end
+	end
+	if sourceUnit._hasQ3_10 and sourceUnit:HasModifier("modifier_jn_Q3_10") then
+		sawQ3Modifier = true
+		local val = getModifierSpecialLifesteal("modifier_jn_Q3_10", sourceUnit, nil, LIFESTEAL_MODIFIERS.modifier_jn_Q3_10)
+		if val > lifesteal1 then
+			lifesteal1 = val
+		end
+	end
+	if lifesteal1 < 0.32 and sourceUnit._hasE5_10b and sourceUnit:HasModifier("modifier_jn_E5_10b_buff") then
+		lifesteal1 = 0.32
+	end
+	if lifesteal1 < 0.20 and _active.hasHire10b and sourceUnit:HasModifier("modifier_jn_hire_10b_buff") then
+		lifesteal1 = 0.20
+	end
+	if not sawQ3Modifier and (sourceUnit._hasQ3_10 or sourceUnit._hasQ3_20a) then
+		local innate = getUnitInnateLifesteal(sourceUnit, sourceAandD)
+		if innate > lifesteal1 then
+			lifesteal1 = innate
+		end
+	end
+
+	if not isRanged then
+		if _active.hasG1_10a and sourceUnit:HasModifier("modifier_jn_G1_10a_buff") then
+			lifesteal2 = 0.30
+		elseif _active.hasG1_00 and sourceUnit:HasModifier("modifier_jn_G1_00_buff") then
+			lifesteal2 = 0.15
+		end
+	end
+	if lifesteal2 < 0.15 and _active.hasGeneral3 and sourceUnit:HasModifier("modifier_jn_general_3_buff") then
+		lifesteal2 = 0.15
+	end
+	if lifesteal2 < 0.30 and _active.hasArmament24 and sourceUnit:HasModifier("modifier_armament_24_buff") then
+		hasArmament24 = true
+	end
+
+	return lifestealTotal, lifesteal1, lifesteal2, hasArmament24
+end
+
 function CombatSystem:DamageFilter(filterTable)
 	local victimIndex = filterTable.entindex_victim_const
 	local attackerIndex = filterTable.entindex_attacker_const
 	if not victimIndex or not attackerIndex then
+		return true
+	end
+
+	if not _damageMessageSynced then
+		self:RefreshDamageMessageViewers()
+	end
+	local viewerCount = #_damageMessageViewers
+
+	_kingLeftRef, _kingLeftIdx, _kingLeftUnknown = syncKingIndex(king_left, _kingLeftRef, _kingLeftIdx, _kingLeftUnknown)
+	_kingRightRef, _kingRightIdx, _kingRightUnknown = syncKingIndex(king_right, _kingRightRef, _kingRightIdx, _kingRightUnknown)
+
+	local isPhysical = (filterTable.damagetype_const == DAMAGE_TYPE_PHYSICAL)
+	local mayHitKing = _kingLeftUnknown or _kingRightUnknown or victimIndex == _kingLeftIdx or victimIndex == _kingRightIdx
+	if not isPhysical and not mayHitKing and viewerCount == 0 then
 		return true
 	end
 
@@ -353,7 +596,7 @@ function CombatSystem:DamageFilter(filterTable)
 
 	local sourceOwnerID = nil
 
-	if filterTable.damagetype_const == DAMAGE_TYPE_PHYSICAL then
+	if isPhysical then
 		local damagedAandD = lookupAandDByIndex(damagedUnit, victimIndex)
 		local sourceAandD = lookupAandDByIndex(sourceUnit, attackerIndex)
 		if damagedAandD and sourceAandD then
@@ -367,33 +610,30 @@ function CombatSystem:DamageFilter(filterTable)
 				isRanged = sourceUnit:IsRangedAttacker()
 				sourceAandD._isRanged = isRanged
 			end
-			local hasShield1 = false
-			local hasShield2 = false
 			local reflectRatio = 0
 
-			-- Victim checks cover only 2 shield and 2 reflect modifiers; direct HasModifier avoids FindAllModifiers allocation.
 			if isMagicAttack then
-				hasShield1 = damagedUnit:HasModifier(SHIELD_ORDER[1].modifierName)
-				hasShield2 = damagedUnit:HasModifier(SHIELD_ORDER[2].modifierName)
+				damage = self:AbsorbX5Shields(damagedUnit, damage)
 			end
 			if not isRanged then
-				if damagedUnit:HasModifier("modifier_jn_G2_10a_buff") then
+				if (not _matchTracking or _active.hasG2_10a) and damagedUnit:HasModifier("modifier_jn_G2_10a_buff") then
 					reflectRatio = 0.15
-				elseif damagedUnit:HasModifier("modifier_jn_G2_00_buff") then
+				elseif (not _matchTracking or _active.hasG2_00) and damagedUnit:HasModifier("modifier_jn_G2_00_buff") then
 					reflectRatio = 0.10
 				end
-			end
-
-			if hasShield1 or hasShield2 then
-				damage = applyMagicShields(damagedUnit, damage, hasShield1, hasShield2)
 			end
 
 			local pureDamage = damage * (1 - resistance)
 			filterTable.damage = pureDamage
 
-			local lifestealTotal, lifesteal1, lifesteal2, hasArmament24 = scanAttackerLifesteal(sourceUnit, sourceAandD)
+			local lifestealTotal, lifesteal1, lifesteal2, hasArmament24
+			if _matchTracking then
+				lifestealTotal, lifesteal1, lifesteal2, hasArmament24 = scanAttackerLifestealTracked(sourceUnit, sourceAandD, isRanged)
+			else
+				lifestealTotal, lifesteal1, lifesteal2, hasArmament24 = scanAttackerLifesteal(sourceUnit, sourceAandD)
+			end
 
-			if hasArmament24 then
+			if hasArmament24 and lifesteal2 < 0.30 then
 				if sourceOwnerID == nil then
 					sourceOwnerID = sourceUnit:GetPlayerOwnerID()
 				end
@@ -424,7 +664,7 @@ function CombatSystem:DamageFilter(filterTable)
 		end
 	end
 
-	if damagedUnit == king_left or damagedUnit == king_right then
+	if mayHitKing and (damagedUnit == king_left or damagedUnit == king_right) then
 		if sourceOwnerID == nil then
 			sourceOwnerID = sourceUnit:GetPlayerOwnerID()
 		end
@@ -437,10 +677,6 @@ function CombatSystem:DamageFilter(filterTable)
 		end
 	end
 
-	if not _damageMessageSynced then
-		self:RefreshDamageMessageViewers()
-	end
-	local viewerCount = #_damageMessageViewers
 	if viewerCount > 0 then
 		if sourceOwnerID == nil then
 			sourceOwnerID = sourceUnit:GetPlayerOwnerID()

@@ -18,23 +18,36 @@ end
 function M.jn_Q1_21a(keys)
 	local caster = keys.caster
 	local ab = keys.ability
-	local radius = ab:GetSpecialValueFor("radius")
-	local chance = ab:GetSpecialValueFor("chance")
-	local damage = ab:GetSpecialValueFor("damage")
-	if ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) then
-		if RandomInt(0, 100) <= chance and caster:GetHealthPercent() <= 35 then
-			local casterOrigin = caster:GetOrigin()
-			local particleId = ParticleManager:CreateParticle("particles/econ/items/earthshaker/egteam_set/hero_earthshaker_egset/earthshaker_aftershock_egset.vpcf", PATTACH_WORLDORIGIN, caster)
-			ParticleManager:SetParticleControl(particleId, 0, casterOrigin)
-			ParticleManager:SetParticleControl(particleId, 1, Vector(radius,radius,radius))
-			ParticleManager:ReleaseParticleIndex(particleId)
-			caster:EmitSound("Hero_EarthShaker.Totem")
-			local targets = FindUnitsInRadius(caster:GetTeamNumber(), casterOrigin, nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC, 0, 0, true)
-			for i,target in pairs(targets) do
-				DamageManager:SpellDamage(caster,target,damage)
-			end
-			ab:StartCooldown(ab:GetCooldown(-1))
+	if not (ab:IsCooldownReady() and caster:GetMana() >= ab:GetManaCost(-1) and caster:GetHealthPercent() <= 35) then
+		return
+	end
+	local chance = ab._q121Chance
+	if chance == nil then
+		chance = ab:GetSpecialValueFor("chance")
+		ab._q121Chance = chance
+	end
+	if RandomInt(0, 100) <= chance then
+		local radius = ab._q121Radius
+		if radius == nil then
+			radius = ab:GetSpecialValueFor("radius")
+			ab._q121Radius = radius
 		end
+		local damage = ab._q121Damage
+		if damage == nil then
+			damage = ab:GetSpecialValueFor("damage")
+			ab._q121Damage = damage
+		end
+		local casterOrigin = caster:GetOrigin()
+		local particleId = ParticleManager:CreateParticle("particles/econ/items/earthshaker/egteam_set/hero_earthshaker_egset/earthshaker_aftershock_egset.vpcf", PATTACH_WORLDORIGIN, caster)
+		ParticleManager:SetParticleControl(particleId, 0, casterOrigin)
+		ParticleManager:SetParticleControl(particleId, 1, Vector(radius,radius,radius))
+		ParticleManager:ReleaseParticleIndex(particleId)
+		caster:EmitSound("Hero_EarthShaker.Totem")
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(), casterOrigin, nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_HERO+DOTA_UNIT_TARGET_BASIC, 0, 0, true)
+		for i,target in pairs(targets) do
+			DamageManager:SpellDamage(caster,target,damage)
+		end
+		ab:StartCooldown(ab:GetCooldown(-1))
 	end
 end
 

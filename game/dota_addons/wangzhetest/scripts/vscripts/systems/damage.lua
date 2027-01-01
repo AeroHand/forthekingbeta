@@ -13,9 +13,15 @@ local function absorbSpell(target, damage, modifier, context)
 end
 
 function DamageManager:SpellDamage(caster, target, damage)
-	if damage == nil or not IsValidEntity(caster) or not IsValidEntity(target) then return end
-	damage = absorbSpell(target, damage, "modifier_jn_X5_00c_buff", "jn_X5_00c_absorb")
-	damage = absorbSpell(target, damage, "modifier_jn_X5_10c_buff", "jn_X5_10c_absorb")
+	if damage == nil or damage <= 0 or not IsValidEntity(caster) or not IsValidEntity(target) then return end
+	if CombatSystem and CombatSystem.AbsorbX5Shields then
+		damage = CombatSystem:AbsorbX5Shields(target, damage)
+	else
+		damage = absorbSpell(target, damage, "modifier_jn_X5_00c_buff", "jn_X5_00c_absorb")
+		if damage > 0 then
+			damage = absorbSpell(target, damage, "modifier_jn_X5_10c_buff", "jn_X5_10c_absorb")
+		end
+	end
 	if damage > 0 then
 		local damageTable =
 		{

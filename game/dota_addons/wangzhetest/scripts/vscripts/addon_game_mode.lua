@@ -132,6 +132,7 @@ function CbtfGameMode:Reload()
     end
 
     if MissAlert and MissAlert.ensure then MissAlert.ensure() end
+    if CombatSystem and CombatSystem.ArmMatchTracking then CombatSystem:ArmMatchTracking() end
 end
 
 function CbtfGameMode:InitGameMode()

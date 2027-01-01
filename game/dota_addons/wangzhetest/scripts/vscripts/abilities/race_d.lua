@@ -12,23 +12,49 @@ function M.jn_D1_00(keys)
 		local target = keys.target
 		local damage = keys.Damage
 		local targetOrigin = target:GetOrigin()
-		local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, ab:GetSpecialValueFor("radius"), DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
+		local radius = ab._d1Radius
+		if radius == nil then
+			radius = ab:GetSpecialValueFor("radius")
+			ab._d1Radius = radius
+		end
+		local targets = FindUnitsInRadius(caster:GetTeamNumber(), targetOrigin, nil, radius, DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC+DOTA_UNIT_TARGET_HERO, DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 		if #targets > 0 then
-			local attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
-			local bonusDamage = ab:GetSpecialValueFor("damage")
+			local attackType = caster._d1AttackType
+			if not attackType then
+				attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+				caster._d1AttackType = attackType
+			end
+			local bonusDamage = ab._d1Damage
+			if bonusDamage == nil then
+				bonusDamage = ab:GetSpecialValueFor("damage")
+				ab._d1Damage = bonusDamage
+			end
 			local splashDamage, d1_10bChecked, d1_10b, summonExtra, summonMana
 			for _, unit in pairs(targets) do
 				if unit ~= target then
 					if not splashDamage then
-						splashDamage = (damage + bonusDamage) * ab:GetSpecialValueFor("damagepercent") * 0.01
+						local pct = ab._d1Pct
+						if pct == nil then
+							pct = ab:GetSpecialValueFor("damagepercent") * 0.01
+							ab._d1Pct = pct
+						end
+						splashDamage = (damage + bonusDamage) * pct
 					end
 					if HasLabel(unit, "SummonUnit") then
 						if not d1_10bChecked then
 							d1_10bChecked = true
 							d1_10b = caster:FindAbilityByName("jn_D1_10b")
 							if d1_10b then
-								summonExtra = d1_10b:GetSpecialValueFor("damage")
-								summonMana = d1_10b:GetSpecialValueFor("mana")
+								summonExtra = d1_10b._d110bDamage
+								if summonExtra == nil then
+									summonExtra = d1_10b:GetSpecialValueFor("damage")
+									d1_10b._d110bDamage = summonExtra
+								end
+								summonMana = d1_10b._d110bMana
+								if summonMana == nil then
+									summonMana = d1_10b:GetSpecialValueFor("mana")
+									d1_10b._d110bMana = summonMana
+								end
 							end
 						end
 						if d1_10b then

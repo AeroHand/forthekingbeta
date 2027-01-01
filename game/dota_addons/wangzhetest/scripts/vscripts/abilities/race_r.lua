@@ -81,12 +81,22 @@ end
 local function splashDamage(caster, target, ab, damage)
 	local team = caster:GetTeamNumber()
 	local targetOrigin = target:GetOrigin()
+	local r1 = ab._splashR1
+	if r1 == nil then
+		r1 = ab:GetSpecialValueFor("radius1")
+		ab._splashR1 = r1
+	end
+	local r2 = ab._splashR2
+	if r2 == nil then
+		r2 = ab:GetSpecialValueFor("radius2")
+		ab._splashR2 = r2
+	end
 	local inner = FindUnitsInRadius(
-		team, targetOrigin, nil, ab:GetSpecialValueFor("radius1"),
+		team, targetOrigin, nil, r1,
 		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO,
 		DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 	local outer = FindUnitsInRadius(
-		team, targetOrigin, nil, ab:GetSpecialValueFor("radius2"),
+		team, targetOrigin, nil, r2,
 		DOTA_UNIT_TARGET_TEAM_ENEMY, DOTA_UNIT_TARGET_BASIC + DOTA_UNIT_TARGET_HERO,
 		DOTA_UNIT_TARGET_FLAG_NOT_ATTACK_IMMUNE, 0, true)
 
@@ -103,10 +113,19 @@ local function splashDamage(caster, target, ab, damage)
 	for _, unit in pairs(inner) do
 		if unit ~= target then
 			if not attackType then
-				attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+				attackType = caster._splashAttackType
+				if not attackType then
+					attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+					caster._splashAttackType = attackType
+				end
 			end
 			if not innerDamage then
-				innerDamage = damage * ab:GetSpecialValueFor("damagepercent1") * 0.01
+				local p1 = ab._splashP1
+				if p1 == nil then
+					p1 = ab:GetSpecialValueFor("damagepercent1") * 0.01
+					ab._splashP1 = p1
+				end
+				innerDamage = damage * p1
 			end
 			DamageManager:CustomDamage(caster, unit, attackType, innerDamage, false)
 		end
@@ -114,10 +133,19 @@ local function splashDamage(caster, target, ab, damage)
 	for _, unit in pairs(outer) do
 		if unit and unit ~= target then
 			if not attackType then
-				attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+				attackType = caster._splashAttackType
+				if not attackType then
+					attackType = UnitManager:GetAttackTypeFromName(caster:GetUnitName())
+					caster._splashAttackType = attackType
+				end
 			end
 			if not outerDamage then
-				outerDamage = damage * ab:GetSpecialValueFor("damagepercent2") * 0.01
+				local p2 = ab._splashP2
+				if p2 == nil then
+					p2 = ab:GetSpecialValueFor("damagepercent2") * 0.01
+					ab._splashP2 = p2
+				end
+				outerDamage = damage * p2
 			end
 			DamageManager:CustomDamage(caster, unit, attackType, outerDamage, false)
 		end
@@ -136,7 +164,12 @@ function M.jn_R3_10(keys)
 	local caster, ab = targeting.intervalSource(keys)
 	local target = keys.target
 	if not ab or not IsValidEntity(target) then return end
-	DamageManager:SpellDamage(caster,target,ab:GetSpecialValueFor("damage")*0.01*target:GetMaxHealth()*0.5)
+	local pct = ab._r310Damage
+	if pct == nil then
+		pct = ab:GetSpecialValueFor("damage") * 0.01 * 0.5
+		ab._r310Damage = pct
+	end
+	DamageManager:SpellDamage(caster, target, pct * target:GetMaxHealth())
 end
 
 function M.jn_R4_00(keys)

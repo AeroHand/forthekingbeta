@@ -5,6 +5,9 @@ end
 function AbilityManager:AddAndSet( u_unit, s_ability_name )
 	local a_ability = u_unit:AddAbility(s_ability_name) or u_unit:FindAbilityByName(s_ability_name)
 	a_ability:SetLevel(1)
+	if CombatSystem and CombatSystem.NoteAbility then
+		CombatSystem:NoteAbility(u_unit, s_ability_name)
+	end
 	return a_ability
 end
 
