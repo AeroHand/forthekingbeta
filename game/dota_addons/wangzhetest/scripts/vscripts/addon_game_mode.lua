@@ -20,6 +20,7 @@ require("mode/king_control")
 require("abilities/combat_callbacks")
 require("systems/armor_resistance")
 require("systems/king_revival")
+local MissAlert = require("systems/miss_alert")
 require("precache")
 require("systems/combat_system")
 require("modifiers/modifier_boss_levelup_aura")
@@ -130,8 +131,7 @@ function CbtfGameMode:Reload()
         end
     end
 
-    local missAlert = require("systems/miss_alert")
-    if missAlert and missAlert.ensure then missAlert.ensure() end
+    if MissAlert and MissAlert.ensure then MissAlert.ensure() end
 end
 
 function CbtfGameMode:InitGameMode()

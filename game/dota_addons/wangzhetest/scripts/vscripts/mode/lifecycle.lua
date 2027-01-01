@@ -1,6 +1,7 @@
 local Lifecycle = {}
 local kingControl = require("mode/king_control")
 local KingSpawn = require("mode/king_spawn")
+local MissAlert = require("systems/miss_alert")
 local support = require("mode/support_units")
 local reroll = require("building/reroll")
 
@@ -94,6 +95,7 @@ function Lifecycle:OnGameRulesStateChange(keys)
     elseif newState == DOTA_GAMERULES_STATE_HERO_SELECTION then
         initRoster(self)
         KingSpawn:SpawnKings() --生成双王
+        if MissAlert and MissAlert.ensure then MissAlert.ensure() end
         --总兵力默认
         GameRules.LeftScore = 0
         GameRules.RightScore = 0

@@ -10,6 +10,21 @@ local function removeFreeScroll(hero)
     if scroll and scroll:GetName() == "item_tpscroll" then UTIL_Remove(scroll) end
 end
 
+local function ensureUnitFacing(unit, targetX, yaw)
+    local fwd = unit.GetForwardVector and unit:GetForwardVector()
+    if not fwd or not (fwd.x * targetX >= 0.99) then
+        if unit.SetAngles then
+            unit:SetAngles(0, yaw, 0)
+        elseif targetX > 0 then
+            FORWARD_RIGHT = FORWARD_RIGHT or Vector(1, 0, 0)
+            unit:SetForwardVector(FORWARD_RIGHT)
+        else
+            FORWARD_LEFT = FORWARD_LEFT or Vector(-1, 0, 0)
+            unit:SetForwardVector(FORWARD_LEFT)
+        end
+    end
+end
+
 --触发事件 单位重生和创建
 function EntitiesMode:OnNPCSpawned(keys)
     local trigger_unit = EntIndexToHScript(keys.entindex)
@@ -19,26 +34,10 @@ function EntitiesMode:OnNPCSpawned(keys)
     local trigger_unit_team_number = trigger_unit:GetTeamNumber()
     --设置新生单位的朝向
     if trigger_unit_team_number == DOTA_TEAM_GOODGUYS then
-        local fwd = trigger_unit.GetForwardVector and trigger_unit:GetForwardVector()
-        if not fwd or fwd.x < 0.99 then
-            if trigger_unit.SetAngles then
-                trigger_unit:SetAngles(0, 0, 0)
-            else
-                FORWARD_RIGHT = FORWARD_RIGHT or Vector(1, 0, 0)
-                trigger_unit:SetForwardVector(FORWARD_RIGHT)
-            end
-        end
+        ensureUnitFacing(trigger_unit, 1, 0)
      --朝右
     elseif trigger_unit_team_number == DOTA_TEAM_BADGUYS then
-        local fwd = trigger_unit.GetForwardVector and trigger_unit:GetForwardVector()
-        if not fwd or fwd.x > -0.99 then
-            if trigger_unit.SetAngles then
-                trigger_unit:SetAngles(0, 180, 0)
-            else
-                FORWARD_LEFT = FORWARD_LEFT or Vector(-1, 0, 0)
-                trigger_unit:SetForwardVector(FORWARD_LEFT)
-            end
-        end
+        ensureUnitFacing(trigger_unit, -1, 180)
      --朝左
     end
 
